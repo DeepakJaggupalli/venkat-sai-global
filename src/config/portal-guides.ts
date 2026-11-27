@@ -12,6 +12,7 @@
  */
 import {
   Award,
+  HeartHandshake,
   BadgeCheck,
   Bell,
   BookOpen,
@@ -367,6 +368,64 @@ const ADMIN: PortalGuide = {
         { label: "Certificates and letters", href: "/admin/documents" },
         { label: "Interns", href: "/admin/documents/internships" },
       ],
+    },
+    {
+      id: "workers-trade-tests",
+      topic: "Experience certificates and trade test cards",
+      summary: "Experience certificates for workshop workers; a certificate and a wallet card for every passed trade test.",
+      icon: Award,
+      permission: "training.certificates",
+      steps: [
+        "Open Workshop workers and add your workers (one by one, or paste many lines: name, designation, joining date, leaving date).",
+        "When someone leaves, tick them and press Mark left: their experience certificate is made. Make certificate now works for people still working with you.",
+        "When a trade test result is published as a pass, a trade test certificate is made automatically. After you approve it, the Wallet ID card button gives a card-size PDF with a QR code.",
+      ],
+      links: [
+        { label: "Workshop workers", href: "/admin/documents/workers" },
+        { label: "Certificates and letters", href: "/admin/documents" },
+      ],
+    },
+    {
+      id: "intern-tasks-tests",
+      topic: "Weekly intern tasks and online course tests",
+      summary: "Online interns send work on their own task page; learners take multiple-choice tests that complete the course.",
+      icon: ListChecks,
+      permission: "training.certificates",
+      steps: [
+        "Open an internship programme, add a task, and send each intern the link from Copy task page link (WhatsApp button next to it).",
+        "Interns send their answer or a link. Open the task to Accept or Ask to redo. When all tasks are accepted, the intern is finished and the certificate and LOR are made.",
+        "For courses: Training, Online tests. Create a test, paste the questions (put * after the right option) and Publish. A pass completes the course and makes the certificate for approval.",
+      ],
+      links: [
+        { label: "Interns", href: "/admin/documents/internships" },
+        { label: "Online tests", href: "/admin/training/tests" },
+      ],
+    },
+    {
+      id: "upi-payments",
+      topic: "UPI payments",
+      summary: "Training fees, trade test fees and the resume service paid by UPI QR, with receipts.",
+      icon: Wallet,
+      permission: "commercial.payments",
+      steps: [
+        "Add your business UPI ID once at the bottom of UPI payments.",
+        "Create a payment link and send it on WhatsApp. Learners can also press Pay by UPI on their training fee, and resume requests have a Copy UPI payment link button.",
+        "When the payer types their transaction ID, it shows under Paid, waiting for you to confirm. Check your bank app, then press Confirm payment: the receipt is made and the fee or resume request is marked paid.",
+      ],
+      links: [{ label: "UPI payments", href: "/admin/payments" }],
+    },
+    {
+      id: "worker-checkins",
+      topic: "Safety check-ins after travel",
+      summary: "A 3-question check 7 and 30 days after a worker travels; anyone who needs help is flagged.",
+      icon: HeartHandshake,
+      permission: "candidates.manage",
+      steps: [
+        "Set a CV to Departed when the worker flies. 7 and 30 days later a check-in appears under To send.",
+        "Press Send on WhatsApp: WhatsApp opens with the message and the private link.",
+        "If the worker says no or writes a message, it shows under Needs help and on your home screen. Contact them, then press Mark handled with a note.",
+      ],
+      links: [{ label: "Worker check-ins", href: "/admin/checkins" }],
     },
     {
       id: "referrals-reviews-resumes",

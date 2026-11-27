@@ -292,3 +292,55 @@ export async function renderDocumentPdf(input: RenderDocumentInput): Promise<Uin
   else await renderLetter(doc, fonts, input);
   return doc.save();
 }
+
+/**
+ * Wallet-size card (CR80, 85.6 x 54 mm) for an approved trade test certificate: name, trade, process / position,
+ * test date, result, number and a QR code to the public check page. Print on card stock or laminate.
+ */
+export async function renderIdCardPdf(input: Omit<RenderDocumentInput, "kind" | "signature" | "address">): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.setTitle(`Trade test card - ${input.content.holderName}`);
+  doc.setAuthor(BRAND.legalEntity);
+  doc.setCreator(BRAND.name);
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const clean = makeWinAnsiSanitizer(regular);
+  const W = 242.65;
+  const H = 153.07;
+  const page = doc.addPage([W, H]);
+  const c = input.content;
+  page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: rgb(1, 1, 1) });
+  page.drawRectangle({ x: 0, y: H - 30, width: W, height: 30, color: ACCENT });
+  page.drawText(spaced(BRAND.name), { x: 10, y: H - 14, size: 7.5, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("TRADE TEST CARD", { x: 10, y: H - 25, size: 6.5, font: regular, color: rgb(0.88, 0.95, 1) });
+  if (input.draft) page.drawText("DRAFT", { x: W - 46, y: H - 21, size: 10, font: bold, color: rgb(1, 1, 1) });
+
+  const textW = W - 92;
+  let y = H - 46;
+  const name = clean(c.holderName);
+  const nameSize = fitSize(name, bold, 11, textW, 7);
+  page.drawText(name, { x: 10, y, size: nameSize, font: bold, color: INK });
+  y -= 14;
+  for (const l of wrap(clean(c.programme), regular, 8.5, textW).slice(0, 2)) {
+    page.drawText(l, { x: 10, y, size: 8.5, font: regular, color: INK });
+    y -= 10.5;
+  }
+  if (c.role) {
+    for (const l of wrap(clean(c.role), regular, 7.5, textW).slice(0, 2)) {
+      page.drawText(l, { x: 10, y, size: 7.5, font: regular, color: GREY });
+      y -= 9.5;
+    }
+  }
+  y -= 2;
+  const tested = c.startDate || c.issueDate || input.fallbackIssueDate;
+  page.drawText(clean(`Tested: ${printDate(tested)}`), { x: 10, y, size: 7, font: regular, color: INK });
+  y -= 9;
+  page.drawText(clean(`Result: ${c.result || "Pass"}`), { x: 10, y, size: 7, font: bold, color: INK });
+
+  const qr = await embedQr(doc, input.verifyUrl);
+  page.drawImage(qr, { x: W - 76, y: 26, width: 66, height: 66 });
+  page.drawText(clean(input.verificationCodeDisplay), { x: W - 76, y: 17, size: 6, font: regular, color: GREY });
+  page.drawLine({ start: { x: 10, y: 14 }, end: { x: W - 10, y: 14 }, thickness: 0.4, color: GREY });
+  page.drawText(clean(`${input.code} · Scan to check · Venkat Sai test result, not an accredited qualification`), { x: 10, y: 5, size: 4.6, font: regular, color: GREY });
+  return doc.save();
+}

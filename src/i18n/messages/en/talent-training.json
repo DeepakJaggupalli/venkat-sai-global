@@ -404,5 +404,8 @@
   "documents.requestNote": "Note for us (optional)",
   "documents.requestSubmit": "Send request",
   "documents.requested": "Request sent. We will tell you when it is ready.",
-  "public.internshipsLink": "Looking for an internship? See open internships"
+  "public.internshipsLink": "Looking for an internship? See open internships",
+  "documents.kind.experience_certificate": "Experience certificate",
+  "documents.kind.trade_test_certificate": "Trade test certificate",
+  "documents.idCard": "Wallet ID card"
 }

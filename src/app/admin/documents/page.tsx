@@ -1,4 +1,4 @@
-import { FilePlus2, GraduationCap, PenLine } from "lucide-react";
+import { FilePlus2, GraduationCap, HardHat, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -12,7 +12,7 @@ import { RelativeTime } from "@/components/shared/relative-time";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { parsePage, sp, type SearchParams } from "@/lib/http";
-import { DOCUMENT_KIND_LABELS, DOCUMENT_ORIGIN_LABELS, DOCUMENT_STATUS_LABELS, DOCUMENT_STATUS_TONE, DOCUMENTS_ADMIN_PATH, INTERNSHIPS_ADMIN_PATH, ISSUED_DOCUMENT_KINDS, ISSUED_DOCUMENT_STATUSES } from "@/modules/documents/content";
+import { DOCUMENT_KIND_LABELS, DOCUMENT_ORIGIN_LABELS, DOCUMENT_STATUS_LABELS, DOCUMENT_STATUS_TONE, DOCUMENTS_ADMIN_PATH, INTERNSHIPS_ADMIN_PATH, ISSUED_DOCUMENT_KINDS, ISSUED_DOCUMENT_STATUSES, WORKERS_ADMIN_PATH } from "@/modules/documents/content";
 import { countDocumentsByStatus, ensureAutoDocumentsQuietly, getDocumentSignatory, listDocuments } from "@/modules/documents/service";
 import { requireStaff } from "@/modules/identity/authz";
 import { getSetting } from "@/modules/settings";
@@ -89,12 +89,15 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
         title="Certificates and letters"
         description="Course certificates, internship offer letters, internship certificates and letters of recommendation (LOR). They are made automatically and wait here for your approval. After approval the person can download theirs, and you can send it on WhatsApp or email."
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Certificates and letters" }]}
-        actions={[{ label: "Interns", href: INTERNSHIPS_ADMIN_PATH, icon: <GraduationCap /> }]}
+        actions={[
+          { label: "Interns", href: INTERNSHIPS_ADMIN_PATH, icon: <GraduationCap /> },
+          { label: "Workshop workers", href: WORKERS_ADMIN_PATH, icon: <HardHat />, variant: "outline" },
+        ]}
       />
 
       <ol className="grid gap-3 text-sm sm:grid-cols-3">
         {[
-          ["1. Made automatically", "When someone finishes a Venkat Sai course, starts an internship or finishes one. People can also ask from their account."],
+          ["1. Made automatically", "When someone finishes a Venkat Sai course or passes a trade test, starts or finishes an internship, or leaves the workshop. People can also ask from their account."],
           ["2. You check and approve", "Open one to read and edit every line, or tick many and approve them together."],
           ["3. They download it", "From their account, or from the link you send on WhatsApp or email. Anyone can check it with the QR code."],
         ].map(([title, body]) => (
@@ -185,7 +188,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
             fields={[
               { name: "kind", label: "Type", kind: "select", options: kindOptions, defaultValue: "internship_certificate" },
               { name: "holderName", label: "Name (as printed)", placeholder: "Full name in English letters" },
-              { name: "programme", label: "Course or internship", placeholder: "e.g. Welding inspection internship", wide: true },
+              { name: "programme", label: "Course, internship, trade or job title", placeholder: "e.g. Welding inspection internship", wide: true },
               { name: "role", label: "Role or track", optional: true, placeholder: "e.g. Quality control intern" },
               { name: "holderPhone", label: "WhatsApp number", kind: "tel", optional: true },
               { name: "holderEmail", label: "Email", kind: "email", optional: true },

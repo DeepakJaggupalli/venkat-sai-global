@@ -6,12 +6,19 @@
 import { z } from "zod";
 
 import { BRAND } from "@/config/site";
-import type { InternStatus, IssuedDocumentKind, IssuedDocumentOrigin, IssuedDocumentStatus } from "@/db/schema/issued-documents";
+import type { InternStatus, IssuedDocumentKind, IssuedDocumentOrigin, IssuedDocumentStatus, TaskSubmissionStatus, WorkerStatus } from "@/db/schema/issued-documents";
 
-export type { InternStatus, IssuedDocumentKind, IssuedDocumentOrigin, IssuedDocumentStatus };
+export type { InternStatus, IssuedDocumentKind, IssuedDocumentOrigin, IssuedDocumentStatus, TaskSubmissionStatus, WorkerStatus };
 
 /** Mirrors of the schema arrays (type-only schema imports keep this file client-safe; parity is checked below). */
-export const ISSUED_DOCUMENT_KINDS = ["course_certificate", "internship_offer_letter", "internship_certificate", "recommendation_letter"] as const satisfies readonly IssuedDocumentKind[];
+export const ISSUED_DOCUMENT_KINDS = [
+  "course_certificate",
+  "internship_offer_letter",
+  "internship_certificate",
+  "recommendation_letter",
+  "experience_certificate",
+  "trade_test_certificate",
+] as const satisfies readonly IssuedDocumentKind[];
 export const ISSUED_DOCUMENT_STATUSES = ["pending", "approved", "rejected", "revoked"] as const satisfies readonly IssuedDocumentStatus[];
 export const INTERN_STATUSES = ["applied", "active", "completed", "dropped", "rejected"] as const satisfies readonly InternStatus[];
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -36,12 +43,18 @@ export const INTERNSHIPS_PUBLIC_PATH = "/internships";
 /** Where the internship happens, in plain words (programme workMode). */
 export const WORK_MODE_LABELS = { remote: "Online", on_site: "At our workshop", hybrid: "Online and at the workshop" } as const;
 export const INTERNSHIPS_ADMIN_PATH = "/admin/documents/internships";
+export const WORKERS_ADMIN_PATH = "/admin/documents/workers";
+
+export const WORKER_STATUS_LABELS: Record<WorkerStatus, string> = { working: "Working with us", left: "Left" };
+export const TASK_STATUS_LABELS: Record<TaskSubmissionStatus, string> = { submitted: "Sent, waiting for review", accepted: "Accepted", redo: "Please redo" };
 
 export const DOCUMENT_KIND_LABELS: Record<IssuedDocumentKind, string> = {
   course_certificate: "Course completion certificate",
   internship_offer_letter: "Internship offer letter",
   internship_certificate: "Internship certificate",
   recommendation_letter: "Letter of recommendation (LOR)",
+  experience_certificate: "Experience certificate",
+  trade_test_certificate: "Trade test certificate",
 };
 
 export const DOCUMENT_STATUS_LABELS: Record<IssuedDocumentStatus, string> = {
@@ -66,7 +79,7 @@ export const DOCUMENT_ORIGIN_LABELS: Record<IssuedDocumentOrigin, string> = {
 
 /** Certificates print in landscape with a border; letters print in portrait on a letterhead. */
 export function isCertificateKind(kind: IssuedDocumentKind): boolean {
-  return kind === "course_certificate" || kind === "internship_certificate";
+  return kind === "course_certificate" || kind === "internship_certificate" || kind === "trade_test_certificate";
 }
 
 const isoDate = z
@@ -120,6 +133,15 @@ export type DocumentFacts = {
   performanceNote?: string | null;
   /** The LOR is about a course rather than an internship. */
   aboutCourse?: boolean;
+  /** Accepted task titles (online interns), used in the LOR when no performance note was written. */
+  completedTasks?: string[];
+  /** Experience certificate: what the person worked on, optional passport number, still working here. */
+  workDone?: string | null;
+  passportNumber?: string | null;
+  stillWorking?: boolean;
+  /** Trade test certificate: test date and centre. */
+  assessedOn?: string | null;
+  centre?: string | null;
 };
 
 /** "1 December 2026" (dates are calendar dates, so UTC). */
@@ -152,6 +174,8 @@ const TITLES: Record<IssuedDocumentKind, string> = {
   internship_offer_letter: "Internship Offer Letter",
   internship_certificate: "Internship Certificate",
   recommendation_letter: "Letter of Recommendation",
+  experience_certificate: "Experience Certificate",
+  trade_test_certificate: "Trade Test Certificate",
 };
 
 function defaultBody(kind: IssuedDocumentKind, f: DocumentFacts, org: string, duration: string | undefined): string {
@@ -183,10 +207,29 @@ function defaultBody(kind: IssuedDocumentKind, f: DocumentFacts, org: string, du
           ? `It is a pleasure to recommend ${name}, who completed the${mode} course ${programme} with ${org}${period(f)}${f.result ? ` with the result: ${f.result}` : ""}.`
           : `It is a pleasure to recommend ${name}, who completed the${mode} internship programme ${programme}${asRole} with ${org}${period(f)}.`,
         f.performanceNote?.trim() ||
-          `During this time ${first} completed the work given on time, learned quickly and worked well with the team.`,
+          (f.completedTasks?.length
+            ? `During this time ${first} completed ${f.completedTasks.length} assignment${f.completedTasks.length === 1 ? "" : "s"}, including ${f.completedTasks
+                .slice(0, 3)
+                .map((t) => `“${t}”`)
+                .join(", ")}, learned quickly and worked well with the team.`
+            : `During this time ${first} completed the work given on time, learned quickly and worked well with the team.`),
         `I recommend ${first} for further studies and for employment, and wish ${first} every success.`,
         "Please contact us if you need any more information.",
       ].join("\n\n");
+    case "experience_certificate": {
+      const span = f.stillWorking ? (f.startDate ? ` since ${printDate(f.startDate)}` : "") : period(f);
+      return [
+        "To whom it may concern,",
+        `This is to certify that ${name}${f.passportNumber ? ` (passport number ${f.passportNumber})` : ""} ${f.stillWorking ? "has been working" : "worked"} with ${org} as ${f.programme}${span}.`,
+        f.workDone?.trim() ? `During this period ${first} worked on ${f.workDone.trim().replace(/\.$/, "")}.` : "",
+        `${first}'s work and conduct were found good. We wish ${first} every success in the future.`,
+        "This certificate is issued on request for whatever purpose it may serve.",
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+    }
+    case "trade_test_certificate":
+      return `has passed the practical trade test for ${f.programme}${f.role ? ` (${f.role})` : ""} conducted by ${org}${f.assessedOn ? ` on ${printDate(f.assessedOn)}` : ""}${f.centre ? ` at ${f.centre}` : ""}. This records a Venkat Sai practical test result; it is not an externally accredited qualification.`;
   }
 }
 

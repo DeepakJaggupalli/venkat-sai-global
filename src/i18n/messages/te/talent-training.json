@@ -404,5 +404,8 @@
   "documents.requestNote": "మాకు గమనిక (ఐచ్ఛికం)",
   "documents.requestSubmit": "అభ్యర్థన పంపండి",
   "documents.requested": "అభ్యర్థన పంపబడింది. సిద్ధమైనప్పుడు మేము మీకు తెలియజేస్తాము.",
-  "public.internshipsLink": "ఇంటర్న్‌షిప్ కోసం చూస్తున్నారా? అందుబాటులో ఉన్న ఇంటర్న్‌షిప్‌లు చూడండి"
+  "public.internshipsLink": "ఇంటర్న్‌షిప్ కోసం చూస్తున్నారా? అందుబాటులో ఉన్న ఇంటర్న్‌షిప్‌లు చూడండి",
+  "documents.kind.experience_certificate": "అనుభవ ధ్రువపత్రం",
+  "documents.kind.trade_test_certificate": "ట్రేడ్ టెస్ట్ ధ్రువపత్రం",
+  "documents.idCard": "వాలెట్ ఐడీ కార్డ్"
 }

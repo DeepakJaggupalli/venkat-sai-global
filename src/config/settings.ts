@@ -109,6 +109,11 @@ export const SETTINGS = {
   /** Price of the paid resume-writing service: amount in minor units + ISO currency. 0 = "Price on request". */
   "resume_service.price": { default: { amountMinor: 0, currency: "" } as ResumeServicePriceSetting, label: "Resume service price", group: "Resume service" },
 
+  // UPI payments (edited on /admin/payments)
+  /** The business UPI ID (VPA), e.g. name@okaxis. Blank = UPI payment pages show "contact us" instead of a QR. */
+  "payments.upi_id": { default: "", label: "UPI ID that receives payments", group: "Payments" },
+  "payments.upi_payee_name": { default: "Venkat Sai Welding Works and Testing Center", label: "Name shown in the UPI app", group: "Payments" },
+
   // Certificates and letters for trainees and interns (edited on /admin/documents)
   "documents.signatory": { default: { name: "", title: "Authorised Signatory", place: "Visakhapatnam" } as DocumentSignatorySetting, label: "Signatory printed on certificates and letters", group: "Certificates and letters" },
   /** Private file (PNG or JPG) with the signature printed above the signatory line. Blank = no image (sign by hand). */

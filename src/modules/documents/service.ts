@@ -1,9 +1,23 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, ilike, inArray, isNull, notExists, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, notExists, or, sql, type SQL } from "drizzle-orm";
 
 import { db, type DbOrTx } from "@/db";
-import { batches, candidateProfiles, courses, enrolments, internshipParticipants, internshipProgrammes, issuedDocuments, users } from "@/db/schema";
+import {
+  assessmentCentres,
+  batches,
+  candidateProfiles,
+  courses,
+  enrolments,
+  internshipParticipants,
+  internshipProgrammes,
+  internshipSubmissions,
+  internshipTasks,
+  issuedDocuments,
+  skillAssessments,
+  users,
+  workshopWorkers,
+} from "@/db/schema";
 import { ActionError } from "@/lib/actions";
 import { nextCode } from "@/lib/codes";
 import { absoluteUrl } from "@/lib/env";
@@ -11,6 +25,7 @@ import { currencyMinorUnits, fromMinorUnits } from "@/lib/format";
 import { paginated, type PageQuery, type Paginated } from "@/lib/http";
 import { logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/rate-limit";
+import { signToken, verifyToken } from "@/lib/signed-token";
 import { audit } from "@/modules/audit";
 import { getFile, openFileContent } from "@/modules/files";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
@@ -35,7 +50,7 @@ import {
   type IssuedDocumentStatus,
 } from "./content";
 import { parseInternLines } from "./intern-lines";
-import { renderDocumentPdf } from "./render-pdf";
+import { renderDocumentPdf, renderIdCardPdf } from "./render-pdf";
 
 /**
  * Certificates and letters for trainees and interns (see the schema file for the model).
@@ -52,6 +67,7 @@ import { renderDocumentPdf } from "./render-pdf";
 export type IssuedDocumentRow = typeof issuedDocuments.$inferSelect;
 export type InternRow = typeof internshipParticipants.$inferSelect;
 export type InternshipProgrammeRow = typeof internshipProgrammes.$inferSelect;
+export type WorkerRow = typeof workshopWorkers.$inferSelect;
 
 const PERMISSION = "training.certificates" as const;
 
@@ -118,6 +134,8 @@ type NewDocument = {
   candidateId?: string | null;
   enrolmentId?: string | null;
   internshipParticipantId?: string | null;
+  workerId?: string | null;
+  skillAssessmentId?: string | null;
   holderEmail?: string | null;
   holderPhone?: string | null;
   content: DocumentContent;
@@ -138,6 +156,8 @@ async function insertDocument(tx: DbOrTx, input: NewDocument): Promise<IssuedDoc
       candidateId: input.candidateId ?? null,
       enrolmentId: input.enrolmentId ?? null,
       internshipParticipantId: input.internshipParticipantId ?? null,
+      workerId: input.workerId ?? null,
+      skillAssessmentId: input.skillAssessmentId ?? null,
       holderName: input.content.holderName,
       holderEmail: input.holderEmail ?? null,
       holderPhone: input.holderPhone ?? null,
@@ -244,7 +264,11 @@ function enrolmentFactsQuery(tx: DbOrTx) {
     .innerJoin(users, eq(users.id, candidateProfiles.userId));
 }
 
-function noDocument(kind: IssuedDocumentKind, column: typeof issuedDocuments.enrolmentId | typeof issuedDocuments.internshipParticipantId, id: SQL | typeof enrolments.id | typeof internshipParticipants.id) {
+function noDocument(
+  kind: IssuedDocumentKind,
+  column: typeof issuedDocuments.enrolmentId | typeof issuedDocuments.internshipParticipantId | typeof issuedDocuments.workerId | typeof issuedDocuments.skillAssessmentId,
+  id: SQL | typeof enrolments.id | typeof internshipParticipants.id | typeof workshopWorkers.id | typeof skillAssessments.id,
+) {
   return notExists(db.select({ one: sql`1` }).from(issuedDocuments).where(and(eq(column, id), eq(issuedDocuments.kind, kind))));
 }
 
@@ -252,7 +276,7 @@ function noDocument(kind: IssuedDocumentKind, column: typeof issuedDocuments.enr
  * Creates every missing automatic document (pending approval). Documents that were rejected or revoked are not
  * made again automatically (the person can still ask). Returns how many were created.
  */
-export async function ensureAutoDocuments(opts: { candidateId?: string; participantIds?: string[]; limit?: number } = {}): Promise<number> {
+export async function ensureAutoDocuments(opts: { candidateId?: string; participantIds?: string[]; workerIds?: string[]; limit?: number } = {}): Promise<number> {
   const limit = opts.limit ?? 200;
   const signatory = await getDocumentSignatory();
   let created = 0;
@@ -290,7 +314,7 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
     { kind: "internship_certificate", statuses: ["completed"] },
     { kind: "recommendation_letter", statuses: ["completed"] },
   ];
-  for (const w of wanted) {
+  for (const w of opts.workerIds ? [] : wanted) {
     const rows = await db
       .select({ p: internshipParticipants, programme: internshipProgrammes })
       .from(internshipParticipants)
@@ -305,6 +329,7 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
       )
       .limit(limit);
     for (const { p, programme } of rows) {
+      const completedTasks = w.kind === "recommendation_letter" ? await acceptedTaskTitles(p.id) : [];
       const row = await db.transaction((tx) =>
         insertDocument(tx, {
           kind: w.kind,
@@ -313,7 +338,57 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
           internshipParticipantId: p.id,
           holderEmail: p.email,
           holderPhone: p.phone,
-          content: defaultDocumentContent(w.kind, internFacts(p, programme), signatory),
+          content: defaultDocumentContent(w.kind, { ...internFacts(p, programme), completedTasks }, signatory),
+        }),
+      );
+      if (row) created++;
+    }
+  }
+
+  // Workshop workers who left: an experience certificate.
+  if (!opts.candidateId && !opts.participantIds) {
+    const leavers = await db
+      .select()
+      .from(workshopWorkers)
+      .where(and(eq(workshopWorkers.status, "left"), opts.workerIds?.length ? inArray(workshopWorkers.id, opts.workerIds) : undefined, noDocument("experience_certificate", issuedDocuments.workerId, workshopWorkers.id)))
+      .limit(limit);
+    for (const w of leavers) {
+      const row = await db.transaction((tx) =>
+        insertDocument(tx, { kind: "experience_certificate", origin: "auto", candidateId: w.candidateId, workerId: w.id, holderEmail: w.email, holderPhone: w.phone, content: defaultDocumentContent("experience_certificate", workerFacts(w, false), signatory) }),
+      );
+      if (row) created++;
+    }
+  }
+
+  // Venkat Sai trade tests passed and published: a trade test certificate (and its wallet card).
+  if (!opts.participantIds && !opts.workerIds) {
+    const passed = await db
+      .select({ a: skillAssessments, centre: assessmentCentres.name, holderName: sql<string>`coalesce(nullif(trim(${candidateProfiles.legalName}), ''), ${users.displayName})`, email: users.email, phone: users.phone })
+      .from(skillAssessments)
+      .innerJoin(candidateProfiles, eq(candidateProfiles.id, skillAssessments.candidateId))
+      .innerJoin(users, eq(users.id, candidateProfiles.userId))
+      .leftJoin(assessmentCentres, eq(assessmentCentres.id, skillAssessments.assessmentCentreId))
+      .where(
+        and(
+          eq(skillAssessments.assessmentType, "trade_test"),
+          eq(skillAssessments.status, "completed"),
+          eq(skillAssessments.result, "pass"),
+          isNotNull(skillAssessments.resultPublishedAt),
+          opts.candidateId ? eq(skillAssessments.candidateId, opts.candidateId) : undefined,
+          noDocument("trade_test_certificate", issuedDocuments.skillAssessmentId, skillAssessments.id),
+        ),
+      )
+      .limit(limit);
+    for (const r of passed) {
+      const row = await db.transaction((tx) =>
+        insertDocument(tx, {
+          kind: "trade_test_certificate",
+          origin: "auto",
+          candidateId: r.a.candidateId,
+          skillAssessmentId: r.a.id,
+          holderEmail: r.email,
+          holderPhone: r.phone,
+          content: defaultDocumentContent("trade_test_certificate", tradeTestFacts(r.a, r.holderName, r.centre), signatory),
         }),
       );
       if (row) created++;
@@ -321,6 +396,34 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
   }
   if (created) logger.info("documents: automatic documents created", { created });
   return created;
+}
+
+function workerFacts(w: WorkerRow, stillWorking: boolean): DocumentFacts {
+  return { holderName: w.fullName, programme: w.designation, startDate: w.joinedOn, endDate: stillWorking ? null : w.leftOn, workDone: w.workDone, passportNumber: w.passportNumber, stillWorking };
+}
+
+function tradeTestFacts(a: typeof skillAssessments.$inferSelect, holderName: string, centre: string | null): DocumentFacts {
+  const score = a.score !== null && a.maxScore ? ` (${Number(a.score)} / ${Number(a.maxScore)})` : "";
+  return {
+    holderName,
+    programme: a.trade,
+    role: [a.process, a.position, a.standardReference].filter(Boolean).join(", ") || null,
+    assessedOn: isoFrom(a.completedAt ?? a.scheduledAt),
+    startDate: isoFrom(a.completedAt ?? a.scheduledAt),
+    centre: centre ?? a.location,
+    result: `Pass${score}`,
+  };
+}
+
+/** Titles of the intern's accepted tasks, in task order (used in the LOR). */
+async function acceptedTaskTitles(participantId: string): Promise<string[]> {
+  const rows = await db
+    .select({ title: internshipTasks.title })
+    .from(internshipSubmissions)
+    .innerJoin(internshipTasks, eq(internshipTasks.id, internshipSubmissions.taskId))
+    .where(and(eq(internshipSubmissions.participantId, participantId), eq(internshipSubmissions.status, "accepted")))
+    .orderBy(asc(internshipTasks.position), asc(internshipTasks.createdAt));
+  return rows.map((r) => r.title);
 }
 
 /** Safe wrapper for page loads: never breaks a page if the sweep fails. */
@@ -338,6 +441,7 @@ export async function createDocumentByStaff(
   input:
     | { source: "intern"; participantId: string; kind: IssuedDocumentKind }
     | { source: "enrolment"; enrolmentId: string; kind: IssuedDocumentKind }
+    | { source: "worker"; workerId: string; kind: IssuedDocumentKind }
     | { source: "other"; kind: IssuedDocumentKind; holderName: string; programme: string; role?: string; holderEmail?: string; holderPhone?: string; startDate?: string; endDate?: string },
 ): Promise<IssuedDocumentRow> {
   staffOnly(ctx);
@@ -360,6 +464,10 @@ export async function createDocumentByStaff(
       holderPhone: r.p.phone,
       content: defaultDocumentContent(input.kind, internFacts(r.p, r.programme), signatory),
     };
+  } else if (input.source === "worker") {
+    const [w] = await db.select().from(workshopWorkers).where(eq(workshopWorkers.id, input.workerId)).limit(1);
+    if (!w) throw new ActionError("Worker not found.", { code: "not_found" });
+    doc = { kind: input.kind, origin: "staff", candidateId: w.candidateId, workerId: w.id, holderEmail: w.email, holderPhone: w.phone, content: defaultDocumentContent(input.kind, workerFacts(w, w.status === "working"), signatory) };
   } else if (input.source === "enrolment") {
     const [r] = await enrolmentFactsQuery(db).where(eq(enrolments.id, input.enrolmentId)).limit(1);
     if (!r) throw new ActionError("Enrolment not found.", { code: "not_found" });
@@ -583,7 +691,7 @@ export async function renderDocument(row: IssuedDocumentRow, now: Date = new Dat
     address,
   });
   const safeName = content.holderName.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "document";
-  const kindSlug = { course_certificate: "Certificate", internship_offer_letter: "Offer-Letter", internship_certificate: "Internship-Certificate", recommendation_letter: "LOR" }[row.kind];
+  const kindSlug = { course_certificate: "Certificate", internship_offer_letter: "Offer-Letter", internship_certificate: "Internship-Certificate", recommendation_letter: "LOR", experience_certificate: "Experience-Certificate", trade_test_certificate: "Trade-Test-Certificate" }[row.kind];
   return { bytes, filename: `${kindSlug}-${safeName}-${row.code}.pdf` };
 }
 
@@ -1013,4 +1121,355 @@ export async function applyForInternship(input: InternshipApplication, meta: { i
 export async function countInternshipApplications(): Promise<number> {
   const [r] = await db.select({ n: count() }).from(internshipParticipants).where(eq(internshipParticipants.status, "applied"));
   return r?.n ?? 0;
+}
+
+// ---------------------------------------------------------------------------
+// Trade test wallet card
+// ---------------------------------------------------------------------------
+
+export async function renderIdCard(row: IssuedDocumentRow, now: Date = new Date()): Promise<{ bytes: Uint8Array; filename: string } | null> {
+  if (row.kind !== "trade_test_certificate") return null;
+  const content = parseDocumentContent(row.content, { holderName: row.holderName, kind: row.kind });
+  const bytes = await renderIdCardPdf({
+    code: row.code,
+    content,
+    verificationCodeDisplay: formatVerificationCode(row.verificationCode),
+    verifyUrl: absoluteUrl(documentVerifyPath(row.verificationCode)),
+    fallbackIssueDate: isoFrom(row.approvedAt) ?? todayIso(now),
+    draft: row.status !== "approved",
+  });
+  const safeName = content.holderName.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "card";
+  return { bytes, filename: `Trade-Test-Card-${safeName}-${row.code}.pdf` };
+}
+
+// ---------------------------------------------------------------------------
+// Workshop workers (experience certificates)
+// ---------------------------------------------------------------------------
+
+export type WorkerInput = { fullName: string; designation: string; phone?: string; email?: string; workDone?: string; passportNumber?: string; joinedOn?: string; leftOn?: string };
+
+export async function listWorkers(ctx: StaffContext): Promise<(WorkerRow & { documents: Pick<IssuedDocumentRow, "id" | "status">[] })[]> {
+  staffOnly(ctx);
+  const rows = await db.select().from(workshopWorkers).orderBy(desc(workshopWorkers.status), asc(workshopWorkers.fullName)).limit(1000);
+  const docs = rows.length
+    ? await db
+        .select({ id: issuedDocuments.id, status: issuedDocuments.status, workerId: issuedDocuments.workerId })
+        .from(issuedDocuments)
+        .where(inArray(issuedDocuments.workerId, rows.map((r) => r.id)))
+        .orderBy(desc(issuedDocuments.createdAt))
+    : [];
+  return rows.map((r) => ({ ...r, documents: docs.filter((d) => d.workerId === r.id) }));
+}
+
+function workerDatesOk(input: Pick<WorkerInput, "joinedOn" | "leftOn">): void {
+  if (input.joinedOn && input.leftOn && input.leftOn < input.joinedOn) throw new ActionError("The leaving date is before the joining date.", { fieldErrors: { leftOn: ["The leaving date is before the joining date"] } });
+}
+
+export async function addWorker(ctx: StaffContext, input: WorkerInput): Promise<WorkerRow> {
+  staffOnly(ctx);
+  workerDatesOk(input);
+  const row = await db.transaction(async (tx) => {
+    const candidateId = await matchCandidate(tx, input.email, input.phone);
+    const [created] = await tx
+      .insert(workshopWorkers)
+      .values({
+        candidateId,
+        fullName: input.fullName,
+        designation: input.designation,
+        phone: input.phone || null,
+        email: input.email?.toLowerCase() || null,
+        workDone: input.workDone || null,
+        passportNumber: input.passportNumber?.toUpperCase() || null,
+        joinedOn: input.joinedOn || null,
+        leftOn: input.leftOn || null,
+        status: input.leftOn ? "left" : "working",
+        createdByUserId: ctx.user.id,
+      })
+      .returning();
+    await audit({ action: "workshop_worker.added", entityType: "workshop_worker", entityId: created.id, actorUserId: ctx.user.id, tx });
+    return created;
+  });
+  if (row.status === "left") await ensureAutoDocumentsQuietly({ workerIds: [row.id] });
+  return row;
+}
+
+/** "2024-03-01" or "01-03-2024" / "01/03/2024" (day first, as written in India). */
+export function toIsoDay(value: string): string | null {
+  const v = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const m = v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso ? null : iso;
+}
+
+/** Many at once, one per line: "Name, designation, joined date, left date" (dates as YYYY-MM-DD or DD-MM-YYYY). */
+export async function addWorkersBulk(ctx: StaffContext, text: string, defaults: { designation?: string; workDone?: string }): Promise<{ added: number; skipped: string[] }> {
+  staffOnly(ctx);
+  const skipped: string[] = [];
+  let added = 0;
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 300);
+  for (const [i, line] of lines.entries()) {
+    const parts = line
+      .split(/[,\t;]/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const dates = parts.map(toIsoDay).filter((d): d is string => Boolean(d));
+    const words = parts.filter((p) => !toIsoDay(p));
+    const fullName = words[0] ?? "";
+    const designation = words[1] || defaults.designation || "";
+    if (fullName.length < 2 || !designation) {
+      skipped.push(`Line ${i + 1}: needs a name and a designation`);
+      continue;
+    }
+    try {
+      await addWorker(ctx, { fullName: fullName.slice(0, 120), designation: designation.slice(0, 120), workDone: defaults.workDone, joinedOn: dates[0], leftOn: dates[1] });
+      added++;
+    } catch (error) {
+      skipped.push(`${fullName}: ${error instanceof ActionError ? error.message : "could not be added"}`);
+    }
+  }
+  if (!added && !skipped.length) throw new ActionError("Enter at least one line.", { fieldErrors: { lines: ["Enter at least one line"] } });
+  return { added, skipped };
+}
+
+export async function updateWorker(ctx: StaffContext, id: string, input: WorkerInput): Promise<void> {
+  staffOnly(ctx);
+  workerDatesOk(input);
+  await db.transaction(async (tx) => {
+    const [row] = await tx.select().from(workshopWorkers).where(eq(workshopWorkers.id, id)).for("update").limit(1);
+    if (!row) throw new ActionError("Worker not found.", { code: "not_found" });
+    await tx
+      .update(workshopWorkers)
+      .set({
+        candidateId: row.candidateId ?? (await matchCandidate(tx, input.email, input.phone)),
+        fullName: input.fullName,
+        designation: input.designation,
+        phone: input.phone || null,
+        email: input.email?.toLowerCase() || null,
+        workDone: input.workDone || null,
+        passportNumber: input.passportNumber?.toUpperCase() || null,
+        joinedOn: input.joinedOn || null,
+        leftOn: input.leftOn || null,
+        status: input.leftOn ? "left" : "working",
+        updatedAt: new Date(),
+      })
+      .where(eq(workshopWorkers.id, id));
+    await audit({ action: "workshop_worker.updated", entityType: "workshop_worker", entityId: id, actorUserId: ctx.user.id, tx });
+  });
+  await ensureAutoDocumentsQuietly({ workerIds: [id] });
+}
+
+/** Mark workers as left (today unless a date was set). Their experience certificates are made for approval. */
+export async function markWorkersLeft(ctx: StaffContext, ids: string[], now: Date = new Date()): Promise<number> {
+  staffOnly(ctx);
+  const unique = [...new Set(ids)].slice(0, 500);
+  if (!unique.length) return 0;
+  const n = await db.transaction(async (tx) => {
+    const rows = await tx
+      .update(workshopWorkers)
+      .set({ status: "left", leftOn: sql`coalesce(${workshopWorkers.leftOn}, ${todayIso(now)}::date)`, updatedAt: now })
+      .where(inArray(workshopWorkers.id, unique))
+      .returning({ id: workshopWorkers.id });
+    for (const r of rows) await audit({ action: "workshop_worker.left", entityType: "workshop_worker", entityId: r.id, actorUserId: ctx.user.id, tx });
+    return rows.length;
+  });
+  await ensureAutoDocumentsQuietly({ workerIds: unique });
+  return n;
+}
+
+/** Experience certificates now, also for people still working here ("has been working ... since"). */
+export async function makeExperienceCertificates(ctx: StaffContext, ids: string[]): Promise<{ made: number; skipped: number }> {
+  staffOnly(ctx);
+  let made = 0;
+  let skipped = 0;
+  for (const workerId of [...new Set(ids)].slice(0, 300)) {
+    try {
+      await createDocumentByStaff(ctx, { source: "worker", workerId, kind: "experience_certificate" });
+      made++;
+    } catch {
+      skipped++;
+    }
+  }
+  return { made, skipped };
+}
+
+// ---------------------------------------------------------------------------
+// Weekly tasks for interns
+// ---------------------------------------------------------------------------
+
+export const INTERN_LINK_PURPOSE = "intern_workspace";
+const INTERN_LINK_DAYS = 240;
+
+export type TaskRow = typeof internshipTasks.$inferSelect;
+export type SubmissionRow = typeof internshipSubmissions.$inferSelect;
+
+/** Private task page link for one intern (no account needed). */
+export function internLink(participantId: string): { url: string; expiresAt: Date } {
+  const { token, expiresAt } = signToken(INTERN_LINK_PURPOSE, participantId, INTERN_LINK_DAYS * 24 * 3600);
+  return { url: absoluteUrl(`/intern/${token}`), expiresAt };
+}
+
+export async function listTasks(ctx: StaffContext, programmeId: string): Promise<(TaskRow & { submitted: number; accepted: number; redo: number })[]> {
+  staffOnly(ctx);
+  const rows = await db
+    .select({
+      t: internshipTasks,
+      submitted: sql<number>`count(${internshipSubmissions.id}) filter (where ${internshipSubmissions.status} = 'submitted')::int`,
+      accepted: sql<number>`count(${internshipSubmissions.id}) filter (where ${internshipSubmissions.status} = 'accepted')::int`,
+      redo: sql<number>`count(${internshipSubmissions.id}) filter (where ${internshipSubmissions.status} = 'redo')::int`,
+    })
+    .from(internshipTasks)
+    .leftJoin(internshipSubmissions, eq(internshipSubmissions.taskId, internshipTasks.id))
+    .where(eq(internshipTasks.programmeId, programmeId))
+    .groupBy(internshipTasks.id)
+    .orderBy(asc(internshipTasks.position), asc(internshipTasks.createdAt));
+  return rows.map((r) => ({ ...r.t, submitted: r.submitted, accepted: r.accepted, redo: r.redo }));
+}
+
+/** Accepted tasks per intern of a programme (progress on the programme page). */
+export async function taskProgress(programmeId: string): Promise<Map<string, number>> {
+  const rows = await db
+    .select({ participantId: internshipSubmissions.participantId, n: count() })
+    .from(internshipSubmissions)
+    .innerJoin(internshipTasks, eq(internshipTasks.id, internshipSubmissions.taskId))
+    .where(and(eq(internshipTasks.programmeId, programmeId), eq(internshipSubmissions.status, "accepted")))
+    .groupBy(internshipSubmissions.participantId);
+  return new Map(rows.map((r) => [r.participantId, r.n]));
+}
+
+export async function addTask(ctx: StaffContext, programmeId: string, input: { title: string; instructions?: string; dueOn?: string }): Promise<TaskRow> {
+  staffOnly(ctx);
+  await assertProgramme(db, programmeId);
+  const [{ n }] = await db.select({ n: count() }).from(internshipTasks).where(eq(internshipTasks.programmeId, programmeId));
+  const [row] = await db
+    .insert(internshipTasks)
+    .values({ programmeId, title: input.title, instructions: input.instructions || null, dueOn: input.dueOn || null, position: n, createdByUserId: ctx.user.id })
+    .returning();
+  await audit({ action: "internship.task_added", entityType: "internship_task", entityId: row.id, actorUserId: ctx.user.id, metadata: { programmeId } });
+  return row;
+}
+
+export async function updateTask(ctx: StaffContext, taskId: string, input: { title: string; instructions?: string; dueOn?: string }): Promise<void> {
+  staffOnly(ctx);
+  await db.update(internshipTasks).set({ title: input.title, instructions: input.instructions || null, dueOn: input.dueOn || null, updatedAt: new Date() }).where(eq(internshipTasks.id, taskId));
+}
+
+export async function deleteTask(ctx: StaffContext, taskId: string): Promise<void> {
+  staffOnly(ctx);
+  const [{ n }] = await db.select({ n: count() }).from(internshipSubmissions).where(eq(internshipSubmissions.taskId, taskId));
+  if (n) throw new ActionError("Interns already sent work for this task. Edit it instead of deleting it.", { code: "conflict" });
+  await db.delete(internshipTasks).where(eq(internshipTasks.id, taskId));
+  await audit({ action: "internship.task_deleted", entityType: "internship_task", entityId: taskId, actorUserId: ctx.user.id });
+}
+
+export async function getTaskWithSubmissions(
+  ctx: StaffContext,
+  taskId: string,
+): Promise<{ task: TaskRow; programme: InternshipProgrammeRow; rows: { intern: InternRow; submission: SubmissionRow | null }[] } | null> {
+  staffOnly(ctx);
+  const [task] = await db.select().from(internshipTasks).where(eq(internshipTasks.id, taskId)).limit(1);
+  if (!task) return null;
+  const [programme] = await db.select().from(internshipProgrammes).where(eq(internshipProgrammes.id, task.programmeId)).limit(1);
+  if (!programme) return null;
+  const interns = await db
+    .select()
+    .from(internshipParticipants)
+    .where(and(eq(internshipParticipants.programmeId, task.programmeId), inArray(internshipParticipants.status, ["active", "completed"])))
+    .orderBy(asc(internshipParticipants.fullName));
+  const subs = await db.select().from(internshipSubmissions).where(eq(internshipSubmissions.taskId, taskId));
+  return { task, programme, rows: interns.map((intern) => ({ intern, submission: subs.find((s) => s.participantId === intern.id) ?? null })) };
+}
+
+/**
+ * Accept or ask to redo one submission. When an intern has every task of the programme accepted, the intern is
+ * marked finished, which makes the certificate and LOR (listing the accepted tasks) for approval.
+ */
+export async function reviewSubmission(ctx: StaffContext, submissionId: string, decision: "accepted" | "redo", feedback?: string): Promise<{ finished: boolean }> {
+  staffOnly(ctx);
+  const now = new Date();
+  const [sub] = await db
+    .update(internshipSubmissions)
+    .set({ status: decision, feedback: feedback?.trim() || null, reviewedAt: now, reviewedByUserId: ctx.user.id, updatedAt: now })
+    .where(eq(internshipSubmissions.id, submissionId))
+    .returning();
+  if (!sub) throw new ActionError("Submission not found.", { code: "not_found" });
+  await audit({ action: `internship.submission_${decision}`, entityType: "internship_submission", entityId: sub.id, actorUserId: ctx.user.id });
+  if (decision !== "accepted") return { finished: false };
+  const [task] = await db.select({ programmeId: internshipTasks.programmeId }).from(internshipTasks).where(eq(internshipTasks.id, sub.taskId)).limit(1);
+  if (!task) return { finished: false };
+  const [[totals], [dones], [intern]] = await Promise.all([
+    db.select({ total: count() }).from(internshipTasks).where(eq(internshipTasks.programmeId, task.programmeId)),
+    db
+      .select({ done: count() })
+      .from(internshipSubmissions)
+      .innerJoin(internshipTasks, eq(internshipTasks.id, internshipSubmissions.taskId))
+      .where(and(eq(internshipTasks.programmeId, task.programmeId), eq(internshipSubmissions.participantId, sub.participantId), eq(internshipSubmissions.status, "accepted"))),
+    db.select({ status: internshipParticipants.status }).from(internshipParticipants).where(eq(internshipParticipants.id, sub.participantId)).limit(1),
+  ]);
+  const total = totals?.total ?? 0;
+  if (total > 0 && (dones?.done ?? 0) >= total && intern?.status === "active") {
+    await setInternStatus(ctx, [sub.participantId], "completed", now);
+    return { finished: true };
+  }
+  return { finished: false };
+}
+
+export type InternWorkspace = {
+  participantId: string;
+  name: string;
+  status: InternStatus;
+  programme: { title: string; workMode: InternshipProgrammeRow["workMode"]; description: string | null };
+  tasks: { id: string; title: string; instructions: string | null; dueOn: string | null; submission: Pick<SubmissionRow, "answer" | "link" | "status" | "feedback" | "submittedAt"> | null }[];
+};
+
+/** The intern's own task page, from the private link. Null for a bad or expired link. */
+export async function getInternWorkspace(token: string): Promise<InternWorkspace | null> {
+  const claims = verifyToken(token, INTERN_LINK_PURPOSE);
+  if (!claims) return null;
+  const [r] = await db
+    .select({ p: internshipParticipants, programme: internshipProgrammes })
+    .from(internshipParticipants)
+    .innerJoin(internshipProgrammes, eq(internshipProgrammes.id, internshipParticipants.programmeId))
+    .where(eq(internshipParticipants.id, claims.subject))
+    .limit(1);
+  if (!r || r.p.status === "rejected" || r.p.status === "applied") return null;
+  const [tasks, subs] = await Promise.all([
+    db.select().from(internshipTasks).where(eq(internshipTasks.programmeId, r.programme.id)).orderBy(asc(internshipTasks.position), asc(internshipTasks.createdAt)),
+    db.select().from(internshipSubmissions).where(eq(internshipSubmissions.participantId, r.p.id)),
+  ]);
+  return {
+    participantId: r.p.id,
+    name: r.p.fullName,
+    status: r.p.status,
+    programme: { title: r.programme.title, workMode: r.programme.workMode, description: r.programme.description },
+    tasks: tasks.map((t) => {
+      const s = subs.find((x) => x.taskId === t.id);
+      return { id: t.id, title: t.title, instructions: t.instructions, dueOn: t.dueOn, submission: s ? { answer: s.answer, link: s.link, status: s.status, feedback: s.feedback, submittedAt: s.submittedAt } : null };
+    }),
+  };
+}
+
+/** The intern sends (or re-sends) work for one task. Accepted work cannot be replaced. */
+export async function submitTask(token: string, input: { taskId: string; answer?: string; link?: string }): Promise<void> {
+  const ws = await getInternWorkspace(token);
+  if (!ws || ws.status !== "active") throw new ActionError("This link is not active. Please message us on WhatsApp.", { code: "forbidden" });
+  const task = ws.tasks.find((t) => t.id === input.taskId);
+  if (!task) throw new ActionError("Task not found.", { code: "not_found" });
+  if (task.submission?.status === "accepted") throw new ActionError("This task is already accepted.", { code: "invalid_state" });
+  if (!input.answer?.trim() && !input.link?.trim()) throw new ActionError("Write your answer or paste a link to your work.", { fieldErrors: { answer: ["Write your answer or paste a link"] } });
+  if (!(await rateLimit(`intern-submit:${ws.participantId}`, 30, 3600)).allowed) throw new ActionError("Too many sends in a short time. Please wait a little.", { code: "rate_limited" });
+  const now = new Date();
+  await db
+    .insert(internshipSubmissions)
+    .values({ taskId: task.id, participantId: ws.participantId, answer: input.answer?.trim() || null, link: input.link?.trim() || null, status: "submitted", submittedAt: now })
+    .onConflictDoUpdate({
+      target: [internshipSubmissions.taskId, internshipSubmissions.participantId],
+      set: { answer: input.answer?.trim() || null, link: input.link?.trim() || null, status: "submitted", submittedAt: now, feedback: null, reviewedAt: null, reviewedByUserId: null, updatedAt: now },
+    });
 }

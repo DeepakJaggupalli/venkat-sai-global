@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Callout } from "@/components/shared/callout";
@@ -15,8 +16,11 @@ import { getLocale, getT } from "@/i18n/server";
 import { sp, type SearchParams } from "@/lib/http";
 import { listPublishedScoresForEnrolment } from "@/modules/training/grading";
 import { listCandidateEnrolments } from "@/modules/training/queries";
+import { listTestsForCandidate } from "@/modules/online-tests/service";
+import { getUpiSettings, isValidVpa } from "@/modules/upi/service";
 
 import { batchOrganizationId, feePaymentInfo } from "../../_lib/queries";
+import { payFeeByUpiAction } from "./pay-actions";
 import { WithdrawButton } from "./withdraw-button";
 import { requireOnboardedCandidate } from "../../../_lib/guard";
 
@@ -46,6 +50,8 @@ export default async function EnrolmentPage({ params, searchParams }: PageProps)
     item.feeStatus === "pending" ? batchOrganizationId(item.batchId) : Promise.resolve(null),
     item.feeStatus === "pending" ? feePaymentInfo() : Promise.resolve(null),
   ]);
+  const tests = await listTestsForCandidate(candidate.id).catch(() => []);
+  const upiReady = item.feeStatus === "pending" ? isValidVpa((await getUpiSettings()).vpa) : false;
   const attendance = attendanceValue(item.attendancePercent);
   const providerIsVenkatSai = item.feeStatus === "pending" && organizationId === null;
   const providerName = item.providerName === "Venkat Sai" && providerIsVenkatSai ? t("provider.venkatSai") : item.providerName;
@@ -145,6 +151,22 @@ export default async function EnrolmentPage({ params, searchParams }: PageProps)
               onlinePayments={payment.onlinePayments}
               venkatSaiInstructions={payment.venkatSaiInstructions}
             />
+          ) : null}
+          {tests.some((x) => x.courseTitle === item.course.title) ? (
+            <div className="rounded-xl border border-teal/40 bg-teal-soft p-4" data-testid="enrolment-online-test">
+              <p className="font-semibold text-foreground">This course has an online test</p>
+              <p className="mb-3 text-sm text-muted-foreground">Pass it to complete the course and get your certificate.</p>
+              <Link href="/talent/training/tests" className="text-sm font-semibold text-teal-strong underline-offset-4 hover:underline">Go to my online tests</Link>
+            </div>
+          ) : null}
+          {upiReady && providerIsVenkatSai && item.feeMinor && item.feeCurrency === "INR" ? (
+            <form action={payFeeByUpiAction} className="rounded-xl border border-border bg-card p-4" data-testid="pay-fee-upi">
+              <input type="hidden" name="enrolmentId" value={item.id} />
+              <p className="mb-3 text-sm text-muted-foreground">Pay the fee now with any UPI app (Google Pay, PhonePe, Paytm). You get a receipt when we confirm it.</p>
+              <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-foreground px-5 text-sm font-semibold text-white hover:bg-[#26262b]">
+                Pay by UPI
+              </button>
+            </form>
           ) : null}
         </div>
 

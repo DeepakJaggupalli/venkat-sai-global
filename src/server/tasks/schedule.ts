@@ -26,4 +26,5 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "backup.daily_email", everyMinutes: 1440, description: "Email the daily Excel backup of the business data (to the business inbox unless another address is set)" },
   { type: "training.batch_reminders", everyMinutes: 1440, description: "Remind enrolled candidates about upcoming batches and assessments" },
   { type: "documents.auto_create", everyMinutes: 1440, description: "Create missing certificates and letters for finished courses and interns (they wait for approval)" },
+  { type: "checkins.create", everyMinutes: 1440, description: "Make the 7-day and 30-day safety check-ins for workers who travelled" },
 ];

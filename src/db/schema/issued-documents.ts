@@ -14,12 +14,12 @@
  * deleted: reject or revoke them.
  */
 import { sql } from "drizzle-orm";
-import { check, date, index, jsonb, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, date, index, integer, jsonb, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { emptyJsonObject, pk, timestamps, tstz } from "./_shared";
 import { candidateProfiles } from "./candidates";
 import { users } from "./core";
-import { enrolments, internshipProgrammes } from "./training";
+import { enrolments, internshipProgrammes, skillAssessments } from "./training";
 
 export const INTERN_STATUSES = ["applied", "active", "completed", "dropped", "rejected"] as const;
 export type InternStatus = (typeof INTERN_STATUSES)[number];
@@ -62,7 +62,48 @@ export const internshipParticipants = pgTable(
   ],
 );
 
-export const ISSUED_DOCUMENT_KINDS = ["course_certificate", "internship_offer_letter", "internship_certificate", "recommendation_letter"] as const;
+export const WORKER_STATUSES = ["working", "left"] as const;
+export type WorkerStatus = (typeof WORKER_STATUSES)[number];
+
+/**
+ * People who worked at the Venkat Sai workshop (welders, fitters, helpers...). When someone leaves (leftOn set),
+ * an experience certificate is made for approval; staff can also make one for someone still working.
+ * passportNumber is optional and printed on the certificate only when filled (Gulf employers often ask for it).
+ */
+export const workshopWorkers = pgTable(
+  "workshop_workers",
+  {
+    id: pk(),
+    candidateId: uuid().references(() => candidateProfiles.id),
+    fullName: text().notNull(),
+    phone: text(),
+    email: text(),
+    designation: text().notNull(),
+    /** What the person worked on, e.g. "SMAW and GTAW pipe welding up to 6G, fabrication of structures". */
+    workDone: text(),
+    passportNumber: text(),
+    joinedOn: date(),
+    leftOn: date(),
+    status: text({ enum: WORKER_STATUSES }).notNull().default("working"),
+    createdByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [
+    index("workshop_workers_status_idx").on(t.status),
+    index("workshop_workers_candidate_idx").on(t.candidateId),
+    index("workshop_workers_created_by_idx").on(t.createdByUserId),
+    check("workshop_workers_dates_chk", sql`${t.leftOn} is null or ${t.joinedOn} is null or ${t.leftOn} >= ${t.joinedOn}`),
+  ],
+);
+
+export const ISSUED_DOCUMENT_KINDS = [
+  "course_certificate",
+  "internship_offer_letter",
+  "internship_certificate",
+  "recommendation_letter",
+  "experience_certificate",
+  "trade_test_certificate",
+] as const;
 export type IssuedDocumentKind = (typeof ISSUED_DOCUMENT_KINDS)[number];
 
 /** pending = waiting for staff approval; approved = can be downloaded and verified. */
@@ -85,6 +126,9 @@ export const issuedDocuments = pgTable(
     candidateId: uuid().references(() => candidateProfiles.id),
     enrolmentId: uuid().references(() => enrolments.id),
     internshipParticipantId: uuid().references(() => internshipParticipants.id),
+    workerId: uuid().references(() => workshopWorkers.id),
+    /** Venkat Sai trade test (training.skill_assessments) for trade test certificates. */
+    skillAssessmentId: uuid().references(() => skillAssessments.id),
     /** Copied from content for lists and search. */
     holderName: text().notNull(),
     /** Where to send the document (interns without an account). */
@@ -114,6 +158,8 @@ export const issuedDocuments = pgTable(
     index("issued_documents_candidate_idx").on(t.candidateId),
     index("issued_documents_enrolment_idx").on(t.enrolmentId),
     index("issued_documents_participant_idx").on(t.internshipParticipantId),
+    index("issued_documents_worker_idx").on(t.workerId),
+    index("issued_documents_assessment_idx").on(t.skillAssessmentId),
     index("issued_documents_approved_by_idx").on(t.approvedByUserId),
     index("issued_documents_decided_by_idx").on(t.decidedByUserId),
     index("issued_documents_edited_by_idx").on(t.lastEditedByUserId),
@@ -122,8 +168,63 @@ export const issuedDocuments = pgTable(
     uniqueIndex("issued_documents_live_participant_uq")
       .on(t.internshipParticipantId, t.kind)
       .where(sql`status in ('pending', 'approved') and internship_participant_id is not null`),
+    uniqueIndex("issued_documents_live_worker_uq").on(t.workerId, t.kind).where(sql`status in ('pending', 'approved') and worker_id is not null`),
+    uniqueIndex("issued_documents_live_assessment_uq").on(t.skillAssessmentId, t.kind).where(sql`status in ('pending', 'approved') and skill_assessment_id is not null`),
     check("issued_documents_verification_code_chk", sql`char_length(${t.verificationCode}) >= 8`),
     check("issued_documents_approved_chk", sql`${t.status} <> 'approved' or ${t.approvedAt} is not null`),
     check("issued_documents_revoked_chk", sql`${t.status} <> 'revoked' or ${t.revokedAt} is not null`),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Weekly tasks for interns (online internships)
+// ---------------------------------------------------------------------------
+
+/** A task staff give every intern of a programme (e.g. "Week 1: read these 3 radiographs and write a report"). */
+export const internshipTasks = pgTable(
+  "internship_tasks",
+  {
+    id: pk(),
+    programmeId: uuid()
+      .notNull()
+      .references(() => internshipProgrammes.id),
+    title: text().notNull(),
+    instructions: text(),
+    dueOn: date(),
+    position: integer().notNull().default(0),
+    createdByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [index("internship_tasks_programme_idx").on(t.programmeId, t.position), index("internship_tasks_created_by_idx").on(t.createdByUserId)],
+);
+
+export const TASK_SUBMISSION_STATUSES = ["submitted", "accepted", "redo"] as const;
+export type TaskSubmissionStatus = (typeof TASK_SUBMISSION_STATUSES)[number];
+
+/** One intern's answer to one task (text and / or a link to their work). Re-submitting replaces it. */
+export const internshipSubmissions = pgTable(
+  "internship_submissions",
+  {
+    id: pk(),
+    taskId: uuid()
+      .notNull()
+      .references(() => internshipTasks.id, { onDelete: "cascade" }),
+    participantId: uuid()
+      .notNull()
+      .references(() => internshipParticipants.id),
+    answer: text(),
+    link: text(),
+    status: text({ enum: TASK_SUBMISSION_STATUSES }).notNull().default("submitted"),
+    feedback: text(),
+    submittedAt: tstz().notNull().defaultNow(),
+    reviewedAt: tstz(),
+    reviewedByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("internship_submissions_task_participant_uq").on(t.taskId, t.participantId),
+    index("internship_submissions_participant_idx").on(t.participantId),
+    index("internship_submissions_status_idx").on(t.status),
+    index("internship_submissions_reviewed_by_idx").on(t.reviewedByUserId),
   ],
 );

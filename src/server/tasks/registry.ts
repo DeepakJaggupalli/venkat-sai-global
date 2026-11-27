@@ -3,6 +3,7 @@ import "server-only";
 import { tasks as analyticsTasks } from "@/modules/analytics/tasks";
 import { tasks as backupTasks } from "@/modules/backup/tasks";
 import { tasks as candidatesTasks } from "@/modules/candidates/tasks";
+import { tasks as checkinsTasks } from "@/modules/checkins/tasks";
 import { tasks as commercialTasks } from "@/modules/commercial/tasks";
 import { tasks as contentTasks } from "@/modules/content/tasks";
 import { tasks as documentsTasks } from "@/modules/documents/tasks";
@@ -30,6 +31,7 @@ export const taskHandlers: TaskHandlers = {
   ...recruitmentTasks,
   ...trainingTasks,
   ...documentsTasks,
+  ...checkinsTasks,
   ...operationsTasks,
   ...commercialTasks,
   ...notificationsTasks,

@@ -99,6 +99,14 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
                       Download PDF
                     </a>
                   </Button>
+                  {d.kind === "trade_test_certificate" ? (
+                    <Button asChild variant="outline">
+                      <a href={`${DOCUMENTS_ADMIN_PATH}/${d.id}/card`} target="_blank" rel="noopener noreferrer" data-testid="download-card">
+                        <Download aria-hidden="true" />
+                        Wallet ID card
+                      </a>
+                    </Button>
+                  ) : null}
                 </div>
                 <div className="flex items-center gap-2 rounded-lg bg-surface-subtle p-3 text-sm">
                   <span className="min-w-0 flex-1 truncate font-mono text-xs" title={pdfUrl}>

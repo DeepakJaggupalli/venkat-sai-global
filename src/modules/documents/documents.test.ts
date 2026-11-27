@@ -59,3 +59,28 @@ describe("PDF", () => {
     expect(letterDoc.getPageCount()).toBeGreaterThan(1);
   });
 });
+
+describe("experience and trade test wording", () => {
+  it("writes an experience certificate for someone who left and someone still working", () => {
+    const left = defaultDocumentContent("experience_certificate", { holderName: "Ramesh Babu", programme: "Pipe welder (6G)", startDate: "2022-03-01", endDate: "2025-09-30", workDone: "SMAW pipe welding.", passportNumber: "N1234567" }, SIGNATORY);
+    expect(left.body).toContain("worked with");
+    expect(left.body).toContain("passport number N1234567");
+    expect(left.body).toContain("from 1 March 2022 to 30 September 2025");
+    expect(left.body).toContain("worked on SMAW pipe welding.");
+    const still = defaultDocumentContent("experience_certificate", { holderName: "Suresh K", programme: "Fitter", startDate: "2023-06-15", stillWorking: true }, SIGNATORY);
+    expect(still.body).toContain("has been working with");
+    expect(still.body).toContain("since 15 June 2023");
+  });
+
+  it("never presents a trade test as an accredited qualification", () => {
+    const c = defaultDocumentContent("trade_test_certificate", { holderName: "A B", programme: "Pipe welder", role: "GTAW + SMAW, 6G", assessedOn: "2026-11-20" }, SIGNATORY);
+    expect(c.body).toContain("not an externally accredited qualification");
+    expect(c.body).toContain("on 20 November 2026");
+  });
+
+  it("uses accepted task titles in the LOR", () => {
+    const c = defaultDocumentContent("recommendation_letter", { holderName: "Kiran Teja", programme: "NDT", completedTasks: ["Read radiographs", "UT basics"] }, SIGNATORY);
+    expect(c.body).toContain("completed 2 assignments");
+    expect(c.body).toContain("“Read radiographs”");
+  });
+});

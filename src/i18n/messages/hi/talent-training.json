@@ -404,5 +404,8 @@
   "documents.requestNote": "हमारे लिए नोट (वैकल्पिक)",
   "documents.requestSubmit": "अनुरोध भेजें",
   "documents.requested": "अनुरोध भेज दिया गया। तैयार होने पर हम आपको बताएँगे।",
-  "public.internshipsLink": "इंटर्नशिप चाहिए? खुली इंटर्नशिप देखें"
+  "public.internshipsLink": "इंटर्नशिप चाहिए? खुली इंटर्नशिप देखें",
+  "documents.kind.experience_certificate": "अनुभव प्रमाणपत्र",
+  "documents.kind.trade_test_certificate": "ट्रेड टेस्ट प्रमाणपत्र",
+  "documents.idCard": "वॉलेट आईडी कार्ड"
 }

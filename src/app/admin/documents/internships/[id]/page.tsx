@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
+import { CopyLinkButton } from "@/components/admin/copy-link-button";
 import { CopyButton } from "@/components/shared/copy-button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -12,15 +13,15 @@ import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { absoluteUrl } from "@/lib/env";
 import { DOCUMENT_KIND_LABELS, DOCUMENT_STATUS_LABELS, DOCUMENT_STATUS_TONE, DOCUMENTS_ADMIN_PATH, INTERN_STATUS_LABELS, INTERNSHIPS_ADMIN_PATH, INTERNSHIPS_PUBLIC_PATH } from "@/modules/documents/content";
-import { getVenkatSaiProgramme } from "@/modules/documents/service";
+import { getVenkatSaiProgramme, listTasks, taskProgress } from "@/modules/documents/service";
 import { requireStaff } from "@/modules/identity/authz";
 
 import { BulkSelect } from "../../_components/bulk-select";
-import { addInternAction, addInternsBulkAction, approveProgrammeDocumentsAction, setInternStatusAction, setProgrammeOpenAction, updateInternAction } from "../../actions";
+import { addInternAction, addInternsBulkAction, addTaskAction, approveProgrammeDocumentsAction, internLinkAction, setInternStatusAction, setProgrammeOpenAction, updateInternAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Internship programme" };
 
-const SHORT_KIND = { internship_offer_letter: "Offer letter", internship_certificate: "Certificate", recommendation_letter: "LOR", course_certificate: "Course certificate" } as const;
+const SHORT_KIND = { internship_offer_letter: "Offer letter", internship_certificate: "Certificate", recommendation_letter: "LOR", course_certificate: "Course certificate", experience_certificate: "Experience certificate", trade_test_certificate: "Trade test certificate" } as const;
 const STATUS_TONE = { applied: "info", active: "warning", completed: "success", dropped: "neutral", rejected: "neutral" } as const;
 
 /** One programme: the interns (tick many and mark them finished), their documents, and adding interns one by one or many at once. */
@@ -31,6 +32,7 @@ export default async function ProgrammePage({ params }: { params: Promise<{ id: 
   const data = await getVenkatSaiProgramme(ctx, id);
   if (!data) notFound();
   const { programme, interns } = data;
+  const [tasks, progress] = await Promise.all([listTasks(ctx, programme.id), taskProgress(programme.id)]);
   const open = programme.status === "open";
   const publicUrl = absoluteUrl(`${INTERNSHIPS_PUBLIC_PATH}/${programme.id}`);
   const waiting = interns.reduce((n, i) => n + i.documents.filter((d) => d.status === "pending").length, 0);
@@ -49,6 +51,23 @@ export default async function ProgrammePage({ params }: { params: Promise<{ id: 
             {INTERN_STATUS_LABELS[i.status]}
           </StatusBadge>
         </div>
+        {(i.status === "active" || i.status === "completed") ? (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            {tasks.length ? (
+              <span className="font-medium" data-testid="intern-progress">
+                Tasks: {progress.get(i.id) ?? 0} / {tasks.length} accepted
+              </span>
+            ) : null}
+            {i.status === "active" ? (
+              <CopyLinkButton
+                action={internLinkAction.bind(null, { participantId: i.id })}
+                label="Copy task page link"
+                whatsappPhone={i.phone}
+                whatsappMessage={`Hello ${i.fullName.split(" ")[0]}, here is your internship task page for ${programme.title}. Open it to see your tasks and send your work:`}
+              />
+            ) : null}
+          </div>
+        ) : null}
         {i.documents.length ? (
           <ul className="flex flex-wrap gap-2">
             {i.documents.map((d) => (
@@ -137,6 +156,45 @@ export default async function ProgrammePage({ params }: { params: Promise<{ id: 
       ) : (
         <EmptyState icon={<UserPlus />} title="No interns yet" description={open ? "Share the apply link above, or add them below, one by one or many at once." : "Add them below, one by one or many at once."} />
       )}
+
+      <SectionCard
+        title="Weekly tasks"
+        description="Give every intern the same tasks. Each intern opens their own task page (copy the link next to their name), reads the task and sends their work. You accept it or ask for a redo. When an intern has every task accepted, they are marked finished and their certificate and LOR are made."
+      >
+        {tasks.length ? (
+          <ol className="mb-5 divide-y divide-border rounded-xl border border-border" data-testid="task-list">
+            {tasks.map((t, n) => (
+              <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+                <div className="min-w-0">
+                  <p className="font-medium text-navy">
+                    {n + 1}. {t.title}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t.dueOn ? `Due ${t.dueOn} · ` : ""}
+                    {t.submitted} waiting for review · {t.accepted} accepted · {t.redo} sent back
+                  </p>
+                </div>
+                <Link href={`${INTERNSHIPS_ADMIN_PATH}/${programme.id}/tasks/${t.id}`} className="text-sm font-semibold text-teal-strong underline-offset-4 hover:underline">
+                  {t.submitted ? `Review ${t.submitted}` : "Open"}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+        <ActionForm
+          action={addTaskAction}
+          hidden={{ programmeId: programme.id }}
+          submitLabel="Add task"
+          columns={2}
+          resetOnSuccess
+          testId="add-task-form"
+          fields={[
+            { name: "title", label: "Task", placeholder: "e.g. Week 1: read 3 radiographs and list the defects", wide: true },
+            { name: "instructions", label: "Instructions", kind: "textarea", optional: true, rows: 3, wide: true, placeholder: "What to do, what to send (text or a Google Drive / YouTube link)" },
+            { name: "dueOn", label: "Due date", kind: "date", optional: true },
+          ]}
+        />
+      </SectionCard>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard title="Add many at once" description="One person per line: name, then WhatsApp number, email and college in any order (only the name is needed). You can paste from Excel.">

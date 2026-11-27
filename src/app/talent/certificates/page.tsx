@@ -94,6 +94,11 @@ export default async function CertificatesPage() {
                             {t("documents.download")}
                           </a>
                           <CopyButton value={absoluteUrl(pdf)} label={t("documents.copyLink")} showLabel size="sm" variant="outline" />
+                          {d.kind === "trade_test_certificate" ? (
+                            <a href={pdf.replace(/\/pdf$/, "/card")} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-teal-strong underline-offset-4 hover:underline">
+                              {t("documents.idCard")}
+                            </a>
+                          ) : null}
                         </>
                       ) : null}
                     </div>
