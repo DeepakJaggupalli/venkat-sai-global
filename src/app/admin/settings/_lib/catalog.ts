@@ -26,12 +26,15 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   Backup: { href: "/admin/system/backup", label: "Backup" },
   "Certificates and letters": { href: "/admin/documents", label: "Certificates and letters" },
   Payments: { href: "/admin/payments", label: "UPI payments" },
+  "Search engines": { href: "/admin/seo", label: "Search engines" },
 };
 
 /** Validation bounds and hints. Anything not listed gets the defaults derived from its type. */
 const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "security.password_min_length": { min: 8, max: 128, hint: "Applies to new and changed passwords. 10 or more is recommended." },
   "security.max_failed_logins": { min: 3, max: 50 },
+  "checkins.first_day": { min: 1, max: 60, hint: "A short WhatsApp check-in for the worker (reached safely, paid on time, treated well)." },
+  "checkins.second_day": { min: 0, max: 180, hint: "Must be later than the first. 0 = only one check-in." },
   "security.lockout_minutes": { min: 1, max: 1440 },
   "privacy.data_request_sla_days": { min: 1, max: 90, hint: "The DPDP Rules set the outer limit; keep this at or below it." },
   "privacy.grievance_ack_hours": { min: 1, max: 168, hint: "Shown on the grievance page and used for acknowledgement alerts." },

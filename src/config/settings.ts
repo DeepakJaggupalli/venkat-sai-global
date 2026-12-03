@@ -124,6 +124,12 @@ export const SETTINGS = {
   "support.sla_hours_high": { default: 8, label: "High priority SLA (hours)", group: "Support" },
   "support.sla_hours_normal": { default: 24, label: "Normal priority SLA (hours)", group: "Support" },
   "support.sla_hours_low": { default: 72, label: "Low priority SLA (hours)", group: "Support" },
+  // Worker safety check-ins after travel (CV status Departed).
+  "checkins.first_day": { default: 7, label: "First safety check-in (days after travel)", group: "Recruitment" },
+  "checkins.second_day": { default: 30, label: "Second safety check-in (days after travel, 0 = none)", group: "Recruitment" },
+  // Search engines (edited on /admin/seo): ownership codes from Google Search Console and Bing Webmaster Tools.
+  "seo.google_verification": { default: "", label: "Google Search Console code", group: "Search engines" },
+  "seo.bing_verification": { default: "", label: "Bing Webmaster Tools code", group: "Search engines" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

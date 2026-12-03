@@ -124,7 +124,7 @@ export default async function CommandCentreHomePage() {
   if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins")) {
     const checkins = await ensureCheckinsQuietly().then(() => countCheckins()).catch(() => null);
     attention.unshift({ key: "checkins-help", label: "Workers abroad who need help", value: checkins?.needs_help ?? null, href: "/admin/checkins?tab=help", icon: HeartHandshake, tone: "attention", hint: "From their safety check-in" });
-    attention.push({ key: "checkins-due", label: "Check-ins to send", value: checkins?.due ?? null, href: "/admin/checkins?tab=due", icon: MessageCircle, tone: "attention", hint: "7 and 30 days after travel" });
+    attention.push({ key: "checkins-due", label: "Check-ins to send", value: checkins?.due ?? null, href: "/admin/checkins?tab=due", icon: MessageCircle, tone: "attention", hint: "Safety check-ins after travel" });
   }
   const glance = glanceTiles(s, traffic);
   const waiting = attention.filter((t) => t.tone === "attention" && typeof t.value === "number" && t.value > 0).length;

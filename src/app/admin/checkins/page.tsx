@@ -11,7 +11,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import type { CheckinStatus } from "@/db/schema/worker-checkins";
 import { sp, type SearchParams } from "@/lib/http";
-import { countCheckins, ensureCheckinsQuietly, listCheckins, type CheckinListItem } from "@/modules/checkins/service";
+import { checkinDays, checkinDaysText, countCheckins, ensureCheckinsQuietly, listCheckins, type CheckinListItem } from "@/modules/checkins/service";
 import { requireStaff } from "@/modules/identity/authz";
 
 import { handleCheckinAction } from "./actions";
@@ -36,14 +36,15 @@ function Answer({ label, value }: { label: string; value: boolean | null }) {
 }
 
 /**
- * Safety check-ins 7 and 30 days after a worker travels (CV status "Departed"). Send each link on WhatsApp with one
+ * Safety check-ins on the days set in Settings (7 and 30 by default) after a worker travels (CV status "Departed"). Send each link on WhatsApp with one
  * click; anyone who says "no" or writes a message appears under "Needs help" until you mark it handled.
  */
 export default async function CheckinsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
   await ensureCheckinsQuietly();
   const params = await searchParams;
-  const counts = await countCheckins();
+  const [counts, days] = await Promise.all([countCheckins(), checkinDays()]);
+  const when = checkinDaysText(days);
   const fallback = counts.needs_help ? "help" : "due";
   const tab = TABS.find((t) => t.key === sp(params, "tab")) ?? TABS.find((t) => t.key === fallback)!;
   const items = await listCheckins(ctx, tab.statuses);
@@ -107,7 +108,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
       <FeatureOffNotice feature="ops.worker_checkins" />
       <PageHeader
         title="Worker check-ins"
-        description="7 and 30 days after a worker travels (CV status Departed), a short check-in is ready: send it on WhatsApp with one click. The worker answers 3 questions. Anyone who needs help shows here and on your home screen until you handle it."
+        description={`${when} after a worker travels (CV status Departed), a short check-in is ready: send it on WhatsApp with one click. The worker answers 3 questions. Anyone who needs help shows here and on your home screen until you handle it. Change the days in Settings, Recruitment.`}
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Worker check-ins" }]}
       />
       <nav aria-label="Check-in status" className="-mx-1 overflow-x-auto px-1">
@@ -131,7 +132,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
           {items.map(row)}
         </ul>
       ) : (
-        <EmptyState icon={<HeartHandshake />} title="Nothing here" description="Check-ins appear 7 and 30 days after you set a CV to Departed." />
+        <EmptyState icon={<HeartHandshake />} title="Nothing here" description={`Check-ins appear ${when} after you set a CV to Departed.`} />
       )}
     </div>
   );

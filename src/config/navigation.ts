@@ -332,6 +332,7 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
       title: "Administration",
       items: [
         { title: "Settings", href: "/admin/settings", icon: Settings, permission: "settings.view" },
+        { title: "Search engines", href: "/admin/seo", icon: Search, permission: "settings.view" },
         { title: "Audit logs", href: "/admin/audit", icon: ScrollText, permission: "audit.view" },
         { title: "System", href: "/admin/system", icon: Gauge, permission: "system.jobs" },
         { title: "Backup", href: "/admin/system/backup", icon: DatabaseBackup, permission: "settings.security" },

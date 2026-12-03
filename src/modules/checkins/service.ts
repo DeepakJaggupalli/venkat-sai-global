@@ -11,6 +11,7 @@ import { logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/rate-limit";
 import { audit } from "@/modules/audit";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
+import { getSettings } from "@/modules/settings";
 import { featureOn } from "@/modules/settings/feature-gate";
 import { generateVerificationCode } from "@/modules/training/certificates";
 
@@ -22,7 +23,21 @@ import { generateVerificationCode } from "@/modules/training/certificates";
  */
 
 export type CheckinRow = typeof workerCheckins.$inferSelect;
-export const CHECKIN_DAYS = [7, 30] as const;
+/** The days after travel when a check-in is made: Settings, Recruitment (7 and 30 by default). */
+export async function checkinDays(): Promise<number[]> {
+  const saved = await getSettings(["checkins.first_day", "checkins.second_day"]).catch(() => null);
+  const first = Number(saved?.["checkins.first_day"] ?? 7);
+  const second = Number(saved?.["checkins.second_day"] ?? 30);
+  const days = [Number.isInteger(first) && first >= 1 && first <= 60 ? first : 7];
+  if (Number.isInteger(second) && second > days[0] && second <= 180) days.push(second);
+  return days;
+}
+
+/** "7 and 30 days" / "10 days" for page text. */
+export function checkinDaysText(days: readonly number[]): string {
+  const n = days.join(" and ");
+  return days.length === 1 && days[0] === 1 ? "1 day" : `${n} days`;
+}
 const PERMISSION = "candidates.manage" as const;
 
 function staffOnly(ctx: StaffContext): void {
@@ -37,9 +52,10 @@ export function checkinPath(code: string): string {
 export async function ensureCheckins(now: Date = new Date()): Promise<number> {
   if (!(await featureOn("ops.worker_checkins"))) return 0;
   let created = 0;
-  for (const day of CHECKIN_DAYS) {
+  for (const day of await checkinDays()) {
     const dueBefore = new Date(now.getTime() - day * 86_400_000);
-    const oldest = new Date(now.getTime() - 90 * 86_400_000);
+    // Workers who travelled long before the check-in day was set are not contacted out of the blue.
+    const oldest = new Date(now.getTime() - (day + 60) * 86_400_000);
     const rows = await db
       .select({ id: cvSubmissions.id })
       .from(cvSubmissions)

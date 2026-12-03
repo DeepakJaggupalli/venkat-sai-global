@@ -22,17 +22,8 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: BRAND.name, title: DEFAULT_SEO.title, description: DEFAULT_SEO.description },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
-  // Search engine ownership (HTML tag method): GOOGLE_SITE_VERIFICATION (Google Search Console) and
-  // BING_SITE_VERIFICATION (Bing Webmaster Tools, msvalidate.01).
-  ...siteVerification(),
+  // Search engine ownership tags are on the homepage only (Command Centre, Search engines).
 };
-
-function siteVerification(): Pick<Metadata, "verification"> {
-  const google = process.env.GOOGLE_SITE_VERIFICATION?.trim();
-  const bing = process.env.BING_SITE_VERIFICATION?.trim();
-  if (!google && !bing) return {};
-  return { verification: { ...(google ? { google } : {}), ...(bing ? { other: { "msvalidate.01": bing } } : {}) } };
-}
 
 export const viewport: Viewport = {
   themeColor: "#FFFFFF",

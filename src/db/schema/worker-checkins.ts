@@ -20,7 +20,7 @@ export const workerCheckins = pgTable(
     cvSubmissionId: uuid()
       .notNull()
       .references(() => cvSubmissions.id),
-    /** 7 or 30 (days after departure). */
+    /** Days after departure (Settings, Recruitment: 7 and 30 by default). */
     dayMark: integer().notNull(),
     /** Random link code (Crockford, 12 characters). */
     code: text().notNull(),

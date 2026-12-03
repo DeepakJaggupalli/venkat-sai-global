@@ -40,6 +40,7 @@ import { getPublicMetrics, getPublishedEntries, getSingleton, getSingletonData }
 import type { AssetMap, PublishedEntry, ReferenceMap } from "@/modules/content/types";
 import { listFeaturedJobs, searchJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
+import { siteVerificationMetadata } from "@/modules/seo-landing/verification";
 import { listCountries } from "@/modules/taxonomy/queries";
 import { listPublicCourses } from "@/modules/training/queries";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
@@ -50,15 +51,20 @@ type Props = { searchParams: Promise<SearchParams> };
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const preview = previewTokenFrom(await searchParams);
   const detail = await settle("homepage.meta", () => getSingleton("homepage", { preview }), null);
-  return buildPageMetadata({
-    title: DEFAULT_SEO.title,
-    description: DEFAULT_SEO.description,
-    path: "/",
-    seo: detail?.entry.seo,
-    assets: detail?.assets,
-    noindex: detail?.preview,
-    absoluteTitle: true,
-  });
+  // Google Search Console and Bing ownership tags (pasted on /admin/seo) go on the homepage, the page they check.
+  const verification = await settle("homepage.verification", () => siteVerificationMetadata(), {});
+  return {
+    ...buildPageMetadata({
+      title: DEFAULT_SEO.title,
+      description: DEFAULT_SEO.description,
+      path: "/",
+      seo: detail?.entry.seo,
+      assets: detail?.assets,
+      noindex: detail?.preview,
+      absoluteTitle: true,
+    }),
+    ...verification,
+  };
 }
 
 function referenced<K extends CmsCollection>(references: ReferenceMap | undefined, ids: readonly string[] | null | undefined, collection: K): PublishedEntry<K>[] {

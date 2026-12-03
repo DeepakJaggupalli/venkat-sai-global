@@ -417,11 +417,11 @@ const ADMIN: PortalGuide = {
     {
       id: "worker-checkins",
       topic: "Safety check-ins after travel",
-      summary: "A 3-question check 7 and 30 days after a worker travels; anyone who needs help is flagged.",
+      summary: "A 3-question check after a worker travels (7 and 30 days by default); anyone who needs help is flagged.",
       icon: HeartHandshake,
       permission: "candidates.manage",
       steps: [
-        "Set a CV to Departed when the worker flies. 7 and 30 days later a check-in appears under To send.",
+        "Set a CV to Departed when the worker flies. On the days set in Settings, Recruitment (7 and 30 by default), a check-in appears under To send.",
         "Press Send on WhatsApp: WhatsApp opens with the message and the private link.",
         "If the worker says no or writes a message, it shows under Needs help and on your home screen. Contact them, then press Mark handled with a note.",
       ],

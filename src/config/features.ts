@@ -62,7 +62,7 @@ export const FEATURES = {
   "site.push_alerts": { default: true, name: "Browser push alerts for new requirements", category: "Website" },
 
   // Recruitment operations
-  "ops.worker_checkins": { default: true, name: "Safety check-ins 7 and 30 days after travel", category: "Recruitment" },
+  "ops.worker_checkins": { default: true, name: "Safety check-ins after travel (days set in Settings, Recruitment)", category: "Recruitment" },
   "ops.cv_matching": { default: true, name: "CV matching for requirements", category: "Recruitment" },
   "ops.cv_import": { default: true, name: "Excel CV import", category: "Recruitment" },
   "ops.worker_invoices": { default: true, name: "Per-worker invoices to employers", category: "Recruitment" },

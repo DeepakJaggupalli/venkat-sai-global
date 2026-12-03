@@ -9,7 +9,7 @@ import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import type { JobCard } from "@/modules/jobs/types";
 import { listJobCategories } from "@/modules/taxonomy/queries";
 
-import { keywordMatches } from "./registry";
+import { CITIES, COUNTRIES, countryPath, JOBS_ABROAD_PATH, keywordMatches, LOCAL_PAGE_PATH, TRADE_JOBS_PATH, tradePath, TRADES } from "./registry";
 
 /**
  * Live openings for a landing page: published requirement posters (filtered by country and by the trade's poster
@@ -80,4 +80,18 @@ export async function liveCombos(countries: readonly { slug: string; countryCode
     }
   }
   return out;
+}
+
+/** Every landing page path: hubs, countries, Gulf cities, trades, Visakhapatnam and the country-trade pages with openings. */
+export async function landingPaths(): Promise<string[]> {
+  const combos = await liveCombos(COUNTRIES, TRADES);
+  return [
+    JOBS_ABROAD_PATH,
+    TRADE_JOBS_PATH,
+    LOCAL_PAGE_PATH,
+    ...COUNTRIES.map((c) => countryPath(c.slug)),
+    ...CITIES.map((c) => countryPath(c.slug)),
+    ...TRADES.map((t) => tradePath(t.slug)),
+    ...[...combos].map((key) => `${JOBS_ABROAD_PATH}/${key}`),
+  ];
 }
