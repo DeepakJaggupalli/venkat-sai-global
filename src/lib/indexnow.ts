@@ -27,6 +27,8 @@ export function indexNowEnabled(): boolean {
 /** Submit changed public paths (or absolute URLs on this site). Never throws; does nothing outside production. */
 export async function submitToIndexNow(pathsOrUrls: readonly string[]): Promise<{ submitted: number }> {
   if (!indexNowEnabled() || !pathsOrUrls.length) return { submitted: 0 };
+  const { featureOn } = await import("@/modules/settings/feature-gate");
+  if (!(await featureOn("seo.indexnow"))) return { submitted: 0 };
   const site = new URL(absoluteUrl("/"));
   const urlList = [...new Set(pathsOrUrls.map((p) => (p.startsWith("http") ? p : absoluteUrl(p))))].filter((u) => new URL(u).host === site.host).slice(0, 10_000);
   if (!urlList.length) return { submitted: 0 };

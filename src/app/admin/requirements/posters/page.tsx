@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionButton } from "@/components/admin/action-button";
 import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -23,6 +24,7 @@ import { countMatches, posterCriteriaFromList } from "@/modules/operations/cv-ma
 import { countApplicantsByPoster, posterApplicantsPath } from "@/modules/operations/cv-submissions";
 import { posterShareDetails } from "@/modules/recruitment-posters/share";
 import { listPosters, POSTER_PERMISSIONS } from "@/modules/recruitment-posters/service";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { archivePosterAction, deletePosterAction, restorePosterAction } from "./actions";
 
@@ -42,12 +44,20 @@ export default async function PostersPage({ searchParams }: { searchParams: Prom
   const canPublish = staffCan(ctx, "content.publish");
   const canEdit = staffCan(ctx, "content.edit");
   const canMatch = staffCan(ctx, "candidates.view");
+  const matchOn = canMatch && (await featureOn("ops.cv_matching"));
   const [matches, applicants] = canMatch
-    ? await Promise.all([countMatches(ctx, result.items.map(posterCriteriaFromList)), countApplicantsByPoster(ctx, result.items.map((p) => p.id))])
+    ? await Promise.all([
+        matchOn ? countMatches(ctx, result.items.map(posterCriteriaFromList)) : null,
+        countApplicantsByPoster(
+          ctx,
+          result.items.map((p) => p.id),
+        ),
+      ])
     : [null, null];
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="site.requirements" />
       <PageHeader
         title="Requirement posters"
         description="Recruitment posters shown under Latest requirements on the website. Post one from your phone in a few seconds. Tap Applicants to see who applied and download the list in Excel."

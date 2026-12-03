@@ -7,6 +7,7 @@ import { getInternWorkspace } from "@/modules/documents/service";
 
 import { CARD } from "../../refer/_components/styles";
 import { TaskForm } from "./task-form";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "My internship tasks", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
@@ -15,6 +16,7 @@ const TONE = { submitted: "bg-warning-soft text-warning-strong", accepted: "bg-s
 
 /** An intern's private task page (link sent by Venkat Sai on WhatsApp; no account needed). */
 export default async function InternTasksPage({ params }: { params: Promise<{ token: string }> }) {
+  await requireFeature("training.intern_tasks");
   const { token } = await params;
   const ws = await getInternWorkspace(decodeURIComponent(token));
 

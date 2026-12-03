@@ -60,12 +60,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import type { FeatureKey } from "./features";
+
 export type NavItem = {
   title: string;
   href: string;
   icon: LucideIcon;
   /** Permission required to see the item (platform or organisation permission key). */
   permission?: string;
+  /** Feature switch (Settings, Modules): the item is hidden from portal menus while it is off. */
+  feature?: FeatureKey;
   /** i18n key (People Portal only), namespace "common". */
   i18nKey?: string;
   /** Match nested routes as active (default true). */
@@ -119,10 +123,10 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
     {
       title: "Skills & growth",
       items: [
-        { title: "Training", href: "/talent/training", icon: GraduationCap, i18nKey: "nav.training" },
+        { title: "Training", href: "/talent/training", icon: GraduationCap, i18nKey: "nav.training", feature: "talent.training" },
         { title: "Assessments", href: "/talent/assessments", icon: ClipboardCheck, i18nKey: "nav.assessments" },
         { title: "Certificates", href: "/talent/certificates", icon: Award, i18nKey: "nav.certificates" },
-        { title: "Career services", href: "/talent/career", icon: Sparkles, i18nKey: "nav.career" },
+        { title: "Career services", href: "/talent/career", icon: Sparkles, i18nKey: "nav.career", feature: "talent.career_services" },
       ],
     },
     {

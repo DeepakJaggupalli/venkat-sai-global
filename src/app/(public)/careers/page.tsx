@@ -15,6 +15,7 @@ import { ArticleLayout, FactBox, Prose, TableOfContents } from "../news/_compone
 import { MetaItem, PreviewRibbon, PublicHero, PublicSection } from "../news/_components/public-hero";
 import { entryMetadata, listingMetadata, loadEntry, readPreview, safeLoad, type PageSearchParams } from "../news/_lib/cms";
 import { calendarDate, withHeadingAnchors } from "../news/_lib/text";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 const SLUG = "careers";
 const DESCRIPTION = "Work at Venkat Sai Global: open roles and student internships at our office in Autonagar, Gajuwaka, Visakhapatnam.";
@@ -74,6 +75,7 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 }
 
 export default async function CareersPage({ searchParams }: { searchParams: PageSearchParams }) {
+  await requireFeature("site.careers");
   const sp = await searchParams;
   const [detail, openings] = await Promise.all([safeLoad("careers.page", () => loadEntry("pages", SLUG, readPreview(sp)), null), safeLoad("careers.openings", loadOpenings, [])]);
   const internship = openings.find((j) => j.employmentType === "internship");

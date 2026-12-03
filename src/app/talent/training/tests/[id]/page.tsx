@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/shared/page-header";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { getTestToTake } from "@/modules/online-tests/service";
 
 import { requireOnboardedCandidate } from "../../../_lib/guard";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "Online test" };
 
 /** Take one online test (only while enrolled, not yet passed, and with tries left). */
 export default async function TakeTestPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireFeature("training.online_tests");
   const { candidate } = await requireOnboardedCandidate();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

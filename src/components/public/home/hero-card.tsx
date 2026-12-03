@@ -100,14 +100,14 @@ export const HERO_POSTER_LIMIT = 8;
  * The hero card: a slideshow of the latest requirement posters that have a poster image (uploaded by staff, e.g. from
  * the phone gallery), else the route card. Posters without an image stay in the requirements list below the hero.
  */
-export function HeroCard({ posters = [], t = EN_MARKETING }: { posters?: readonly PosterCard[]; t?: MarketingT }) {
+export function HeroCard({ posters = [], t = EN_MARKETING, canApply = true }: { posters?: readonly PosterCard[]; t?: MarketingT; canApply?: boolean }) {
   const slides: HeroPosterSlide[] = posters
     .filter((p) => p.poster)
     .slice(0, HERO_POSTER_LIMIT)
     .map((p, i) => ({
       id: p.id,
       href: p.href,
-      applyHref: requirementApplyHref(p.slug),
+      applyHref: canApply ? requirementApplyHref(p.slug) : "",
       whatsappHref: requirementWhatsAppHref({ title: p.title, countryName: p.countryName, url: absoluteUrl(p.href) }, t),
       title: p.title,
       countryName: p.countryName,

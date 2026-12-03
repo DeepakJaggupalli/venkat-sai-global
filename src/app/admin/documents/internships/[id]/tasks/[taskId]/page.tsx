@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { DateText } from "@/components/shared/date-text";
@@ -72,17 +73,8 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={task.title}
-        eyebrow={programme.title}
-        breadcrumbs={[
-          { label: "Command Centre", href: "/admin" },
-          { label: "Certificates and letters", href: DOCUMENTS_ADMIN_PATH },
-          { label: "Interns", href: INTERNSHIPS_ADMIN_PATH },
-          { label: programme.title, href: backHref },
-          { label: "Task" },
-        ]}
-      />
+      <FeatureOffNotice feature="training.intern_tasks" />
+      <PageHeader title={task.title} eyebrow={programme.title} breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Certificates and letters", href: DOCUMENTS_ADMIN_PATH }, { label: "Interns", href: INTERNSHIPS_ADMIN_PATH }, { label: programme.title, href: backHref }, { label: "Task" }]} />
       {waiting.length ? (
         <section className="space-y-3">
           <h2 className="font-heading text-lg font-semibold text-navy">Waiting for your review ({waiting.length})</h2>

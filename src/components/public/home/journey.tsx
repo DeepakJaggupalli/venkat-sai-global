@@ -1,6 +1,7 @@
 import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 
+import { IfFeature } from "@/components/shared/if-feature";
 import { whatsappHref } from "@/config/contact";
 import { IMAGE_CREDITS, type ImageCredit } from "@/content/image-credits";
 import { stockPhoto } from "@/content/stock-photos";
@@ -27,9 +28,11 @@ export function HowItWorksSection({ tone = "white", heading, intro, t = EN_MARKE
         <div className="lg:sticky lg:top-28 lg:self-start" data-reveal>
           <SectionHeading id="home-how-title" eyebrow={t("how.eyebrow")} title={heading || t("how.title")} intro={intro || t("how.intro")} />
           <div className="mt-8">
-            <CtaLink href="/send-cv" cta="how_send_cv" location="home_how_it_works" variant="primary" arrow className="min-h-12 px-6 text-[15px]">
-              {t("common.sendCv")}
-            </CtaLink>
+            <IfFeature feature="site.quick_apply">
+              <CtaLink href="/send-cv" cta="how_send_cv" location="home_how_it_works" variant="primary" arrow className="min-h-12 px-6 text-[15px]">
+                {t("common.sendCv")}
+              </CtaLink>
+            </IfFeature>
           </div>
           <div className="relative mt-10 hidden aspect-[16/10] overflow-hidden rounded-3xl border border-border bg-surface-subtle lg:block">
             <StockImage photo={stockPhoto("departure")} sizes="(min-width: 1024px) 40vw, 100vw" />
@@ -69,7 +72,7 @@ const TRADE_TILES = [
   { key: "hse", href: "/services/hse-safety-training", photo: "safety-1" },
 ] as const;
 
-export function TrainingTeaser({ tone = "subtle", heading, intro, t = EN_MARKETING }: Text & { tone?: SectionTone }) {
+export function TrainingTeaser({ tone = "subtle", heading, intro, t = EN_MARKETING, canBook = true }: Text & { tone?: SectionTone; canBook?: boolean }) {
   return (
     <Section tone={tone} labelledBy="home-training-title" data-testid="home-training">
       <div data-reveal>
@@ -81,10 +84,12 @@ export function TrainingTeaser({ tone = "subtle", heading, intro, t = EN_MARKETI
           action={
             // Beside the heading from md up: stacked (one width) until xl, so the heading keeps room on tablets.
             <div className="flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap md:max-w-sm md:flex-col md:items-stretch xl:max-w-none xl:flex-row xl:items-center">
-              <CtaLink href="/book" cta="book_test_or_training" location="home_training" variant="primary" arrow className="min-h-12 px-6 text-center text-[15px] whitespace-normal" data-testid="home-training-book">
-                {t("training.book")}
-              </CtaLink>
-              <CtaLink href="/training" cta="training_courses" location="home_training" variant="outline" arrow className="min-h-12 px-6 text-[15px]">
+              {canBook ? (
+                <CtaLink href="/book" cta="book_test_or_training" location="home_training" variant="primary" arrow className="min-h-12 px-6 text-center text-[15px] whitespace-normal" data-testid="home-training-book">
+                  {t("training.book")}
+                </CtaLink>
+              ) : null}
+              <CtaLink href="/training" cta="training_courses" location="home_training" variant={canBook ? "outline" : "primary"} arrow className="min-h-12 px-6 text-[15px]">
                 {t("training.cta")}
               </CtaLink>
             </div>

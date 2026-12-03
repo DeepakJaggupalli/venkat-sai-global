@@ -11,6 +11,7 @@ import { formatSlotDate, groupByDate } from "@/modules/bookings/rules";
 import { BOOKING_KIND_LABELS, publicSlotFiltersSchema, type PublicSlotFilters } from "@/modules/bookings/schemas";
 
 import { SlotCard } from "./_components/slot-card";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Book a trade test in Visakhapatnam",
@@ -41,6 +42,7 @@ function tabHref(kind: PublicSlotFilters["kind"], course: string | undefined): s
  * ?kind=trade_test|training and ?course=<course slug> (from a course page). Honest empty state with WhatsApp and call.
  */
 export default async function BookPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await requireFeature("site.bookings");
   const sp = await searchParams;
   const filters = publicSlotFiltersSchema.parse({ kind: first(sp.kind), course: first(sp.course) });
   const course = filters.course ? await settle("booking_course", () => findPublicCourse(filters.course!), null) : null;

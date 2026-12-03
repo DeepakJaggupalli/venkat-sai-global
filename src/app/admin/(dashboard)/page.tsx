@@ -69,6 +69,7 @@ import { countCheckins, ensureCheckinsQuietly } from "@/modules/checkins/service
 import { countDocumentsByStatus, countInternshipApplications, ensureAutoDocumentsQuietly } from "@/modules/documents/service";
 import { countPaymentsByStatus } from "@/modules/upi/service";
 import { requireStaff, staffCan, type StaffContext } from "@/modules/identity/authz";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Executive dashboard" };
 
@@ -102,21 +103,25 @@ export default async function CommandCentreHomePage() {
   const actions = filterAllowed(COMMAND_CENTRE_ACTIONS, staff.permissions);
   const badges = badgeCounts(s);
   const attention = attentionTiles(s);
+  // Tiles for features switched off in Settings, Modules stay hidden.
+  const on = await enabledFeatures();
   // Certificates and letters waiting for approval (made automatically when courses and internships finish).
-  if (staffCan(staff, "training.certificates")) {
+  if (staffCan(staff, "training.certificates") && on.has("documents.enabled")) {
     const docsWaiting = await ensureAutoDocumentsQuietly()
       .then(() => countDocumentsByStatus())
       .then((c) => c.pending)
       .catch(() => null);
     attention.push({ key: "documents", label: "Certificates and letters to approve", value: docsWaiting, href: "/admin/documents", icon: Award, tone: "attention", hint: "For trainees and interns" });
+  }
+  if (staffCan(staff, "training.certificates") && on.has("site.internships")) {
     const applications = await countInternshipApplications().catch(() => null);
     attention.push({ key: "internship-applications", label: "Internship applications", value: applications, href: "/admin/documents/internships", icon: GraduationCap, tone: "attention", hint: "From the website’s Internships page" });
   }
-  if (staffCan(staff, "commercial.payments")) {
+  if (staffCan(staff, "commercial.payments") && on.has("payments.upi")) {
     const toConfirm = await countPaymentsByStatus().then((c) => c.submitted).catch(() => null);
     attention.push({ key: "upi-payments", label: "UPI payments to confirm", value: toConfirm, href: "/admin/payments", icon: Wallet, tone: "attention", hint: "Check your bank app, then confirm" });
   }
-  if (staffCan(staff, "candidates.manage")) {
+  if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins")) {
     const checkins = await ensureCheckinsQuietly().then(() => countCheckins()).catch(() => null);
     attention.unshift({ key: "checkins-help", label: "Workers abroad who need help", value: checkins?.needs_help ?? null, href: "/admin/checkins?tab=help", icon: HeartHandshake, tone: "attention", hint: "From their safety check-in" });
     attention.push({ key: "checkins-due", label: "Check-ins to send", value: checkins?.due ?? null, href: "/admin/checkins?tab=due", icon: MessageCircle, tone: "attention", hint: "7 and 30 days after travel" });

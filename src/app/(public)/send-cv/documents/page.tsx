@@ -7,14 +7,8 @@ import { PageHero } from "@/components/public/page-hero";
 import { CallButton, EmailButton, WhatsAppButton } from "@/components/public/requirements/contact-buttons";
 import { sp as pick, type SearchParams } from "@/lib/http";
 import { listDocumentsForLink, resolveCvDocumentLink } from "@/modules/operations/cv-submission-documents";
-import {
-  CV_DOCUMENT_ACCEPT,
-  CV_DOCUMENT_KIND_HINTS,
-  CV_DOCUMENT_KIND_LABELS,
-  CV_DOCUMENT_KIND_VALUES,
-  CV_DOCUMENT_MAX_BYTES,
-  CV_DOCUMENT_TYPES_LABEL,
-} from "@/modules/operations/cv-submission-schemas";
+import { CV_DOCUMENT_ACCEPT, CV_DOCUMENT_KIND_HINTS, CV_DOCUMENT_KIND_LABELS, CV_DOCUMENT_KIND_VALUES, CV_DOCUMENT_MAX_BYTES, CV_DOCUMENT_TYPES_LABEL } from "@/modules/operations/cv-submission-schemas";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = {
   title: "Add your documents",
@@ -30,6 +24,7 @@ const kinds = CV_DOCUMENT_KIND_VALUES.map((value) => ({ value, label: CV_DOCUMEN
  * only allows adding documents; nothing already stored is shown except the kinds and file names.
  */
 export default async function SendCvDocumentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await requireFeature("site.quick_apply");
   const sp = await searchParams;
   const token = pick(sp, "t") ?? null;
   const link = await resolveCvDocumentLink(token).catch(() => null);

@@ -31,6 +31,7 @@ import { getFile, openFileContent } from "@/modules/files";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 import { notify } from "@/modules/notifications";
 import { getSetting } from "@/modules/settings";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { generateVerificationCode } from "@/modules/training/certificates";
 import { formatVerificationCode, normalizeVerificationCode } from "@/modules/training/rules";
 
@@ -278,6 +279,9 @@ function noDocument(
  */
 export async function ensureAutoDocuments(opts: { candidateId?: string; participantIds?: string[]; workerIds?: string[]; limit?: number } = {}): Promise<number> {
   const limit = opts.limit ?? 200;
+  // Switches (Settings, Modules): the whole module, automatic creation, and each document family.
+  const on = await enabledFeatures();
+  if (!on.has("documents.enabled") || !on.has("documents.auto_create")) return 0;
   const signatory = await getDocumentSignatory();
   let created = 0;
 
@@ -346,7 +350,7 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
   }
 
   // Workshop workers who left: an experience certificate.
-  if (!opts.candidateId && !opts.participantIds) {
+  if (on.has("documents.experience_certificates") && !opts.candidateId && !opts.participantIds) {
     const leavers = await db
       .select()
       .from(workshopWorkers)
@@ -361,7 +365,7 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
   }
 
   // Venkat Sai trade tests passed and published: a trade test certificate (and its wallet card).
-  if (!opts.participantIds && !opts.workerIds) {
+  if (on.has("documents.trade_test_certificates") && !opts.participantIds && !opts.workerIds) {
     const passed = await db
       .select({ a: skillAssessments, centre: assessmentCentres.name, holderName: sql<string>`coalesce(nullif(trim(${candidateProfiles.legalName}), ''), ${users.displayName})`, email: users.email, phone: users.phone })
       .from(skillAssessments)

@@ -2,6 +2,7 @@ import { HardHat } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -79,6 +80,8 @@ export default async function WorkersPage() {
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="documents.enabled" />
+      <FeatureOffNotice feature="documents.experience_certificates" />
       <PageHeader
         title="Workshop workers"
         description="Everyone who works or worked at the workshop. When you mark someone as left, their experience certificate is made and waits for your approval. You can also make one now for someone still working."

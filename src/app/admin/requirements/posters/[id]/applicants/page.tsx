@@ -16,6 +16,7 @@ import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { getPosterCriteria } from "@/modules/operations/cv-matching";
 import { CV_SUBMISSION_STATUS_LABELS, CV_SUBMISSION_STATUS_VALUES, cvSubmissionFiltersSchema } from "@/modules/operations/cv-submission-schemas";
 import { cvSubmissionCounts, listCvSubmissions, posterApplicantsPath } from "@/modules/operations/cv-submissions";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { applicantColumns } from "@/app/admin/cv-submissions/_components/applicant-columns";
 import { CopyPhonesButton } from "./_components/copy-phones-button";
@@ -40,6 +41,7 @@ export default async function PosterApplicantsPage({ params, searchParams }: { p
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const canManage = staffCan(ctx, "candidates.manage");
   const canContact = staffCan(ctx, "candidates.view_contact");
+  const matchOn = await featureOn("ops.cv_matching");
   const path = posterApplicantsPath(criteria.ref.id);
   const filtered = Boolean(filters.q || filters.status);
 
@@ -55,12 +57,14 @@ export default async function PosterApplicantsPage({ params, searchParams }: { p
           <div className="flex flex-wrap gap-2">
             <DownloadExcelButton href="/admin/cv-submissions/export" searchParams={{ ...sp, requirement: criteria.ref.id }} keys={["requirement", "q", "status"]} className="min-h-11 md:min-h-7" />
             {canContact && total > 0 ? <CopyPhonesButton posterId={criteria.ref.id} q={filters.q} status={filters.status} /> : null}
-            <Button asChild variant="outline" size="sm" className="min-h-11 md:min-h-7">
-              <Link href={`/admin/requirements/posters/${criteria.ref.id}/matches`}>
-                <Users aria-hidden="true" />
-                Matching CVs
-              </Link>
-            </Button>
+            {matchOn ? (
+              <Button asChild variant="outline" size="sm" className="min-h-11 md:min-h-7">
+                <Link href={`/admin/requirements/posters/${criteria.ref.id}/matches`}>
+                  <Users aria-hidden="true" />
+                  Matching CVs
+                </Link>
+              </Button>
+            ) : null}
             {criteria.publicUrl ? (
               <Button asChild variant="outline" size="sm" className="min-h-11 md:min-h-7">
                 <a href={criteria.publicUrl} target="_blank" rel="noopener noreferrer">

@@ -13,6 +13,7 @@ import { PublicHero, PublicSection } from "../../news/_components/public-hero";
 import { assetFor, emptyEntryPage, listingMetadata, safeLoad, siteTimeZone, type PageSearchParams } from "../../news/_lib/cms";
 import { pageParam, pickParam, safeTimeZone } from "../../news/_lib/text";
 import { eventTiming, formatEventSchedule } from "../_lib/schedule";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 const TYPE_VALUES = EVENT_TYPE_OPTIONS.map((o) => o.value);
 const TYPE_LABEL: Record<string, string> = Object.fromEntries(EVENT_TYPE_OPTIONS.map((o) => [o.value, o.label]));
@@ -30,6 +31,7 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 }
 
 export default async function EventsPage({ searchParams }: { searchParams: PageSearchParams }) {
+  await requireFeature("content.events");
   const sp = await searchParams;
   const past = sp.when === "past";
   const type = pickParam(sp.type, TYPE_VALUES);

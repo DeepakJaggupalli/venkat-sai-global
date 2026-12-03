@@ -1,6 +1,7 @@
 import { Download, Receipt } from "lucide-react";
 import type { Metadata } from "next";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { DataTable } from "@/components/shared/data-table";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -55,6 +56,7 @@ export default async function WorkerInvoicesPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="ops.worker_invoices" />
       <PageHeader
         title="Worker invoices"
         description="Bill travel agencies and companies for the workers we supplied: one line per worker. Workers are never charged."

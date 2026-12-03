@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { PortalShell } from "@/components/layout/portal-shell";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { assertPortalEnabled, getPortalLinks, readSidebarCollapsed, toShellUser } from "@/components/layout/shell-data";
 import { BRAND } from "@/config/site";
 import { I18nProvider } from "@/i18n/client";
@@ -42,7 +43,7 @@ export default async function TalentLayout({ children }: { children: ReactNode }
 
   return (
     <I18nProvider locale={locale} messages={messages}>
-      <PortalShell portal="talent" user={toShellUser(user)} portals={portals} locale={locale} defaultCollapsed={collapsed}>
+      <PortalShell portal="talent" user={toShellUser(user)} portals={portals} locale={locale} defaultCollapsed={collapsed} features={[...(await enabledFeatures())]}>
         {children}
       </PortalShell>
     </I18nProvider>

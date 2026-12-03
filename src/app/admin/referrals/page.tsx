@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionDialog } from "@/components/admin/action-dialog";
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterBar, FilterChips, FilterPendingRegion, FilterScope, FilterSelect, SearchInput } from "@/components/shared/filters";
@@ -76,6 +77,7 @@ export default async function ReferralsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="site.referrals" />
       <PageHeader
         title="Referrals"
         description="People who refer friends through their link at /refer, and the rewards due when a friend departs for a job abroad."

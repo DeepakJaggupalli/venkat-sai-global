@@ -10,6 +10,7 @@ import { absoluteUrl } from "@/lib/env";
 import { loadOpenings } from "@/modules/seo-landing/openings";
 import { citiesOf, comboPath, COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, placeBySlug, tradesOf } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, faqJsonLd, openingsJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ place: string }> };
 
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * country by trade, other cities and countries.
  */
 export default async function PlacePage({ params }: Props) {
+  await requireFeature("site.landing_pages");
   const { place } = await params;
   const found = placeBySlug(place);
   if (!found) notFound();

@@ -45,6 +45,43 @@ export const FEATURES = {
   "analytics.clarity": { default: false, name: "Microsoft Clarity session insights (explicit consent)", category: "Analytics" },
   "analytics.ga4": { default: false, name: "Google Analytics 4 (consent mode)", category: "Analytics" },
 
+  // Public website
+  "site.requirements": { default: true, name: "Requirement posters (homepage band, /requirements pages)", category: "Website" },
+  "site.hero_slideshow": { default: true, name: "Homepage hero slideshow of the latest posters", category: "Website" },
+  "site.quick_apply": { default: true, name: "Quick apply and Send your CV (/send-cv)", category: "Website" },
+  "site.cv_status": { default: true, name: "CV status page (/status)", category: "Website" },
+  "site.bookings": { default: true, name: "Trade test and training seat booking (/book)", category: "Website" },
+  "site.referrals": { default: true, name: "Refer a friend (/refer)", category: "Website" },
+  "site.worker_reviews": { default: true, name: "Worker reviews (homepage section and review links)", category: "Website" },
+  "site.internships": { default: true, name: "Public internships page and online applications (/internships)", category: "Website" },
+  "site.careers": { default: true, name: "Careers page (/careers)", category: "Website" },
+  "site.landing_pages": { default: true, name: "Jobs abroad, trade and Visakhapatnam landing pages", category: "Website" },
+  "site.certificate_check": { default: true, name: "Public certificate and letter check (/verify-certificate)", category: "Website" },
+  "site.whatsapp_button": { default: true, name: "Floating WhatsApp button", category: "Website" },
+  "site.install_app": { default: true, name: "Install-the-app button", category: "Website" },
+  "site.push_alerts": { default: true, name: "Browser push alerts for new requirements", category: "Website" },
+
+  // Recruitment operations
+  "ops.worker_checkins": { default: true, name: "Safety check-ins 7 and 30 days after travel", category: "Recruitment" },
+  "ops.cv_matching": { default: true, name: "CV matching for requirements", category: "Recruitment" },
+  "ops.cv_import": { default: true, name: "Excel CV import", category: "Recruitment" },
+  "ops.worker_invoices": { default: true, name: "Per-worker invoices to employers", category: "Recruitment" },
+
+  // Training and certificates
+  "documents.enabled": { default: true, name: "Certificates and letters (whole module)", category: "Certificates and training" },
+  "documents.auto_create": { default: true, name: "Make certificates and letters automatically (they still wait for approval)", category: "Certificates and training" },
+  "documents.candidate_requests": { default: true, name: "People can ask for a certificate or letter from their account", category: "Certificates and training" },
+  "documents.experience_certificates": { default: true, name: "Workshop workers and experience certificates", category: "Certificates and training" },
+  "documents.trade_test_certificates": { default: true, name: "Trade test certificates and wallet ID cards", category: "Certificates and training" },
+  "training.intern_tasks": { default: true, name: "Weekly tasks for interns (private task pages)", category: "Certificates and training" },
+  "training.online_tests": { default: true, name: "Online multiple-choice tests for courses", category: "Certificates and training" },
+
+  // Payments
+  "payments.upi": { default: true, name: "UPI QR payments (needs your UPI ID on the UPI payments page)", category: "Commercial" },
+
+  // Search engines
+  "seo.indexnow": { default: true, name: "Tell Bing and other search engines about new pages at once (IndexNow)", category: "Search engines" },
+
   // Content
   "content.blog": { default: true, name: "Blog and industry insights", category: "Content" },
   "content.events": { default: true, name: "Events, hiring drives and job fairs", category: "Content" },

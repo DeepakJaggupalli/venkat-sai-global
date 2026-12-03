@@ -86,12 +86,15 @@ export function PublicMobileNav({
   pathname,
   account,
   onNavigate,
+  showSendCv = true,
 }: {
   items: readonly PublicNavItem[];
   pathname: string;
   account: HeaderAccount | null;
   /** Closes the sheet after a client-side navigation. */
   onNavigate: () => void;
+  /** Off while quick apply is switched off in Modules. */
+  showSendCv?: boolean;
 }) {
   const close = onNavigate;
   return (
@@ -134,12 +137,12 @@ export function PublicMobileNav({
             Go to {account.portalLabel}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
-        ) : (
+        ) : showSendCv ? (
           <Link href="/send-cv" onNavigate={close} className={cn(PILL, "bg-foreground text-white hover:bg-[#26262b]")}>
             Send your CV
             <ArrowRight className="size-4" aria-hidden />
           </Link>
-        )}
+        ) : null}
         <div className="grid grid-cols-2 gap-2">
           <a
             href={whatsappHref("Hello Venkat Sai, I would like to know about current job requirements.")}

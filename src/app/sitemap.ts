@@ -7,8 +7,10 @@ import { LEGAL_PAGE_PATHS } from "@/modules/content/collections";
 import { getPublishedSlugs } from "@/modules/content/queries";
 import { searchJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
+import { featureForPath } from "@/config/feature-paths";
 import { liveCombos } from "@/modules/seo-landing/openings";
 import { CITIES, COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, LOCAL, LOCAL_PAGE_PATH, tradePath, TRADE_JOBS_PATH, TRADES } from "@/modules/seo-landing/registry";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { listPublicCourses } from "@/modules/training/queries";
 
 /**
@@ -109,6 +111,12 @@ async function landingEntries(): Promise<MetadataRoute.Sitemap> {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  // Switched-off features (Settings, Modules) are left out, so search engines are never sent to "page not found".
+  const on = await enabledFeatures();
+  const allowed = (path: string) => {
+    const key = featureForPath(path);
+    return !key || on.has(key);
+  };
   const [cms, jobs, courses, landing] = await Promise.all([
     Promise.all(
       CMS_COLLECTIONS.map(async ({ collection, priority, changeFrequency }) => {
@@ -121,13 +129,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
     settle("sitemap.jobs", jobEntries, []),
     settle("sitemap.courses", courseEntries, []),
-    settle("sitemap.landing", landingEntries, []),
+    on.has("site.landing_pages") ? settle("sitemap.landing", landingEntries, []) : Promise.resolve([]),
   ]);
 
   const seen = new Set<string>();
   const entries: MetadataRoute.Sitemap = [];
   const push = (entry: MetadataRoute.Sitemap[number]) => {
-    if (seen.has(entry.url)) return;
+    if (seen.has(entry.url) || !allowed(new URL(entry.url).pathname)) return;
     seen.add(entry.url);
     entries.push(entry);
   };

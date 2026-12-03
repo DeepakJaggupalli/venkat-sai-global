@@ -44,6 +44,7 @@ import { countMatches, getRequirementCriteria } from "@/modules/operations/cv-ma
 import { getRequirement, listThreadsForContext } from "@/modules/operations/queries";
 import type { RequirementLineView } from "@/modules/operations/types";
 import { listAssignmentsForStaff } from "@/modules/recruitment/partner-queries";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { currencyOptions } from "@/modules/taxonomy/queries";
 
 import { assignPartnerFormAction, linkLineJobFormAction, saveRequirementLineFormAction, setLineFilledFormAction, startRequirementThreadAction } from "../actions";
@@ -93,7 +94,7 @@ export default async function RequirementDetailPage({ params }: { params: Params
   const canSeeAssignments = staffCan(ctx, ["partners.view", "partners.assign"], "any");
   const delivering = ["approved", "sourcing", "in_progress", "partially_filled"].includes(r.status);
 
-  const canMatch = staffCan(ctx, "candidates.view");
+  const canMatch = staffCan(ctx, "candidates.view") && (await featureOn("ops.cv_matching"));
   // Link to the organisation and lead only for staff who may open them (others see the name, not a no-access page).
   const canOpenOrg = staffCan(ctx, "orgs.view");
   const canOpenLead = staffCan(ctx, "leads.view");

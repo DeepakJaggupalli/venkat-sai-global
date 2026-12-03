@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { buildRequirementJobPosting } from "@/modules/recruitment-posters/job-posting";
 import { posterShareDetails } from "@/modules/recruitment-posters/share";
 import { comboPath, countryByCode, countryPath, relatedTradesFor, tradePath } from "@/modules/seo-landing/registry";
+import { enabledFeatures, requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
 
@@ -48,12 +49,16 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function RequirementPage({ params, searchParams }: Props) {
+  await requireFeature("site.requirements");
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const poster = await loadPoster(slug, previewTokenFrom(sp));
   if (!poster) notFound();
   const { card } = poster;
-  const landing = countryByCode(card.countryCode);
-  const relatedTrades = relatedTradesFor(card.trades.map((t) => t.trade).concat(card.title));
+  const on = await enabledFeatures();
+  const canApply = on.has("site.quick_apply");
+  // Links to the country and trade landing pages only while they are switched on.
+  const landing = on.has("site.landing_pages") ? countryByCode(card.countryCode) : undefined;
+  const relatedTrades = on.has("site.landing_pages") ? relatedTradesFor(card.trades.map((t) => t.trade).concat(card.title)) : [];
   const whatsappMessage = requirementWhatsAppMessage({ title: card.title, countryName: card.countryName, url: absoluteUrl(card.href) });
   const applyHref = requirementApplyHref(card.slug);
   // Google job listing: not for previews; null once the poster's apply-by date (or 30 days) has passed.
@@ -103,10 +108,12 @@ export default async function RequirementPage({ params, searchParams }: Props) {
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap" data-testid="requirement-actions">
-              <Link href={applyHref} className={cn(CONTACT_BUTTON_STYLES.call, "group/apply")} data-testid="apply-send-cv">
-                Apply: send your CV
-                <ArrowRight aria-hidden="true" className="size-4! transition-transform duration-150 group-hover/apply:translate-x-0.5 motion-reduce:transition-none" />
-              </Link>
+              {canApply ? (
+                <Link href={applyHref} className={cn(CONTACT_BUTTON_STYLES.call, "group/apply")} data-testid="apply-send-cv">
+                  Apply: send your CV
+                  <ArrowRight aria-hidden="true" className="size-4! transition-transform duration-150 group-hover/apply:translate-x-0.5 motion-reduce:transition-none" />
+                </Link>
+              ) : null}
               <WhatsAppButton message={whatsappMessage} label="Apply on WhatsApp" />
               <CallButton className={CONTACT_BUTTON_STYLES.outline} />
               <ShareToWhatsApp

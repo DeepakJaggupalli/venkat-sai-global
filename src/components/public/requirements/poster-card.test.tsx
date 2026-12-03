@@ -5,6 +5,7 @@ vi.mock("@/lib/env", () => ({ absoluteUrl: (path = "/") => `https://venkatsai.te
 // Server-only neighbours of the section: the loader (database) and the job-alerts button (async server component).
 vi.mock("./data", () => ({ loadPosterPage: vi.fn() }));
 vi.mock("../push/job-alerts", () => ({ JobAlerts: () => null }));
+vi.mock("@/modules/settings/feature-gate", () => ({ enabledFeatures: vi.fn(async () => new Set()) }));
 
 import { RouteCard } from "../home/hero-card";
 import { marketingT } from "../marketing-i18n";

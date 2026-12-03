@@ -18,6 +18,7 @@ import { listCountries, listJobCategories } from "@/modules/taxonomy/queries";
 
 import { CvConfirmation } from "./_components/cv-confirmation";
 import { SendCvForm } from "./_components/send-cv-form";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Apply for Gulf and overseas jobs (free)",
@@ -34,6 +35,7 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
  * and phone filled in (never for staff accounts, who may be applying for a walk-in worker).
  */
 export default async function SendCvPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await requireFeature("site.quick_apply");
   const sp = await searchParams;
   const requirementSlug = pick(sp, "requirement")?.toLowerCase();
   const sent = pick(sp, "sent");

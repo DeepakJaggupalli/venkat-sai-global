@@ -16,6 +16,7 @@ import { LinkTabs } from "@/components/shared/link-tabs";
 import { Pagination } from "@/components/shared/pagination";
 import { sp as pick, type SearchParams } from "@/lib/http";
 import { cn } from "@/lib/utils";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { searchParams: Promise<SearchParams> };
 
@@ -36,6 +37,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function RequirementsPage({ searchParams }: Props) {
+  await requireFeature("site.requirements");
+  const canApply = await featureOn("site.quick_apply");
   const sp = await searchParams;
   const { country, page } = parseFilters(sp);
   const [result, countries, settings] = await Promise.all([loadPosterPage({ page, pageSize: 12, country }), loadPosterCountries(), getSiteSettings()]);
@@ -50,10 +53,12 @@ export default async function RequirementsPage({ searchParams }: Props) {
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Requirements" }]}
         actions={
           <>
-            <Link href="/send-cv" className={cn(CONTACT_BUTTON_STYLES.call, "group/cv")}>
-              Send your CV
-              <ArrowRight aria-hidden="true" className="size-4! transition-transform duration-150 group-hover/cv:translate-x-0.5 motion-reduce:transition-none" />
-            </Link>
+            {canApply ? (
+              <Link href="/send-cv" className={cn(CONTACT_BUTTON_STYLES.call, "group/cv")}>
+                Send your CV
+                <ArrowRight aria-hidden="true" className="size-4! transition-transform duration-150 group-hover/cv:translate-x-0.5 motion-reduce:transition-none" />
+              </Link>
+            ) : null}
             <WhatsAppButton message="Hello Venkat Sai, I would like to know about your latest requirements." />
             <CallButton className={CONTACT_BUTTON_STYLES.outline} />
           </>
@@ -72,17 +77,8 @@ export default async function RequirementsPage({ searchParams }: Props) {
         {result.items.length ? (
           <>
             <h2 className="sr-only">{countryName ? `Requirements in ${countryName}` : "All requirements"}</h2>
-            <PosterGrid posters={result.items} label={countryName ? `Requirements in ${countryName}` : "Latest requirements"} />
-            <Pagination
-              className="mt-10"
-              pathname="/requirements"
-              searchParams={sp}
-              page={result.page}
-              pageCount={result.pageCount}
-              total={result.total}
-              pageSize={result.pageSize}
-              itemLabel="requirements"
-            />
+            <PosterGrid posters={result.items} label={countryName ? `Requirements in ${countryName}` : "Latest requirements"} canApply={canApply} />
+            <Pagination className="mt-10" pathname="/requirements" searchParams={sp} page={result.page} pageCount={result.pageCount} total={result.total} pageSize={result.pageSize} itemLabel="requirements" />
           </>
         ) : (
           <EmptyState
@@ -90,7 +86,7 @@ export default async function RequirementsPage({ searchParams }: Props) {
             titleAs="h2"
             title={countryName ? `No current requirements for ${countryName}` : "No requirements posted right now"}
             description="New requirements are posted here as soon as employers send them. Send your CV and trade now and we will call you when a suitable job comes up."
-            primaryAction={{ label: "Send your CV", href: "/send-cv" }}
+            primaryAction={canApply ? { label: "Send your CV", href: "/send-cv" } : undefined}
             secondaryAction={country ? { label: "All countries", href: "/requirements", variant: "outline" } : { label: "Browse jobs", href: "/jobs", variant: "outline" }}
           />
         )}

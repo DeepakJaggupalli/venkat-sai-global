@@ -17,6 +17,7 @@ import { sp, type SearchParams } from "@/lib/http";
 import { listPublishedScoresForEnrolment } from "@/modules/training/grading";
 import { listCandidateEnrolments } from "@/modules/training/queries";
 import { listTestsForCandidate } from "@/modules/online-tests/service";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { getUpiSettings, isValidVpa } from "@/modules/upi/service";
 
 import { batchOrganizationId, feePaymentInfo } from "../../_lib/queries";
@@ -45,13 +46,10 @@ export default async function EnrolmentPage({ params, searchParams }: PageProps)
   if (!item) notFound();
 
   const fmt = intlLocale(locale);
-  const [scores, organizationId, payment] = await Promise.all([
-    listPublishedScoresForEnrolment(item.id),
-    item.feeStatus === "pending" ? batchOrganizationId(item.batchId) : Promise.resolve(null),
-    item.feeStatus === "pending" ? feePaymentInfo() : Promise.resolve(null),
-  ]);
-  const tests = await listTestsForCandidate(candidate.id).catch(() => []);
-  const upiReady = item.feeStatus === "pending" ? isValidVpa((await getUpiSettings()).vpa) : false;
+  const [scores, organizationId, payment] = await Promise.all([listPublishedScoresForEnrolment(item.id), item.feeStatus === "pending" ? batchOrganizationId(item.batchId) : Promise.resolve(null), item.feeStatus === "pending" ? feePaymentInfo() : Promise.resolve(null)]);
+  const on = await enabledFeatures();
+  const tests = on.has("training.online_tests") ? await listTestsForCandidate(candidate.id).catch(() => []) : [];
+  const upiReady = on.has("payments.upi") && item.feeStatus === "pending" ? isValidVpa((await getUpiSettings()).vpa) : false;
   const attendance = attendanceValue(item.attendancePercent);
   const providerIsVenkatSai = item.feeStatus === "pending" && organizationId === null;
   const providerName = item.providerName === "Venkat Sai" && providerIsVenkatSai ? t("provider.venkatSai") : item.providerName;

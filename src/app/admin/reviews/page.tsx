@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { WorkerReviewStatus } from "@/db/schema/worker-reviews";
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
 import { PageHeader } from "@/components/shared/page-header";
@@ -109,6 +110,7 @@ export default async function WorkerReviewsPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="site.worker_reviews" />
       <PageHeader
         title="Worker reviews"
         description="Ask workers who have travelled for a review on WhatsApp. Their reviews show on the website only after you approve them, and only when the worker allowed it."

@@ -11,6 +11,7 @@ import { getOpenProgramme } from "@/modules/documents/service";
 import { CARD } from "../../refer/_components/styles";
 import { InternshipApplyForm } from "../_components/apply-form";
 import { ProgrammeFacts } from "../_components/programme-facts";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** One open internship: what it is, who can apply, and the apply form. Closed or unknown programmes are 404. */
 export default async function InternshipPage({ params }: Props) {
+  await requireFeature("site.internships");
   const { id } = await params;
   const p = await getOpenProgramme(id);
   if (!p) notFound();

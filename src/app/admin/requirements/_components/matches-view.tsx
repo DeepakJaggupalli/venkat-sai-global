@@ -1,5 +1,6 @@
 import { ExternalLink, Users } from "lucide-react";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
 import { Callout } from "@/components/shared/callout";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -34,6 +35,7 @@ export async function MatchesView({ ctx, criteria, breadcrumb, back, editHref }:
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="ops.cv_matching" />
       <PortalBreadcrumb items={breadcrumb} />
       <PageHeader
         eyebrow={criteria.code ?? "Requirement poster"}

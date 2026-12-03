@@ -5,6 +5,7 @@ import { logger } from "@/lib/logger";
 import { getRequestMeta, isSameOrigin } from "@/lib/request";
 import { RESUME_PHOTO_MAX_BYTES, resumeRequestSchema, type ResumeRequestResult } from "@/modules/resume-service/schemas";
 import { createResumeRequest } from "@/modules/resume-service/service";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * POST /resume-service/submit — the public "Prepare my resume" request (multipart: `details` JSON, consent, notes and
@@ -20,6 +21,7 @@ function json(status: number, result: ActionResult<ResumeRequestResult>): Respon
 }
 
 export async function POST(request: NextRequest): Promise<Response> {
+  if (await featureOff("services.resume_writing")) return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
   if (!isSameOrigin(request)) return json(403, { ok: false, error: "Please send the form from our website.", code: "csrf" });
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > BODY_LIMIT) return json(413, { ok: false, error: "The photo is larger than 4 MB. Choose a smaller photo.", fieldErrors: { photo: ["The photo is larger than 4 MB"] }, code: "too_large" });

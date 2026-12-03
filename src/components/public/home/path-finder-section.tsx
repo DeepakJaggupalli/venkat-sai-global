@@ -22,7 +22,7 @@ const PATHS: { key: "people" | "company" | "agency" | "partner" | "institution";
 ];
 
 /** Homepage "Who are you?" band: pick a kind of visitor to see what they get, their first three steps and where to start. */
-export function PathFinderSection({ tone = "white", t = EN_MARKETING }: { tone?: SectionTone; t?: MarketingT }) {
+export function PathFinderSection({ tone = "white", t = EN_MARKETING, canApply = true }: { tone?: SectionTone; t?: MarketingT; canApply?: boolean }) {
   const paths: FinderPath[] = PATHS.map((p) => {
     const Icon = p.icon;
     return {
@@ -30,7 +30,8 @@ export function PathFinderSection({ tone = "white", t = EN_MARKETING }: { tone?:
       label: t(`path.${p.key}.label`),
       tagline: t(`path.${p.key}.tagline`),
       steps: [t(`path.${p.key}.step1`), t(`path.${p.key}.step2`), t(`path.${p.key}.step3`)],
-      cta: { label: t(`path.${p.key}.cta`), href: p.start, id: `path_${p.key}_start` },
+      // While quick apply is switched off, people start from the jobs list instead of /send-cv.
+      cta: p.key === "people" && !canApply ? { label: t("common.exploreJobs"), href: "/jobs", id: `path_${p.key}_start` } : { label: t(`path.${p.key}.cta`), href: p.start, id: `path_${p.key}_start` },
       guide: { label: t("path.guide"), href: p.guide },
       icon: <Icon />,
       photo: <StockImage photo={photoBySrc(p.photo)} sizes="(min-width: 1024px) 30vw, 1px" />,

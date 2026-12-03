@@ -7,8 +7,9 @@ import type { TaskHandlers } from "@/server/tasks/types";
 export const tasks: TaskHandlers = {
   "seo.indexnow": async (_payload, ctx) => {
     const { submitToIndexNow, indexNowEnabled } = await import("@/lib/indexnow");
-    if (!indexNowEnabled()) {
-      ctx.log("seo.indexnow skipped (not production)");
+    const { featureOn } = await import("@/modules/settings/feature-gate");
+    if (!indexNowEnabled() || !(await featureOn("seo.indexnow"))) {
+      ctx.log("seo.indexnow skipped (not production, or switched off in Modules)");
       return;
     }
     const { recentlyChangedPaths } = await import("./changes");

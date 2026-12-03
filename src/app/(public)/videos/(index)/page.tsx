@@ -11,6 +11,7 @@ import { EntryCard, EntryGrid } from "../../news/_components/entry-card";
 import { PublicHero, PublicSection } from "../../news/_components/public-hero";
 import { assetFor, emptyEntryPage, listingMetadata, safeLoad, siteTimeZone, type PageSearchParams } from "../../news/_lib/cms";
 import { normaliseQuery, pageParam } from "../../news/_lib/text";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 function categoryParam(value: string | string[] | undefined): string | undefined {
   const raw = normaliseQuery(value, 60);
@@ -26,6 +27,7 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 }
 
 export default async function VideosPage({ searchParams }: { searchParams: PageSearchParams }) {
+  await requireFeature("content.gallery");
   const sp = await searchParams;
   const category = categoryParam(sp.category);
   const result = await safeLoad("videos", () => getPublishedEntries("videos", { category, page: pageParam(sp.page), pageSize: 12 }), emptyEntryPage<"videos">());

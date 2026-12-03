@@ -13,11 +13,13 @@ import { absoluteUrl } from "@/lib/env";
 import { loadOpenings } from "@/modules/seo-landing/openings";
 import { COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, LOCAL, LOCAL_PAGE_PATH, tradePath, TRADES } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, faqJsonLd, openingsJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({ title: LOCAL.title, description: LOCAL.metaDescription, path: LOCAL_PAGE_PATH });
 
 /** Local page for Visakhapatnam and Andhra Pradesh: the Autonagar office, what you can do there, openings, FAQs. */
 export default async function LocalPage() {
+  await requireFeature("site.landing_pages");
   const openings = await loadOpenings({});
   const url = absoluteUrl(LOCAL_PAGE_PATH);
   const openingUrls = [...openings.posters.map((p) => absoluteUrl(p.href)), ...openings.jobs.map((j) => absoluteUrl(`/jobs/${j.slug}`))];

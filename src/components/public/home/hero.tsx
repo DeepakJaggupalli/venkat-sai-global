@@ -78,6 +78,15 @@ export function heroCtas({
   return pair;
 }
 
+/** Replaces the Send your CV pill while quick apply is switched off. */
+/** While quick apply is switched off: Send your CV becomes Explore jobs (or Contact us when that is already shown). */
+export function withoutSendCv(pair: [HeroCta, HeroCta], t: MarketingT): [HeroCta, HeroCta] {
+  const jobs = { label: t("common.exploreJobs"), href: JOBS_HREF };
+  const contact = { label: "Contact us", href: "/contact" };
+  const [a, b] = pair.map((cta) => (cta.href === SEND_CV_HREF ? jobs : cta)) as [HeroCta, HeroCta];
+  return a.href === b.href ? [a, contact] : [a, b];
+}
+
 /** Analytics name and test id of a hero pill, by where it leads. */
 function ctaIds(cta: HeroCta, slot: 1 | 2): { cta: string; testId: string } {
   if (cta.href === REQUIREMENTS_ANCHOR) return { cta: "apply_requirements", testId: "hero-apply-requirements" };
@@ -102,8 +111,11 @@ export function HomeHero({
   openRequirements = 0,
   posters = [],
   t = EN_MARKETING,
+  canApply = true,
 }: {
   hero: HomepageData["hero"] | null | undefined;
+  /** Apply buttons on the poster slideshow (off while quick apply is switched off). */
+  canApply?: boolean;
   /** Number of published requirement posters; any at all makes the main pill "Apply for open jobs". */
   openRequirements?: number;
   /** Latest requirement posters; those with a poster image play as a slideshow in the hero card (else the route card). */
@@ -114,7 +126,9 @@ export function HomeHero({
   const cmsHeading = hero?.heading?.trim();
   const heading = cmsHeading && !LEGACY_HEADINGS.has(cmsHeading) ? cmsHeading : null;
   const subheading = (heading ? hero?.subheading?.trim() : null) || t("hero.subheading");
-  const [first, second] = heroCtas({ primaryCta: hero?.primaryCta, secondaryCta: hero?.secondaryCta, hasRequirements: openRequirements > 0, t });
+  const pair = heroCtas({ primaryCta: hero?.primaryCta, secondaryCta: hero?.secondaryCta, hasRequirements: openRequirements > 0, t });
+  // While quick apply is switched off, "Send your CV" becomes "Explore jobs" (or Contact when that is already shown).
+  const [first, second] = canApply ? pair : withoutSendCv(pair, t);
   const firstIds = ctaIds(first, 1);
   const secondIds = ctaIds(second, 2);
   const [titleLead, titleAccent, titleRest] = splitAccent(t("hero.title"));
@@ -171,7 +185,7 @@ export function HomeHero({
         <div className="relative min-w-0 motion-safe:animate-[vsg-enter_0.9s_cubic-bezier(0.22,1,0.36,1)_200ms_both] lg:ps-4">
           <div aria-hidden="true" className="absolute -inset-x-6 -inset-y-8 -z-0 rounded-[2.5rem] bg-gradient-to-br from-[#f0f9ff] via-white to-[#ecfeff] lg:-inset-x-10" />
           <div className="relative">
-            <HeroCard posters={posters} t={t} />
+            <HeroCard posters={posters} t={t} canApply={canApply} />
           </div>
         </div>
       </div>

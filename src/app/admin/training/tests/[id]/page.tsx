@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { DateText } from "@/components/shared/date-text";
@@ -37,6 +38,7 @@ export default async function OnlineTestPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="training.online_tests" />
       <PageHeader
         title={test.title}
         eyebrow={courseTitle}

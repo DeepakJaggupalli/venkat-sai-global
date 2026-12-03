@@ -10,7 +10,7 @@ import { ContactBand } from "@/components/public/home/bands";
 import { AboutTeaser, IndustriesSection, NewsSection, SuccessStoriesSection } from "@/components/public/home/content-sections";
 import { HomeFaqSection } from "@/components/public/home/faq";
 import { FeaturedServicesSection } from "@/components/public/home/featured-services";
-import { HomeHero, usableHeroCta } from "@/components/public/home/hero";
+import { HomeHero, usableHeroCta, withoutSendCv, type HeroCta } from "@/components/public/home/hero";
 import { EmployerBand, HowItWorksSection, TrainingTeaser } from "@/components/public/home/journey";
 import { ManpowerSection } from "@/components/public/home/manpower";
 import { DestinationMarquees } from "@/components/public/home/marquees";
@@ -42,6 +42,7 @@ import { listFeaturedJobs, searchJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import { listCountries } from "@/modules/taxonomy/queries";
 import { listPublicCourses } from "@/modules/training/queries";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { countPublicWorkerReviews } from "@/modules/worker-reviews/queries";
 
 type Props = { searchParams: Promise<SearchParams> };
@@ -89,6 +90,9 @@ export default async function HomePage({ searchParams }: Props) {
   const featuredIndustries = referenced(detail?.references, home?.featuredIndustryIds, "industries");
   const featuredStories = referenced(detail?.references, home?.featuredCaseStudyIds, "case_studies");
 
+  // Sections of switched-off features (Settings, Modules) are not shown or loaded.
+  const on = await enabledFeatures();
+  const postersOn = on.has("site.requirements");
   const [banners, settings, metrics, about, services, industries, destinations, stories, news, homepageJobs, latestJobs, internships, courses, countries, faqs, posters, reviewCount] = await Promise.all([
     getHomepageBanners(),
     getSiteSettings(),
@@ -105,8 +109,8 @@ export default async function HomePage({ searchParams }: Props) {
     has("opportunities") ? settle("courses", () => listPublicCourses({}, { page: 1, pageSize: 3, offset: 0 }), null) : Promise.resolve(null),
     settle("countries", () => listCountries(), []),
     settle("faqs.home", () => getPublishedEntries("faqs", { limit: 6 }), EMPTY_PAGE),
-    loadPosterPage({ pageSize: HOME_REQUIREMENTS }),
-    settle("worker_reviews", () => countPublicWorkerReviews(), 0),
+    postersOn ? loadPosterPage({ pageSize: HOME_REQUIREMENTS }) : Promise.resolve({ items: [], total: 0, page: 1, pageSize: 0, pageCount: 0 }),
+    on.has("site.worker_reviews") ? settle("worker_reviews", () => countPublicWorkerReviews(), 0) : Promise.resolve(0),
   ]);
 
   const assets: AssetMap = { ...(detail?.assets ?? {}), ...services.assets, ...stories.assets, ...news.assets };
@@ -133,8 +137,11 @@ export default async function HomePage({ searchParams }: Props) {
   // The specification seed's closing band is treated as "not customised" so the new defaults show.
   const LEGACY_CTA_HEADINGS = new Set([BRAND.tagline, "Your next job could be abroad"]);
   const ctaCustomised = Boolean(ctaBand?.heading?.trim() && !LEGACY_CTA_HEADINGS.has(ctaBand.heading.trim()));
-  const ctaPrimary = usableHeroCta(ctaCustomised ? ctaBand?.primaryCta : null, { label: t("common.sendCv"), href: "/send-cv" });
-  const ctaSecondary = usableHeroCta(ctaCustomised ? ctaBand?.secondaryCta : null, { label: t("common.exploreJobs"), href: "/jobs" });
+  const ctaPair: [HeroCta, HeroCta] = [
+    usableHeroCta(ctaCustomised ? ctaBand?.primaryCta : null, { label: t("common.sendCv"), href: "/send-cv" }),
+    usableHeroCta(ctaCustomised ? ctaBand?.secondaryCta : null, { label: t("common.exploreJobs"), href: "/jobs" }),
+  ];
+  const [ctaPrimary, ctaSecondary] = on.has("site.quick_apply") ? ctaPair : withoutSendCv(ctaPair, t);
   const servicesSection = section("services");
   const candidatesSection = section("candidates");
   const metricsSection = section("metrics");
@@ -148,11 +155,11 @@ export default async function HomePage({ searchParams }: Props) {
   type Block = { key: string; render: (tone: SectionTone) => ReactNode };
   const blocks: Block[] = [];
   // "Who are you?" comes first so every visitor sees, in plain words, where to start.
-  blocks.push({ key: "path_finder", render: (tone) => <PathFinderSection key="path_finder" tone={tone} t={t} /> });
+  blocks.push({ key: "path_finder", render: (tone) => <PathFinderSection key="path_finder" tone={tone} t={t} canApply={on.has("site.quick_apply")} /> });
   if (servicesSection) blocks.push({ key: "services", render: (tone) => <FeaturedServicesSection key="services" tone={tone} services={serviceList} assets={assets} heading={servicesSection.heading} intro={servicesSection.intro} t={t} /> });
   blocks.push({ key: "manpower", render: (tone) => <ManpowerSection key="manpower" tone={tone} t={t} /> });
   if (candidatesSection) blocks.push({ key: "candidates", render: (tone) => <HowItWorksSection key="candidates" tone={tone} heading={candidatesSection.heading} intro={candidatesSection.intro} t={t} /> });
-  blocks.push({ key: "training", render: (tone) => <TrainingTeaser key="training" tone={tone} t={t} /> });
+  blocks.push({ key: "training", render: (tone) => <TrainingTeaser key="training" tone={tone} t={t} canBook={on.has("site.bookings")} /> });
   // Approved reviews from placed workers (with their permission); nothing renders until one is approved.
   if (reviewCount > 0)
     blocks.push({
@@ -233,15 +240,8 @@ export default async function HomePage({ searchParams }: Props) {
       {detail?.preview ? null : <JsonLd data={organization} />}
       <PreviewRibbon show={Boolean(detail?.preview)} />
       <RevealScope>
-        <HomeHero hero={home?.hero} openRequirements={posters.total} posters={posters.items} t={t} />
-        <RequirementsSection
-          posters={posters.items}
-          showRefer
-          gridClassName="xl:grid-cols-3"
-          sizes="(min-width: 768px) 33vw, (min-width: 480px) 50vw, 100vw"
-          priorityCount={0}
-          t={t}
-        />
+        <HomeHero hero={home?.hero} openRequirements={posters.total} posters={on.has("site.hero_slideshow") ? posters.items : []} canApply={on.has("site.quick_apply")} t={t} />
+        <RequirementsSection posters={posters.items} showRefer={on.has("site.referrals")} canApply={on.has("site.quick_apply")} gridClassName="xl:grid-cols-3" sizes="(min-width: 768px) 33vw, (min-width: 480px) 50vw, 100vw" priorityCount={0} t={t} />
         {banners.length ? (
           <div className="border-y border-border bg-teal-soft/60" data-testid="homepage-banners">
             <ul className="container-page divide-y divide-border">
@@ -263,13 +263,7 @@ export default async function HomePage({ searchParams }: Props) {
             </ul>
           </div>
         ) : null}
-        <DestinationMarquees
-          countries={marqueeCountries}
-          heading={reachSection?.heading}
-          intro={reachSection?.intro}
-          guidesHref={reachSection && destinations.items.length ? "/global-reach" : null}
-          t={t}
-        />
+        <DestinationMarquees landingLinks={on.has("site.landing_pages")} countries={marqueeCountries} heading={reachSection?.heading} intro={reachSection?.intro} guidesHref={reachSection && destinations.items.length ? "/global-reach" : null} t={t} />
         {blocks.map((block, index) => block.render(toneAt(index)))}
         {ctaSection ? (
           <CtaBand

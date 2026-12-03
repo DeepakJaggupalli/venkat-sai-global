@@ -13,6 +13,7 @@ import { POSTER_BUTTON_STYLES } from "../requirements/button-styles";
 export type HeroPosterSlide = {
   id: string;
   href: string;
+  /** Empty while quick apply is switched off (only WhatsApp is shown). */
   applyHref: string;
   whatsappHref: string;
   title: string;
@@ -162,10 +163,12 @@ export function HeroPosterSlider({ slides, labels, className }: { slides: readon
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link href={slide.applyHref} className={POSTER_BUTTON_STYLES.apply} aria-label={slide.applyLabel} data-testid="hero-poster-apply">
-          {labels.apply}
-          <ArrowRight aria-hidden="true" className="rtl:-scale-x-100" />
-        </Link>
+        {slide.applyHref ? (
+          <Link href={slide.applyHref} className={POSTER_BUTTON_STYLES.apply} aria-label={slide.applyLabel} data-testid="hero-poster-apply">
+            {labels.apply}
+            <ArrowRight aria-hidden="true" className="rtl:-scale-x-100" />
+          </Link>
+        ) : null}
         <a href={slide.whatsappHref} target="_blank" rel="noopener noreferrer" className={POSTER_BUTTON_STYLES.whatsapp} aria-label={slide.whatsappLabel} data-testid="hero-poster-whatsapp">
           <WhatsAppIcon className="text-green-strong" />
           {labels.whatsapp}

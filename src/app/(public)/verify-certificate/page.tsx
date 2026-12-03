@@ -5,6 +5,7 @@ import { getT } from "@/i18n/server";
 
 import { VerifyFootnote, VerifyHeader } from "./verify-chrome";
 import { VerifyCertificateForm } from "./verify-form";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT("talent-training");
@@ -13,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Public certificate check by verification code (noindex; lookups are rate-limited per network). */
 export default async function VerifyCertificatePage() {
+  await requireFeature("site.certificate_check");
   const t = await getT("talent-training");
   return (
     <TrainingI18n className="bg-surface-subtle">

@@ -2,6 +2,7 @@ import { FilePlus2, GraduationCap, HardHat, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { FileUpload } from "@/components/files";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -85,6 +86,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="documents.enabled" />
       <PageHeader
         title="Certificates and letters"
         description="Course certificates, internship offer letters, internship certificates and letters of recommendation (LOR). They are made automatically and wait here for your approval. After approval the person can download theirs, and you can send it on WhatsApp or email."

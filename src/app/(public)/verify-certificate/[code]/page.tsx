@@ -11,6 +11,7 @@ import { verifyCertificateByCode } from "@/modules/training/certificates";
 
 import { VerifyFootnote, VerifyHeader } from "../verify-chrome";
 import { VerifyCertificateForm } from "../verify-form";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type PageProps = { params: Promise<{ code: string }> };
 
@@ -24,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * hidden or unknown codes return the same "not found" answer.
  */
 export default async function VerifyCertificateCodePage({ params }: PageProps) {
+  await requireFeature("site.certificate_check");
   const { code: rawCode } = await params;
   let code = rawCode;
   try {

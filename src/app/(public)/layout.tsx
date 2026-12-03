@@ -2,11 +2,14 @@ import type { ReactNode } from "react";
 
 import { PublicFooter } from "@/components/layout/public-footer";
 import { PublicHeader } from "@/components/layout/public-header";
+import { DEFAULT_FOOTER_COLUMNS, DEFAULT_PUBLIC_NAV } from "@/components/layout/public-nav";
 import { getHeaderAccount } from "@/components/layout/shell-data";
 import { resolveContact } from "@/components/public/contact-links";
 import { PushServiceWorker } from "@/components/public/push/job-alerts";
 import { getNavigation, getSiteSettings, getTickerAnnouncement, legalEntityName, toFooterColumns, toLegalLinks, toNavItems, toSocialLinks } from "@/components/public/site-data";
 import { WhatsAppFloat } from "@/components/public/whatsapp-float";
+import { featureForPath } from "@/config/feature-paths";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 
 /**
  * Public website layout: header, `<main id="main-content">`, footer and the floating WhatsApp button.
@@ -18,23 +21,25 @@ import { WhatsAppFloat } from "@/components/public/whatsapp-float";
  * Public pages are English for now, hence `lang="en"` regardless of the People Portal language cookie.
  */
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const [account, settings, navigation, announcement] = await Promise.all([getHeaderAccount(), getSiteSettings(), getNavigation(), getTickerAnnouncement()]);
+  const [account, settings, navigation, announcement, on] = await Promise.all([getHeaderAccount(), getSiteSettings(), getNavigation(), getTickerAnnouncement(), enabledFeatures()]);
   const contact = resolveContact(settings?.contact);
+  // Links to switched-off features (Settings, Modules) are hidden, so they never lead to "page not found".
+  const allowed = (href: string) => {
+    const key = featureForPath(href);
+    return !key || on.has(key);
+  };
+  const navItems = (toNavItems(navigation) ?? DEFAULT_PUBLIC_NAV).filter((item) => allowed(item.href)).map((item) => (item.children ? { ...item, children: item.children.filter((c) => allowed(c.href)) } : item));
+  const columns = (toFooterColumns(navigation) ?? DEFAULT_FOOTER_COLUMNS).map((c) => ({ ...c, links: c.links.filter((l) => allowed(l.href)) })).filter((c) => c.links.length > 0);
+  const legalLinks = toLegalLinks(navigation)?.filter((l) => allowed(l.href));
   return (
     <div lang="en" className="flex min-h-dvh flex-col bg-background">
-      <PublicHeader account={account} navItems={toNavItems(navigation)} announcement={announcement} />
+      <PublicHeader account={account} navItems={navItems} announcement={announcement} showSendCv={on.has("site.quick_apply")} />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
-      <PublicFooter
-        columns={toFooterColumns(navigation)}
-        contact={contact}
-        social={toSocialLinks(settings)}
-        legalEntity={legalEntityName(settings)}
-        legalLinks={toLegalLinks(navigation)}
-      />
-      <WhatsAppFloat e164={contact.whatsapp.e164} />
-      <PushServiceWorker />
+      <PublicFooter columns={columns} contact={contact} social={toSocialLinks(settings)} legalEntity={legalEntityName(settings)} legalLinks={legalLinks} showInstallApp={on.has("site.install_app")} showJobsAbroad={on.has("site.landing_pages")} />
+      {on.has("site.whatsapp_button") ? <WhatsAppFloat e164={contact.whatsapp.e164} /> : null}
+      {on.has("site.push_alerts") ? <PushServiceWorker /> : null}
     </div>
   );
 }

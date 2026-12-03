@@ -33,8 +33,11 @@ export function PosterCard({
   priority = false,
   sizes = DEFAULT_SIZES,
   t = EN_MARKETING,
+  canApply = true,
 }: {
   poster: PosterCardData;
+  /** The Apply button (off while quick apply is switched off in Modules; WhatsApp stays). */
+  canApply?: boolean;
   headingLevel?: "h2" | "h3";
   priority?: boolean;
   /** `sizes` of the poster image (match the grid's columns). */
@@ -108,18 +111,13 @@ export function PosterCard({
           {postedAfter}
         </p>
         <div className="relative z-10 mt-auto flex flex-wrap gap-2 pt-4">
-          <Link href={requirementApplyHref(poster.slug)} className={APPLY} aria-label={t("card.applyLabel", { title: poster.title })} data-testid="poster-apply">
-            {t("card.apply")}
-            <ArrowRight aria-hidden="true" className="transition-transform duration-150 group-hover/apply:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100" />
-          </Link>
-          <a
-            href={whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={WHATSAPP}
-            aria-label={t("card.whatsappLabel", { title: poster.title })}
-            data-testid="poster-whatsapp"
-          >
+          {canApply ? (
+            <Link href={requirementApplyHref(poster.slug)} className={APPLY} aria-label={t("card.applyLabel", { title: poster.title })} data-testid="poster-apply">
+              {t("card.apply")}
+              <ArrowRight aria-hidden="true" className="transition-transform duration-150 group-hover/apply:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100" />
+            </Link>
+          ) : null}
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={WHATSAPP} aria-label={t("card.whatsappLabel", { title: poster.title })} data-testid="poster-whatsapp">
             <WhatsAppIcon className="text-green-strong" />
             {t("card.whatsapp")}
           </a>
@@ -137,8 +135,10 @@ export function PosterGrid({
   sizes,
   priorityCount = 2,
   t = EN_MARKETING,
+  canApply = true,
 }: {
   posters: PosterCardData[];
+  canApply?: boolean;
   label: string;
   className?: string;
   headingLevel?: "h2" | "h3";
@@ -152,7 +152,7 @@ export function PosterGrid({
     <ul aria-label={label} className={cn("grid gap-6 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4", className)}>
       {posters.map((p, i) => (
         <li key={p.id} className="flex">
-          <PosterCard poster={p} headingLevel={headingLevel} priority={i < priorityCount} sizes={sizes} t={t} />
+          <PosterCard poster={p} headingLevel={headingLevel} priority={i < priorityCount} sizes={sizes} t={t} canApply={canApply} />
         </li>
       ))}
     </ul>

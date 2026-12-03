@@ -2,11 +2,13 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 
 import { CtaLink } from "../cta-link";
 import { EN_MARKETING, type MarketingT } from "../marketing-i18n";
 import { JobAlerts } from "../push/job-alerts";
 import { SectionHeading } from "../section";
+
 import { pickPosters } from "./card-helpers";
 import { loadPosterPage, type PosterCard } from "./data";
 import { PosterGrid } from "./poster-card";
@@ -35,19 +37,7 @@ type SectionProps = {
  * buttons; then "See all requirements", the optional "Refer a friend" link and the job-alerts button.
  * Renders nothing when no requirement is published.
  */
-export function RequirementsSection({
-  posters,
-  heading,
-  intro,
-  className,
-  tone = "white",
-  id = "requirements",
-  showRefer = false,
-  gridClassName,
-  sizes,
-  priorityCount,
-  t = EN_MARKETING,
-}: SectionProps & { posters: PosterCard[] }) {
+export function RequirementsSection({ posters, heading, intro, className, tone = "white", id = "requirements", showRefer = false, gridClassName, sizes, priorityCount, t = EN_MARKETING, canApply = true }: SectionProps & { posters: PosterCard[]; canApply?: boolean }) {
   if (!posters.length) return null;
   const headingId = `${id}-heading`;
   const title = heading?.trim() || t("reqs.title");
@@ -60,7 +50,7 @@ export function RequirementsSection({
     >
       <div className="container-page">
         <SectionHeading id={headingId} eyebrow={t("card.nowHiring")} title={title} intro={intro === undefined ? t("reqs.intro") : intro} />
-        <PosterGrid posters={posters} label={title} className={cn("mt-8 sm:mt-12", gridClassName)} sizes={sizes} priorityCount={priorityCount} t={t} />
+        <PosterGrid posters={posters} label={title} className={cn("mt-8 sm:mt-12", gridClassName)} sizes={sizes} priorityCount={priorityCount} t={t} canApply={canApply} />
         <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
           <CtaLink href="/requirements" cta="all_requirements" location="latest_requirements" variant="outline" arrow className="min-h-12 px-6 text-[15px]">
             {t("reqs.all")}
@@ -87,7 +77,9 @@ export function RequirementsSection({
  * requirement the visitor is reading (detail page).
  */
 export async function LatestRequirements({ limit = 8, excludeSlug, ...props }: SectionProps & { limit?: number; excludeSlug?: string | null }) {
+  const on = await enabledFeatures();
+  if (!on.has("site.requirements")) return null;
   const size = Math.min(Math.max(Math.trunc(limit), 1), 24);
   const result = await loadPosterPage({ pageSize: excludeSlug ? size + 1 : size });
-  return <RequirementsSection posters={pickPosters(result.items, { limit: size, excludeSlug })} {...props} />;
+  return <RequirementsSection posters={pickPosters(result.items, { limit: size, excludeSlug })} canApply={on.has("site.quick_apply")} {...props} />;
 }

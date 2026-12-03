@@ -2,6 +2,7 @@ import { HeartHandshake, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -103,6 +104,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="ops.worker_checkins" />
       <PageHeader
         title="Worker check-ins"
         description="7 and 30 days after a worker travels (CV status Departed), a short check-in is ready: send it on WhatsApp with one click. The worker answers 3 questions. Anyone who needs help shows here and on your home screen until you handle it."

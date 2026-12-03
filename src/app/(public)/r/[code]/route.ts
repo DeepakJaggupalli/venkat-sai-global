@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { logger } from "@/lib/logger";
 import { resolveReferralLanding } from "@/modules/referrals/service";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * GET /r/<CODE> — a referrer's share link. A valid, active code sets the `vsg_ref` cookie (30 days, httpOnly,
@@ -10,6 +11,7 @@ import { resolveReferralLanding } from "@/modules/referrals/service";
  * The response is never cached (it may carry a cookie), and the Location is relative so it stays on the host used.
  */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ code: string }> }): Promise<Response> {
+  if (await featureOff("site.referrals")) return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
   const { code } = await params;
   const response = new NextResponse(null, { status: 307, headers: { Location: "/", "Cache-Control": "private, no-store" } });
   try {

@@ -21,9 +21,11 @@ import {
   type BookingResult,
 } from "./schemas";
 import { bookSlot, cancelSlot, createSlot, createStaffBooking, setBookingStatus, setSlotOpen, updateSlot } from "./service";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 /** Public: book seats on a slot (/book/<code>). Consent, honeypot and rate limits are enforced by the service. */
 export const bookSlotAction = createFormAction<typeof bookingRequestSchema, BookingResult>(bookingRequestSchema, async (input) => {
+  await assertFeature("site.bookings");
   const [meta, user] = await Promise.all([getRequestMeta(), getCurrentUser().catch(() => null)]);
   const result = await bookSlot(input, { ipHash: meta.ipHash, userId: user?.id ?? null });
   revalidatePath(BOOK_PUBLIC_PATH);

@@ -1,6 +1,7 @@
 import { rateLimit } from "@/lib/rate-limit";
 import { getRequestMeta } from "@/lib/request";
 import { findDocumentByVerificationCode, renderDocument } from "@/modules/documents/service";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * GET /verify-certificate/XXXX-XXXX-XXXX/pdf — the PDF of an approved certificate or letter for a trainee or intern.
@@ -8,6 +9,7 @@ import { findDocumentByVerificationCode, renderDocument } from "@/modules/docume
  * WhatsApp / email). Same per-network rate limit as the check page. `?download=1` saves instead of opening.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ code: string }> }): Promise<Response> {
+  if (await featureOff("documents.enabled")) return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
   const { code } = await params;
   const meta = await getRequestMeta();
   const limited = await rateLimit(`certificate-verify:${meta.ipHash ?? "unknown"}`, 30, 10 * 60);

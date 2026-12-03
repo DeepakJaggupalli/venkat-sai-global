@@ -2,6 +2,7 @@ import { CalendarPlus, CalendarRange, Share2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
@@ -45,6 +46,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="site.bookings" />
       <PageHeader
         title="Trade test and training bookings"
         description="Open a date with a number of seats. Workers, travel agencies and companies book on the website; you see who is coming, mark attendance and print the sheet."

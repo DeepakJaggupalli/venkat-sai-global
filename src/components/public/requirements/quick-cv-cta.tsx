@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { IfFeature } from "@/components/shared/if-feature";
 import { cn } from "@/lib/utils";
 
 import { CONTACT_BUTTON_STYLES, CallButton, WhatsAppButton } from "./contact-buttons";
@@ -22,19 +23,23 @@ export function QuickCvCta({ className, trade, requirementTitle }: { className?:
               Looking for a job abroad? Send your CV and trade.
             </h2>
             <p className="mt-3 text-base leading-relaxed text-muted-foreground">It takes two minutes and no account. Our team will call you back. We never charge candidates to apply.</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              No proper CV yet?{" "}
-              <Link href="/resume-service" className="font-semibold text-teal-strong underline underline-offset-4" data-testid="resume-service-link">
-                We can prepare your resume
-              </Link>{" "}
-              (a paid service, separate from job applications).
-            </p>
+            <IfFeature feature="services.resume_writing">
+              <p className="mt-2 text-sm text-muted-foreground">
+                No proper CV yet?{" "}
+                <Link href="/resume-service" className="font-semibold text-teal-strong underline underline-offset-4" data-testid="resume-service-link">
+                  We can prepare your resume
+                </Link>{" "}
+                (a paid service, separate from job applications).
+              </p>
+            </IfFeature>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:flex-wrap lg:max-w-md lg:justify-end">
-            <Link href="/send-cv" className={cn(CONTACT_BUTTON_STYLES.call, "group/cv")} data-testid="send-cv-link">
-              Send your CV
-              <ArrowRight aria-hidden="true" className="size-4! transition-transform duration-150 group-hover/cv:translate-x-0.5 motion-reduce:transition-none" />
-            </Link>
+            <IfFeature feature="site.quick_apply">
+              <Link href="/send-cv" className={cn(CONTACT_BUTTON_STYLES.call, "group/cv")} data-testid="send-cv-link">
+                Send your CV
+                <ArrowRight aria-hidden="true" className="size-4! transition-transform duration-150 group-hover/cv:translate-x-0.5 motion-reduce:transition-none" />
+              </Link>
+            </IfFeature>
             <WhatsAppButton message={message} label="WhatsApp" />
             <CallButton className={CONTACT_BUTTON_STYLES.outline} />
           </div>

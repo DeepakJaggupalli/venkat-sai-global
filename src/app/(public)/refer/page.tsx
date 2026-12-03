@@ -10,6 +10,7 @@ import { getReferralRewardText } from "@/modules/referrals/service";
 
 import { ReferForms } from "./_components/refer-forms";
 import { PILL_DARK, PILL_LIGHT } from "./_components/styles";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Refer a friend",
@@ -29,6 +30,7 @@ const STEPS = [
  * amount is ever invented), how it works, "Get my link" and "Check my referrals".
  */
 export default async function ReferPage() {
+  await requireFeature("site.referrals");
   const rewardText = await settle("referral_reward_text", () => getReferralRewardText(), "");
 
   return (

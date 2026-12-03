@@ -5,12 +5,14 @@ import { logger } from "@/lib/logger";
 import { getPublicSlot } from "@/modules/bookings/queries";
 import { buildIcs } from "@/modules/bookings/rules";
 import { BOOKING_CODE_PATTERN, BOOKING_KIND_LABELS, SLOT_CODE_PATTERN } from "@/modules/bookings/schemas";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * GET /book/<slot code>/calendar[?ref=VSG-BKG-000123] — "Add to calendar" file (.ics) for a slot: public slot
  * details only (title, date, time, place, what to bring); the optional booking code is echoed into the description.
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ code: string }> }): Promise<Response> {
+  if (await featureOff("site.bookings")) return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
   const code = (await params).code.trim().toUpperCase();
   if (!SLOT_CODE_PATTERN.test(code)) return new Response("Not found.", { status: 404 });
   const refParam = request.nextUrl.searchParams.get("ref")?.trim().toUpperCase() ?? "";

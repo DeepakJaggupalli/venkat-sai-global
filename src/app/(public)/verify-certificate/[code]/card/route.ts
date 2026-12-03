@@ -1,9 +1,11 @@
 import { rateLimit } from "@/lib/rate-limit";
 import { getRequestMeta } from "@/lib/request";
 import { findDocumentByVerificationCode, renderIdCard } from "@/modules/documents/service";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /** GET /verify-certificate/XXXX-XXXX-XXXX/card — the wallet card of an approved trade test certificate. */
 export async function GET(_request: Request, { params }: { params: Promise<{ code: string }> }): Promise<Response> {
+  if (await featureOff("documents.enabled", "documents.trade_test_certificates")) return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
   const { code } = await params;
   const meta = await getRequestMeta();
   const limited = await rateLimit(`certificate-verify:${meta.ipHash ?? "unknown"}`, 30, 10 * 60);

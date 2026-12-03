@@ -7,11 +7,13 @@ import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { FaqBlock, GuideSections, KeyFactsBlock, LandingActions, LinkChips, OpeningsBlock, ReviewNote } from "@/components/public/seo-landing/blocks";
 import { buildPageMetadata } from "@/components/public/server";
+import { IfFeature } from "@/components/shared/if-feature";
 import { stockPhoto } from "@/content/stock-photos";
 import { absoluteUrl } from "@/lib/env";
 import { loadOpenings } from "@/modules/seo-landing/openings";
 import { comboPath, COUNTRIES, tradeBySlug, tradePath, TRADE_JOBS_PATH, TRADES } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, faqJsonLd, openingsJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ trade: string }> };
 
@@ -24,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** "<Trade> jobs abroad": openings for the trade in every country, the trade guide, tests and certificates, FAQs. */
 export default async function TradePage({ params }: Props) {
+  await requireFeature("site.landing_pages");
   const { trade: slug } = await params;
   const trade = tradeBySlug(slug);
   if (!trade) notFound();
@@ -77,14 +80,16 @@ export default async function TradePage({ params }: Props) {
           </div>
           <aside className="space-y-6" aria-label={`More about ${trade.plural} jobs`}>
             {trade.testedAtVenkatSai ? (
-              <div className="rounded-3xl border border-teal/40 bg-teal-soft p-6" data-testid="landing-trade-test">
-                <p className="font-heading text-lg font-semibold text-navy">Take your trade test in Visakhapatnam</p>
-                <p className="mt-2 text-sm text-foreground/80">Book a seat for a trade test at our Autonagar centre before you apply.</p>
-                <Link href="/book" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-white hover:bg-[#26262b]">
-                  <CalendarCheck2 aria-hidden="true" className="size-4" />
-                  Book a trade test
-                </Link>
-              </div>
+              <IfFeature feature="site.bookings">
+                <div className="rounded-3xl border border-teal/40 bg-teal-soft p-6" data-testid="landing-trade-test">
+                  <p className="font-heading text-lg font-semibold text-navy">Take your trade test in Visakhapatnam</p>
+                  <p className="mt-2 text-sm text-foreground/80">Book a seat for a trade test at our Autonagar centre before you apply.</p>
+                  <Link href="/book" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-white hover:bg-[#26262b]">
+                    <CalendarCheck2 aria-hidden="true" className="size-4" />
+                    Book a trade test
+                  </Link>
+                </div>
+              </IfFeature>
             ) : null}
             {trade.commonTests?.length ? <KeyFactsBlock facts={trade.commonTests} title="Tests and certificates employers ask for" /> : null}
             <LinkChips title={`${trade.name} jobs by country`} links={COUNTRIES.map((c) => ({ href: comboPath(c.slug, trade.slug), label: `${trade.name} jobs in ${c.name}` }))} testId="landing-country-links" />

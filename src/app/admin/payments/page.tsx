@@ -1,6 +1,7 @@
 import { QrCode, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { CopyLinkButton } from "@/components/admin/copy-link-button";
@@ -36,6 +37,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="payments.upi" />
       <PageHeader
         title="UPI payments"
         description="Training fees, trade test fees and the resume service, paid by UPI QR. Send the payer a link; they pay in any UPI app and type the transaction ID; you check your bank app and press Confirm. The receipt is made for them. Never for placement fees."

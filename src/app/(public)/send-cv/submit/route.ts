@@ -5,6 +5,7 @@ import { logger } from "@/lib/logger";
 import { getRequestMeta, isSameOrigin } from "@/lib/request";
 import { CV_MAX_BYTES, cvSubmissionSchema, type CvSubmissionResult } from "@/modules/operations/cv-submission-schemas";
 import { submitCvSubmission } from "@/modules/operations/cv-submissions";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * POST /send-cv/submit — the public quick apply / "Send your CV" form (multipart: fields + an optional `cv` file, or
@@ -33,6 +34,7 @@ function respond(request: NextRequest, status: number, result: ActionResult<CvSu
 }
 
 export async function POST(request: NextRequest): Promise<Response> {
+  if (await featureOff("site.quick_apply")) return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
   if (!isSameOrigin(request)) return respond(request, 403, { ok: false, error: "Please send the form from our website.", code: "csrf" });
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > BODY_LIMIT) {

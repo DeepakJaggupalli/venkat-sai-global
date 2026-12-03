@@ -10,6 +10,7 @@ import { stockPhoto } from "@/content/stock-photos";
 import { absoluteUrl } from "@/lib/env";
 import { COUNTRIES, countryPath, JOBS_ABROAD_PATH, tradePath, TRADE_JOBS_PATH, TRADES } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd } from "@/modules/seo-landing/structured-data";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Trade jobs abroad for Indian workers",
@@ -18,7 +19,8 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 /** Every trade with a landing page, then the countries. */
-export default function TradeJobsHub() {
+export default async function TradeJobsHub() {
+  await requireFeature("site.landing_pages");
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", url: absoluteUrl("/") }, { name: "Trade jobs abroad", url: absoluteUrl(TRADE_JOBS_PATH) }])} />

@@ -8,11 +8,13 @@ import { getPaymentForPayer } from "@/modules/upi/service";
 
 import { CARD, PILL_DARK } from "../../refer/_components/styles";
 import { UtrForm } from "./utr-form";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Pay by UPI", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 /** The payer's private payment page: amount, UPI QR and "open UPI app", then the transaction ID; receipt after confirmation. */
 export default async function PayPage({ params }: { params: Promise<{ code: string }> }) {
+  await requireFeature("payments.upi");
   const { code } = await params;
   const p = await getPaymentForPayer(code.toUpperCase());
   if (!p) notFound();

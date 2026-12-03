@@ -13,6 +13,7 @@ import { certificateTone, intlLocale, verificationPath, type CertificateDisplayS
 import { getLocale, getT } from "@/i18n/server";
 import { absoluteUrl } from "@/lib/env";
 import { documentPdfPath, listCandidateDocuments } from "@/modules/documents/service";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { getFiles, toFileSummary } from "@/modules/files";
 import { certificateLapsesAt, listCandidateCertificates } from "@/modules/training/certificates";
 import type { CandidateCertificateItem } from "@/modules/training/types";
@@ -35,14 +36,19 @@ function displayState(cert: CandidateCertificateItem, now: Date): CertificateDis
 /** The candidate's certificates: issuer type, status, verification code and share link, public check switch, download. */
 export default async function CertificatesPage() {
   const { user, candidate } = await requireOnboardedCandidate();
-  const [t, locale, certificates, letters] = await Promise.all([
+  const [t, locale, certificates, letters, on] = await Promise.all([
     getT("talent-training"),
     getLocale(),
     listCandidateCertificates({ userId: user.id, candidateId: candidate.id, displayName: user.displayName }),
     // Never let the letters section break the certificates page.
     listCandidateDocuments(candidate.id).catch(() => ({ documents: [], requestOptions: [] })),
+    enabledFeatures(),
   ]);
-  const hasLetters = letters.documents.length > 0 || letters.requestOptions.length > 0;
+  // Switches (Settings, Modules): the letters section, requests and wallet cards.
+  const docsOn = on.has("documents.enabled");
+  const requestsOn = docsOn && on.has("documents.candidate_requests");
+  const cardsOn = on.has("documents.trade_test_certificates");
+  const hasLetters = docsOn && (letters.documents.length > 0 || (requestsOn && letters.requestOptions.length > 0));
   const fmt = intlLocale(locale);
   const now = new Date();
   const fileIds = certificates.map((c) => c.fileId).filter((id): id is string => !!id);
@@ -94,7 +100,7 @@ export default async function CertificatesPage() {
                             {t("documents.download")}
                           </a>
                           <CopyButton value={absoluteUrl(pdf)} label={t("documents.copyLink")} showLabel size="sm" variant="outline" />
-                          {d.kind === "trade_test_certificate" ? (
+                          {cardsOn && d.kind === "trade_test_certificate" ? (
                             <a href={pdf.replace(/\/pdf$/, "/card")} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-teal-strong underline-offset-4 hover:underline">
                               {t("documents.idCard")}
                             </a>
@@ -107,7 +113,7 @@ export default async function CertificatesPage() {
               })}
             </ul>
           ) : null}
-          {letters.requestOptions.length ? (
+          {requestsOn && letters.requestOptions.length ? (
             <div className="space-y-3 rounded-xl bg-surface-subtle p-4">
               <div>
                 <h3 className="font-semibold text-navy">{t("documents.requestTitle")}</h3>

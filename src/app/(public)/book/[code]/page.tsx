@@ -12,6 +12,7 @@ import { BOOKING_KIND_LABELS, SLOT_CODE_PATTERN, type PublicSlotView } from "@/m
 
 import { BookingForm } from "../_components/booking-form";
 import { SlotFacts } from "../_components/slot-facts";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type PageProps = { params: Promise<{ code: string }> };
 
@@ -42,6 +43,7 @@ const CLOSED_COPY: Record<Exclude<PublicSlotView["state"], "open">, { title: str
 
 /** One date: what, when and where, then the booking form (or why it cannot be booked, with a way forward). */
 export default async function BookSlotPage({ params }: PageProps) {
+  await requireFeature("site.bookings");
   const slot = await loadSlot((await params).code);
   if (!slot) notFound();
   const kindLabel = BOOKING_KIND_LABELS[slot.kind];

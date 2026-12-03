@@ -6,6 +6,7 @@ import { catalogueFilterOptions, loadCatalogue, parseCatalogueParams } from "@/c
 import { CourseCatalogue } from "@/components/training/course-catalogue";
 import { TrainingI18n } from "@/components/training/training-i18n";
 import { getLocale, getT } from "@/i18n/server";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { parsePage, type SearchParams } from "@/lib/http";
 
 type PageProps = { searchParams: Promise<SearchParams> };
@@ -27,7 +28,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
  */
 export default async function PublicTrainingPage({ searchParams }: PageProps) {
   const sp = await searchParams;
-  const [t, locale] = await Promise.all([getT("talent-training"), getLocale()]);
+  const [t, locale, internshipsOn, verifyOn] = await Promise.all([getT("talent-training"), getLocale(), featureOn("site.internships"), featureOn("site.certificate_check")]);
   const query = parseCatalogueParams(sp);
   const [result, options] = await Promise.all([loadCatalogue(query, parsePage(sp, { defaultSize: 12, maxSize: 48 })), catalogueFilterOptions(t, locale)]);
 
@@ -41,17 +42,24 @@ export default async function PublicTrainingPage({ searchParams }: PageProps) {
           <p className="mt-6 inline-flex max-w-2xl items-start gap-2 rounded-2xl border border-border bg-surface-subtle px-4 py-3 text-sm text-foreground">
             <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-teal-strong" />
             <span>
-              {t("public.honesty")}{" "}
-              <Link href="/verify-certificate" className="font-semibold text-teal-strong underline underline-offset-2">
-                {t("public.verifyLink")}
-              </Link>
+              {t("public.honesty")}
+              {verifyOn ? (
+                <>
+                  {" "}
+                  <Link href="/verify-certificate" className="font-semibold text-teal-strong underline underline-offset-2">
+                    {t("public.verifyLink")}
+                  </Link>
+                </>
+              ) : null}
             </span>
           </p>
-          <p className="mt-3">
-            <Link href="/internships" className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-strong underline-offset-4 hover:underline" data-testid="internships-link">
-              {t("public.internshipsLink")}
-            </Link>
-          </p>
+          {internshipsOn ? (
+            <p className="mt-3">
+              <Link href="/internships" className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-strong underline-offset-4 hover:underline" data-testid="internships-link">
+                {t("public.internshipsLink")}
+              </Link>
+            </p>
+          ) : null}
         </div>
       </section>
       <div className="container-page py-8 sm:py-10">

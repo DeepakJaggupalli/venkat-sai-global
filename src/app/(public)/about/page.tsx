@@ -2,6 +2,7 @@ import { Eye, MapPin, Target } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { IfFeature } from "@/components/shared/if-feature";
 import { SafeHtml } from "@/components/shared/safe-html";
 import { CtaBand, FeatureGrid, ProseSplit } from "@/components/public/blocks";
 import { CmsImage, MediaGallery, pickAsset, pickAssets } from "@/components/public/cms-media";
@@ -69,9 +70,11 @@ export default async function AboutPage({ searchParams }: Props) {
         }
         actions={
           <>
-            <CtaLink href="/send-cv" cta="send_cv" location="about_hero" variant="accent" arrow>
-              Send your CV and trade
-            </CtaLink>
+            <IfFeature feature="site.quick_apply">
+              <CtaLink href="/send-cv" cta="send_cv" location="about_hero" variant="accent" arrow>
+                Send your CV and trade
+              </CtaLink>
+            </IfFeature>
             <CtaLink href="/services" cta="our_services" location="about_hero" variant="onDark">
               Our services
             </CtaLink>

@@ -16,6 +16,7 @@ import { absoluteUrl } from "@/lib/env";
 import { countBookableSlotsForCourse } from "@/modules/bookings/queries";
 import { getCandidateByUserId } from "@/modules/candidates/guard";
 import { getCurrentUser } from "@/modules/identity/session";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { getPublicCourse, listCandidateEnrolments } from "@/modules/training/queries";
 import { toIsoDate } from "@/modules/training/rules";
 
@@ -37,7 +38,7 @@ export default async function PublicCoursePage({ params }: PageProps) {
   const [candidate, bookableSlots] = await Promise.all([
     user ? getCandidateByUserId(user.id) : Promise.resolve(null),
     // Open training dates of this course on /book (0 while the bookings tables are not migrated yet).
-    settle("course_booking_slots", () => countBookableSlotsForCourse(course.id), 0),
+    settle("course_booking_slots", async () => ((await featureOn("site.bookings")) ? countBookableSlotsForCourse(course.id) : 0), 0),
   ]);
   const enrolments = user && candidate ? await listCandidateEnrolments({ userId: user.id, candidateId: candidate.id, displayName: user.displayName }) : [];
   const enrolledBatchIds = enrolments.filter((e) => OPEN_ENROLMENT_STATUSES.includes(e.status)).map((e) => e.batchId);

@@ -15,6 +15,7 @@ import { JsonLd } from "../../news/_components/json-ld";
 import { MetaItem, PreviewRibbon, PublicHero, PublicSection } from "../../news/_components/public-hero";
 import { abs, articleJsonLd, assetFor, breadcrumbJsonLd, entryMetadata, imagesFor, loadEntry, readPreview, safeLoad, siteTimeZone, type PageSearchParams } from "../../news/_lib/cms";
 import { readingMinutes, withHeadingAnchors } from "../../news/_lib/text";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: PageSearchParams };
 
@@ -26,6 +27,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function BlogPostPage({ params, searchParams }: Props) {
+  await requireFeature("content.blog");
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const detail = await loadEntry("blog_posts", slug, readPreview(sp));
   if (!detail) notFound();

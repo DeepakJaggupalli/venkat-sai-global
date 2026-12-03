@@ -17,6 +17,7 @@ import { MetaItem, PreviewRibbon, PublicHero, PublicSection } from "../../news/_
 import { abs, assetFor, breadcrumbJsonLd, entryMetadata, imagesFor, loadEntry, readPreview, siteTimeZone, type PageSearchParams } from "../../news/_lib/cms";
 import { excerptText, safeTimeZone } from "../../news/_lib/text";
 import { countryName, eventTiming, formatEventSchedule, registrationState } from "../_lib/schedule";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: PageSearchParams };
 
@@ -40,6 +41,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function EventPage({ params, searchParams }: Props) {
+  await requireFeature("content.events");
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const detail = await loadEntry("events", slug, readPreview(sp));
   if (!detail) notFound();

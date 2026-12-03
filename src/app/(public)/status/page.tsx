@@ -7,6 +7,7 @@ import { buildPageMetadata } from "@/components/public/server";
 import { sp as pick, type SearchParams } from "@/lib/http";
 
 import { CvStatusForm } from "./status-form";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Check your CV status",
@@ -17,6 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 /** Public CV status check: mobile number + reference → initials, trade, stage tracker and the note for the candidate. */
 export default async function CvStatusPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await requireFeature("site.cv_status");
   const ref = pick(await searchParams, "ref")?.toUpperCase();
   const defaultReference = ref && /^VSG-CV-\d{4,10}$/.test(ref) ? ref : undefined;
   return (

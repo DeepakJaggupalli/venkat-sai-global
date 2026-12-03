@@ -2,6 +2,7 @@ import { GraduationCap } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -25,6 +26,7 @@ export default async function InternshipsPage() {
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="site.internships" />
       <PageHeader
         title="Interns"
         description="Make a programme once (for example “Online welding inspection internship, December batch”). It appears on the website’s Internships page, where people apply. Accept them, or add interns yourself, and mark them finished. Offer letters, certificates and LORs are made for you and wait for your approval."

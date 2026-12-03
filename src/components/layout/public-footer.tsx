@@ -26,6 +26,9 @@ export type PublicFooterProps = {
   legalEntity?: string;
   /** Legal links (default: privacy, terms, cookie preferences, data rights, accessibility, grievance redressal). */
   legalLinks?: readonly FooterLink[];
+  /** Switches from Settings, Modules: the install-app button and the jobs abroad link row. */
+  showInstallApp?: boolean;
+  showJobsAbroad?: boolean;
 };
 
 const SOCIAL_LABEL: Record<SocialPlatform, string> = {
@@ -73,19 +76,9 @@ const IMAGE_CREDITS_LINK: FooterLink = { title: "Image credits", href: "/legal/i
  * the CMS group link), link columns, every phone number and email, the Google Map, legal links (always with
  * "Image credits") and copyright. Nothing is invented: contact details come from the business config / CMS.
  */
-export function PublicFooter({
-  columns = DEFAULT_FOOTER_COLUMNS,
-  contact = resolveContact(null),
-  social = [],
-  legalEntity = BRAND.legalEntity,
-  legalLinks = DEFAULT_LEGAL_LINKS,
-}: PublicFooterProps) {
-  const safeColumns = columns
-    .map((column) => ({ title: column.title, links: sanitizeFooterLinks(column.links) }))
-    .filter((column) => column.links.length > 0);
-  const safeSocial = social
-    .map((link) => ({ ...link, href: sanitizeHref(link.href) }))
-    .filter((link): link is SocialLink => !!link.href && isExternalHref(link.href));
+export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resolveContact(null), social = [], legalEntity = BRAND.legalEntity, legalLinks = DEFAULT_LEGAL_LINKS, showInstallApp = true, showJobsAbroad = true }: PublicFooterProps) {
+  const safeColumns = columns.map((column) => ({ title: column.title, links: sanitizeFooterLinks(column.links) })).filter((column) => column.links.length > 0);
+  const safeSocial = social.map((link) => ({ ...link, href: sanitizeHref(link.href) })).filter((link): link is SocialLink => !!link.href && isExternalHref(link.href));
   const safeLegal = sanitizeFooterLinks(legalLinks);
   const legal = safeLegal.some((l) => l.href === IMAGE_CREDITS_LINK.href) ? safeLegal : [...safeLegal, IMAGE_CREDITS_LINK];
   const channelUrl = contact.whatsappGroupUrl ?? CONTACT.whatsappChannelUrl;
@@ -120,7 +113,7 @@ export function PublicFooter({
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           ) : null}
-          <InstallAppButton className="mt-4" />
+          {showInstallApp ? <InstallAppButton className="mt-4" /> : null}
           {safeSocial.length > 0 && (
             <ul role="list" aria-label="Social media" className="mt-6 flex flex-wrap gap-2">
               {safeSocial.map((link) => (
@@ -166,7 +159,7 @@ export function PublicFooter({
         </div>
       </div>
 
-      <JobsAbroadLinks />
+      {showJobsAbroad ? <JobsAbroadLinks /> : null}
 
       <div className="border-t border-border">
         {/* Extra bottom padding on phones keeps the legal links clear of the floating WhatsApp button. */}

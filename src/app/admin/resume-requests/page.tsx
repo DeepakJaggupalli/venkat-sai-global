@@ -2,6 +2,7 @@ import { FileDown, FileText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { DownloadExcelButton } from "@/components/admin/download-excel-button";
 import { DataTable } from "@/components/shared/data-table";
@@ -50,6 +51,7 @@ export default async function ResumeRequestsPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="services.resume_writing" />
       <PageHeader
         title="Resume requests"
         description="Candidates who asked us to prepare their resume (a paid service, never a placement fee). Collect the payment, mark it paid or waive it, then share the download link."

@@ -32,6 +32,8 @@ export type PortalShellProps = {
    * Navigation items with a `permission` are hidden unless it is listed; items without one always show.
    */
   permissions?: readonly string[];
+  /** Switched-on features (Settings, Modules); menu items of switched-off features are hidden. */
+  features?: readonly string[];
   /** Org portals: the active organisation and the user's memberships of the same type. */
   organization?: ShellOrganization | null;
   memberships?: readonly ShellMembership[];
@@ -65,18 +67,7 @@ function writePreferenceCookie(name: string, value: string): void {
  * portal switcher, help, notifications and account menu, and the `<main id="main-content">` landmark.
  * Pages render inside a padded content column — do not add `.container-page` in portal pages.
  */
-export function PortalShell({
-  portal,
-  user,
-  portals,
-  permissions = NO_PERMISSIONS,
-  organization = null,
-  memberships = NO_MEMBERSHIPS,
-  locale = DEFAULT_LOCALE,
-  defaultCollapsed = false,
-  banner,
-  children,
-}: PortalShellProps) {
+export function PortalShell({ portal, user, portals, permissions = NO_PERMISSIONS, features, organization = null, memberships = NO_MEMBERSHIPS, locale = DEFAULT_LOCALE, defaultCollapsed = false, banner, children }: PortalShellProps) {
   const t = useShellT();
   // /agency is served by the /employer routes: read either form as this portal's path.
   const pathname = inEmployerPortal(usePathname(), portal);
@@ -87,7 +78,7 @@ export function PortalShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [trail, setTrail] = useState<BreadcrumbEntry[] | null>(null);
 
-  const sections = useMemo(() => filterNavSections(NAVIGATION[portal], permissions), [portal, permissions]);
+  const sections = useMemo(() => filterNavSections(NAVIGATION[portal], permissions, features), [portal, permissions, features]);
   const activeItem = findActiveNavItem(sections, pathname, searchParams);
   const activeExact = activeItem ? isNavItemExact(activeItem, pathname, searchParams) : false;
 

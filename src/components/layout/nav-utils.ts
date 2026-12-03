@@ -15,11 +15,11 @@ const EMPTY_PERMISSIONS: readonly string[] = [];
  * Items the viewer may see. Items without a `permission` are always shown; sections left
  * without items are dropped.
  */
-export function filterNavSections(sections: readonly NavSection[], permissions: readonly string[] = EMPTY_PERMISSIONS): NavSection[] {
+export function filterNavSections(sections: readonly NavSection[], permissions: readonly string[] = EMPTY_PERMISSIONS, features?: readonly string[]): NavSection[] {
   const allowed = new Set(permissions);
-  return sections
-    .map((section) => ({ ...section, items: section.items.filter((item) => !item.permission || allowed.has(item.permission)) }))
-    .filter((section) => section.items.length > 0);
+  // Items of switched-off features are hidden (when the caller passes the switched-on features).
+  const on = features ? new Set(features) : null;
+  return sections.map((section) => ({ ...section, items: section.items.filter((item) => (!item.permission || allowed.has(item.permission)) && (!on || !item.feature || on.has(item.feature))) })).filter((section) => section.items.length > 0);
 }
 
 function normalizePath(path: string): string {

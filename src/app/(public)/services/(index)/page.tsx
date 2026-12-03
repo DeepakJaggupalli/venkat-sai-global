@@ -9,6 +9,7 @@ import { Section, SectionHeading } from "@/components/public/section";
 import { buildPageMetadata, settle } from "@/components/public/server";
 import { FeaturedServiceCard, hasTag, SERVICE_TAGS } from "@/components/public/services/featured-service-card";
 import { CourseFamilyGrid } from "@/components/public/training-catalog/course-family-grid";
+import { IfFeature } from "@/components/shared/if-feature";
 import { stockPhoto } from "@/content/stock-photos";
 import { getPublishedEntries } from "@/modules/content/queries";
 
@@ -42,9 +43,11 @@ export default async function ServicesPage() {
         photo={stockPhoto("workshop")}
         actions={
           <>
-            <CtaLink href="/send-cv" cta="send_cv" location="services_hero" variant="primary" arrow>
-              Send your CV
-            </CtaLink>
+            <IfFeature feature="site.quick_apply">
+              <CtaLink href="/send-cv" cta="send_cv" location="services_hero" variant="primary" arrow>
+                Send your CV
+              </CtaLink>
+            </IfFeature>
             <CtaLink href="/employers/request" cta="submit_workforce_requirement" location="services_hero" variant="outline">
               Request workers
             </CtaLink>

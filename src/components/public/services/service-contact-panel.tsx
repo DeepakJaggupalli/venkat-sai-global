@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { WhatsAppIcon, type ResolvedContact } from "@/components/public/contact-links";
+import { IfFeature } from "@/components/shared/if-feature";
 import { mailtoHref, telHref, whatsappHref } from "@/config/contact";
 import { cn } from "@/lib/utils";
 
@@ -79,12 +80,18 @@ export function ServiceContactPanel({
         {audience === "company" ? (
           <Action href="/employers/request" primary icon={<Building2 />} label="Submit a manpower requirement" detail="Trades, numbers and location" />
         ) : (
-          <Action href="/send-cv" primary icon={<FileText />} label="Send your CV and trade" detail="Takes a few minutes" />
+          <IfFeature feature="site.quick_apply">
+            <Action href="/send-cv" primary icon={<FileText />} label="Send your CV and trade" detail="Takes a few minutes" />
+          </IfFeature>
         )}
         <Action href={whatsappHref(serviceWhatsappMessage(serviceTitle, audience), contact.whatsapp.e164)} external icon={<WhatsAppIcon />} label="WhatsApp us" detail={contact.whatsapp.display} />
         <Action href={mailtoHref(contact.emails[0], subject)} icon={<Mail />} label="Email us" detail={contact.emails[0]} />
         <Action href={telHref(contact.phones[0]?.e164 ?? contact.whatsapp.e164)} icon={<Phone />} label="Call us" detail={contact.phones[0]?.display ?? contact.whatsapp.display} />
-        {audience === "candidate" ? <Action href="/resume-service" icon={<FilePen />} label="Prepare my resume" detail="Paid service: Word and PDF" /> : null}
+        {audience === "candidate" ? (
+          <IfFeature feature="services.resume_writing">
+            <Action href="/resume-service" icon={<FilePen />} label="Prepare my resume" detail="Paid service: Word and PDF" />
+          </IfFeature>
+        ) : null}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -44,12 +45,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={c.holderName}
-        eyebrow={`${DOCUMENT_KIND_LABELS[d.kind]} · ${d.code}`}
-        backLink={{ href: `${DOCUMENTS_ADMIN_PATH}?status=${d.status}`, label: "Certificates and letters" }}
-        status={<StatusBadge tone={DOCUMENT_STATUS_TONE[d.status]}>{DOCUMENT_STATUS_LABELS[d.status]}</StatusBadge>}
-      />
+      <FeatureOffNotice feature="documents.enabled" />
+      <PageHeader title={c.holderName} eyebrow={`${DOCUMENT_KIND_LABELS[d.kind]} · ${d.code}`} backLink={{ href: `${DOCUMENTS_ADMIN_PATH}?status=${d.status}`, label: "Certificates and letters" }} status={<StatusBadge tone={DOCUMENT_STATUS_TONE[d.status]}>{DOCUMENT_STATUS_LABELS[d.status]}</StatusBadge>} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
         <SectionCard
           title="Preview"

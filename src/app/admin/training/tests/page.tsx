@@ -2,6 +2,7 @@ import { ListChecks } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -24,6 +25,7 @@ export default async function OnlineTestsPage() {
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="training.online_tests" />
       <PageHeader
         title="Online tests"
         description="Multiple-choice tests for your courses. Learners enrolled in a batch take the test in their account; it is marked automatically. A pass completes their course, and the course certificate waits for your approval."

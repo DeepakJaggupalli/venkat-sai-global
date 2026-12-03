@@ -22,6 +22,8 @@ import type { Announcement, HeaderAccount, PublicNavItem } from "./types";
 export type PublicHeaderProps = {
   /** Top-level items (dropdown groups via `children`). Defaults to PUBLIC_NAV until the CMS supplies them. */
   navItems?: readonly PublicNavItem[];
+  /** The "Send your CV" button (hidden while quick apply is switched off in Modules). */
+  showSendCv?: boolean;
   /** Optional site-wide announcement shown above the header. */
   announcement?: Announcement | null;
   /** Signed-in visitor: swaps "Sign in" for a link to their portal. */
@@ -51,7 +53,7 @@ const PILL = "inline-flex h-10 items-center justify-center gap-1.5 rounded-full 
  * main links in the centre (xl+), a globe "Language & region" button, "Sign in" (outline pill) and "Send your CV" (black pill) on the right.
  * Below xl the links move into a sheet. The logo is the way home, so a "Home" item is not repeated in the bar.
  */
-export function PublicHeader({ navItems, announcement = null, account = null }: PublicHeaderProps) {
+export function PublicHeader({ navItems, announcement = null, account = null, showSendCv = true }: PublicHeaderProps) {
   const pathname = usePathname();
   const scrolled = useScrolled();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -97,14 +99,12 @@ export function PublicHeader({ navItems, announcement = null, account = null }: 
                 <Link href={PUBLIC_CTA.signIn} className={cn(PILL, "hidden border border-border bg-white text-foreground hover:border-[#c9cdd5] hover:bg-surface-subtle sm:inline-flex")}>
                   Sign in
                 </Link>
-                <Link
-                  href="/send-cv"
-                  className={cn(PILL, "group/cv hidden bg-foreground text-white hover:bg-[#26262b] min-[420px]:inline-flex")}
-                  data-testid="header-send-cv"
-                >
-                  Send your CV
-                  <ArrowRight className="size-4 transition-transform duration-150 group-hover/cv:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
-                </Link>
+                {showSendCv ? (
+                  <Link href="/send-cv" className={cn(PILL, "group/cv hidden bg-foreground text-white hover:bg-[#26262b] min-[420px]:inline-flex")} data-testid="header-send-cv">
+                    Send your CV
+                    <ArrowRight className="size-4 transition-transform duration-150 group-hover/cv:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+                  </Link>
+                ) : null}
               </>
             )}
             <SheetTrigger asChild>
@@ -120,7 +120,7 @@ export function PublicHeader({ navItems, announcement = null, account = null }: 
           </div>
         </div>
       </header>
-      <PublicMobileNav items={items} pathname={pathname} account={account} onNavigate={() => setMenuOpen(false)} />
+      <PublicMobileNav items={items} pathname={pathname} account={account} onNavigate={() => setMenuOpen(false)} showSendCv={showSendCv} />
     </Sheet>
   );
 }

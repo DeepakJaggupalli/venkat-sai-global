@@ -12,6 +12,7 @@ import { JsonLd } from "../../news/_components/json-ld";
 import { MetaItem, PreviewRibbon, PublicHero, PublicSection } from "../../news/_components/public-hero";
 import { abs, assetFor, breadcrumbJsonLd, entryMetadata, loadEntry, readPreview, siteTimeZone, type PageSearchParams } from "../../news/_lib/cms";
 import { VideoEmbed } from "../_components/video-embed";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: PageSearchParams };
 
@@ -23,6 +24,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function VideoPage({ params, searchParams }: Props) {
+  await requireFeature("content.gallery");
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const detail = await loadEntry("videos", slug, readPreview(sp));
   if (!detail) notFound();

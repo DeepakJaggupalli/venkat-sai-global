@@ -11,6 +11,7 @@ import { logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/rate-limit";
 import { audit } from "@/modules/audit";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { generateVerificationCode } from "@/modules/training/certificates";
 
 /**
@@ -34,6 +35,7 @@ export function checkinPath(code: string): string {
 
 /** Make the check-ins that are due (idempotent). Returns how many were created. */
 export async function ensureCheckins(now: Date = new Date()): Promise<number> {
+  if (!(await featureOn("ops.worker_checkins"))) return 0;
   let created = 0;
   for (const day of CHECKIN_DAYS) {
     const dueBefore = new Date(now.getTime() - day * 86_400_000);

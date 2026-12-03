@@ -11,6 +11,7 @@ import { loadOpenings } from "@/modules/seo-landing/openings";
 import { cityBySlug, comboPath, COUNTRIES, countryBySlug, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, tradeBySlug, tradePath, tradesOf } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, openingsJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
 import type { CountryContent, TradeContent } from "@/modules/seo-landing/types";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ place: string; trade: string }> };
 
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** "<Trade> jobs in <country>": openings for that trade in that country, then short trade and country guides. */
 export default async function CountryTradePage({ params }: Props) {
+  await requireFeature("site.landing_pages");
   const { place, trade: tradeSlug } = await params;
   // A city with a trade goes to its country's trade page (openings are listed per country).
   const city = cityBySlug(place);

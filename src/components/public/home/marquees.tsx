@@ -163,8 +163,11 @@ export function DestinationMarquees({
   intro,
   guidesHref,
   t = EN_MARKETING,
+  landingLinks = true,
 }: {
   countries: readonly MarqueeCountry[];
+  /** Country chips link to the jobs landing pages (off while those pages are switched off). */
+  landingLinks?: boolean;
   heading?: string | null;
   intro?: string | null;
   /** "Country guides" link (shown when the CMS global reach section is on and guides exist). */
@@ -174,7 +177,7 @@ export function DestinationMarquees({
   const guides = new Map(countries.filter((c) => c.href).map((c) => [c.code.toUpperCase(), c.href]));
   // Countries with a jobs landing page link there first (live openings + guide); otherwise to a published CMS guide.
   const list = DEFAULT_DESTINATION_COUNTRIES.map((c) => {
-    const landing = countryByCode(c.code);
+    const landing = landingLinks ? countryByCode(c.code) : undefined;
     return { ...c, href: landing ? countryPath(landing.slug) : (guides.get(c.code) ?? null) };
   });
   return (

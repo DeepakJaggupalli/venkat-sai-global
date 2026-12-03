@@ -8,6 +8,7 @@ import { resolveWorkerReviewLink } from "@/modules/worker-reviews/service";
 
 import { LinkProblem } from "../_components/link-problem";
 import { WorkerReviewForm } from "../_components/review-form";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 // A private link sent to one worker: never indexed, and the token is not passed on to other sites.
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
  * optional permission to show it on the website). The link works for 30 days and for one review per CV.
  */
 export default async function WorkerReviewPage({ params }: { params: Promise<{ token: string }> }) {
+  await requireFeature("site.worker_reviews");
   const { token } = await params;
   const link = await resolveWorkerReviewLink(token);
   const countries = link.state === "open" ? await settle("countries", () => countryOptions(), []) : [];

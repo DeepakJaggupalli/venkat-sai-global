@@ -11,6 +11,7 @@ import { requestDocument } from "@/modules/documents/service";
 import { setCertificatePublicVerificationAction } from "@/modules/training/candidate-actions";
 
 import { requireConsentedCandidate } from "../_lib/guard";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 /** Switch the public code check of one of the caller's own certificates (ownership checked by the module). */
 export const setCertificateVerificationAction = createAction(z.object({ certificateId: f.uuid(), enabled: z.boolean() }), async (input) => {
@@ -23,17 +24,11 @@ export const setCertificateVerificationAction = createAction(z.object({ certific
 });
 
 /** Ask for a certificate or letter for a course or internship the caller finished (waits for staff approval). */
-export const requestDocumentAction = createFormAction(
-  z.object({
-    option: z.string().regex(/^(enrolment|intern):[0-9a-f-]{36}$/i, "Choose the course or internship"),
-    kind: z.enum(ISSUED_DOCUMENT_KINDS),
-    note: f.optionalText(500),
-  }),
-  async ({ option, kind, note }) => {
-    const { user, candidate } = await requireConsentedCandidate();
-    const [source, sourceId] = option.split(":") as ["enrolment" | "intern", string];
-    await requestDocument({ userId: user.id, candidateId: candidate.id }, { source, sourceId, kind, note });
-    revalidatePath("/talent/certificates");
-    return ok(undefined);
-  },
-);
+export const requestDocumentAction = createFormAction(z.object({ option: z.string().regex(/^(enrolment|intern):[0-9a-f-]{36}$/i, "Choose the course or internship"), kind: z.enum(ISSUED_DOCUMENT_KINDS), note: f.optionalText(500) }), async ({ option, kind, note }) => {
+  await assertFeature("documents.enabled", "documents.candidate_requests");
+  const { user, candidate } = await requireConsentedCandidate();
+  const [source, sourceId] = option.split(":") as ["enrolment" | "intern", string];
+  await requestDocument({ userId: user.id, candidateId: candidate.id }, { source, sourceId, kind, note });
+  revalidatePath("/talent/certificates");
+  return ok(undefined);
+});

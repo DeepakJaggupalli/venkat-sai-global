@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { getPublicCheckin } from "@/modules/checkins/service";
 
 import { CheckinForm } from "./checkin-form";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Check-in", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 /** A worker's private safety check-in (link sent on WhatsApp 7 and 30 days after travel). */
 export default async function CheckinPage({ params }: { params: Promise<{ code: string }> }) {
+  await requireFeature("ops.worker_checkins");
   const { code } = await params;
   const c = await getPublicCheckin(code.toUpperCase());
   if (!c) notFound();

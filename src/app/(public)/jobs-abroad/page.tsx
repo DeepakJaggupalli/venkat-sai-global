@@ -11,6 +11,7 @@ import { absoluteUrl } from "@/lib/env";
 import { loadOpenings } from "@/modules/seo-landing/openings";
 import { CITIES, COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, LOCAL_PAGE_PATH, tradePath, TRADES } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, openingsJsonLd } from "@/modules/seo-landing/structured-data";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Jobs abroad for Indian workers by country",
@@ -20,6 +21,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 /** Hub: every country (with how many openings are live), Gulf cities, trades and the latest openings. */
 export default async function JobsAbroadHub() {
+  await requireFeature("site.landing_pages");
   const openings = await loadOpenings({});
   const counts = new Map<string, number>();
   for (const p of openings.posters) if (p.countryCode) counts.set(p.countryCode, (counts.get(p.countryCode) ?? 0) + 1);

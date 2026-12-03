@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { CopyLinkButton } from "@/components/admin/copy-link-button";
@@ -109,6 +110,8 @@ export default async function ProgrammePage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="space-y-6">
+      <FeatureOffNotice feature="site.internships" />
+      <FeatureOffNotice feature="training.intern_tasks" />
       <PageHeader
         title={programme.title}
         eyebrow="Internship programme"

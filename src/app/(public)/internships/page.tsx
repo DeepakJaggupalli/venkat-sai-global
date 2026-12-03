@@ -10,6 +10,7 @@ import { listOpenProgrammes } from "@/modules/documents/service";
 
 import { CARD, PILL_DARK } from "../refer/_components/styles";
 import { ProgrammeFacts } from "./_components/programme-facts";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Internships in Visakhapatnam and online",
@@ -26,6 +27,7 @@ const STEPS = [
 
 /** Public list of Venkat Sai internships that take applications (only programmes the owner opened). */
 export default async function InternshipsPage() {
+  await requireFeature("site.internships");
   const programmes = await settle("open_internships", () => listOpenProgrammes(), []);
 
   return (

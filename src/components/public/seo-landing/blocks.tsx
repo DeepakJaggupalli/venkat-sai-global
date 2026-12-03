@@ -5,8 +5,10 @@ import { JobMiniCard } from "@/components/public/opportunity-cards";
 import { PosterGrid } from "@/components/public/requirements/poster-card";
 import { WhatsAppButton } from "@/components/public/requirements/contact-buttons";
 import { Section, SectionHeading } from "@/components/public/section";
+import { IfFeature } from "@/components/shared/if-feature";
 import { printDate } from "@/modules/documents/content";
 import type { Openings } from "@/modules/seo-landing/openings";
+import { featureOn } from "@/modules/settings/feature-gate";
 import type { ContentSection, Fact, FaqItem, Source } from "@/modules/seo-landing/types";
 
 /**
@@ -19,10 +21,12 @@ const PILL_DARK =
 
 export function SendCvButton({ label = "Send your CV, free" }: { label?: string }) {
   return (
-    <Link href="/send-cv" className={PILL_DARK} data-testid="landing-send-cv">
-      <FileUser aria-hidden="true" />
-      {label}
-    </Link>
+    <IfFeature feature="site.quick_apply">
+      <Link href="/send-cv" className={PILL_DARK} data-testid="landing-send-cv">
+        <FileUser aria-hidden="true" />
+        {label}
+      </Link>
+    </IfFeature>
   );
 }
 
@@ -51,13 +55,14 @@ function SourceLinks({ sources }: { sources?: readonly Source[] }) {
   );
 }
 
-export function OpeningsBlock({ id = "openings", heading, intro, openings, emptyTitle, emptyText }: { id?: string; heading: string; intro?: string; openings: Openings; emptyTitle: string; emptyText: string }) {
+export async function OpeningsBlock({ id = "openings", heading, intro, openings, emptyTitle, emptyText }: { id?: string; heading: string; intro?: string; openings: Openings; emptyTitle: string; emptyText: string }) {
+  const canApply = await featureOn("site.quick_apply");
   return (
     <Section id={id} labelledBy={`${id}-heading`} tone="white">
       <SectionHeading id={`${id}-heading`} title={heading} intro={intro} />
       {openings.total ? (
         <div className="mt-8 space-y-10" data-testid="landing-openings">
-          {openings.posters.length ? <PosterGrid posters={openings.posters} label={heading} priorityCount={0} /> : null}
+          {openings.posters.length ? <PosterGrid posters={openings.posters} label={heading} priorityCount={0} canApply={canApply} /> : null}
           {openings.jobs.length ? (
             <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {openings.jobs.map((job) => (

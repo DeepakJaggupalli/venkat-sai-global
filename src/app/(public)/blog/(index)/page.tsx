@@ -11,6 +11,7 @@ import { EntryCard, EntryGrid } from "../../news/_components/entry-card";
 import { PublicHero, PublicSection } from "../../news/_components/public-hero";
 import { assetFor, emptyEntryPage, listingMetadata, safeLoad, siteTimeZone, type PageSearchParams } from "../../news/_lib/cms";
 import { normaliseQuery, pageParam, readingMinutes } from "../../news/_lib/text";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 /** Blog categories are free text in the CMS (letters, numbers, spaces, & and -). */
 function categoryParam(value: string | string[] | undefined): string | undefined {
@@ -30,6 +31,7 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 }
 
 export default async function BlogPage({ searchParams }: { searchParams: PageSearchParams }) {
+  await requireFeature("content.blog");
   const sp = await searchParams;
   const category = categoryParam(sp.category);
   const page = pageParam(sp.page);

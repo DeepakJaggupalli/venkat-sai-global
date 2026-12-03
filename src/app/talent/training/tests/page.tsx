@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { listTestsForCandidate } from "@/modules/online-tests/service";
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "My online tests" };
 
 /** Online tests for the courses the person is enrolled in. */
 export default async function MyTestsPage() {
+  await requireFeature("training.online_tests");
   const { candidate } = await requireOnboardedCandidate();
   const tests = await listTestsForCandidate(candidate.id);
   return (
