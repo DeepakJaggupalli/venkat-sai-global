@@ -10,7 +10,7 @@ import { absoluteUrl } from "@/lib/env";
 import { loadOpenings } from "@/modules/seo-landing/openings";
 import { citiesOf, comboPath, COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, placeBySlug, tradesOf } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, faqJsonLd, openingsJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ place: string }> };
 
@@ -93,6 +93,9 @@ export default async function PlacePage({ params }: Props) {
           <aside className="space-y-6" aria-label={`More about jobs in ${placeName}`}>
             {city ? null : <KeyFactsBlock facts={country.keyFacts} title={`${country.name}: key facts`} />}
             <OfficialLinks links={city ? city.officialLinks : country.officialLinks} />
+            {(await featureOn("site.before_you_fly")) && GULF_SLUGS.has(country.slug) ? (
+              <LinkChips title="Before you travel" links={[{ href: "/before-you-fly", label: "Before you fly: checklist" }]} testId="landing-before-you-fly" />
+            ) : null}
             <LinkChips title={`Jobs in ${country.name} by trade`} links={tradesOf(country).map((t) => ({ href: comboPath(country.slug, t.slug), label: `${t.name} jobs in ${country.name}` }))} testId="landing-trade-links" />
             {cities.length ? <LinkChips title={city ? `Other cities in ${country.name}` : `Cities in ${country.name}`} links={[...(city ? [{ href: countryPath(country.slug), label: `All of ${country.name}` }] : []), ...cities.map((c) => ({ href: countryPath(c.slug), label: `Jobs in ${c.name}` }))]} /> : null}
             <LinkChips title="Other countries" links={otherCountries.map((c) => ({ href: countryPath(c.slug), label: `Jobs in ${c.name}` }))} />

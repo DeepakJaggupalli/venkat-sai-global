@@ -29,6 +29,8 @@ export type PublicFooterProps = {
   /** Switches from Settings, Modules: the install-app button and the jobs abroad link row. */
   showInstallApp?: boolean;
   showJobsAbroad?: boolean;
+  /** Link to the before-you-fly checklist (its own switch in Modules). */
+  showBeforeYouFly?: boolean;
 };
 
 const SOCIAL_LABEL: Record<SocialPlatform, string> = {
@@ -76,7 +78,7 @@ const IMAGE_CREDITS_LINK: FooterLink = { title: "Image credits", href: "/legal/i
  * the CMS group link), link columns, every phone number and email, the Google Map, legal links (always with
  * "Image credits") and copyright. Nothing is invented: contact details come from the business config / CMS.
  */
-export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resolveContact(null), social = [], legalEntity = BRAND.legalEntity, legalLinks = DEFAULT_LEGAL_LINKS, showInstallApp = true, showJobsAbroad = true }: PublicFooterProps) {
+export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resolveContact(null), social = [], legalEntity = BRAND.legalEntity, legalLinks = DEFAULT_LEGAL_LINKS, showInstallApp = true, showJobsAbroad = true, showBeforeYouFly = true }: PublicFooterProps) {
   const safeColumns = columns.map((column) => ({ title: column.title, links: sanitizeFooterLinks(column.links) })).filter((column) => column.links.length > 0);
   const safeSocial = social.map((link) => ({ ...link, href: sanitizeHref(link.href) })).filter((link): link is SocialLink => !!link.href && isExternalHref(link.href));
   const safeLegal = sanitizeFooterLinks(legalLinks);
@@ -159,7 +161,7 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
         </div>
       </div>
 
-      {showJobsAbroad ? <JobsAbroadLinks /> : null}
+      {showJobsAbroad ? <JobsAbroadLinks showBeforeYouFly={showBeforeYouFly} /> : null}
 
       <div className="border-t border-border">
         {/* Extra bottom padding on phones keeps the legal links clear of the floating WhatsApp button. */}
@@ -188,7 +190,7 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
 }
 
 /** "Jobs abroad" row: the country, city and trade landing pages (fixed links; the columns above come from the CMS). */
-function JobsAbroadLinks() {
+function JobsAbroadLinks({ showBeforeYouFly }: { showBeforeYouFly: boolean }) {
   const groups = [
     { title: "Jobs by country", links: COUNTRIES.filter((c) => GULF_SLUGS.has(c.slug)).map((c) => ({ href: countryPath(c.slug), label: `Jobs in ${c.name}` })) },
     { title: "Gulf cities", links: CITIES.map((c) => ({ href: countryPath(c.slug), label: `Jobs in ${c.name}` })) },
@@ -222,6 +224,11 @@ function JobsAbroadLinks() {
         <Link href={LOCAL_PAGE_PATH} className="font-semibold text-teal-strong hover:underline">
           Overseas jobs from Visakhapatnam
         </Link>
+        {showBeforeYouFly ? (
+          <Link href="/before-you-fly" className="font-semibold text-teal-strong hover:underline">
+            Before you fly: checklist
+          </Link>
+        ) : null}
       </div>
     </nav>
   );

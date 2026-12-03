@@ -116,14 +116,15 @@ export function KeyFactsBlock({ facts, title = "Key facts" }: { facts: readonly 
   );
 }
 
-export function GuideSections({ sections }: { sections: readonly ContentSection[] }) {
+export function GuideSections({ sections, headingLevel = 2, idPrefix = "guide" }: { sections: readonly ContentSection[]; headingLevel?: 2 | 3; idPrefix?: string }) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
-    <div className="space-y-10">
+    <div className={headingLevel === 3 ? "space-y-8" : "space-y-10"}>
       {sections.map((s, i) => (
-        <section key={s.heading} aria-labelledby={`guide-${i}`} className="max-w-3xl">
-          <h2 id={`guide-${i}`} className="font-heading text-2xl font-semibold text-navy">
+        <section key={s.heading} aria-labelledby={`${idPrefix}-${i}`} className="max-w-3xl">
+          <Heading id={`${idPrefix}-${i}`} className={headingLevel === 3 ? "font-heading text-xl font-semibold text-navy" : "font-heading text-2xl font-semibold text-navy"}>
             {s.heading}
-          </h2>
+          </Heading>
           {s.paragraphs.map((p, j) => (
             <p key={j} className="mt-3 leading-relaxed text-foreground/85">
               {p}

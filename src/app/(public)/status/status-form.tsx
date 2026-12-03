@@ -20,7 +20,7 @@ function day(iso: string | undefined): string | null {
 }
 
 /** Mobile number + reference lookup, then a step tracker of the placement journey (initials, trade, stage, note only). */
-export function CvStatusForm({ defaultReference }: { defaultReference?: string }) {
+export function CvStatusForm({ defaultReference, showTravelGuide = false }: { defaultReference?: string; showTravelGuide?: boolean }) {
   const [state, formAction] = useActionState(checkCvStatusAction, null);
   const result = state?.ok ? state.data : undefined;
 
@@ -36,12 +36,12 @@ export function CvStatusForm({ defaultReference }: { defaultReference?: string }
         </FormField>
         <SubmitButton pendingLabel="Checking…" className={SUBMIT_PILL}>Check my status</SubmitButton>
       </form>
-      <div aria-live="polite">{result ? <StatusResult view={result} /> : null}</div>
+      <div aria-live="polite">{result ? <StatusResult view={result} showTravelGuide={showTravelGuide} /> : null}</div>
     </div>
   );
 }
 
-function StatusResult({ view }: { view: CvStatusView }) {
+function StatusResult({ view, showTravelGuide }: { view: CvStatusView; showTravelGuide: boolean }) {
   const journey: readonly string[] = CV_SUBMISSION_JOURNEY;
   const reached = journey.indexOf(view.journeyStage);
   const aside = view.status === "on_hold" || view.status === "not_suitable";
@@ -102,6 +102,11 @@ function StatusResult({ view }: { view: CvStatusView }) {
           );
         })}
       </ol>
+      {showTravelGuide && reached >= journey.indexOf("selected") && view.status !== "departed" ? (
+        <a href="/before-you-fly" className="mt-6 block rounded-xl border border-teal/40 bg-teal-soft p-4 text-base font-semibold text-navy hover:border-teal" data-testid="cv-status-before-you-fly">
+          Getting ready to travel? Read the before-you-fly checklist
+        </a>
+      ) : null}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <WhatsAppButton message={`Hello Venkat Sai, I would like to ask about my application ${view.reference}.`} className="min-h-14 text-lg" />
         <CallButton label="Call us" className="min-h-14 text-lg" />

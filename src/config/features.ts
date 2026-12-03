@@ -56,6 +56,7 @@ export const FEATURES = {
   "site.internships": { default: true, name: "Public internships page and online applications (/internships)", category: "Website" },
   "site.careers": { default: true, name: "Careers page (/careers)", category: "Website" },
   "site.landing_pages": { default: true, name: "Jobs abroad, trade and Visakhapatnam landing pages", category: "Website" },
+  "site.before_you_fly": { default: true, name: "Before you fly checklist for workers (/before-you-fly)", category: "Website" },
   "site.certificate_check": { default: true, name: "Public certificate and letter check (/verify-certificate)", category: "Website" },
   "site.whatsapp_button": { default: true, name: "Floating WhatsApp button", category: "Website" },
   "site.install_app": { default: true, name: "Install-the-app button", category: "Website" },

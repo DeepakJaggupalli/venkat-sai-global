@@ -37,7 +37,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
-      <PublicFooter columns={columns} contact={contact} social={toSocialLinks(settings)} legalEntity={legalEntityName(settings)} legalLinks={legalLinks} showInstallApp={on.has("site.install_app")} showJobsAbroad={on.has("site.landing_pages")} />
+      <PublicFooter columns={columns} contact={contact} social={toSocialLinks(settings)} legalEntity={legalEntityName(settings)} legalLinks={legalLinks} showInstallApp={on.has("site.install_app")} showJobsAbroad={on.has("site.landing_pages")} showBeforeYouFly={on.has("site.before_you_fly")} />
       {on.has("site.whatsapp_button") ? <WhatsAppFloat e164={contact.whatsapp.e164} /> : null}
       {on.has("site.push_alerts") ? <PushServiceWorker /> : null}
     </div>

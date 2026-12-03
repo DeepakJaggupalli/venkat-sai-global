@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/components/public/server";
 import { sp as pick, type SearchParams } from "@/lib/http";
 
 import { CvStatusForm } from "./status-form";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Check your CV status",
@@ -30,7 +30,7 @@ export default async function CvStatusPage({ searchParams }: { searchParams: Pro
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Check your CV status" }]}
       />
       <div className="container-page max-w-3xl space-y-6 py-10 sm:py-14">
-        <CvStatusForm defaultReference={defaultReference} />
+        <CvStatusForm defaultReference={defaultReference} showTravelGuide={await featureOn("site.before_you_fly")} />
         <p className="flex items-start gap-2 text-sm text-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-navy" aria-hidden="true" />
           <span>

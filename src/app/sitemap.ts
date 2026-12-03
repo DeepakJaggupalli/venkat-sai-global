@@ -25,6 +25,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/jobs", priority: 0.9, changeFrequency: "hourly" },
   { path: "/requirements", priority: 0.9, changeFrequency: "daily" },
+  { path: "/before-you-fly", priority: 0.8, changeFrequency: "monthly" },
   { path: "/send-cv", priority: 0.8, changeFrequency: "yearly" },
   { path: "/employers", priority: 0.9, changeFrequency: "monthly" },
   { path: "/employers/request", priority: 0.8, changeFrequency: "yearly" },
