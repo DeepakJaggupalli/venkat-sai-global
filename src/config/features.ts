@@ -66,6 +66,7 @@ export const FEATURES = {
   // Recruitment operations
   "ops.interview_days": { default: true, name: "Employer interview days (booking, results, selection letters)", category: "Recruitment" },
   "ops.qr_checkin": { default: true, name: "Entry passes with a QR code and QR check-in (trade tests, training seats, interview days)", category: "Recruitment" },
+  "ops.skill_videos": { default: true, name: "Skill videos (links from workers and staff, shared with employers after review)", category: "Recruitment" },
   "ops.employer_feedback": { default: true, name: "Employer feedback on placed workers (verified work history)", category: "Recruitment" },
   "ops.worker_checkins": { default: true, name: "Safety check-ins after travel (days set in Settings, Recruitment)", category: "Recruitment" },
   "ops.cv_matching": { default: true, name: "CV matching for requirements", category: "Recruitment" },

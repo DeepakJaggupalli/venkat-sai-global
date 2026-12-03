@@ -144,5 +144,7 @@
   "files.errorNetwork": "Upload failed. Check your connection and try again.",
   "files.errorGeneric": "Upload failed. Please try again.",
   "files.waitForUpload": "Please wait until your files finish uploading.",
-  "nav.messages": "Messages"
+  "nav.messages": "Messages",
+
+  "nav.skillVideos": "Skill videos"
 }

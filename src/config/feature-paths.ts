@@ -20,6 +20,7 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/overseas-jobs-visakhapatnam", "site.landing_pages"],
   ["/before-you-fly", "site.before_you_fly"],
   ["/feedback/", "ops.employer_feedback"],
+  ["/v/", "ops.skill_videos"],
   ["/verify-certificate", "site.certificate_check"],
   ["/resume-service", "services.resume_writing"],
   ["/blog", "content.blog"],

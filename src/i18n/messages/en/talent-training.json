@@ -413,5 +413,20 @@
   "documents.googleBody": "Your honest words, good or bad, help other workers choose a trustworthy agency.",
   "documents.googleButton": "Review us on Google",
 
-  "documents.kind.selection_letter": "Selection letter"
+  "documents.kind.selection_letter": "Selection letter",
+
+  "videos.title": "Skill videos",
+  "videos.description": "Show employers your work. Record a short video (1 to 3 minutes) of you working, put it on YouTube as \"Unlisted\" or on Google Drive (shared with anyone who has the link), and paste the link here. Our team checks it before sending it to employers.",
+  "videos.url": "Video link",
+  "videos.urlHint": "YouTube, Vimeo or Google Drive link that starts with https://",
+  "videos.what": "What the video shows",
+  "videos.whatPlaceholder": "For example: 6G TIG root pass",
+  "videos.trade": "Trade (optional)",
+  "videos.add": "Add video",
+  "videos.added": "Added. Our team will check it.",
+  "videos.empty": "No videos yet.",
+  "videos.remove": "Remove",
+  "videos.status.pending": "Waiting for review",
+  "videos.status.approved": "Approved: can be sent to employers",
+  "videos.status.rejected": "Not approved"
 }

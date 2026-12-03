@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
+import { CopyLinkButton } from "@/components/admin/copy-link-button";
 import { DateText } from "@/components/shared/date-text";
 import { KeyValueList } from "@/components/shared/key-value-list";
 import { PageHeader } from "@/components/shared/page-header";
@@ -22,6 +24,10 @@ import {
 import { listCvSubmissionDocuments } from "@/modules/operations/cv-submission-documents";
 import { getCvSubmission } from "@/modules/operations/cv-submissions";
 import { feedbackForCv } from "@/modules/employer-feedback/service";
+import { featureOn } from "@/modules/settings/feature-gate";
+import { SKILL_VIDEO_STATUS_LABELS, SKILL_VIDEO_STATUS_TONE } from "@/modules/skill-videos/links";
+import { listVideosFor } from "@/modules/skill-videos/service";
+import { addCvVideoAction, removeVideoAction, videoShareLinkAction } from "@/app/admin/skill-videos/actions";
 
 import { askForCvWhatsApp, candidateWhatsApp } from "../_components/applicant-columns";
 import { setCvSubmissionRemarksAction, setCvSubmissionStatusAction } from "../actions";
@@ -46,7 +52,8 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
   const canInvoice = staffCan(ctx, "commercial.invoices") && CV_INVOICE_STATUSES.includes(s.status);
   const canAskReview = canManage && s.status === "departed";
   const canSeePosters = staffCan(ctx, "content.view");
-  const [documents, feedback] = await Promise.all([listCvSubmissionDocuments(ctx, s.id), s.status === "departed" ? feedbackForCv(s.id).catch(() => null) : null]);
+  const [documents, feedback, videosOn] = await Promise.all([listCvSubmissionDocuments(ctx, s.id), s.status === "departed" ? feedbackForCv(s.id).catch(() => null) : null, featureOn("ops.skill_videos")]);
+  const videos = videosOn ? await listVideosFor({ kind: "cv", id: s.id }).catch(() => []) : [];
   const wordCv = s.cvMimeType === "application/msword" || s.cvMimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   const whatsapp = candidateWhatsApp(s);
   const askCv = !s.hasCv ? askForCvWhatsApp(s) : null;
@@ -301,6 +308,50 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
                   {feedback.answeredAt ? <>, <DateText value={feedback.answeredAt} dateOnly /></> : null}
                 </p>
               </div>
+            </SectionCard>
+          ) : null}
+          {videosOn ? (
+            <SectionCard title={`Skill videos (${videos.length})`} description="Links to YouTube (unlisted), Vimeo or Google Drive. Approved at once when you add them here.">
+              {videos.length ? (
+                <ul className="mb-4 divide-y divide-border text-sm" data-testid="cv-skill-videos">
+                  {videos.map((v) => (
+                    <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                      <a href={v.url} target="_blank" rel="noopener noreferrer nofollow" className="font-medium text-navy underline underline-offset-4">
+                        {v.title}
+                      </a>
+                      <span className="flex items-center gap-2">
+                        <StatusBadge size="sm" tone={SKILL_VIDEO_STATUS_TONE[v.status]}>
+                          {SKILL_VIDEO_STATUS_LABELS[v.status]}
+                        </StatusBadge>
+                        {canManage ? (
+                          <ActionButton action={removeVideoAction.bind(null, { id: v.id, cvSubmissionId: s.id })} confirm={{ title: "Remove this video link?", destructive: true, confirmLabel: "Remove" }}>
+                            Remove
+                          </ActionButton>
+                        ) : null}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {canManage && videos.some((v) => v.status === "approved") ? (
+                <div className="mb-4">
+                  <CopyLinkButton action={videoShareLinkAction.bind(null, { kind: "cv", id: s.id })} label="Page for employers" />
+                </div>
+              ) : null}
+              {canManage ? (
+                <ActionForm
+                  action={addCvVideoAction}
+                  hidden={{ cvSubmissionId: s.id }}
+                  submitLabel="Add video"
+                  resetOnSuccess
+                  testId="cv-add-video"
+                  fields={[
+                    { name: "url", label: "Video link", placeholder: "https://youtu.be/..." },
+                    { name: "title", label: "What it shows", placeholder: "For example: 6G TIG root pass" },
+                    { name: "trade", label: "Trade", optional: true, defaultValue: s.tradeLabel },
+                  ]}
+                />
+              ) : null}
             </SectionCard>
           ) : null}
           <SectionCard title="Remarks (staff only)" description="Never shown to the candidate. Changes are recorded in the audit log.">

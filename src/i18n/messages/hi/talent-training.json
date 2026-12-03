@@ -413,5 +413,20 @@
   "documents.googleBody": "आपके सच्चे शब्द, अच्छे हों या बुरे, दूसरे कामगारों को भरोसेमंद एजेंसी चुनने में मदद करते हैं।",
   "documents.googleButton": "Google पर समीक्षा लिखें",
 
-  "documents.kind.selection_letter": "चयन पत्र"
+  "documents.kind.selection_letter": "चयन पत्र",
+
+  "videos.title": "कौशल वीडियो",
+  "videos.description": "नियोक्ताओं को अपना काम दिखाएं। काम करते हुए एक छोटा वीडियो (1 से 3 मिनट) बनाएं, उसे YouTube पर \"Unlisted\" या Google Drive पर (लिंक वाले किसी भी व्यक्ति के साथ साझा) रखें, और लिंक यहां डालें। हमारी टीम नियोक्ताओं को भेजने से पहले इसे जांचती है।",
+  "videos.url": "वीडियो लिंक",
+  "videos.urlHint": "https:// से शुरू होने वाला YouTube, Vimeo या Google Drive लिंक",
+  "videos.what": "वीडियो में क्या है",
+  "videos.whatPlaceholder": "उदाहरण: 6G TIG रूट पास",
+  "videos.trade": "ट्रेड (वैकल्पिक)",
+  "videos.add": "वीडियो जोड़ें",
+  "videos.added": "जोड़ दिया गया। हमारी टीम इसे जांचेगी।",
+  "videos.empty": "अभी कोई वीडियो नहीं।",
+  "videos.remove": "हटाएं",
+  "videos.status.pending": "जांच की प्रतीक्षा में",
+  "videos.status.approved": "स्वीकृत: नियोक्ताओं को भेजा जा सकता है",
+  "videos.status.rejected": "स्वीकृत नहीं"
 }

@@ -53,6 +53,8 @@ const FRAME_HOSTS = [
   "https://www.youtube-nocookie.com",
   "https://www.youtube.com",
   "https://player.vimeo.com",
+  // Skill video previews from Google Drive (files shared with "anyone with the link").
+  "https://drive.google.com",
   // CMS map embeds (Google Maps embed URLs and OpenStreetMap export iframes).
   "https://www.google.com",
   "https://www.openstreetmap.org",
