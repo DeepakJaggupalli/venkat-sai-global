@@ -73,6 +73,7 @@ export const FEATURES = {
   "documents.auto_create": { default: true, name: "Make certificates and letters automatically (they still wait for approval)", category: "Certificates and training" },
   "documents.candidate_requests": { default: true, name: "People can ask for a certificate or letter from their account", category: "Certificates and training" },
   "documents.experience_certificates": { default: true, name: "Workshop workers and experience certificates", category: "Certificates and training" },
+  "documents.bulk_print": { default: true, name: "Bulk printing (approved certificates in one PDF, ID cards 10 per A4)", category: "Certificates and training" },
   "documents.trade_test_certificates": { default: true, name: "Trade test certificates and wallet ID cards", category: "Certificates and training" },
   "training.intern_tasks": { default: true, name: "Weekly tasks for interns (private task pages)", category: "Certificates and training" },
   "training.online_tests": { default: true, name: "Online multiple-choice tests for courses", category: "Certificates and training" },

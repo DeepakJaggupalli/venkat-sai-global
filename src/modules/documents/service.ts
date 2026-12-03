@@ -687,9 +687,15 @@ export async function reopenDocument(ctx: StaffContext, id: string): Promise<voi
   });
 }
 
-export async function renderDocument(row: IssuedDocumentRow, now: Date = new Date()): Promise<{ bytes: Uint8Array; filename: string }> {
-  const content = parseDocumentContent(row.content, { holderName: row.holderName, kind: row.kind });
+/** Signature image and business address, loaded once when many documents are rendered together. */
+export async function documentRenderExtras() {
   const [signature, address] = await Promise.all([loadSignature(), businessAddress()]);
+  return { signature, address };
+}
+
+export async function renderDocument(row: IssuedDocumentRow, now: Date = new Date(), extras?: Awaited<ReturnType<typeof documentRenderExtras>>): Promise<{ bytes: Uint8Array; filename: string }> {
+  const content = parseDocumentContent(row.content, { holderName: row.holderName, kind: row.kind });
+  const { signature, address } = extras ?? (await documentRenderExtras());
   const bytes = await renderDocumentPdf({
     kind: row.kind,
     code: row.code,
