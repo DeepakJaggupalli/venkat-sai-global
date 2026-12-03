@@ -27,4 +27,5 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "training.batch_reminders", everyMinutes: 1440, description: "Remind enrolled candidates about upcoming batches and assessments" },
   { type: "documents.auto_create", everyMinutes: 1440, description: "Create missing certificates and letters for finished courses and interns (they wait for approval)" },
   { type: "checkins.create", everyMinutes: 1440, description: "Make the 7-day and 30-day safety check-ins for workers who travelled" },
+  { type: "seo.indexnow", everyMinutes: 1440, description: "Tell search engines (IndexNow) about new requirements, jobs and the landing pages that list them" },
 ];

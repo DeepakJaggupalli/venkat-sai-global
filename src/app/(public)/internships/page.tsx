@@ -12,7 +12,7 @@ import { CARD, PILL_DARK } from "../refer/_components/styles";
 import { ProgrammeFacts } from "./_components/programme-facts";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Internships",
+  title: "Internships in Visakhapatnam and online",
   description: "Online and workshop internships with Venkat Sai in Visakhapatnam. Apply online. When you finish you get an internship certificate and a letter of recommendation that anyone can check.",
   path: INTERNSHIPS_PUBLIC_PATH,
 });

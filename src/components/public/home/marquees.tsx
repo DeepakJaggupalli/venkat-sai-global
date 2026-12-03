@@ -1,6 +1,8 @@
 import { ArrowRight, CalendarCheck, HardHat, Plane } from "lucide-react";
 import Link from "next/link";
 
+import { countryByCode, countryPath } from "@/modules/seo-landing/registry";
+
 import { ProgressiveBlur } from "@/components/motion-primitives/progressive-blur";
 
 import { Flag } from "../flag";
@@ -170,7 +172,11 @@ export function DestinationMarquees({
   t?: MarketingT;
 }) {
   const guides = new Map(countries.filter((c) => c.href).map((c) => [c.code.toUpperCase(), c.href]));
-  const list = DEFAULT_DESTINATION_COUNTRIES.map((c) => ({ ...c, href: guides.get(c.code) ?? null }));
+  // Countries with a jobs landing page link there first (live openings + guide); otherwise to a published CMS guide.
+  const list = DEFAULT_DESTINATION_COUNTRIES.map((c) => {
+    const landing = countryByCode(c.code);
+    return { ...c, href: landing ? countryPath(landing.slug) : (guides.get(c.code) ?? null) };
+  });
   return (
     <section aria-labelledby="home-where-title" className="overflow-hidden border-y border-border bg-surface-subtle py-16 sm:py-20 lg:py-24" data-testid="home-marquees">
       <PausableRails label="lists of countries and trades">

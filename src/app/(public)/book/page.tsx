@@ -13,7 +13,7 @@ import { BOOKING_KIND_LABELS, publicSlotFiltersSchema, type PublicSlotFilters } 
 import { SlotCard } from "./_components/slot-card";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Book a trade test or training seat",
+  title: "Book a trade test in Visakhapatnam",
   description: "Book a trade test (such as a 6G pipe welding test) or a training seat at Venkat Sai in Visakhapatnam. Choose a date and book in one minute, no account needed.",
   path: "/book",
 });

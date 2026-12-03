@@ -48,7 +48,7 @@ function card(overrides: Partial<PosterCardData> = {}): PosterCardData {
     ],
     benefits: ["Free accommodation"],
     description: null,
-    applyBy: "2026-12-01",
+    applyBy: "2031-07-19",
     publishedAt: new Date(Date.now() - 2 * 86_400_000),
     poster: null,
     alt: "Recruitment poster: Dubai - Mechanical helper",
@@ -85,7 +85,7 @@ describe("PosterCard", () => {
     expect(html).toContain("and 2 more");
     expect(html).toContain("Posted <time");
     expect(html).not.toMatch(/apply by/i);
-    expect(html).not.toContain("2026-12-01");
+    expect(html).not.toContain("2031-07-19");
   });
 
   it("shows the poster image when there is one", () => {

@@ -24,6 +24,8 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   Security: { href: "/admin/settings/security", label: "Security" },
   "Resume service": { href: "/admin/resume-requests", label: "Resume service" },
   Backup: { href: "/admin/system/backup", label: "Backup" },
+  "Certificates and letters": { href: "/admin/documents", label: "Certificates and letters" },
+  Payments: { href: "/admin/payments", label: "UPI payments" },
 };
 
 /** Validation bounds and hints. Anything not listed gets the defaults derived from its type. */

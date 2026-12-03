@@ -22,9 +22,17 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: BRAND.name, title: DEFAULT_SEO.title, description: DEFAULT_SEO.description },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
-  // Google Search Console ownership (HTML tag method); set GOOGLE_SITE_VERIFICATION to the token.
-  ...(process.env.GOOGLE_SITE_VERIFICATION?.trim() ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION.trim() } } : {}),
+  // Search engine ownership (HTML tag method): GOOGLE_SITE_VERIFICATION (Google Search Console) and
+  // BING_SITE_VERIFICATION (Bing Webmaster Tools, msvalidate.01).
+  ...siteVerification(),
 };
+
+function siteVerification(): Pick<Metadata, "verification"> {
+  const google = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  const bing = process.env.BING_SITE_VERIFICATION?.trim();
+  if (!google && !bing) return {};
+  return { verification: { ...(google ? { google } : {}), ...(bing ? { other: { "msvalidate.01": bing } } : {}) } };
+}
 
 export const viewport: Viewport = {
   themeColor: "#FFFFFF",

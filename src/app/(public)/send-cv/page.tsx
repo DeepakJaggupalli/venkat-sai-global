@@ -20,7 +20,7 @@ import { CvConfirmation } from "./_components/cv-confirmation";
 import { SendCvForm } from "./_components/send-cv-form";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Apply for jobs abroad",
+  title: "Apply for Gulf and overseas jobs (free)",
   description: "Apply to Venkat Sai Global in one minute: your name, mobile number and trade. Add your CV now or send it later on WhatsApp. No account needed.",
   path: "/send-cv",
 });

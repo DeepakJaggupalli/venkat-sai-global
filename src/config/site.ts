@@ -15,7 +15,7 @@ export const BRAND = {
 } as const;
 
 export const DEFAULT_SEO = {
-  title: `${BRAND.name} — ${BRAND.category}`,
+  title: `Overseas Jobs in UAE, Saudi Arabia & Qatar | ${BRAND.name}`,
   description:
-    "Overseas jobs, trade training and manpower supply from Visakhapatnam: welding 3G to 6G, piping, electrical and fitting, for employers in the UAE, Gulf, Europe and beyond.",
+    "Overseas jobs in the UAE, Saudi Arabia, Qatar, the Gulf and Europe for Indian welders, fitters and electricians. Trade tests in Visakhapatnam. Free to apply.",
 } as const;

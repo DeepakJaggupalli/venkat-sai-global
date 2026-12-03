@@ -21,6 +21,7 @@ import type { SearchParams } from "@/lib/http";
 import { cn } from "@/lib/utils";
 import { buildRequirementJobPosting } from "@/modules/recruitment-posters/job-posting";
 import { posterShareDetails } from "@/modules/recruitment-posters/share";
+import { comboPath, countryByCode, countryPath, relatedTradesFor, tradePath } from "@/modules/seo-landing/registry";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
 
@@ -51,6 +52,8 @@ export default async function RequirementPage({ params, searchParams }: Props) {
   const poster = await loadPoster(slug, previewTokenFrom(sp));
   if (!poster) notFound();
   const { card } = poster;
+  const landing = countryByCode(card.countryCode);
+  const relatedTrades = relatedTradesFor(card.trades.map((t) => t.trade).concat(card.title));
   const whatsappMessage = requirementWhatsAppMessage({ title: card.title, countryName: card.countryName, url: absoluteUrl(card.href) });
   const applyHref = requirementApplyHref(card.slug);
   // Google job listing: not for previews; null once the poster's apply-by date (or 30 days) has passed.
@@ -83,7 +86,13 @@ export default async function RequirementPage({ params, searchParams }: Props) {
               {card.countryName ? (
                 <p className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
                   <Flag code={card.countryCode} />
-                  {card.countryName}
+                  {landing ? (
+                    <Link href={countryPath(landing.slug)} className="underline-offset-4 hover:text-foreground hover:underline" data-testid="requirement-country-link">
+                      {card.countryName}
+                    </Link>
+                  ) : (
+                    card.countryName
+                  )}
                 </p>
               ) : null}
               <h1 className="mt-4 text-balance font-display text-[2.25rem] text-foreground sm:text-5xl">{card.title}</h1>
@@ -157,6 +166,21 @@ export default async function RequirementPage({ params, searchParams }: Props) {
                 How to stay safe
               </Link>
             </p>
+
+            {landing || relatedTrades.length ? (
+              <nav aria-label="Related jobs" className="flex flex-wrap gap-2 text-sm" data-testid="requirement-related">
+                {landing ? (
+                  <Link href={countryPath(landing.slug)} className="inline-flex min-h-10 items-center rounded-full border border-border px-4 font-medium hover:bg-surface-subtle">
+                    All jobs in {landing.name}
+                  </Link>
+                ) : null}
+                {relatedTrades.map((t) => (
+                  <Link key={t.slug} href={landing ? comboPath(landing.slug, t.slug) : tradePath(t.slug)} className="inline-flex min-h-10 items-center rounded-full border border-border px-4 font-medium hover:bg-surface-subtle">
+                    {landing ? `${t.name} jobs in ${landing.name}` : `${t.name} jobs abroad`}
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { after } from "next/server";
 
 import { db } from "@/db";
 import { cmsEntries, countries, files, mediaAssets, type CmsEntryStatus } from "@/db/schema";
@@ -8,6 +9,7 @@ import { ActionError } from "@/lib/actions";
 import { absoluteUrl, env } from "@/lib/env";
 import { formatDate } from "@/lib/format";
 import { paginated, type PageQuery, type Paginated } from "@/lib/http";
+import { submitToIndexNow } from "@/lib/indexnow";
 import { logger } from "@/lib/logger";
 import { createEntry, createMediaAsset, publishEntry, requestPublication, restoreEntry, setMediaVisibility } from "@/modules/content/service";
 import type { PublishOutcome } from "@/modules/content/types";
@@ -15,6 +17,8 @@ import { fileUrl, getFile, requireUploadedFile, storeFile, type FileRow } from "
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 
 import { parseLines, parseTradeLines, type QuickPosterInput } from "./schemas";
+import { countryByCode, countryPath, JOBS_ABROAD_PATH } from "@/modules/seo-landing/registry";
+
 import { posterShareDetails } from "./share";
 
 /**
@@ -103,6 +107,17 @@ async function existingAssetFor(fileId: string): Promise<{ id: string; visibilit
  * Upload already done (fileId) → public media item → requirement_posts entry → publish (or request approval
  * without content.publish). The entry is kept as a draft when publication fails, and the reason is returned.
  */
+/** IndexNow ping for a newly published poster and the pages that list it, after the response (never blocks or fails publishing). */
+function pingSearchEngines(slug: string, countryCode: string | null): void {
+  const country = countryByCode(countryCode);
+  const paths = [`/requirements/${slug}`, "/requirements", JOBS_ABROAD_PATH, ...(country ? [countryPath(country.slug)] : [])];
+  try {
+    after(() => submitToIndexNow(paths));
+  } catch {
+    // Outside a request (scripts, tests): skip; the daily seo.indexnow task sends it anyway.
+  }
+}
+
 export async function quickPublishPoster(ctx: StaffContext, input: QuickPosterInput): Promise<QuickPosterResult> {
   assertCanPost(ctx);
   // Only the poster this staff member uploaded or shared (never another person's file id).
@@ -161,6 +176,7 @@ export async function quickPublishPoster(ctx: StaffContext, input: QuickPosterIn
   const share = { title, details: posterShareDetails(countryName, trades.map((t) => t.trade)), publicUrl: absoluteUrl(`/requirements/${entry.slug}`), imageUrl: file && !file.deletedAt ? fileUrl(file) : null };
   try {
     const outcome = staffCan(ctx, "content.publish") ? await publishEntry(ctx, { id: entry.id }) : await requestPublication(ctx, { id: entry.id });
+    if (outcome.outcome === "published") pingSearchEngines(entry.slug, input.countryCode ?? null);
     return { entryId: entry.id, slug: entry.slug, outcome, publishError: null, ...share };
   } catch (error) {
     if (error instanceof ActionError) return { entryId: entry.id, slug: entry.slug, outcome: null, publishError: error.message, ...share };

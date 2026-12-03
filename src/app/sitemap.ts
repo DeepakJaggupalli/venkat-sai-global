@@ -7,6 +7,8 @@ import { LEGAL_PAGE_PATHS } from "@/modules/content/collections";
 import { getPublishedSlugs } from "@/modules/content/queries";
 import { searchJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
+import { liveCombos } from "@/modules/seo-landing/openings";
+import { CITIES, COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, LOCAL, LOCAL_PAGE_PATH, tradePath, TRADE_JOBS_PATH, TRADES } from "@/modules/seo-landing/registry";
 import { listPublicCourses } from "@/modules/training/queries";
 
 /**
@@ -27,7 +29,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/candidates", priority: 0.8, changeFrequency: "monthly" },
   { path: "/partners", priority: 0.8, changeFrequency: "monthly" },
   { path: "/agencies", priority: 0.8, changeFrequency: "monthly" },
-    { path: "/internships", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/internships", priority: 0.7, changeFrequency: "weekly" },
   { path: "/institutions", priority: 0.7, changeFrequency: "monthly" },
   { path: "/services", priority: 0.8, changeFrequency: "weekly" },
   { path: "/industries", priority: 0.7, changeFrequency: "weekly" },
@@ -90,9 +92,24 @@ async function courseEntries(): Promise<MetadataRoute.Sitemap> {
   return out;
 }
 
+/** Search landing pages: hubs, countries, Gulf cities, trades, the local page, and country + trade pairs with live openings. */
+async function landingEntries(): Promise<MetadataRoute.Sitemap> {
+  const reviewed = (d: string) => new Date(`${d}T00:00:00Z`);
+  const combos = await liveCombos(COUNTRIES, TRADES);
+  return [
+    { url: absoluteUrl(JOBS_ABROAD_PATH), changeFrequency: "daily", priority: 0.9 },
+    { url: absoluteUrl(TRADE_JOBS_PATH), changeFrequency: "weekly", priority: 0.8 },
+    { url: absoluteUrl(LOCAL_PAGE_PATH), lastModified: reviewed(LOCAL.reviewedOn), changeFrequency: "weekly", priority: 0.8 },
+    ...COUNTRIES.map((c) => ({ url: absoluteUrl(countryPath(c.slug)), lastModified: reviewed(c.reviewedOn), changeFrequency: "daily" as const, priority: GULF_SLUGS.has(c.slug) ? 0.9 : 0.7 })),
+    ...CITIES.map((c) => ({ url: absoluteUrl(countryPath(c.slug)), lastModified: reviewed(c.reviewedOn), changeFrequency: "daily" as const, priority: 0.8 })),
+    ...TRADES.map((t) => ({ url: absoluteUrl(tradePath(t.slug)), lastModified: reviewed(t.reviewedOn), changeFrequency: "daily" as const, priority: 0.8 })),
+    ...[...combos].map((key) => ({ url: absoluteUrl(`${JOBS_ABROAD_PATH}/${key}`), changeFrequency: "daily" as const, priority: 0.7 })),
+  ];
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const [cms, jobs, courses] = await Promise.all([
+  const [cms, jobs, courses, landing] = await Promise.all([
     Promise.all(
       CMS_COLLECTIONS.map(async ({ collection, priority, changeFrequency }) => {
         const slugs = await settle(`sitemap.${collection}`, () => getPublishedSlugs(collection), []);
@@ -104,6 +121,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
     settle("sitemap.jobs", jobEntries, []),
     settle("sitemap.courses", courseEntries, []),
+    settle("sitemap.landing", landingEntries, []),
   ]);
 
   const seen = new Set<string>();
@@ -114,6 +132,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entries.push(entry);
   };
   STATIC_ROUTES.forEach((r) => push({ url: absoluteUrl(r.path), lastModified: now, changeFrequency: r.changeFrequency, priority: r.priority }));
+  landing.forEach(push);
   cms.flat().forEach(push);
   jobs.forEach(push);
   courses.forEach(push);

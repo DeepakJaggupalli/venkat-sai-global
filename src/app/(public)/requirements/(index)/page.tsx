@@ -28,8 +28,8 @@ function parseFilters(sp: SearchParams): { country: string | undefined; page: nu
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { country, page } = parseFilters(await searchParams);
   return buildPageMetadata({
-    title: "Latest overseas requirements",
-    description: "Current overseas job requirements from Venkat Sai Global: trades, countries, salary and benefits. Send your CV or contact us on WhatsApp.",
+    title: "Latest Gulf and overseas job requirements",
+    description: "Current overseas job requirements in the UAE, Saudi Arabia, Qatar and more: trades, countries, salary and benefits. Free to apply. Send your CV or WhatsApp us.",
     path: country ? `/requirements?country=${country}` : "/requirements",
     noindex: page > 1,
   });

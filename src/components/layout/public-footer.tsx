@@ -8,6 +8,7 @@ import { InstallAppButton } from "@/components/public/install-app-button";
 import { CONTACT } from "@/config/contact";
 import { BRAND } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { CITIES, COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, LOCAL_PAGE_PATH, tradePath, TRADE_JOBS_PATH, TRADES } from "@/modules/seo-landing/registry";
 
 import { isExternalHref } from "./nav-utils";
 import { DEFAULT_LEGAL_LINKS } from "./portal-config";
@@ -165,6 +166,8 @@ export function PublicFooter({
         </div>
       </div>
 
+      <JobsAbroadLinks />
+
       <div className="border-t border-border">
         {/* Extra bottom padding on phones keeps the legal links clear of the floating WhatsApp button. */}
         <div className="container-page flex flex-col gap-5 pt-6 pb-24 lg:flex-row lg:items-center lg:justify-between lg:pb-8">
@@ -188,5 +191,45 @@ export function PublicFooter({
         </div>
       </div>
     </footer>
+  );
+}
+
+/** "Jobs abroad" row: the country, city and trade landing pages (fixed links; the columns above come from the CMS). */
+function JobsAbroadLinks() {
+  const groups = [
+    { title: "Jobs by country", links: COUNTRIES.filter((c) => GULF_SLUGS.has(c.slug)).map((c) => ({ href: countryPath(c.slug), label: `Jobs in ${c.name}` })) },
+    { title: "Gulf cities", links: CITIES.map((c) => ({ href: countryPath(c.slug), label: `Jobs in ${c.name}` })) },
+    { title: "Jobs by trade", links: TRADES.slice(0, 8).map((t) => ({ href: tradePath(t.slug), label: `${t.name} jobs abroad` })) },
+  ];
+  return (
+    <nav aria-label="Jobs abroad" className="border-t border-border" data-testid="footer-jobs-abroad">
+      <div className="container-page grid gap-6 py-8 md:grid-cols-3">
+        {groups.map((g) => (
+          <div key={g.title}>
+            <p className="text-sm font-semibold text-foreground">{g.title}</p>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+              {g.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="hover:text-foreground hover:underline">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="container-page flex flex-wrap gap-x-4 gap-y-2 pb-8 text-sm">
+        <Link href={JOBS_ABROAD_PATH} className="font-semibold text-teal-strong hover:underline">
+          All jobs abroad
+        </Link>
+        <Link href={TRADE_JOBS_PATH} className="font-semibold text-teal-strong hover:underline">
+          All trades
+        </Link>
+        <Link href={LOCAL_PAGE_PATH} className="font-semibold text-teal-strong hover:underline">
+          Overseas jobs from Visakhapatnam
+        </Link>
+      </div>
+    </nav>
   );
 }

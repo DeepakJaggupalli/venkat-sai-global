@@ -9,7 +9,7 @@ import { buildPageMetadata } from "@/components/public/server";
 import { REQUIREMENT_KIND_LABELS } from "@/modules/operations/constants";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Hire through Venkat Sai",
+  title: "Hire skilled workers from India: manpower supply",
   description: "Bulk, project, contract and overseas hiring through Venkat Sai Global: sourcing, screening, trade testing and mobilisation managed in one Employer Portal.",
   path: "/employers",
 });

@@ -23,6 +23,7 @@ import { getPublishedEntryBySlug } from "@/modules/content/queries";
 import type { PublishedEntry } from "@/modules/content/types";
 import { searchJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
+import { countryByCode, countryPath } from "@/modules/seo-landing/registry";
 import { listCountries, listIndustries, listJobCategories, listLanguages } from "@/modules/taxonomy/queries";
 
 type Props = { params: Promise<{ country: string }>; searchParams: Promise<SearchParams> };
@@ -87,7 +88,9 @@ export default async function DestinationPage({ params, searchParams }: Props) {
   const guidance = d.guidance;
   const reviewed = longDate(guidance?.reviewedAt);
   const sources = (guidance?.sources ?? []).map((s) => ({ ...s, safeUrl: safeExternal(s.url) })).filter((s) => s.title?.trim());
-  const jobsHref = `/jobs?country=${encodeURIComponent(code)}`;
+  // The jobs landing page for the country (openings + guide) when there is one, else the filtered job search.
+  const landing = countryByCode(code);
+  const jobsHref = landing ? countryPath(landing.slug) : `/jobs?country=${encodeURIComponent(code)}`;
   const facts: { label: string; values: string[] }[] = [
     { label: "Hiring industries", values: hiringIndustries },
     { label: "Common job categories", values: jobCategories },

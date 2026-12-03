@@ -13,7 +13,7 @@ import { stockPhoto } from "@/content/stock-photos";
 import { getPublishedEntries } from "@/modules/content/queries";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Services",
+  title: "Overseas recruitment, trade testing and training",
   description:
     "Overseas employment, trade training and manpower supply from Venkat Sai Welding Works and Testing Center, Autonagar, Gajuwaka, Visakhapatnam, plus internships, trade testing and more.",
   path: "/services",
