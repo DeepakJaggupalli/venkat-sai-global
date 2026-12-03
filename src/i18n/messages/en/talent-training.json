@@ -407,5 +407,9 @@
   "public.internshipsLink": "Looking for an internship? See open internships",
   "documents.kind.experience_certificate": "Experience certificate",
   "documents.kind.trade_test_certificate": "Trade test certificate",
-  "documents.idCard": "Wallet ID card"
+  "documents.idCard": "Wallet ID card",
+
+  "documents.googleTitle": "Could you share your experience on Google?",
+  "documents.googleBody": "Your honest words, good or bad, help other workers choose a trustworthy agency.",
+  "documents.googleButton": "Review us on Google"
 }

@@ -1,4 +1,4 @@
-import { Award, Download, ExternalLink } from "lucide-react";
+import { Award, Download, ExternalLink, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -16,6 +16,7 @@ import { documentPdfPath, listCandidateDocuments } from "@/modules/documents/ser
 import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { getFiles, toFileSummary } from "@/modules/files";
 import { certificateLapsesAt, listCandidateCertificates } from "@/modules/training/certificates";
+import { googleReviewPromptUrl } from "@/modules/worker-reviews/google";
 import type { CandidateCertificateItem } from "@/modules/training/types";
 
 import { RequestDocumentForm } from "./request-document-form";
@@ -36,13 +37,14 @@ function displayState(cert: CandidateCertificateItem, now: Date): CertificateDis
 /** The candidate's certificates: issuer type, status, verification code and share link, public check switch, download. */
 export default async function CertificatesPage() {
   const { user, candidate } = await requireOnboardedCandidate();
-  const [t, locale, certificates, letters, on] = await Promise.all([
+  const [t, locale, certificates, letters, on, googleReviewUrl] = await Promise.all([
     getT("talent-training"),
     getLocale(),
     listCandidateCertificates({ userId: user.id, candidateId: candidate.id, displayName: user.displayName }),
     // Never let the letters section break the certificates page.
     listCandidateDocuments(candidate.id).catch(() => ({ documents: [], requestOptions: [] })),
     enabledFeatures(),
+    googleReviewPromptUrl().catch(() => null),
   ]);
   // Switches (Settings, Modules): the letters section, requests and wallet cards.
   const docsOn = on.has("documents.enabled");
@@ -217,6 +219,18 @@ export default async function CertificatesPage() {
           })}
         </ul>
       )}
+      {googleReviewUrl && (certificates.length > 0 || letters.documents.length > 0) ? (
+        <section aria-labelledby="google-review-title" className="rounded-2xl border border-border bg-card p-4 sm:p-6" data-testid="google-review-prompt">
+          <h2 id="google-review-title" className="font-heading text-lg font-semibold text-navy">
+            {t("documents.googleTitle")}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("documents.googleBody")}</p>
+          <a href={googleReviewUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-white hover:bg-[#26262b]">
+            <Star aria-hidden="true" className="size-4" />
+            {t("documents.googleButton")}
+          </a>
+        </section>
+      ) : null}
     </div>
   );
 }

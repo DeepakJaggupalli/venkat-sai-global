@@ -9,8 +9,10 @@ import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { DEFAULT_SEO } from "@/config/site";
 import { absoluteUrl } from "@/lib/env";
 import { indexNowEnabled } from "@/lib/indexnow";
+import { getSingleton } from "@/modules/content/queries";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { CITIES, COUNTRIES, countryPath, JOBS_ABROAD_PATH, LOCAL_PAGE_PATH, TRADE_JOBS_PATH, tradePath, TRADES } from "@/modules/seo-landing/registry";
 import { verificationCodes } from "@/modules/seo-landing/verification";
@@ -47,7 +49,11 @@ function CodeState({ label, code, fromServer }: { label: string; code: string; f
 export default async function SearchEnginesPage() {
   const ctx = await requireStaff("settings.view");
   const canManage = staffCan(ctx, "settings.manage");
-  const [codes, indexNowOn] = await Promise.all([verificationCodes(), featureOn("seo.indexnow")]);
+  const [codes, indexNowOn, homepage] = await Promise.all([verificationCodes(), featureOn("seo.indexnow"), getSingleton("homepage").catch(() => null)]);
+  // What Google shows for the homepage: the SEO fields of the Homepage content, else the built-in defaults.
+  const homeTitle = homepage?.entry.seo?.title?.trim() || DEFAULT_SEO.title;
+  const homeDescription = homepage?.entry.seo?.description?.trim() || DEFAULT_SEO.description;
+  const customTitle = Boolean(homepage?.entry.seo?.title?.trim());
   const live = indexNowEnabled();
   const home = absoluteUrl("/");
   const sitemap = absoluteUrl("/sitemap.xml");
@@ -118,6 +124,27 @@ export default async function SearchEnginesPage() {
             </ActionButton>
           </div>
         ) : null}
+      </SectionCard>
+
+      <SectionCard title="Homepage in search results" description="The title and text Google and Bing show for your homepage. Put the words people search for first, for example overseas jobs, UAE, Dubai, Saudi Arabia.">
+        <div className="rounded-xl border border-border bg-surface-subtle p-4" data-testid="homepage-snippet">
+          <p className="text-base font-medium text-[#1a0dab]">{homeTitle}</p>
+          <p className="mt-0.5 text-xs text-success-strong">{home}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{homeDescription}</p>
+        </div>
+        <p className="mt-3 text-sm">
+          {customTitle ? "This title is set in Content, Homepage." : "This is the standard title."} Change it in{" "}
+          <Link href="/admin/content/homepage" className={LINK}>
+            Content, Homepage
+          </Link>{" "}
+          (SEO section). Keep the title under 60 letters and the text under 160.
+          {customTitle && homeTitle !== DEFAULT_SEO.title ? (
+            <>
+              {" "}
+              Suggested title: <span className="font-medium">{DEFAULT_SEO.title}</span>
+            </>
+          ) : null}
+        </p>
       </SectionCard>
 
       <SectionCard title="Search landing pages" description="Pages written for searches like jobs in Dubai or welder jobs abroad. They list your current openings automatically.">

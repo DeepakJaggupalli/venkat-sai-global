@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 
 import { PageHero } from "@/components/public/page-hero";
 import { settle } from "@/components/public/server";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { countryOptions } from "@/modules/taxonomy/queries";
+import { googleReviewPromptUrl } from "@/modules/worker-reviews/google";
 import { resolveWorkerReviewLink } from "@/modules/worker-reviews/service";
 
 import { LinkProblem } from "../_components/link-problem";
 import { WorkerReviewForm } from "../_components/review-form";
-import { requireFeature } from "@/modules/settings/feature-gate";
 
 // A private link sent to one worker: never indexed, and the token is not passed on to other sites.
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default async function WorkerReviewPage({ params }: { params: Promise<{ t
   await requireFeature("site.worker_reviews");
   const { token } = await params;
   const link = await resolveWorkerReviewLink(token);
-  const countries = link.state === "open" ? await settle("countries", () => countryOptions(), []) : [];
+  const [countries, googleReviewUrl] = link.state === "open" ? await Promise.all([settle("countries", () => countryOptions(), []), settle("google_review_url", () => googleReviewPromptUrl(), null)]) : [[], null];
 
   return (
     <>
@@ -41,7 +42,7 @@ export default async function WorkerReviewPage({ params }: { params: Promise<{ t
       />
       <div className="container-page max-w-3xl space-y-6 py-10 sm:py-14">
         {link.state === "open" ? (
-          <WorkerReviewForm token={token} firstName={link.firstName} defaults={{ displayName: link.displayName, trade: link.trade, countryCode: link.countryCode }} countries={countries} />
+          <WorkerReviewForm token={token} firstName={link.firstName} defaults={{ displayName: link.displayName, trade: link.trade, countryCode: link.countryCode }} countries={countries} googleReviewUrl={googleReviewUrl} />
         ) : (
           <LinkProblem kind={link.state === "used" ? "used" : "expired"} firstName={link.state === "used" ? link.firstName : undefined} />
         )}

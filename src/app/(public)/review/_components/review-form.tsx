@@ -39,16 +39,19 @@ export function WorkerReviewForm({
   firstName,
   defaults,
   countries,
+  googleReviewUrl = null,
 }: {
   token: string;
   firstName: string;
   defaults: { displayName: string; trade: string; countryCode: string | null };
   countries: Option[];
+  /** Google review link (shown after every review, never depending on the rating); null hides it. */
+  googleReviewUrl?: string | null;
 }) {
   const [state, formAction] = useActionState(submitWorkerReviewAction, null);
   const [rating, setRating] = useState(0);
 
-  if (state?.ok && state.data) return <ReviewThanks result={state.data} />;
+  if (state?.ok && state.data) return <ReviewThanks result={state.data} googleReviewUrl={googleReviewUrl} />;
   if (state && !state.ok && state.code === "already_reviewed") return <LinkProblem kind="used" firstName={firstName} />;
   if (state && !state.ok && state.code === "link_expired") return <LinkProblem kind="expired" />;
 
@@ -191,7 +194,7 @@ function PublishConsent() {
   );
 }
 
-function ReviewThanks({ result }: { result: WorkerReviewSubmitResult }) {
+function ReviewThanks({ result, googleReviewUrl }: { result: WorkerReviewSubmitResult; googleReviewUrl: string | null }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -206,6 +209,16 @@ function ReviewThanks({ result }: { result: WorkerReviewSubmitResult }) {
           : "We have received your review. Only our team will read it. It will not be shown on the website."}
       </p>
       <p className="mt-2 text-base text-foreground">We wish you all the best in your job abroad.</p>
+      {googleReviewUrl ? (
+        <div className="mt-6 rounded-xl border border-border bg-white p-4" data-testid="google-review-prompt">
+          <p className="text-base font-semibold text-foreground">Could you also share your experience on Google?</p>
+          <p className="mt-1 text-sm text-muted-foreground">Your honest words, good or bad, help other workers choose a trustworthy agency.</p>
+          <a href={googleReviewUrl} target="_blank" rel="noopener noreferrer" className={cn(CONTACT_BUTTON_STYLES.call, "mt-3 min-h-12")}>
+            <Star aria-hidden="true" className="size-5" />
+            Review us on Google
+          </a>
+        </div>
+      ) : null}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <WhatsAppButton message="Hello Venkat Sai, I have sent my review." className="min-h-14 text-lg" />
         <Link href="/" className={cn(CONTACT_BUTTON_STYLES.outline, "min-h-14 text-lg")}>

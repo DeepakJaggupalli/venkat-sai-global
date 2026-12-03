@@ -407,5 +407,9 @@
   "public.internshipsLink": "ఇంటర్న్‌షిప్ కోసం చూస్తున్నారా? అందుబాటులో ఉన్న ఇంటర్న్‌షిప్‌లు చూడండి",
   "documents.kind.experience_certificate": "అనుభవ ధ్రువపత్రం",
   "documents.kind.trade_test_certificate": "ట్రేడ్ టెస్ట్ ధ్రువపత్రం",
-  "documents.idCard": "వాలెట్ ఐడీ కార్డ్"
+  "documents.idCard": "వాలెట్ ఐడీ కార్డ్",
+
+  "documents.googleTitle": "మీ అనుభవాన్ని Google లో పంచుకోగలరా?",
+  "documents.googleBody": "మీ నిజాయితీ మాటలు, మంచివైనా చెడ్డవైనా, ఇతర కార్మికులు నమ్మకమైన ఏజెన్సీని ఎంచుకోవడానికి సహాయపడతాయి.",
+  "documents.googleButton": "Google లో సమీక్ష రాయండి"
 }

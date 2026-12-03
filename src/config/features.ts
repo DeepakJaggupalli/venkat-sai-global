@@ -59,6 +59,7 @@ export const FEATURES = {
   "site.certificate_check": { default: true, name: "Public certificate and letter check (/verify-certificate)", category: "Website" },
   "site.whatsapp_button": { default: true, name: "Floating WhatsApp button", category: "Website" },
   "site.install_app": { default: true, name: "Install-the-app button", category: "Website" },
+  "site.google_review_prompts": { default: true, name: "Ask for Google reviews (after every worker review and on the certificates page; needs the review link)", category: "Website" },
   "site.push_alerts": { default: true, name: "Browser push alerts for new requirements", category: "Website" },
 
   // Recruitment operations

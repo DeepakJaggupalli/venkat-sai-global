@@ -115,18 +115,28 @@ export default async function WorkerReviewsPage({ searchParams }: { searchParams
         title="Worker reviews"
         description="Ask workers who have travelled for a review on WhatsApp. Their reviews show on the website only after you approve them, and only when the worker allowed it."
         actions={
-          counts.published > 0 ? (
+          <div className="flex flex-wrap gap-2">
             <Link
-              href="/success-stories#worker-reviews"
-              target="_blank"
-              rel="noopener"
+              href="/admin/reviews/google"
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-5 text-sm font-semibold text-foreground hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              data-testid="google-reviews-link"
             >
-              <ExternalLink className="size-4" aria-hidden="true" />
-              See them on the website
-              <span className="sr-only"> (opens in a new tab)</span>
+              <Star className="size-4" aria-hidden="true" />
+              Google reviews
             </Link>
-          ) : undefined
+            {counts.published > 0 ? (
+              <Link
+                href="/success-stories#worker-reviews"
+                target="_blank"
+                rel="noopener"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-5 text-sm font-semibold text-foreground hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <ExternalLink className="size-4" aria-hidden="true" />
+                See them on the website
+                <span className="sr-only"> (opens in a new tab)</span>
+              </Link>
+            ) : null}
+          </div>
         }
       />
       <LinkTabs

@@ -407,5 +407,9 @@
   "public.internshipsLink": "इंटर्नशिप चाहिए? खुली इंटर्नशिप देखें",
   "documents.kind.experience_certificate": "अनुभव प्रमाणपत्र",
   "documents.kind.trade_test_certificate": "ट्रेड टेस्ट प्रमाणपत्र",
-  "documents.idCard": "वॉलेट आईडी कार्ड"
+  "documents.idCard": "वॉलेट आईडी कार्ड",
+
+  "documents.googleTitle": "क्या आप Google पर अपना अनुभव साझा कर सकते हैं?",
+  "documents.googleBody": "आपके सच्चे शब्द, अच्छे हों या बुरे, दूसरे कामगारों को भरोसेमंद एजेंसी चुनने में मदद करते हैं।",
+  "documents.googleButton": "Google पर समीक्षा लिखें"
 }

@@ -27,6 +27,7 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   "Certificates and letters": { href: "/admin/documents", label: "Certificates and letters" },
   Payments: { href: "/admin/payments", label: "UPI payments" },
   "Search engines": { href: "/admin/seo", label: "Search engines" },
+  "Google reviews": { href: "/admin/reviews/google", label: "Google reviews" },
 };
 
 /** Validation bounds and hints. Anything not listed gets the defaults derived from its type. */
