@@ -8,6 +8,8 @@ import { z } from "zod";
 import { BRAND } from "@/config/site";
 import type { InternStatus, IssuedDocumentKind, IssuedDocumentOrigin, IssuedDocumentStatus, TaskSubmissionStatus, WorkerStatus } from "@/db/schema/issued-documents";
 
+import { fillTemplate, TRADE_TEST_DISCLAIMER, type DocumentTemplates, type TemplateValues } from "./templates";
+
 export type { InternStatus, IssuedDocumentKind, IssuedDocumentOrigin, IssuedDocumentStatus, TaskSubmissionStatus, WorkerStatus };
 
 /** Mirrors of the schema arrays (type-only schema imports keep this file client-safe; parity is checked below). */
@@ -233,12 +235,69 @@ function defaultBody(kind: IssuedDocumentKind, f: DocumentFacts, org: string, du
   }
 }
 
-/** The draft every new document starts from. */
-export function defaultDocumentContent(kind: IssuedDocumentKind, facts: DocumentFacts, signatory: DocumentSignatory): DocumentContent {
+function datesText(f: DocumentFacts): string {
+  if (f.stillWorking) return f.startDate ? `since ${printDate(f.startDate)}` : "";
+  if (f.startDate && f.endDate) return `from ${printDate(f.startDate)} to ${printDate(f.endDate)}`;
+  if (f.startDate) return `from ${printDate(f.startDate)}`;
+  if (f.endDate) return `ending on ${printDate(f.endDate)}`;
+  return "";
+}
+
+function performanceText(f: DocumentFacts): string {
+  const first = firstName(f.holderName);
+  if (f.performanceNote?.trim()) return f.performanceNote.trim();
+  if (f.completedTasks?.length) {
+    const some = f.completedTasks
+      .slice(0, 3)
+      .map((t) => `“${t}”`)
+      .join(", ");
+    return `During this time ${first} completed ${f.completedTasks.length} assignment${f.completedTasks.length === 1 ? "" : "s"}, including ${some}, learned quickly and worked well with the team.`;
+  }
+  return `During this time ${first} completed the work given on time, learned quickly and worked well with the team.`;
+}
+
+/** What each placeholder prints for this person (Certificates and letters, Wording). */
+export function templateValues(f: DocumentFacts, organisation: string, duration: string | undefined): TemplateValues {
+  return {
+    name: f.holderName.trim(),
+    first_name: firstName(f.holderName),
+    programme: f.programme.trim(),
+    programme_type: f.aboutCourse ? "course" : "internship programme",
+    role: f.role?.trim() ?? "",
+    organisation,
+    online: f.online ? "online" : "",
+    dates: datesText(f),
+    duration: duration ?? "",
+    result: f.result?.trim() ?? "",
+    stipend: f.stipendSentence?.trim() ?? "",
+    performance: performanceText(f),
+    work_done: f.workDone?.trim().replace(/\.$/, "") ?? "",
+    passport_number: f.passportNumber?.trim() ?? "",
+    worked: f.stillWorking ? "has been working" : "worked",
+    test_date: f.assessedOn ? printDate(f.assessedOn) : "",
+    centre: f.centre?.trim() ?? "",
+  };
+}
+
+/** The owner's saved wording for this kind, filled in for this person; nothing when the standard wording applies. */
+function savedWording(kind: IssuedDocumentKind, facts: DocumentFacts, organisation: string, duration: string | undefined, templates?: DocumentTemplates): { title?: string; body?: string } {
+  const saved = templates?.[kind];
+  if (!saved?.title && !saved?.body) return {};
+  const values = templateValues(facts, organisation, duration);
+  let body = saved.body ? fillTemplate(saved.body, values) : "";
+  // Trade test certificates always carry the accreditation note, whatever the wording.
+  if (body && kind === "trade_test_certificate" && !body.includes("not an externally accredited")) body = `${body} ${TRADE_TEST_DISCLAIMER}`;
+  const title = saved.title ? fillTemplate(saved.title, values).slice(0, 80) : "";
+  return { title: title.length >= 3 ? title : undefined, body: body.length >= 10 ? body.slice(0, 4000) : undefined };
+}
+
+/** The draft every new document starts from: the owner's saved wording for its kind, or the standard wording. */
+export function defaultDocumentContent(kind: IssuedDocumentKind, facts: DocumentFacts, signatory: DocumentSignatory, templates?: DocumentTemplates): DocumentContent {
   const organisation = facts.organisation?.trim() || BRAND.legalEntity;
   const duration = durationText(facts);
+  const saved = savedWording(kind, facts, organisation, duration, templates);
   return {
-    title: TITLES[kind],
+    title: saved.title ?? TITLES[kind],
     holderName: facts.holderName.trim(),
     programme: facts.programme.trim(),
     role: facts.role?.trim() || undefined,
@@ -247,7 +306,7 @@ export function defaultDocumentContent(kind: IssuedDocumentKind, facts: Document
     endDate: facts.endDate ?? undefined,
     duration,
     result: facts.result?.trim() || undefined,
-    body: defaultBody(kind, facts, organisation, duration),
+    body: saved.body ?? defaultBody(kind, facts, organisation, duration),
     signatoryName: signatory.name.trim() || undefined,
     signatoryTitle: signatory.title.trim() || DEFAULT_SIGNATORY.title,
     place: signatory.place.trim() || DEFAULT_SIGNATORY.place,

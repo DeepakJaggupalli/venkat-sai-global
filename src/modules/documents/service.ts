@@ -40,6 +40,7 @@ import {
   DOCUMENT_KIND_LABELS,
   defaultDocumentContent,
   documentContentSchema,
+  ISSUED_DOCUMENT_KINDS,
   parseDocumentContent,
   REQUESTABLE_KINDS,
   type DocumentContent,
@@ -52,6 +53,7 @@ import {
 } from "./content";
 import { parseInternLines } from "./intern-lines";
 import { renderDocumentPdf, renderIdCardPdf } from "./render-pdf";
+import { parseTemplates, type DocumentTemplates } from "./templates";
 
 /**
  * Certificates and letters for trainees and interns (see the schema file for the model).
@@ -102,6 +104,11 @@ export function documentPdfPath(verificationCode: string): string {
 export async function getDocumentSignatory(): Promise<DocumentSignatory> {
   const v = (await getSetting("documents.signatory")) as Partial<DocumentSignatory> | null;
   return { name: String(v?.name ?? ""), title: String(v?.title ?? DEFAULT_SIGNATORY.title), place: String(v?.place ?? DEFAULT_SIGNATORY.place) };
+}
+
+/** The owner's wording per kind (Certificates and letters, Wording); kinds without saved wording use the standard text. */
+export async function getDocumentTemplates(): Promise<DocumentTemplates> {
+  return parseTemplates(await getSetting("documents.templates").catch(() => null), ISSUED_DOCUMENT_KINDS);
 }
 
 async function loadSignature(): Promise<{ bytes: Uint8Array; type: "image/png" | "image/jpeg" } | null> {
@@ -282,7 +289,7 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
   // Switches (Settings, Modules): the whole module, automatic creation, and each document family.
   const on = await enabledFeatures();
   if (!on.has("documents.enabled") || !on.has("documents.auto_create")) return 0;
-  const signatory = await getDocumentSignatory();
+  const [signatory, templates] = await Promise.all([getDocumentSignatory(), getDocumentTemplates()]);
   let created = 0;
 
   // Venkat Sai courses (institutions issue their own certificates) completed and passed (or with no assessed result).
@@ -306,7 +313,7 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
         enrolmentId: r.enrolmentId,
         holderEmail: r.email,
         holderPhone: r.phone,
-        content: defaultDocumentContent("course_certificate", enrolmentFacts(r), signatory),
+        content: defaultDocumentContent("course_certificate", enrolmentFacts(r), signatory, templates),
       }),
     );
     if (row) created++;
@@ -342,7 +349,7 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
           internshipParticipantId: p.id,
           holderEmail: p.email,
           holderPhone: p.phone,
-          content: defaultDocumentContent(w.kind, { ...internFacts(p, programme), completedTasks }, signatory),
+          content: defaultDocumentContent(w.kind, { ...internFacts(p, programme), completedTasks }, signatory, templates),
         }),
       );
       if (row) created++;
@@ -358,7 +365,7 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
       .limit(limit);
     for (const w of leavers) {
       const row = await db.transaction((tx) =>
-        insertDocument(tx, { kind: "experience_certificate", origin: "auto", candidateId: w.candidateId, workerId: w.id, holderEmail: w.email, holderPhone: w.phone, content: defaultDocumentContent("experience_certificate", workerFacts(w, false), signatory) }),
+        insertDocument(tx, { kind: "experience_certificate", origin: "auto", candidateId: w.candidateId, workerId: w.id, holderEmail: w.email, holderPhone: w.phone, content: defaultDocumentContent("experience_certificate", workerFacts(w, false), signatory, templates) }),
       );
       if (row) created++;
     }
@@ -392,7 +399,7 @@ export async function ensureAutoDocuments(opts: { candidateId?: string; particip
           skillAssessmentId: r.a.id,
           holderEmail: r.email,
           holderPhone: r.phone,
-          content: defaultDocumentContent("trade_test_certificate", tradeTestFacts(r.a, r.holderName, r.centre), signatory),
+          content: defaultDocumentContent("trade_test_certificate", tradeTestFacts(r.a, r.holderName, r.centre), signatory, templates),
         }),
       );
       if (row) created++;
@@ -449,7 +456,7 @@ export async function createDocumentByStaff(
     | { source: "other"; kind: IssuedDocumentKind; holderName: string; programme: string; role?: string; holderEmail?: string; holderPhone?: string; startDate?: string; endDate?: string },
 ): Promise<IssuedDocumentRow> {
   staffOnly(ctx);
-  const signatory = await getDocumentSignatory();
+  const [signatory, templates] = await Promise.all([getDocumentSignatory(), getDocumentTemplates()]);
   let doc: NewDocument;
   if (input.source === "intern") {
     const [r] = await db
@@ -466,12 +473,12 @@ export async function createDocumentByStaff(
       internshipParticipantId: r.p.id,
       holderEmail: r.p.email,
       holderPhone: r.p.phone,
-      content: defaultDocumentContent(input.kind, internFacts(r.p, r.programme), signatory),
+      content: defaultDocumentContent(input.kind, internFacts(r.p, r.programme), signatory, templates),
     };
   } else if (input.source === "worker") {
     const [w] = await db.select().from(workshopWorkers).where(eq(workshopWorkers.id, input.workerId)).limit(1);
     if (!w) throw new ActionError("Worker not found.", { code: "not_found" });
-    doc = { kind: input.kind, origin: "staff", candidateId: w.candidateId, workerId: w.id, holderEmail: w.email, holderPhone: w.phone, content: defaultDocumentContent(input.kind, workerFacts(w, w.status === "working"), signatory) };
+    doc = { kind: input.kind, origin: "staff", candidateId: w.candidateId, workerId: w.id, holderEmail: w.email, holderPhone: w.phone, content: defaultDocumentContent(input.kind, workerFacts(w, w.status === "working"), signatory, templates) };
   } else if (input.source === "enrolment") {
     const [r] = await enrolmentFactsQuery(db).where(eq(enrolments.id, input.enrolmentId)).limit(1);
     if (!r) throw new ActionError("Enrolment not found.", { code: "not_found" });
@@ -482,7 +489,7 @@ export async function createDocumentByStaff(
       enrolmentId: r.enrolmentId,
       holderEmail: r.email,
       holderPhone: r.phone,
-      content: defaultDocumentContent(input.kind, { ...enrolmentFacts(r), aboutCourse: true }, signatory),
+      content: defaultDocumentContent(input.kind, { ...enrolmentFacts(r), aboutCourse: true }, signatory, templates),
     };
   } else {
     doc = {
@@ -490,7 +497,7 @@ export async function createDocumentByStaff(
       origin: "staff",
       holderEmail: input.holderEmail?.toLowerCase() ?? null,
       holderPhone: input.holderPhone ?? null,
-      content: defaultDocumentContent(input.kind, { holderName: input.holderName, programme: input.programme, role: input.role, startDate: input.startDate, endDate: input.endDate }, signatory),
+      content: defaultDocumentContent(input.kind, { holderName: input.holderName, programme: input.programme, role: input.role, startDate: input.startDate, endDate: input.endDate }, signatory, templates),
     };
   }
   const row = await db.transaction((tx) => insertDocument(tx, { ...doc, actorUserId: ctx.user.id }));
@@ -790,7 +797,7 @@ export async function requestDocument(
   const { requestOptions } = await listCandidateDocuments(candidate.candidateId);
   const option = requestOptions.find((o) => o.source === input.source && o.sourceId === input.sourceId);
   if (!option || !option.kinds.includes(input.kind)) throw new ActionError("This document cannot be requested, or it was already requested.", { code: "invalid_state" });
-  const signatory = await getDocumentSignatory();
+  const [signatory, templates] = await Promise.all([getDocumentSignatory(), getDocumentTemplates()]);
   let doc: NewDocument;
   if (input.source === "enrolment") {
     const [r] = await enrolmentFactsQuery(db).where(and(eq(enrolments.id, input.sourceId), eq(enrolments.candidateId, candidate.candidateId))).limit(1);
@@ -802,7 +809,7 @@ export async function requestDocument(
       enrolmentId: r.enrolmentId,
       holderEmail: r.email,
       holderPhone: r.phone,
-      content: defaultDocumentContent(input.kind, { ...enrolmentFacts(r), aboutCourse: true }, signatory),
+      content: defaultDocumentContent(input.kind, { ...enrolmentFacts(r), aboutCourse: true }, signatory, templates),
     };
   } else {
     const [r] = await db
@@ -819,7 +826,7 @@ export async function requestDocument(
       internshipParticipantId: r.p.id,
       holderEmail: r.p.email,
       holderPhone: r.p.phone,
-      content: defaultDocumentContent(input.kind, internFacts(r.p, r.programme), signatory),
+      content: defaultDocumentContent(input.kind, internFacts(r.p, r.programme), signatory, templates),
     };
   }
   const row = await db.transaction((tx) => insertDocument(tx, { ...doc, requestNote: input.note?.trim() || null, actorUserId: candidate.userId }));

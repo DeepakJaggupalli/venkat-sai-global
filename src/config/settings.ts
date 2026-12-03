@@ -30,6 +30,8 @@ export type SellerDetailsSetting = {
 export type ResumeServicePriceSetting = { amountMinor: number; currency: string };
 /** Who signs generated certificates and letters (edited on /admin/documents). Blank name = only the title is printed. */
 export type DocumentSignatorySetting = { name: string; title: string; place: string };
+/** Wording per certificate or letter kind (edited on /admin/documents/wording). A missing kind uses the standard wording. */
+export type DocumentTemplatesSetting = Record<string, { title?: string; body?: string }>;
 
 export const SETTINGS = {
   // Security
@@ -117,6 +119,7 @@ export const SETTINGS = {
   // Certificates and letters for trainees and interns (edited on /admin/documents)
   "documents.signatory": { default: { name: "", title: "Authorised Signatory", place: "Visakhapatnam" } as DocumentSignatorySetting, label: "Signatory printed on certificates and letters", group: "Certificates and letters" },
   /** Private file (PNG or JPG) with the signature printed above the signatory line. Blank = no image (sign by hand). */
+  "documents.templates": { default: {} as DocumentTemplatesSetting, label: "Wording of certificates and letters", group: "Certificates and letters" },
   "documents.signature_file_id": { default: "", label: "Signature image on certificates and letters (file ID)", group: "Certificates and letters" },
 
   // Support

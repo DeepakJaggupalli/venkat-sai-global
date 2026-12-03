@@ -23,6 +23,7 @@ import {
   approveDocuments,
   createDocumentByStaff,
   getDocumentSignatory,
+  getDocumentTemplates,
   pendingDocumentIdsForProgramme,
   rejectDocument,
   reopenDocument,
@@ -33,6 +34,7 @@ import {
 } from "@/modules/documents/service";
 import { getFile } from "@/modules/files";
 import { requireStaff } from "@/modules/identity/authz";
+import { templateProblems } from "@/modules/documents/templates";
 import { setSetting } from "@/modules/settings";
 import { createInternship, setInternshipStatus } from "@/modules/training/internships";
 import { internshipSchema } from "@/modules/training/schemas";
@@ -330,4 +332,41 @@ export const internLinkAction = createAction(z.object({ participantId: z.uuid() 
   await requireStaff(PERMISSION);
   const link = internLink(participantId);
   return ok({ url: link.url, expiresAt: link.expiresAt.toISOString() }, "Task page link copied.");
+});
+
+// ---------------------------------------------------------------------------
+// Wording per kind (new documents start from it; documents already made keep theirs)
+// ---------------------------------------------------------------------------
+
+const wordingKind = z.enum(ISSUED_DOCUMENT_KINDS);
+
+export const saveDocumentWordingAction = createFormAction(
+  z.object({
+    kind: wordingKind,
+    title: f.text({ max: 80, label: "Heading" }),
+    body: z.string().trim().min(10, "Write the text").max(4000, "Keep the text under 4000 characters"),
+  }),
+  async ({ kind, title, body }) => {
+    const ctx = await requireStaff(PERMISSION);
+    const titleProblems = templateProblems(title);
+    const bodyProblems = templateProblems(body);
+    if (titleProblems.length || bodyProblems.length) {
+      throw new ActionError("Please check the wording.", { fieldErrors: { ...(titleProblems.length ? { title: titleProblems } : {}), ...(bodyProblems.length ? { body: bodyProblems } : {}) } });
+    }
+    const next: Record<string, { title?: string; body?: string }> = { ...(await getDocumentTemplates()), [kind]: { title, body } };
+    await setSetting("documents.templates", next, ctx.user.id);
+    await audit({ action: "settings.updated", entityType: "platform_setting", entityId: "documents.templates", actorUserId: ctx.user.id, metadata: { group: "Certificates and letters", kind } });
+    refresh();
+    return ok(undefined, "Saved. New documents of this kind start from this wording. Documents already made keep theirs.");
+  },
+);
+
+export const resetDocumentWordingAction = createAction(z.object({ kind: wordingKind }), async ({ kind }) => {
+  const ctx = await requireStaff(PERMISSION);
+  const next: Record<string, { title?: string; body?: string }> = { ...(await getDocumentTemplates()) };
+  delete next[kind];
+  await setSetting("documents.templates", next, ctx.user.id);
+  await audit({ action: "settings.updated", entityType: "platform_setting", entityId: "documents.templates", actorUserId: ctx.user.id, metadata: { group: "Certificates and letters", kind, reset: true } });
+  refresh();
+  return ok(undefined, "Back to the standard wording for new documents of this kind.");
 });

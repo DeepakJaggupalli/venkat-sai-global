@@ -94,6 +94,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
         actions={[
           { label: "Interns", href: INTERNSHIPS_ADMIN_PATH, icon: <GraduationCap /> },
           { label: "Workshop workers", href: WORKERS_ADMIN_PATH, icon: <HardHat />, variant: "outline" },
+          { label: "Wording", href: `${DOCUMENTS_ADMIN_PATH}/wording`, icon: <PenLine />, variant: "outline" },
         ]}
       />
 
