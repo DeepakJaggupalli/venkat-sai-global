@@ -36,6 +36,7 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "security.max_failed_logins": { min: 3, max: 50 },
   "checkins.first_day": { min: 1, max: 60, hint: "A short WhatsApp check-in for the worker (reached safely, paid on time, treated well)." },
   "checkins.second_day": { min: 0, max: 180, hint: "Must be later than the first. 0 = only one check-in." },
+  "employer_feedback.after_days": { min: 30, max: 365, hint: "A private link for the employer to rate the worker's work and conduct (Employer feedback page)." },
   "security.lockout_minutes": { min: 1, max: 1440 },
   "privacy.data_request_sla_days": { min: 1, max: 90, hint: "The DPDP Rules set the outer limit; keep this at or below it." },
   "privacy.grievance_ack_hours": { min: 1, max: 168, hint: "Shown on the grievance page and used for acknowledgement alerts." },

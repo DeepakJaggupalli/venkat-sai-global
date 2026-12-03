@@ -21,6 +21,7 @@ import {
 } from "@/modules/operations/cv-submission-schemas";
 import { listCvSubmissionDocuments } from "@/modules/operations/cv-submission-documents";
 import { getCvSubmission } from "@/modules/operations/cv-submissions";
+import { feedbackForCv } from "@/modules/employer-feedback/service";
 
 import { askForCvWhatsApp, candidateWhatsApp } from "../_components/applicant-columns";
 import { setCvSubmissionRemarksAction, setCvSubmissionStatusAction } from "../actions";
@@ -45,7 +46,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
   const canInvoice = staffCan(ctx, "commercial.invoices") && CV_INVOICE_STATUSES.includes(s.status);
   const canAskReview = canManage && s.status === "departed";
   const canSeePosters = staffCan(ctx, "content.view");
-  const documents = await listCvSubmissionDocuments(ctx, s.id);
+  const [documents, feedback] = await Promise.all([listCvSubmissionDocuments(ctx, s.id), s.status === "departed" ? feedbackForCv(s.id).catch(() => null) : null]);
   const wordCv = s.cvMimeType === "application/msword" || s.cvMimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   const whatsapp = candidateWhatsApp(s);
   const askCv = !s.hasCv ? askForCvWhatsApp(s) : null;
@@ -286,6 +287,22 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
               ))}
             </ol>
           </SectionCard>
+          {feedback ? (
+            <SectionCard title="Employer feedback" description="Verified work history: answered by the employer through the private feedback link." >
+              <div className="space-y-2 text-sm" data-testid="cv-employer-feedback">
+                <p className="flex flex-wrap gap-x-4 gap-y-1">
+                  <span>Quality of work: {feedback.workQuality}/5</span>
+                  <span>Conduct and attendance: {feedback.conduct}/5</span>
+                  <span className={feedback.wouldRehire ? "text-success-strong" : "font-semibold text-warning-strong"}>{feedback.wouldRehire ? "Would hire again" : "Would not hire again"}</span>
+                </p>
+                {feedback.comments ? <p className="rounded-lg bg-surface-subtle p-3 whitespace-pre-line">“{feedback.comments}”</p> : null}
+                <p className="text-xs text-muted-foreground">
+                  {[feedback.respondentName, feedback.respondentRole].filter(Boolean).join(", ") || "Employer"}
+                  {feedback.answeredAt ? <>, <DateText value={feedback.answeredAt} dateOnly /></> : null}
+                </p>
+              </div>
+            </SectionCard>
+          ) : null}
           <SectionCard title="Remarks (staff only)" description="Never shown to the candidate. Changes are recorded in the audit log.">
             {canManage ? (
               <ActionForm

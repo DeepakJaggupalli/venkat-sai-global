@@ -277,6 +277,7 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
         { title: "Resume requests", href: "/admin/resume-requests", icon: FileText, permission: "candidates.manage" },
         { title: "UPI payments", href: "/admin/payments", icon: Wallet, permission: "commercial.payments" },
         { title: "Worker check-ins", href: "/admin/checkins", icon: HeartHandshake, permission: "candidates.manage" },
+        { title: "Employer feedback", href: "/admin/employer-feedback", icon: Star, permission: "candidates.manage" },
         { title: "Jobs", href: "/admin/jobs", icon: Briefcase, permission: "jobs.view" },
         { title: "Candidates", href: "/admin/candidates", icon: Users, permission: "candidates.view" },
         { title: "Pipeline", href: "/admin/pipeline", icon: KanbanSquare, permission: "recruitment.view" },

@@ -29,3 +29,4 @@ export * from "./issued-documents"; // 23 (interns, certificates and letters for
 export * from "./online-tests"; // 24 (online tests for courses)
 export * from "./upi-payments"; // 25 (payments by UPI QR)
 export * from "./worker-checkins"; // 26 (safety check-ins after departure)
+export * from "./employer-feedback"; // 27 (employer feedback on placed workers)

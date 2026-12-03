@@ -129,6 +129,7 @@ export const SETTINGS = {
   "support.sla_hours_low": { default: 72, label: "Low priority SLA (hours)", group: "Support" },
   // Worker safety check-ins after travel (CV status Departed).
   "checkins.first_day": { default: 7, label: "First safety check-in (days after travel)", group: "Recruitment" },
+  "employer_feedback.after_days": { default: 90, label: "Ask the employer for feedback (days after travel)", group: "Recruitment" },
   "checkins.second_day": { default: 30, label: "Second safety check-in (days after travel, 0 = none)", group: "Recruitment" },
   // Google review link from the Google Business Profile (edited on /admin/reviews/google).
   "reviews.google_review_url": { default: "", label: "Google review link", group: "Google reviews" },
