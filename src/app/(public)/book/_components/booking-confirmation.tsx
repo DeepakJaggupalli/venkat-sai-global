@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, CheckCircle2 } from "lucide-react";
+import { CalendarPlus, CheckCircle2, QrCode } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
@@ -48,6 +48,12 @@ export function BookingConfirmation({ result }: { result: BookingResult }) {
             {result.code}
           </p>
           <p className="mt-1 text-sm text-foreground">Keep it. Show it when you come, and quote it on WhatsApp.</p>
+          {result.passUrl ? (
+            <a href={result.passUrl} className={cn(CONTACT_BUTTON_STYLES.outline, "mt-3 min-h-12")} data-testid="booking-pass-link">
+              <QrCode aria-hidden="true" className="size-5" />
+              Open my entry pass (QR code)
+            </a>
+          ) : null}
         </div>
       ) : null}
       <div className="mt-5 rounded-2xl border border-border bg-white p-4 sm:p-5">

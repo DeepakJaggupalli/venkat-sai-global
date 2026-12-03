@@ -5,7 +5,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import { CONTACT } from "@/config/contact";
 import { db, type DbOrTx } from "@/db";
 import { bookingSlots, courses, slotBookings } from "@/db/schema";
-import type { SlotBookingStatus } from "@/db/schema/bookings";
+import type { SlotBookingOutcome, SlotBookingStatus } from "@/db/schema/bookings";
 import { ActionError } from "@/lib/actions";
 import { nextCode } from "@/lib/codes";
 import { audit, logSecurityEvent } from "@/modules/audit";
@@ -392,6 +392,8 @@ function slotValues(input: BookingSlotInput) {
     capacity: input.capacity,
     instructions: input.instructions || null,
     feeNote: input.feeNote || null,
+    employerName: input.kind === "interview" ? input.employerName?.trim() || null : null,
+    countryCode: input.kind === "interview" ? (input.countryCode ?? null) : null,
   };
 }
 
@@ -494,5 +496,38 @@ export async function cancelSlot(ctx: StaffContext, input: { id: string; reason:
       tx,
     });
     return { toInform: cancelled.length };
+  });
+}
+
+/**
+ * Interview days: record the result for one person (Selected, Waiting list, Not selected, or cleared). A result also
+ * marks a booked person as having come. Selected people can then get a selection letter.
+ */
+export async function setBookingOutcome(ctx: StaffContext, input: { id: string; outcome: SlotBookingOutcome | null; note?: string }): Promise<{ slotId: string }> {
+  assertBookingsStaff(ctx);
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ b: slotBookings, kind: bookingSlots.kind, slotStatus: bookingSlots.status })
+      .from(slotBookings)
+      .innerJoin(bookingSlots, eq(bookingSlots.id, slotBookings.slotId))
+      .where(eq(slotBookings.id, input.id))
+      .for("update", { of: slotBookings })
+      .limit(1);
+    if (!row) throw new ActionError("This booking could not be found.", { code: "not_found" });
+    if (row.kind !== "interview") throw new ActionError("Results are recorded for interview days only.", { code: "invalid_state" });
+    if (row.b.status === "cancelled" || row.slotStatus === "cancelled") throw new ActionError("This booking was cancelled.", { code: "invalid_state" });
+    const stamp = new Date();
+    await tx
+      .update(slotBookings)
+      .set({
+        outcome: input.outcome,
+        outcomeNote: input.outcome ? input.note?.trim() || null : null,
+        outcomeAt: input.outcome ? stamp : null,
+        outcomeByUserId: input.outcome ? ctx.user.id : null,
+        ...(input.outcome && row.b.status === "booked" ? { status: "attended" as const, statusChangedAt: stamp, statusChangedByUserId: ctx.user.id } : {}),
+      })
+      .where(eq(slotBookings.id, row.b.id));
+    await audit({ action: "slot_booking.outcome_set", entityType: "slot_booking", entityId: row.b.id, actorUserId: ctx.user.id, metadata: { code: row.b.code, from: row.b.outcome, to: input.outcome }, tx });
+    return { slotId: row.b.slotId };
   });
 }

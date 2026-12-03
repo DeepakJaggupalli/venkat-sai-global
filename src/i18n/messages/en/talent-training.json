@@ -411,5 +411,7 @@
 
   "documents.googleTitle": "Could you share your experience on Google?",
   "documents.googleBody": "Your honest words, good or bad, help other workers choose a trustworthy agency.",
-  "documents.googleButton": "Review us on Google"
+  "documents.googleButton": "Review us on Google",
+
+  "documents.kind.selection_letter": "Selection letter"
 }

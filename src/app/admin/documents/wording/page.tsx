@@ -24,6 +24,7 @@ const EXAMPLES: Record<IssuedDocumentKind, DocumentFacts> = {
   recommendation_letter: { ...INTERN, completedTasks: ["Read radiographs", "UT basics"] },
   experience_certificate: { holderName: "Ramesh Babu", programme: "Pipe welder (6G)", startDate: "2022-03-01", endDate: "2025-09-30", workDone: "SMAW pipe welding", passportNumber: "N1234567" },
   trade_test_certificate: { holderName: "Suresh K", programme: "Pipe welder", role: "SMAW, 6G", assessedOn: "2026-11-20", centre: "Autonagar, Visakhapatnam" },
+  selection_letter: { holderName: "Imran Shaik", programme: "Pipe fitter", employer: "A Gulf contracting company", country: "Saudi Arabia", interviewDate: "2026-12-10" },
 };
 
 /**

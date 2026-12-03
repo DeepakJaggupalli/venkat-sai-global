@@ -7,6 +7,8 @@ import { CONTACT } from "@/config/contact";
 import { getSlotForStaff, listCourseOptions } from "@/modules/bookings/queries";
 import { venueNow } from "@/modules/bookings/rules";
 import { BOOKINGS_ADMIN_PATH, BOOKINGS_PERMISSION } from "@/modules/bookings/schemas";
+import { featureOn } from "@/modules/settings/feature-gate";
+import { countryOptions } from "@/modules/taxonomy/queries";
 import { requireStaff } from "@/modules/identity/authz";
 
 import { SlotForm } from "../../_components/slot-form";
@@ -20,7 +22,7 @@ export default async function EditSlotPage({ params }: { params: Promise<{ id: s
   const detail = await getSlotForStaff(ctx, id, { log: false });
   if (!detail) notFound();
   const { slot } = detail;
-  const courses = await listCourseOptions(ctx, slot.courseId);
+  const [courses, countries] = await Promise.all([listCourseOptions(ctx, slot.courseId), countryOptions()]);
   const back = { href: `${BOOKINGS_ADMIN_PATH}/${slot.id}`, label: slot.title };
   const active = detail.bookings.filter((b) => b.status !== "cancelled").length;
 
@@ -52,8 +54,12 @@ export default async function EditSlotPage({ params }: { params: Promise<{ id: s
               capacity: slot.capacity,
               instructions: slot.instructions,
               feeNote: slot.feeNote,
+              employerName: slot.employerName,
+              countryCode: slot.countryCode,
             }}
             courses={courses}
+            countries={countries}
+            interviewsOn={await featureOn("ops.interview_days")}
             officeAddress={CONTACT.address.oneLine}
             today={venueNow().date}
           />

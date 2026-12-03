@@ -17,6 +17,7 @@ import { sql } from "drizzle-orm";
 import { check, date, index, integer, jsonb, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { emptyJsonObject, pk, timestamps, tstz } from "./_shared";
+import { slotBookings } from "./bookings";
 import { candidateProfiles } from "./candidates";
 import { users } from "./core";
 import { enrolments, internshipProgrammes, skillAssessments } from "./training";
@@ -103,6 +104,7 @@ export const ISSUED_DOCUMENT_KINDS = [
   "recommendation_letter",
   "experience_certificate",
   "trade_test_certificate",
+  "selection_letter",
 ] as const;
 export type IssuedDocumentKind = (typeof ISSUED_DOCUMENT_KINDS)[number];
 
@@ -129,6 +131,8 @@ export const issuedDocuments = pgTable(
     workerId: uuid().references(() => workshopWorkers.id),
     /** Venkat Sai trade test (training.skill_assessments) for trade test certificates. */
     skillAssessmentId: uuid().references(() => skillAssessments.id),
+    /** Selection letters: the interview-day booking the person was selected at. */
+    slotBookingId: uuid().references(() => slotBookings.id),
     /** Copied from content for lists and search. */
     holderName: text().notNull(),
     /** Where to send the document (interns without an account). */
@@ -160,6 +164,7 @@ export const issuedDocuments = pgTable(
     index("issued_documents_participant_idx").on(t.internshipParticipantId),
     index("issued_documents_worker_idx").on(t.workerId),
     index("issued_documents_assessment_idx").on(t.skillAssessmentId),
+    index("issued_documents_slot_booking_idx").on(t.slotBookingId),
     index("issued_documents_approved_by_idx").on(t.approvedByUserId),
     index("issued_documents_decided_by_idx").on(t.decidedByUserId),
     index("issued_documents_edited_by_idx").on(t.lastEditedByUserId),
@@ -170,6 +175,7 @@ export const issuedDocuments = pgTable(
       .where(sql`status in ('pending', 'approved') and internship_participant_id is not null`),
     uniqueIndex("issued_documents_live_worker_uq").on(t.workerId, t.kind).where(sql`status in ('pending', 'approved') and worker_id is not null`),
     uniqueIndex("issued_documents_live_assessment_uq").on(t.skillAssessmentId, t.kind).where(sql`status in ('pending', 'approved') and skill_assessment_id is not null`),
+    uniqueIndex("issued_documents_live_slot_booking_uq").on(t.slotBookingId, t.kind).where(sql`status in ('pending', 'approved') and slot_booking_id is not null`),
     check("issued_documents_verification_code_chk", sql`char_length(${t.verificationCode}) >= 8`),
     check("issued_documents_approved_chk", sql`${t.status} <> 'approved' or ${t.approvedAt} is not null`),
     check("issued_documents_revoked_chk", sql`${t.status} <> 'revoked' or ${t.revokedAt} is not null`),

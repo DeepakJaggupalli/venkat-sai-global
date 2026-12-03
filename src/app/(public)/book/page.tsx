@@ -11,7 +11,7 @@ import { formatSlotDate, groupByDate } from "@/modules/bookings/rules";
 import { BOOKING_KIND_LABELS, publicSlotFiltersSchema, type PublicSlotFilters } from "@/modules/bookings/schemas";
 
 import { SlotCard } from "./_components/slot-card";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Book a trade test in Visakhapatnam",
@@ -47,7 +47,8 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const filters = publicSlotFiltersSchema.parse({ kind: first(sp.kind), course: first(sp.course) });
   const course = filters.course ? await settle("booking_course", () => findPublicCourse(filters.course!), null) : null;
   const kind = course ? "training" : filters.kind;
-  const slots = await settle("booking_slots", () => listPublicSlots({ kind, courseId: course?.id }), []);
+  const [allSlots, interviewsOn] = await Promise.all([settle("booking_slots", () => listPublicSlots({ kind, courseId: course?.id }), []), featureOn("ops.interview_days")]);
+  const slots = interviewsOn ? allSlots : allSlots.filter((s) => s.kind !== "interview");
   const groups = groupByDate(slots);
   const askMessage = course
     ? `Hello Venkat Sai, when is the next training date for ${course.title}?`

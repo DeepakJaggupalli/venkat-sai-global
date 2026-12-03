@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ActionButton } from "@/components/admin/action-button";
+import { CopyLinkButton } from "@/components/admin/copy-link-button";
 import { Callout } from "@/components/shared/callout";
 import { CopyButton } from "@/components/shared/copy-button";
 import { DataTable } from "@/components/shared/data-table";
@@ -15,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { whatsappHref } from "@/config/contact";
 import { absoluteUrl } from "@/lib/env";
 import { sp as pick, type SearchParams } from "@/lib/http";
+import { bookingPassLinkAction, makeSelectionLetterAction, setBookingOutcomeAction } from "@/modules/bookings/actions";
 import { getSlotForStaff, type StaffBookingItem } from "@/modules/bookings/queries";
 import {
   cancelledWhatsAppMessage,
@@ -29,6 +32,9 @@ import {
 } from "@/modules/bookings/rules";
 import {
   BOOKING_KIND_LABELS,
+  BOOKING_OUTCOME_LABELS,
+  BOOKING_OUTCOME_TONE,
+  BOOKING_OUTCOME_VALUES,
   BOOKING_STATUS_LABELS,
   BOOKING_STATUS_TONE,
   BOOKINGS_ADMIN_PATH,
@@ -36,7 +42,10 @@ import {
   SLOT_STATUS_LABELS,
   SLOT_STATUS_TONE,
 } from "@/modules/bookings/schemas";
-import { requireStaff } from "@/modules/identity/authz";
+import { DOCUMENT_STATUS_LABELS, type IssuedDocumentStatus } from "@/modules/documents/content";
+import { selectionLettersFor } from "@/modules/documents/service";
+import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 
 import { SeatsMeter } from "../_components/seats-meter";
 import { AddBookingDialog, BookingStatusControls, CancelSlotDialog, OpenCloseButton } from "../_components/slot-controls";
@@ -70,6 +79,38 @@ function ContactLinks({ booking, message }: { booking: StaffBookingItem; message
  * One date: summary, actions (print the attendance sheet, Excel, share, edit, close, cancel) and the people booked,
  * with call / WhatsApp and attendance buttons. After a cancellation the people to tell are listed first.
  */
+/** Interview days: result buttons, and the selection letter for Selected people. */
+function OutcomeCell({ booking, slotId, locked, canLetters, letter }: { booking: StaffBookingItem; slotId: string; locked: boolean; canLetters: boolean; letter: { id: string; status: IssuedDocumentStatus } | null }) {
+  if (locked || booking.status === "cancelled") return <span className="text-muted-foreground">-</span>;
+  return (
+    <div className="flex flex-col items-start gap-2" data-testid="booking-outcome">
+      {booking.outcome ? (
+        <StatusBadge size="sm" tone={BOOKING_OUTCOME_TONE[booking.outcome]}>
+          {BOOKING_OUTCOME_LABELS[booking.outcome]}
+        </StatusBadge>
+      ) : null}
+      <div className="flex flex-wrap gap-1">
+        {BOOKING_OUTCOME_VALUES.filter((o) => o !== booking.outcome).map((o) => (
+          <ActionButton key={o} action={setBookingOutcomeAction.bind(null, { id: booking.id, outcome: o })} testId={`set-outcome-${o}`}>
+            {BOOKING_OUTCOME_LABELS[o]}
+          </ActionButton>
+        ))}
+      </div>
+      {booking.outcome === "selected" && canLetters ? (
+        letter ? (
+          <Link href={`/admin/documents/${letter.id}`} className="text-sm font-medium text-navy underline underline-offset-4">
+            Selection letter ({DOCUMENT_STATUS_LABELS[letter.status].toLowerCase()})
+          </Link>
+        ) : (
+          <ActionButton action={makeSelectionLetterAction.bind(null, { id: booking.id, slotId })} variant="default" testId="make-selection-letter">
+            Make selection letter
+          </ActionButton>
+        )
+      ) : null}
+    </div>
+  );
+}
+
 export default async function SlotPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff(BOOKINGS_PERMISSION);
   const [{ id }, sp] = await Promise.all([params, searchParams]);
@@ -85,6 +126,12 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
   const toInform = bookings.filter((b) => b.cancelledWithSlot);
   const active = bookings.filter((b) => b.status !== "cancelled");
   const statusLabel = slot.status === "open" && detail.state === "full" ? "Full" : SLOT_STATUS_LABELS[slot.status];
+  // Interview days: results and selection letters; entry passes for every kind (switches in Modules).
+  const isInterview = slot.kind === "interview";
+  const on = await enabledFeatures();
+  const passOn = on.has("ops.qr_checkin");
+  const canLetters = isInterview && on.has("documents.enabled") && on.has("documents.selection_letters") && staffCan(ctx, "training.certificates");
+  const letters = canLetters ? await selectionLettersFor(bookings.map((b) => b.id)) : new Map<string, { id: string; status: IssuedDocumentStatus }>();
   const messageFor = (b: StaffBookingItem) => (changed ? changedWhatsAppMessage({ name: b.name, code: b.code, slot: words }) : personWhatsAppMessage({ name: b.name, code: b.code, slot: words }));
 
   return (
@@ -185,6 +232,8 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
               items={[
                 { label: "Place", value: slot.venue },
                 { label: "Trade", value: slot.trade },
+                { label: "Employer", value: isInterview ? slot.employerName : null },
+                { label: "Country of the jobs", value: isInterview && slot.countryCode ? (new Intl.DisplayNames(["en"], { type: "region" }).of(slot.countryCode) ?? slot.countryCode) : null },
                 { label: "Course", value: detail.courseTitle },
                 { label: "What to bring", value: slot.instructions },
                 { label: "Fees", value: slot.feeNote },
@@ -249,11 +298,25 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
               header: "Code",
               nowrap: true,
               cell: (b) => (
-                <span className="text-sm tabular-nums" translate="no">
-                  {b.code}
-                </span>
+                <div className="flex flex-col items-start gap-1">
+                  <span className="text-sm tabular-nums" translate="no">
+                    {b.code}
+                  </span>
+                  {passOn && b.status !== "cancelled" && !cancelled ? (
+                    <CopyLinkButton action={bookingPassLinkAction.bind(null, { code: b.code })} label="Entry pass" whatsappPhone={b.phone} whatsappMessage={`Hello ${b.name.split(" ")[0]}, here is your entry pass for ${slot.title}. Show the QR code at the desk:`} />
+                  ) : null}
+                </div>
               ),
             },
+            ...(isInterview
+              ? [
+                  {
+                    id: "result",
+                    header: "Result",
+                    cell: (b: StaffBookingItem) => <OutcomeCell booking={b} slotId={slot.id} locked={cancelled} canLetters={canLetters} letter={letters.get(b.id) ?? null} />,
+                  },
+                ]
+              : []),
             {
               id: "actions",
               header: "Attendance",

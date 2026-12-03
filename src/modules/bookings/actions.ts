@@ -13,6 +13,7 @@ import {
   BOOK_PUBLIC_PATH,
   BOOKINGS_ADMIN_PATH,
   BOOKINGS_PERMISSION,
+  bookingOutcomeSchema,
   bookingRequestSchema,
   bookingSlotSchema,
   bookingStatusSchema,
@@ -20,8 +21,10 @@ import {
   staffBookingSchema,
   type BookingResult,
 } from "./schemas";
-import { bookSlot, cancelSlot, createSlot, createStaffBooking, setBookingStatus, setSlotOpen, updateSlot } from "./service";
-import { assertFeature } from "@/modules/settings/feature-gate";
+import { bookingPassUrl } from "./pass";
+import { bookSlot, cancelSlot, createSlot, createStaffBooking, setBookingOutcome, setBookingStatus, setSlotOpen, updateSlot } from "./service";
+import { createSelectionLetter } from "@/modules/documents/service";
+import { assertFeature, featureOn } from "@/modules/settings/feature-gate";
 
 /** Public: book seats on a slot (/book/<code>). Consent, honeypot and rate limits are enforced by the service. */
 export const bookSlotAction = createFormAction<typeof bookingRequestSchema, BookingResult>(bookingRequestSchema, async (input) => {
@@ -30,7 +33,10 @@ export const bookSlotAction = createFormAction<typeof bookingRequestSchema, Book
   const result = await bookSlot(input, { ipHash: meta.ipHash, userId: user?.id ?? null });
   revalidatePath(BOOK_PUBLIC_PATH);
   revalidatePath(`${BOOK_PUBLIC_PATH}/${input.slotCode}`);
-  return ok(result, result.existing ? "You already have a booking for this date." : "Your seat is booked.");
+  // Entry pass (QR) for the day, only with a booking code (never for a number booked under another name).
+  const passOn = await featureOn("ops.qr_checkin");
+  const withPass: BookingResult = { ...result, passUrl: result.code && passOn ? bookingPassUrl(result.code).url : null };
+  return ok(withPass, result.existing ? "You already have a booking for this date." : "Your seat is booked.");
 });
 
 function revalidateSlot(id: string): void {
@@ -82,4 +88,37 @@ export const addStaffBookingAction = createFormAction(staffBookingSchema, async 
   const booking = await createStaffBooking(ctx, input);
   revalidateSlot(booking.slotId);
   return ok({ code: booking.code }, `Booked: ${booking.code}.`);
+});
+
+/** Interview days: record Selected / Waiting list / Not selected (or clear it). */
+export const setBookingOutcomeAction = createAction(bookingOutcomeSchema, async (input) => {
+  const ctx = await requireStaff(BOOKINGS_PERMISSION);
+  const { slotId } = await setBookingOutcome(ctx, input);
+  revalidateSlot(slotId);
+  return ok(undefined, input.outcome ? "Result saved." : "Result cleared.");
+});
+
+/** Check-in from a scanned entry pass: marks the person as having come. */
+export const checkInBookingAction = createAction(z.object({ id: z.uuid() }), async ({ id }) => {
+  const ctx = await requireStaff(BOOKINGS_PERMISSION);
+  const { slotId, changed } = await setBookingStatus(ctx, { id, status: "attended" });
+  revalidateSlot(slotId);
+  revalidatePath(`${BOOKINGS_ADMIN_PATH}/checkin`, "layout");
+  return ok(undefined, changed ? "Checked in." : "Already checked in.");
+});
+
+/** The entry pass link for one booking, to send on WhatsApp (valid for about six months). */
+export const bookingPassLinkAction = createAction(z.object({ code: z.string().trim().min(3).max(40) }), async ({ code }) => {
+  await requireStaff(BOOKINGS_PERMISSION);
+  const { url, expiresAt } = bookingPassUrl(code.toUpperCase());
+  return ok({ url, expiresAt: expiresAt.toISOString() });
+});
+
+/** Selection letter for a person marked Selected (waits for approval in Certificates and letters). */
+export const makeSelectionLetterAction = createAction(z.object({ id: z.uuid(), slotId: z.uuid() }), async ({ id, slotId }) => {
+  const ctx = await requireStaff("training.certificates");
+  const { created } = await createSelectionLetter(ctx, id);
+  revalidateSlot(slotId);
+  revalidatePath("/admin/documents", "layout");
+  return ok(undefined, created ? "Selection letter made. Approve it in Certificates and letters, then send it." : "This person already has a selection letter.");
 });

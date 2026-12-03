@@ -5,7 +5,7 @@ import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "@/db";
 import { bookingSlots, courses, slotBookings, users } from "@/db/schema";
-import type { BookingSlotKind, SlotBookingSource, SlotBookingStatus } from "@/db/schema/bookings";
+import type { BookingSlotKind, SlotBookingOutcome, SlotBookingSource, SlotBookingStatus } from "@/db/schema/bookings";
 import { notDemoOrganizationRefSql } from "@/lib/demo-accounts";
 import { maskPhone } from "@/lib/format";
 import { paginated, type PageQuery, type Paginated } from "@/lib/http";
@@ -184,6 +184,9 @@ export type StaffBookingItem = {
   createdAt: Date;
   statusChangedAt: Date | null;
   statusChangedByName: string | null;
+  /** Interview days: the result, if recorded. */
+  outcome: SlotBookingOutcome | null;
+  outcomeNote: string | null;
 };
 
 export type StaffSlotDetail = {
@@ -246,6 +249,8 @@ export async function getSlotForStaff(ctx: StaffContext, id: string, opts: { log
     createdAt: b.createdAt,
     statusChangedAt: b.statusChangedAt,
     statusChangedByName: changedBy ?? null,
+    outcome: b.outcome,
+    outcomeNote: b.outcomeNote,
   }));
   if ((opts.log ?? true) && canContact && items.length) {
     await logDataAccess({
@@ -286,4 +291,37 @@ export async function listCourseOptions(ctx: StaffContext, currentCourseId?: str
     if (current) options.unshift({ value: current.id, label: current.title });
   }
   return options;
+}
+
+export type CheckinBookingView = {
+  booking: { id: string; code: string; name: string; trade: string; seats: number; organizationName: string | null; status: SlotBookingStatus; statusChangedAt: Date | null; outcome: SlotBookingOutcome | null };
+  slot: { id: string; title: string; kind: BookingSlotKind; date: string; startTime: string; endTime: string | null; venue: string; status: SlotRow["status"] };
+};
+
+/** The booking behind a scanned entry pass (Command Centre check-in page). */
+export async function getBookingForCheckin(ctx: StaffContext, code: string): Promise<CheckinBookingView | null> {
+  assertBookingsStaff(ctx);
+  const clean = code.trim().toUpperCase().slice(0, 40);
+  const [row] = await db.select({ b: slotBookings, s: bookingSlots }).from(slotBookings).innerJoin(bookingSlots, eq(bookingSlots.id, slotBookings.slotId)).where(eq(slotBookings.code, clean)).limit(1);
+  if (!row) return null;
+  const { b, s } = row;
+  return {
+    booking: { id: b.id, code: b.code, name: b.name, trade: b.trade, seats: b.seats, organizationName: b.organizationName, status: b.status, statusChangedAt: b.statusChangedAt, outcome: b.outcome },
+    slot: { id: s.id, title: s.title, kind: s.kind, date: s.date, startTime: s.startTime, endTime: s.endTime, venue: s.venue, status: s.status },
+  };
+}
+
+export type BookingPassView = { code: string; firstName: string; seats: number; slot: { title: string; kind: BookingSlotKind; date: string; startTime: string; endTime: string | null; venue: string; instructions: string | null } };
+
+/** Public entry pass (by a signed token): first name, the booking code and the date. Null when cancelled or unknown. */
+export async function getBookingPass(code: string): Promise<BookingPassView | null> {
+  const [row] = await db.select({ b: slotBookings, s: bookingSlots }).from(slotBookings).innerJoin(bookingSlots, eq(bookingSlots.id, slotBookings.slotId)).where(eq(slotBookings.code, code)).limit(1);
+  if (!row || row.b.status === "cancelled" || row.s.status === "cancelled") return null;
+  const { b, s } = row;
+  return {
+    code: b.code,
+    firstName: b.name.trim().split(/\s+/)[0] ?? b.name,
+    seats: b.seats,
+    slot: { title: s.title, kind: s.kind, date: s.date, startTime: s.startTime, endTime: s.endTime, venue: s.venue, instructions: s.instructions },
+  };
 }

@@ -411,5 +411,7 @@
 
   "documents.googleTitle": "మీ అనుభవాన్ని Google లో పంచుకోగలరా?",
   "documents.googleBody": "మీ నిజాయితీ మాటలు, మంచివైనా చెడ్డవైనా, ఇతర కార్మికులు నమ్మకమైన ఏజెన్సీని ఎంచుకోవడానికి సహాయపడతాయి.",
-  "documents.googleButton": "Google లో సమీక్ష రాయండి"
+  "documents.googleButton": "Google లో సమీక్ష రాయండి",
+
+  "documents.kind.selection_letter": "ఎంపిక లేఖ"
 }

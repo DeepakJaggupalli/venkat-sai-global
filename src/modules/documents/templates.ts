@@ -28,6 +28,9 @@ export const TEMPLATE_PLACEHOLDERS = [
   { key: "worked", label: "worked, or has been working while still with you (experience certificates)" },
   { key: "test_date", label: "Test date (trade test certificates)" },
   { key: "centre", label: "Test centre (trade test certificates)" },
+  { key: "employer", label: "Employer (selection letters)" },
+  { key: "country", label: "Country of the job (selection letters)" },
+  { key: "interview_date", label: "Interview date (selection letters)" },
 ] as const;
 
 export type TemplateKey = (typeof TEMPLATE_PLACEHOLDERS)[number]["key"];
@@ -66,6 +69,13 @@ export const DEFAULT_TEMPLATES: Record<IssuedDocumentKind, string> = {
     "This certificate is issued on request for whatever purpose it may serve.",
   ].join("\n\n"),
   trade_test_certificate: `has passed the practical trade test for {programme}[ ({role})] conducted by {organisation}[ on {test_date}][ at {centre}]. ${TRADE_TEST_DISCLAIMER}`,
+  selection_letter: [
+    "Dear {name},",
+    "We are pleased to tell you that you were selected at the interview[ on {interview_date}][ for the position of {programme}][ with {employer}][ in {country}].",
+    "The next steps are the employer's offer letter, the medical test, the visa and, if your passport is ECR, emigration clearance. We will contact you on WhatsApp at each step. Please keep your passport and certificates ready.",
+    "This letter confirms that you were selected at the interview. It is not a job offer, a visa or an employment contract; the terms of the job are in the employer's offer letter.",
+    "Venkat Sai never charges candidates a placement fee.",
+  ].join("\n\n"),
 };
 
 /** Fills a template: optional [parts] first, then placeholders, then tidies spaces and empty paragraphs. */

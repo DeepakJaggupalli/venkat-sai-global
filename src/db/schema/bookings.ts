@@ -1,6 +1,6 @@
 /**
- * Online booking of trade tests (for example a 6G pipe welding test) and training seats at the Venkat Sai
- * testing centre. Layer 21 — after core (users) and training (a slot may be for a course).
+ * Online booking of trade tests (for example a 6G pipe welding test), training seats and employer interview days
+ * at the Venkat Sai testing centre. Layer 21 — after core (users) and training (a slot may be for a course).
  *
  * Staff open dated slots with a fixed number of seats (/admin/bookings). Workers book one seat; travel agencies
  * and companies book several seats in one go (/book). Seats are taken atomically: booking_slots.bookedSeats is
@@ -14,9 +14,10 @@ import { boolean, check, date, index, integer, pgTable, smallint, text, uniqueIn
 
 import { pk, timestamps, tstz } from "./_shared";
 import { users } from "./core";
+import { requirementRequests } from "./operations";
 import { courses } from "./training";
 
-export const BOOKING_SLOT_KINDS = ["trade_test", "training"] as const;
+export const BOOKING_SLOT_KINDS = ["trade_test", "training", "interview"] as const;
 export type BookingSlotKind = (typeof BOOKING_SLOT_KINDS)[number];
 
 /** open = taking bookings · closed = no new bookings (existing ones stay) · cancelled = called off (final). */
@@ -30,6 +31,10 @@ export type SlotBookingStatus = (typeof SLOT_BOOKING_STATUSES)[number];
 /** How a booking was made: the public /book form, or added by staff (phone call, walk-in). */
 export const SLOT_BOOKING_SOURCES = ["website", "staff"] as const;
 export type SlotBookingSource = (typeof SLOT_BOOKING_SOURCES)[number];
+
+/** Result of an interview day, recorded by staff (a selected person can get a selection letter). */
+export const SLOT_BOOKING_OUTCOMES = ["selected", "waitlisted", "not_selected"] as const;
+export type SlotBookingOutcome = (typeof SLOT_BOOKING_OUTCOMES)[number];
 
 export const bookingSlots = pgTable(
   "booking_slots",
@@ -60,6 +65,12 @@ export const bookingSlots = pgTable(
     feeNote: text(),
     /** Why the slot was cancelled (staff only; the people who booked are told on WhatsApp). */
     cancelReason: text(),
+    /** Interview days: the employer interviewing (staff and selection letters only, never on the public page). */
+    employerName: text(),
+    /** Interview days: country of the jobs (ISO 3166-1 alpha-2). */
+    countryCode: text(),
+    /** Interview days: the client requirement being filled (optional). */
+    requirementId: uuid().references(() => requirementRequests.id, { onDelete: "set null" }),
     cancelledAt: tstz(),
     cancelledByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
     createdByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
@@ -73,6 +84,7 @@ export const bookingSlots = pgTable(
     index("booking_slots_course_idx").on(t.courseId),
     index("booking_slots_created_by_idx").on(t.createdByUserId),
     index("booking_slots_cancelled_by_idx").on(t.cancelledByUserId),
+    index("booking_slots_requirement_idx").on(t.requirementId),
     check("booking_slots_capacity_chk", sql`${t.capacity} between 1 and 500`),
     check("booking_slots_booked_seats_chk", sql`${t.bookedSeats} >= 0 and ${t.bookedSeats} <= ${t.capacity}`),
     // "HH:MM", 24-hour clock (zero-padded, so text comparison orders times correctly).
@@ -84,6 +96,8 @@ export const bookingSlots = pgTable(
     check("booking_slots_instructions_chk", sql`${t.instructions} is null or char_length(${t.instructions}) <= 1000`),
     check("booking_slots_fee_note_chk", sql`${t.feeNote} is null or char_length(${t.feeNote}) <= 200`),
     check("booking_slots_cancel_chk", sql`${t.status} <> 'cancelled' or ${t.cancelledAt} is not null`),
+    check("booking_slots_employer_chk", sql`${t.employerName} is null or char_length(${t.employerName}) <= 160`),
+    check("booking_slots_country_chk", sql`${t.countryCode} is null or ${t.countryCode} ~ '^[A-Z]{2}$'`),
   ],
 );
 
@@ -114,6 +128,11 @@ export const slotBookings = pgTable(
     cancelledWithSlot: boolean().notNull().default(false),
     statusChangedAt: tstz(),
     statusChangedByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
+    /** Interview days: the result recorded by staff, with an optional note and who recorded it. */
+    outcome: text({ enum: SLOT_BOOKING_OUTCOMES }),
+    outcomeNote: text(),
+    outcomeAt: tstz(),
+    outcomeByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
     /** Consent to be called / WhatsApped about the booking (required). */
     consentToContact: boolean().notNull(),
     /** Version of the privacy notice shown on the form. */
@@ -134,6 +153,8 @@ export const slotBookings = pgTable(
     index("slot_bookings_user_idx").on(t.userId),
     index("slot_bookings_created_by_idx").on(t.createdByUserId),
     index("slot_bookings_status_changed_by_idx").on(t.statusChangedByUserId),
+    index("slot_bookings_outcome_by_idx").on(t.outcomeByUserId),
+    check("slot_bookings_outcome_note_chk", sql`${t.outcomeNote} is null or char_length(${t.outcomeNote}) <= 500`),
     check("slot_bookings_seats_chk", sql`${t.seats} between 1 and 20`),
     check("slot_bookings_consent_chk", sql`${t.consentToContact} = true`),
     check("slot_bookings_name_chk", sql`btrim(${t.name}) <> '' and char_length(${t.name}) <= 120`),

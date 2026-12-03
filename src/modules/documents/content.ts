@@ -8,7 +8,7 @@ import { z } from "zod";
 import { BRAND } from "@/config/site";
 import type { InternStatus, IssuedDocumentKind, IssuedDocumentOrigin, IssuedDocumentStatus, TaskSubmissionStatus, WorkerStatus } from "@/db/schema/issued-documents";
 
-import { fillTemplate, TRADE_TEST_DISCLAIMER, type DocumentTemplates, type TemplateValues } from "./templates";
+import { DEFAULT_TEMPLATES, fillTemplate, TRADE_TEST_DISCLAIMER, type DocumentTemplates, type TemplateValues } from "./templates";
 
 export type { InternStatus, IssuedDocumentKind, IssuedDocumentOrigin, IssuedDocumentStatus, TaskSubmissionStatus, WorkerStatus };
 
@@ -20,6 +20,7 @@ export const ISSUED_DOCUMENT_KINDS = [
   "recommendation_letter",
   "experience_certificate",
   "trade_test_certificate",
+  "selection_letter",
 ] as const satisfies readonly IssuedDocumentKind[];
 export const ISSUED_DOCUMENT_STATUSES = ["pending", "approved", "rejected", "revoked"] as const satisfies readonly IssuedDocumentStatus[];
 export const INTERN_STATUSES = ["applied", "active", "completed", "dropped", "rejected"] as const satisfies readonly InternStatus[];
@@ -57,6 +58,7 @@ export const DOCUMENT_KIND_LABELS: Record<IssuedDocumentKind, string> = {
   recommendation_letter: "Letter of recommendation (LOR)",
   experience_certificate: "Experience certificate",
   trade_test_certificate: "Trade test certificate",
+  selection_letter: "Selection letter",
 };
 
 export const DOCUMENT_STATUS_LABELS: Record<IssuedDocumentStatus, string> = {
@@ -144,6 +146,10 @@ export type DocumentFacts = {
   /** Trade test certificate: test date and centre. */
   assessedOn?: string | null;
   centre?: string | null;
+  /** Selection letter: the employer, the country of the job and the interview date. */
+  employer?: string | null;
+  country?: string | null;
+  interviewDate?: string | null;
 };
 
 /** "1 December 2026" (dates are calendar dates, so UTC). */
@@ -178,6 +184,7 @@ const TITLES: Record<IssuedDocumentKind, string> = {
   recommendation_letter: "Letter of Recommendation",
   experience_certificate: "Experience Certificate",
   trade_test_certificate: "Trade Test Certificate",
+  selection_letter: "Selection Letter",
 };
 
 function defaultBody(kind: IssuedDocumentKind, f: DocumentFacts, org: string, duration: string | undefined): string {
@@ -230,6 +237,8 @@ function defaultBody(kind: IssuedDocumentKind, f: DocumentFacts, org: string, du
         .filter(Boolean)
         .join("\n\n");
     }
+    case "selection_letter":
+      return fillTemplate(DEFAULT_TEMPLATES.selection_letter, templateValues(f, org, duration));
     case "trade_test_certificate":
       return `has passed the practical trade test for ${f.programme}${f.role ? ` (${f.role})` : ""} conducted by ${org}${f.assessedOn ? ` on ${printDate(f.assessedOn)}` : ""}${f.centre ? ` at ${f.centre}` : ""}. This records a Venkat Sai practical test result; it is not an externally accredited qualification.`;
   }
@@ -276,6 +285,9 @@ export function templateValues(f: DocumentFacts, organisation: string, duration:
     worked: f.stillWorking ? "has been working" : "worked",
     test_date: f.assessedOn ? printDate(f.assessedOn) : "",
     centre: f.centre?.trim() ?? "",
+    employer: f.employer?.trim() ?? "",
+    country: f.country?.trim() ?? "",
+    interview_date: f.interviewDate ? printDate(f.interviewDate) : "",
   };
 }
 

@@ -6,6 +6,7 @@ import { db, type DbOrTx } from "@/db";
 import {
   assessmentCentres,
   batches,
+  bookingSlots,
   candidateProfiles,
   courses,
   enrolments,
@@ -15,6 +16,7 @@ import {
   internshipTasks,
   issuedDocuments,
   skillAssessments,
+  slotBookings,
   users,
   workshopWorkers,
 } from "@/db/schema";
@@ -144,6 +146,7 @@ type NewDocument = {
   internshipParticipantId?: string | null;
   workerId?: string | null;
   skillAssessmentId?: string | null;
+  slotBookingId?: string | null;
   holderEmail?: string | null;
   holderPhone?: string | null;
   content: DocumentContent;
@@ -166,6 +169,7 @@ async function insertDocument(tx: DbOrTx, input: NewDocument): Promise<IssuedDoc
       internshipParticipantId: input.internshipParticipantId ?? null,
       workerId: input.workerId ?? null,
       skillAssessmentId: input.skillAssessmentId ?? null,
+      slotBookingId: input.slotBookingId ?? null,
       holderName: input.content.holderName,
       holderEmail: input.holderEmail ?? null,
       holderPhone: input.holderPhone ?? null,
@@ -708,7 +712,7 @@ export async function renderDocument(row: IssuedDocumentRow, now: Date = new Dat
     address,
   });
   const safeName = content.holderName.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "document";
-  const kindSlug = { course_certificate: "Certificate", internship_offer_letter: "Offer-Letter", internship_certificate: "Internship-Certificate", recommendation_letter: "LOR", experience_certificate: "Experience-Certificate", trade_test_certificate: "Trade-Test-Certificate" }[row.kind];
+  const kindSlug = { course_certificate: "Certificate", internship_offer_letter: "Offer-Letter", internship_certificate: "Internship-Certificate", recommendation_letter: "LOR", experience_certificate: "Experience-Certificate", trade_test_certificate: "Trade-Test-Certificate", selection_letter: "Selection-Letter" }[row.kind];
   return { bytes, filename: `${kindSlug}-${safeName}-${row.code}.pdf` };
 }
 
@@ -1489,4 +1493,51 @@ export async function submitTask(token: string, input: { taskId: string; answer?
       target: [internshipSubmissions.taskId, internshipSubmissions.participantId],
       set: { answer: input.answer?.trim() || null, link: input.link?.trim() || null, status: "submitted", submittedAt: now, feedback: null, reviewedAt: null, reviewedByUserId: null, updatedAt: now },
     });
+}
+
+// ---------------------------------------------------------------------------
+// Selection letters (interview days)
+// ---------------------------------------------------------------------------
+
+function countryName(code: string | null): string | null {
+  if (!code) return null;
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/**
+ * Selection letter for a person marked Selected at an interview day. It waits for approval like every document;
+ * the person gets it from the link you send (or their account). One live letter per booking.
+ */
+export async function createSelectionLetter(ctx: StaffContext, slotBookingId: string): Promise<{ id: string; created: boolean }> {
+  staffOnly(ctx);
+  const on = await enabledFeatures();
+  if (!on.has("documents.enabled") || !on.has("documents.selection_letters")) throw new ActionError("Selection letters are switched off in Settings, Modules.", { code: "feature_off" });
+  const [r] = await db.select({ b: slotBookings, s: bookingSlots }).from(slotBookings).innerJoin(bookingSlots, eq(bookingSlots.id, slotBookings.slotId)).where(eq(slotBookings.id, slotBookingId)).limit(1);
+  if (!r) throw new ActionError("This booking could not be found.", { code: "not_found" });
+  if (r.s.kind !== "interview" || r.b.outcome !== "selected") throw new ActionError("Only people marked Selected at an interview day get a selection letter.", { code: "invalid_state" });
+  const [signatory, templates] = await Promise.all([getDocumentSignatory(), getDocumentTemplates()]);
+  const content = defaultDocumentContent("selection_letter", { holderName: r.b.name, programme: r.s.trade, employer: r.s.employerName, country: countryName(r.s.countryCode), interviewDate: r.s.date }, signatory, templates);
+  const row = await insertDocument(db, { kind: "selection_letter", origin: "staff", slotBookingId, holderEmail: r.b.email, holderPhone: r.b.phone, content, actorUserId: ctx.user.id });
+  if (row) return { id: row.id, created: true };
+  const [existing] = await db
+    .select({ id: issuedDocuments.id })
+    .from(issuedDocuments)
+    .where(and(eq(issuedDocuments.slotBookingId, slotBookingId), eq(issuedDocuments.kind, "selection_letter"), inArray(issuedDocuments.status, ["pending", "approved"])))
+    .limit(1);
+  if (!existing) throw new ActionError("The selection letter could not be made. Please try again.");
+  return { id: existing.id, created: false };
+}
+
+/** Live selection letters (pending or approved) for these bookings, by booking id. */
+export async function selectionLettersFor(bookingIds: readonly string[]): Promise<Map<string, { id: string; status: IssuedDocumentStatus }>> {
+  if (!bookingIds.length) return new Map();
+  const rows = await db
+    .select({ id: issuedDocuments.id, status: issuedDocuments.status, slotBookingId: issuedDocuments.slotBookingId })
+    .from(issuedDocuments)
+    .where(and(inArray(issuedDocuments.slotBookingId, [...bookingIds]), eq(issuedDocuments.kind, "selection_letter"), inArray(issuedDocuments.status, ["pending", "approved"])));
+  return new Map(rows.filter((r) => r.slotBookingId).map((r) => [r.slotBookingId!, { id: r.id, status: r.status }]));
 }

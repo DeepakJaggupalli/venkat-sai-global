@@ -27,6 +27,8 @@ export type SlotFormValues = {
   capacity: number | null;
   instructions: string | null;
   feeNote: string | null;
+  employerName?: string | null;
+  countryCode?: string | null;
 };
 
 const FIELD_LABELS = {
@@ -41,13 +43,15 @@ const FIELD_LABELS = {
   capacity: "Seats",
   instructions: "What to bring",
   feeNote: "Fees",
+  employerName: "Employer",
+  countryCode: "Country of the jobs",
 };
 
 /**
  * Create or edit a trade test / training date. Phone-friendly native date and time pickers; a blank place means the
  * office address. Saving opens the slot page (the server action redirects).
  */
-export function SlotForm({ values, courses, officeAddress, today }: { values?: SlotFormValues; courses: { value: string; label: string }[]; officeAddress: string; today: string }) {
+export function SlotForm({ values, courses, countries = [], officeAddress, today, interviewsOn = true }: { values?: SlotFormValues; courses: { value: string; label: string }[]; countries?: { value: string; label: string }[]; officeAddress: string; today: string; interviewsOn?: boolean }) {
   const [state, formAction] = useActionState(saveSlotAction, null);
   const [kind, setKind] = useState<BookingSlotKind>(values?.kind ?? "trade_test");
   const editing = Boolean(values?.id);
@@ -59,8 +63,8 @@ export function SlotForm({ values, courses, officeAddress, today }: { values?: S
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-foreground">Type</legend>
-        <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-          {BOOKING_KIND_VALUES.map((value) => (
+        <div className="grid gap-3 sm:max-w-xl sm:grid-cols-3">
+          {BOOKING_KIND_VALUES.filter((value) => interviewsOn || value !== "interview" || values?.kind === "interview").map((value) => (
             <label key={value} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-input px-4 text-base has-checked:border-navy has-checked:bg-surface-subtle">
               <input type="radio" name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} className="size-5 accent-[var(--brand-navy)]" />
               {BOOKING_KIND_LABELS[value]}
@@ -71,12 +75,30 @@ export function SlotForm({ values, courses, officeAddress, today }: { values?: S
 
       <div className="grid gap-5 md:grid-cols-2">
         <FormField label="Title" name="title" required state={state} hint="What people book, in plain words.">
-          <Input defaultValue={values?.title} maxLength={120} placeholder={kind === "training" ? "For example: Scaffolding training, morning batch" : "For example: 6G pipe welding test"} className={INPUT} />
+          <Input defaultValue={values?.title} maxLength={120} placeholder={kind === "training" ? "For example: Scaffolding training, morning batch" : kind === "interview" ? "For example: Interview for pipe fitters, Saudi Arabia" : "For example: 6G pipe welding test"} className={INPUT} />
         </FormField>
         <FormField label="Trade" name="trade" required state={state}>
           <Input defaultValue={values?.trade} maxLength={80} placeholder={kind === "training" ? "For example: Scaffolder" : "For example: Pipe welder 6G"} className={INPUT} />
         </FormField>
       </div>
+
+      {kind === "interview" ? (
+        <div className="grid gap-5 md:grid-cols-2">
+          <FormField label="Employer" name="employerName" optional state={state} hint="Printed on selection letters. Never shown on the website.">
+            <Input defaultValue={values?.employerName ?? undefined} maxLength={160} className={INPUT} />
+          </FormField>
+          <FormField label="Country of the jobs" name="countryCode" optional state={state}>
+            <select className={SELECT} defaultValue={values?.countryCode ?? ""}>
+              <option value="">Choose a country</option>
+              {countries.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </FormField>
+        </div>
+      ) : null}
 
       {kind === "training" ? (
         <FormField label="Course" name="courseId" optional state={state} hint="Links this date to the course page, where people see a Book a training seat button.">

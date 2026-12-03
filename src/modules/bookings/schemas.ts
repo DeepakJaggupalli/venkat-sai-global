@@ -5,7 +5,7 @@
 import { z } from "zod";
 
 import type { PlatformPermission } from "@/config/permissions";
-import type { BookingSlotKind, BookingSlotStatus, SlotBookingStatus } from "@/db/schema/bookings";
+import type { BookingSlotKind, BookingSlotStatus, SlotBookingOutcome, SlotBookingStatus } from "@/db/schema/bookings";
 import { f } from "@/lib/validation";
 
 /**
@@ -21,6 +21,7 @@ export const BOOK_PUBLIC_PATH = "/book";
 export const BOOKING_KIND_LABELS = {
   trade_test: "Trade test",
   training: "Training",
+  interview: "Interview day",
 } as const satisfies Record<BookingSlotKind, string>;
 export const BOOKING_KIND_VALUES = Object.keys(BOOKING_KIND_LABELS) as [BookingSlotKind, ...BookingSlotKind[]];
 
@@ -154,7 +155,7 @@ const clock = (label: string) =>
 export const bookingSlotSchema = z
   .object({
     id: f.optionalUuid(),
-    kind: f.enumOf(BOOKING_KIND_VALUES, "Choose trade test or training"),
+    kind: f.enumOf(BOOKING_KIND_VALUES, "Choose trade test, training or interview day"),
     title: f.text({ label: "Title", max: 120 }),
     trade: f.text({ label: "Trade", max: 80 }),
     courseId: optionalBlank(z.uuid("Choose a course from the list")),
@@ -172,6 +173,9 @@ export const bookingSlotSchema = z
       .max(MAX_SLOT_CAPACITY, `At most ${MAX_SLOT_CAPACITY} seats`),
     instructions: f.optionalText(1000),
     feeNote: f.optionalText(200),
+    /** Interview days only: printed on selection letters, never shown on the website. */
+    employerName: f.optionalText(160),
+    countryCode: optionalBlank(z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "Choose the country from the list")),
   })
   .superRefine((v, ctx) => {
     if (v.endTime && v.endTime <= v.startTime) ctx.addIssue({ code: "custom", path: ["endTime"], message: "The end time must be after the start time" });
@@ -244,4 +248,22 @@ export type BookingResult = {
   seats: number;
   organizationName: string | null;
   slot: PublicSlotView;
+  /** Signed link to the entry pass with the QR code staff scan on the day. */
+  passUrl?: string | null;
 };
+
+/** Interview day results (Command Centre). */
+export const BOOKING_OUTCOME_LABELS = {
+  selected: "Selected",
+  waitlisted: "Waiting list",
+  not_selected: "Not selected",
+} as const satisfies Record<SlotBookingOutcome, string>;
+export const BOOKING_OUTCOME_TONE = { selected: "success", waitlisted: "warning", not_selected: "neutral" } as const satisfies Record<SlotBookingOutcome, "success" | "warning" | "neutral">;
+export const BOOKING_OUTCOME_VALUES = Object.keys(BOOKING_OUTCOME_LABELS) as [SlotBookingOutcome, ...SlotBookingOutcome[]];
+
+export const bookingOutcomeSchema = z.object({
+  id: f.uuid(),
+  /** null clears the result. */
+  outcome: z.enum(BOOKING_OUTCOME_VALUES).nullable(),
+  note: z.string().trim().max(500).optional(),
+});

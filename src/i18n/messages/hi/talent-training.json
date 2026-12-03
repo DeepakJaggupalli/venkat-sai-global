@@ -411,5 +411,7 @@
 
   "documents.googleTitle": "क्या आप Google पर अपना अनुभव साझा कर सकते हैं?",
   "documents.googleBody": "आपके सच्चे शब्द, अच्छे हों या बुरे, दूसरे कामगारों को भरोसेमंद एजेंसी चुनने में मदद करते हैं।",
-  "documents.googleButton": "Google पर समीक्षा लिखें"
+  "documents.googleButton": "Google पर समीक्षा लिखें",
+
+  "documents.kind.selection_letter": "चयन पत्र"
 }

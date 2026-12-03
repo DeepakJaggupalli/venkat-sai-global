@@ -64,6 +64,8 @@ export const FEATURES = {
   "site.push_alerts": { default: true, name: "Browser push alerts for new requirements", category: "Website" },
 
   // Recruitment operations
+  "ops.interview_days": { default: true, name: "Employer interview days (booking, results, selection letters)", category: "Recruitment" },
+  "ops.qr_checkin": { default: true, name: "Entry passes with a QR code and QR check-in (trade tests, training seats, interview days)", category: "Recruitment" },
   "ops.worker_checkins": { default: true, name: "Safety check-ins after travel (days set in Settings, Recruitment)", category: "Recruitment" },
   "ops.cv_matching": { default: true, name: "CV matching for requirements", category: "Recruitment" },
   "ops.cv_import": { default: true, name: "Excel CV import", category: "Recruitment" },
@@ -74,6 +76,7 @@ export const FEATURES = {
   "documents.auto_create": { default: true, name: "Make certificates and letters automatically (they still wait for approval)", category: "Certificates and training" },
   "documents.candidate_requests": { default: true, name: "People can ask for a certificate or letter from their account", category: "Certificates and training" },
   "documents.experience_certificates": { default: true, name: "Workshop workers and experience certificates", category: "Certificates and training" },
+  "documents.selection_letters": { default: true, name: "Selection letters for people selected at interview days", category: "Certificates and training" },
   "documents.bulk_print": { default: true, name: "Bulk printing (approved certificates in one PDF, ID cards 10 per A4)", category: "Certificates and training" },
   "documents.trade_test_certificates": { default: true, name: "Trade test certificates and wallet ID cards", category: "Certificates and training" },
   "training.intern_tasks": { default: true, name: "Weekly tasks for interns (private task pages)", category: "Certificates and training" },
