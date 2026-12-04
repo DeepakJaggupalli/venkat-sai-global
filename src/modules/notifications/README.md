@@ -26,8 +26,8 @@ notifyOrganization({ event, organizationId, permission? }) ──► "notificati
 Unchanged contract (see `index.ts`):
 
 ```ts
-notify(input: NotifyInput, opts?: { tx?: DbOrTx; runAt?: Date }): Promise<void>
-notifyStaff(input: Omit<NotifyInput, "recipients"> & { permission: PlatformPermission }, opts?: { tx?: DbOrTx }): Promise<void>
+notify(input: NotifyInput, opts?: { tx?: DbOrTx; runAt?: Date; queue?: string }): Promise<void>
+notifyStaff(input: Omit<NotifyInput, "recipients"> & { permission: PlatformPermission }, opts?: { tx?: DbOrTx; queue?: string }): Promise<void>
 notifyOrganization(input: Omit<NotifyInput, "recipients"> & { organizationId: string; permission?: string }, opts?: { tx?: DbOrTx }): Promise<void>
 type NotifyInput = { event: NotificationEvent; recipients: NotificationRecipient[]; data?: Record<string, unknown>;
                      link?: string | null; channels?: NotificationChannel[]; organizationId?: string | null; dedupeKey?: string };
@@ -42,6 +42,8 @@ type NotificationRecipient = { userId } | { email, name?, locale? } | { phone, l
 - `dedupeKey` makes a logical notification happen once (e.g. `interview-reminder:<id>:24h`): the task is
   enqueued once, and in-app rows / deliveries are unique per key.
 - `channels` overrides the event's default channels strictly (preferences and flags still apply).
+- `queue` puts the dispatch task on its own task queue (default `"default"`), so urgent alerts can be processed right
+  after the response (help requests use `"urgent"`); the cron tick and the worker process every queue.
 - One call handles up to 20,000 recipients (processed in chunks of 200); split larger audiences into several calls.
 - `forStaff: true` in `data` switches the audience-aware templates (`requirement.received`,
   `requirement.status_changed`, `enquiry.received`, `support.ticket_created`, `support.ticket_reply`) to staff wording.
@@ -163,8 +165,8 @@ previewNotificationTemplate(ctx, input: TemplatePreviewInput): Promise<TemplateP
 All idempotent: rows are keyed by the dispatch key (`dedupeKey` or `task:<id>`); a re-run never duplicates
 in-app rows or re-sends sent messages; deliveries still `queued` after a crash are sent (at-least-once).
 
-**Secret links.** Events whose `link` carries a single-use secret (`hasSecretLink` in `channels.ts`: `org.invitation`)
-have `link` removed from the stored task payload (`redactTaskPayload`) as the last step of each handler. A failed
+**Secret links.** Events whose `link` carries a secret (`hasSecretLink` in `channels.ts`: `org.invitation`, and the
+family's private page in `family.contact_added` and `family.checkin_safe`) have `link` removed from the stored task payload (`redactTaskPayload`) as the last step of each handler. A failed
 send still works: its `retry_delivery` task carries its own copy, removed in turn when that retry has run. (A task
 that dies on an infrastructure error keeps its payload until `system.cleanup`; the invitation token expires first.)
 
@@ -172,6 +174,9 @@ that dies on an infrastructure error keeps its payload until `system.cleanup`; t
 
 `enquiry.received` (staff alert + sender acknowledgement via `forStaff`), `support.sla_breached` (staff),
 `work.assigned` and `work.reminder` (staff work items: leads, enquiries, requirements, tickets, tasks).
+Migration 0015 features (each documented in its module README): `help.requested` and `family.cannot_reach` (staff,
+mandatory), `checkin.contract_problem`, `employer_papers.expiry_digest` and `employer_watch.changed` (staff), and
+`family.contact_added` / `family.checkin_safe` (SMS to a family member's raw phone number, category account).
 
 ## Template data used by the operations module
 

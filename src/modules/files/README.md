@@ -136,7 +136,9 @@ if (await canAccessFile(await getCurrentFileViewer(), file)) link = fileUrl(file
 | cv_submission_document | PDF images | 4 MB | private | thumb | system only (operations route handlers: signed candidate link or staff candidates.manage) | candidates.view_documents / recruitment.manage | — |
 | resume_service | JPG PNG PDF DOCX | 10 MB | private | thumb | system only (resume-service: public photo, generated resume) | candidates.manage | — |
 | shared_upload | JPG PNG WebP PDF DOCX DOC | 4 MB | private (owner-only, 2 h) | thumb | system only (`/share` Web Share Target; `shared-uploads.ts`) | — (token holder only) | — |
+| employer_paper | PDF images | 4 MB | private | thumb | staff requirements.manage | requirements.view | — |
 | invoice | PDF | 10 MB | private | — | staff commercial.invoices · system | commercial.view | billing roles |
+| cost_receipt | PDF images | 10 MB | private | thumb | staff commercial.payments | commercial.reports / commercial.payments | — |
 | data_export | ZIP JSON CSV PDF | 500 MB | private | — | system only | **owner only** | **owner only** |
 | other | PDF images DOCX XLSX CSV TXT | 10 MB | private | — | staff settings.manage · system | — | — |
 

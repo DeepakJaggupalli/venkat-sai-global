@@ -12,6 +12,8 @@ import {
 } from "@/db/schema";
 import { audit } from "@/modules/audit";
 import { revokeOrganizationProfileGrants } from "@/modules/candidates/file-grants";
+import { assertCanSendWorkers } from "@/modules/employer-watch/guard";
+import { pipelineMoveSendsWorker } from "@/modules/employer-watch/rules";
 import { recordConsent } from "@/modules/identity/consent";
 import { notify } from "@/modules/notifications";
 
@@ -55,6 +57,8 @@ export async function applyStageMove(
   actor: RecruitmentActor,
   opts: StageMoveOptions = {},
 ): Promise<StageMoveResult> {
+  // Employer watch list: staff steps toward a Do not send employer need an allowance (employer/partner/candidate moves never check).
+  if (actor.kind === "staff" && pipelineMoveSendsWorker(from.category, to.category)) await assertCanSendWorkers(scope.job.organizationId, { candidateId: scope.candidateId }, tx);
   const now = opts.now ?? new Date();
   const status = statusForCategory(to.category);
   const reopening = isFinalStage(from) && !isFinalStage(to);

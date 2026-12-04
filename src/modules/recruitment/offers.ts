@@ -8,6 +8,7 @@ import { ActionError } from "@/lib/actions";
 import { nextCode } from "@/lib/codes";
 import { paginated, type PageQuery, type Paginated } from "@/lib/http";
 import { audit } from "@/modules/audit";
+import { assertCanSendWorkers } from "@/modules/employer-watch/guard";
 import type { OrgContext, StaffContext } from "@/modules/identity/authz";
 import { grantFileAccess, requireUploadedFile } from "@/modules/files";
 import { notify, notifyOrganization, notifyStaff } from "@/modules/notifications";
@@ -201,6 +202,7 @@ export async function issueOffer(actor: HiringActor, input: { offerId: string; e
       assertCanManageOffers(actor, scope);
       if (offer.status !== "draft") throw new ActionError("This offer has already been issued.", { code: "offer_not_draft" });
       if (scope.status !== "active") throw new ActionError("Offers can only be made on open applications.", { code: "application_closed" });
+      if (actor.kind === "staff") await assertCanSendWorkers(scope.job.organizationId, { candidateId: scope.candidateId }, tx);
       const expiresAt = data.expiresAt ?? offer.expiresAt;
       if (expiresAt && expiresAt.getTime() <= Date.now()) throw new ActionError("The response deadline must be in the future.", { fieldErrors: { expiresAt: ["Choose a future date"] } });
       const now = new Date();

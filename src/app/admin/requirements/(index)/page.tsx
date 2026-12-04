@@ -19,8 +19,12 @@ import { REQUIREMENT_SOURCE_LABELS, REQUIREMENT_STATUS_LABELS, REQUIREMENT_URGEN
 import { listRequirements, requirementStatusCounts, type RequirementListItem } from "@/modules/operations/queries";
 import type { RequirementStatus } from "@/modules/operations/types";
 import { countryOptions } from "@/modules/taxonomy/queries";
+import { WatchBadge } from "@/components/admin/employer-watch/watch-badge";
+import type { EmployerWatchLevel } from "@/db/schema/employer-watch";
+import { watchLevelsFor } from "@/modules/employer-watch/queries";
 
 import { URGENCY_TONE } from "../_lib/tones";
+import { employerPapersColumns } from "../_components/employer-papers-column";
 
 export const metadata: Metadata = { title: "Requirements" };
 
@@ -53,6 +57,8 @@ export default async function RequirementsPage({ searchParams }: { searchParams:
     listStaffOptions({ permission: "requirements.view" }),
     countryOptions(),
   ]);
+  const paperColumns = board ? [] : await employerPapersColumns(ctx, result.items);
+  const watch = await watchLevelsFor(ctx, result.items.flatMap((r) => (r.organizationId ? [r.organizationId] : [])));
   const assigneeOptions = [{ value: "me", label: "Owned by me" }, { value: "unassigned", label: "No owner" }, ...staff];
   const statusOptions = [{ value: "open", label: "All open" }, ...opts(REQUIREMENT_STATUS_LABELS)];
   const awaiting = (counts.submitted ?? 0) + (counts.under_review ?? 0);
@@ -98,7 +104,7 @@ export default async function RequirementsPage({ searchParams }: { searchParams:
         />
         <FilterPendingRegion>
           {board ? (
-            <RequirementBoard items={result.items} total={result.total} />
+            <RequirementBoard items={result.items} total={result.total} watch={watch} />
           ) : (
             <DataTable
               caption="Workforce requirements"
@@ -113,6 +119,7 @@ export default async function RequirementsPage({ searchParams }: { searchParams:
                   cell: (r) => (
                     <div className="min-w-0">
                       <p className="font-medium text-foreground">{r.title}</p>
+                      <WatchBadge level={r.organizationId ? watch.get(r.organizationId) : null} />
                       <p className="text-xs text-muted-foreground">
                         {r.code} · {r.organizationName ?? "Company not given"}
                         {r.countryCode ? ` · ${r.countryCode}` : ""}
@@ -123,6 +130,7 @@ export default async function RequirementsPage({ searchParams }: { searchParams:
                 { id: "positions", header: "Positions", align: "right", cell: (r) => r.totalPositions },
                 { id: "status", header: "Status", cell: (r) => <StatusBadge status={r.status} size="sm">{REQUIREMENT_STATUS_LABELS[r.status]}</StatusBadge> },
                 { id: "urgency", header: "Urgency", cell: (r) => <StatusBadge tone={URGENCY_TONE[r.urgency]} size="sm">{REQUIREMENT_URGENCY_LABELS[r.urgency]}</StatusBadge> },
+                ...paperColumns,
                 { id: "owner", header: "Owner", hideOnMobile: true, cell: (r) => r.assigneeName ?? <span className="text-muted-foreground">No owner</span> },
                 { id: "joining", header: "Joining by", hideOnMobile: true, cell: (r) => (r.joiningBy ? <DateText value={r.joiningBy} dateOnly /> : <span className="text-muted-foreground">Not set</span>) },
                 { id: "submitted", header: "Submitted", nowrap: true, cell: (r) => (r.submittedAt ? <RelativeTime value={r.submittedAt} /> : <span className="text-muted-foreground">Draft</span>) },
@@ -138,7 +146,7 @@ export default async function RequirementsPage({ searchParams }: { searchParams:
 }
 
 /** Read-only pipeline board grouped by status. Status changes happen on the detail page (rules and reasons apply). */
-function RequirementBoard({ items, total }: { items: RequirementListItem[]; total: number }) {
+function RequirementBoard({ items, total, watch }: { items: RequirementListItem[]; total: number; watch: Map<string, EmployerWatchLevel> }) {
   if (!items.length) return <EmptyState icon={<HardHat />} title="No open requirements" description="Open requirements appear here grouped by stage." />;
   return (
     <div className="space-y-2">
@@ -169,6 +177,7 @@ function RequirementBoard({ items, total }: { items: RequirementListItem[]; tota
                             <StatusBadge tone={URGENCY_TONE[r.urgency]} size="sm">
                               {REQUIREMENT_URGENCY_LABELS[r.urgency]}
                             </StatusBadge>
+                            <WatchBadge level={r.organizationId ? watch.get(r.organizationId) : null} />
                             <span className="text-muted-foreground">{r.totalPositions} positions</span>
                             {r.assigneeName ? <span className="text-muted-foreground">· {r.assigneeName}</span> : null}
                           </span>

@@ -20,6 +20,8 @@ import { nextCode } from "@/lib/codes";
 import { encryptField } from "@/lib/crypto";
 import { paginated, type PageQuery, type Paginated } from "@/lib/http";
 import { audit } from "@/modules/audit";
+import { assertCanSendWorkers } from "@/modules/employer-watch/guard";
+import { mobilisationMoveSendsWorker } from "@/modules/employer-watch/rules";
 import type { StaffContext } from "@/modules/identity/authz";
 import { grantFileAccess, requireUploadedFile } from "@/modules/files";
 import { notify } from "@/modules/notifications";
@@ -196,6 +198,7 @@ export async function updateMobilisation(ctx: StaffContext, input: UpdateMobilis
           toStatus,
         );
         if (!gate.allowed) throw new ActionError(gate.message, { code: "mobilisation_gate" });
+        if (mobilisationMoveSendsWorker(record.status, toStatus)) await assertCanSendWorkers(placement.organizationId ?? scope.job.organizationId, { candidateId: scope.candidateId }, tx);
         if ((toStatus === "on_hold" || toStatus === "cancelled") && !(data.statusReason ?? record.statusReason)) {
           throw new ActionError("Give a reason.", { fieldErrors: { statusReason: ["Required"] } });
         }

@@ -9,6 +9,7 @@ import { ActionForm, type AdminFieldSpec } from "@/components/admin/action-form"
 import { AssignSelect } from "@/components/admin/assign-select";
 import { InternalNotesPanel } from "@/components/admin/internal-notes";
 import { listStaffOptions } from "@/components/admin/queries";
+import { RequirementMoneySection } from "@/components/admin/requirement-costs/requirement-money-section";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
 import { Callout } from "@/components/shared/callout";
 import { DataTable } from "@/components/shared/data-table";
@@ -45,11 +46,13 @@ import { getRequirement, listThreadsForContext } from "@/modules/operations/quer
 import type { RequirementLineView } from "@/modules/operations/types";
 import { listAssignmentsForStaff } from "@/modules/recruitment/partner-queries";
 import { featureOn } from "@/modules/settings/feature-gate";
+import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
 import { currencyOptions } from "@/modules/taxonomy/queries";
 
 import { assignPartnerFormAction, linkLineJobFormAction, saveRequirementLineFormAction, setLineFilledFormAction, startRequirementThreadAction } from "../actions";
 import { listJobOptionsForRequirement, listVerifiedPartnerOptions } from "../_lib/queries";
 import { URGENCY_TONE } from "../_lib/tones";
+import { EmployerPapersCard } from "../_components/employer-papers-card";
 
 type Params = Promise<{ id: string }>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -143,6 +146,7 @@ export default async function RequirementDetailPage({ params }: { params: Params
           Delivery starts once the request is approved in the approval centre.
         </Callout>
       ) : null}
+      <EmployerWatchBanner target={{ requirementId: r.id }} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
@@ -260,6 +264,8 @@ export default async function RequirementDetailPage({ params }: { params: Params
             />
           </SectionCard>
 
+          <EmployerPapersCard ctx={ctx} requirement={r} />
+
           <SectionCard title="Details">
             <KeyValueList
               columns={2}
@@ -365,6 +371,7 @@ export default async function RequirementDetailPage({ params }: { params: Params
             </div>
           </SectionCard>
 
+          <RequirementMoneySection ctx={ctx} requirementId={r.id} />
           <InternalNotesPanel ctx={ctx} entityType="requirement" entityId={r.id} organizationId={r.organizationId} />
         </div>
 

@@ -32,6 +32,7 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/videos", "content.gallery"],
   ["/pay/", "payments.upi"],
   ["/checkin/", "ops.worker_checkins"],
+  ["/family/", "ops.family_contacts"],
   ["/intern/", "training.intern_tasks"],
 ];
 

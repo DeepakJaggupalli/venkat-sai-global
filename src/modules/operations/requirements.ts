@@ -12,6 +12,8 @@ import { cancelApprovalsForEntity, submitForApproval } from "@/modules/approvals
 import { trackServer } from "@/modules/analytics/server";
 import { audit, logSecurityEvent } from "@/modules/audit";
 import { checkEntitlement } from "@/modules/commercial/entitlements";
+import { assertCanSendWorkers } from "@/modules/employer-watch/guard";
+import { requirementMoveStartsDelivery } from "@/modules/employer-watch/rules";
 import { requireUploadedFile } from "@/modules/files";
 import { orgCan, type OrgContext, type StaffContext } from "@/modules/identity/authz";
 import { notify } from "@/modules/notifications";
@@ -450,6 +452,7 @@ export async function changeRequirementStatus(ctx: StaffContext, id: string, sta
     if (requirement.status === "on_hold" && !requirement.approvedAt && REQUIREMENT_DELIVERY_STATUSES.includes(status)) {
       throw new ActionError("This requirement has not been approved yet. Decide it in the approval centre first.");
     }
+    if (requirementMoveStartsDelivery(requirement.status, status)) await assertCanSendWorkers(requirement.organizationId, { requirementId: id }, tx);
     const closing = REQUIREMENT_CLOSED_STATUSES.includes(status);
     const [updated] = await tx
       .update(requirementRequests)

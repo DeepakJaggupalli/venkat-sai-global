@@ -479,6 +479,21 @@ export const FILE_POLICIES: Record<FilePurpose, FilePolicy> = {
     upload: [{ kind: "system" }],
     ownerOnly: true,
   },
+  // Employer papers on requirements (src/modules/employer-papers): uploaded by staff who process requirements, read by
+  // staff who view them. They can name the employer's signatories: sensitive (reads logged, never cached), never shared
+  // with organisations. 4 MB keeps the request under the Vercel limit.
+  employer_paper: {
+    ...base,
+    purpose: "employer_paper",
+    label: "Employer paper",
+    allowedMimeTypes: SCANS,
+    maxBytes: 4 * MB,
+    imageVariants: ["thumb"],
+    sensitive: true,
+    dataCategory: "organization_documents",
+    upload: [{ kind: "staff", permissions: ["requirements.manage"] }],
+    staffView: ["requirements.view"],
+  },
   invoice: {
     ...base,
     purpose: "invoice",
@@ -492,6 +507,21 @@ export const FILE_POLICIES: Record<FilePurpose, FilePolicy> = {
     orgView: {
       permissions: ["employer.billing.view", "employer.billing.manage", "partner.billing.manage", "partner.settlements.view", "institution.billing.manage"],
     },
+  },
+  // Costs and profit per requirement (src/modules/requirement-costs): a bill or receipt for money the office spent.
+  // Internal business record: uploaded by finance staff who record payments, read by staff with commercial reports or
+  // payments; never shared with organisations. Phone photos and PDFs.
+  cost_receipt: {
+    ...base,
+    purpose: "cost_receipt",
+    label: "Cost receipt",
+    allowedMimeTypes: SCANS,
+    maxBytes: 10 * MB,
+    imageVariants: ["thumb"],
+    sensitive: true,
+    dataCategory: "payment",
+    upload: [{ kind: "staff", permissions: ["commercial.payments"] }],
+    staffView: ["commercial.reports", "commercial.payments"],
   },
   data_export: {
     ...base,

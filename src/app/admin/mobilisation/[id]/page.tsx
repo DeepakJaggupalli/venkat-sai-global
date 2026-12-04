@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/admin/action-button";
+import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
 import { InternalNotesPanel } from "@/components/admin/internal-notes";
 import { listStaffOptions } from "@/components/admin/queries";
 import { FileLink } from "@/components/files";
@@ -61,6 +62,7 @@ export default async function MobilisationDetailPage({ params }: { params: Promi
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Mobilisation", href: "/admin/mobilisation" }, { label: m.code }]}
         actions={[{ label: "Open application", href: `/admin/pipeline/${m.applicationId}`, variant: "outline" }]}
       />
+      <EmployerWatchBanner target={{ applicationId: m.applicationId }} />
 
       {m.statusReason ? <Callout tone={m.status === "on_hold" || m.status === "cancelled" ? "warning" : "info"} title="Status note">{m.statusReason}</Callout> : null}
       <Callout tone={openRequired ? "warning" : "success"} title={openRequired ? `${openRequired} required checklist item${openRequired === 1 ? "" : "s"} open` : "Required checklist items are complete"}>

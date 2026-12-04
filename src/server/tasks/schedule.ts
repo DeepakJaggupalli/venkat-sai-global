@@ -27,6 +27,9 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "training.batch_reminders", everyMinutes: 1440, description: "Remind enrolled candidates about upcoming batches and assessments" },
   { type: "documents.auto_create", everyMinutes: 1440, description: "Create missing certificates and letters for finished courses and interns (they wait for approval)" },
   { type: "checkins.create", everyMinutes: 1440, description: "Make the 7-day and 30-day safety check-ins for workers who travelled" },
+  { type: "family_contacts.sync", everyMinutes: 15, description: "Message families when a worker abroad checks in safely (SMS when switched on, otherwise a WhatsApp message for staff)" },
+  { type: "family_contacts.cleanup", everyMinutes: 1440, description: "Delete family contacts after the retention period or when the worker did not travel" },
   { type: "employer_feedback.create", everyMinutes: 1440, description: "Ask employers for feedback on placed workers (90 days after travel by default)" },
+  { type: "employer_papers.expiry_alerts", everyMinutes: 1440, description: "Tell staff about employer papers (demand letters, powers of attorney, contracts) that expire soon or have just expired" },
   { type: "seo.indexnow", everyMinutes: 1440, description: "Tell search engines (IndexNow) about new requirements, jobs and the landing pages that list them" },
 ];

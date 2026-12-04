@@ -1,4 +1,5 @@
 import { ExternalLink, Users } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
@@ -11,8 +12,8 @@ import { canContactMatches, findMatches, MATCH_LIMIT, type MatchCriteria } from 
 
 import { MatchList, type MatchRow } from "./match-list";
 
-/** "Matching CVs" page body shared by requirement posters and operations requirements. */
-export async function MatchesView({ ctx, criteria, breadcrumb, back, editHref }: { ctx: StaffContext; criteria: MatchCriteria; breadcrumb: { label: string; href?: string }[]; back: { href: string; label: string }; editHref?: string }) {
+/** "Matching CVs" page body shared by requirement posters and operations requirements. `notice` renders under the header (e.g. the employer watch banner). */
+export async function MatchesView({ ctx, criteria, breadcrumb, back, editHref, notice }: { ctx: StaffContext; criteria: MatchCriteria; breadcrumb: { label: string; href?: string }[]; back: { href: string; label: string }; editHref?: string; notice?: ReactNode }) {
   const result = await findMatches(ctx, criteria);
   const rows: MatchRow[] = result.items.map((m) => ({
     kind: m.kind,
@@ -47,6 +48,7 @@ export async function MatchesView({ ctx, criteria, breadcrumb, back, editHref }:
           ...(editHref ? [{ label: "Edit", href: editHref, variant: "outline" as const }] : []),
         ]}
       />
+      {notice}
       {!criteria.publicUrl ? (
         <Callout tone="info" title="No public page yet">
           WhatsApp messages will name the requirement and country but carry no link until {criteria.ref.kind === "poster" ? "the poster is published" : "a job for this requirement is published"}.

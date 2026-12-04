@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { CopyLinkButton } from "@/components/admin/copy-link-button";
+import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
 import { DateText } from "@/components/shared/date-text";
 import { KeyValueList } from "@/components/shared/key-value-list";
 import { PageHeader } from "@/components/shared/page-header";
@@ -24,6 +25,7 @@ import {
 import { listCvSubmissionDocuments } from "@/modules/operations/cv-submission-documents";
 import { getCvSubmission } from "@/modules/operations/cv-submissions";
 import { feedbackForCv } from "@/modules/employer-feedback/service";
+import { CvContractCheckCard } from "@/components/admin/contract-checks/cv-contract-card";
 import { featureOn } from "@/modules/settings/feature-gate";
 import { SKILL_VIDEO_STATUS_LABELS, SKILL_VIDEO_STATUS_TONE } from "@/modules/skill-videos/links";
 import { listVideosFor } from "@/modules/skill-videos/service";
@@ -33,6 +35,7 @@ import { askForCvWhatsApp, candidateWhatsApp } from "../_components/applicant-co
 import { setCvSubmissionRemarksAction, setCvSubmissionStatusAction } from "../actions";
 import { AttachCvForm } from "./_components/attach-cv-form";
 import { DocumentsCard } from "./_components/documents-card";
+import { FamilyContactsCard } from "./_components/family-contacts-card";
 
 export const metadata: Metadata = { title: "CV submission" };
 
@@ -176,6 +179,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
           </div>
         }
       />
+      <EmployerWatchBanner target={{ cvSubmissionId: s.id }} />
       {canOpenDocuments && wordCv ? (
         <p className="rounded-lg border border-border bg-surface-subtle p-3 text-sm text-foreground">
           The CV is a Word file, which cannot be merged into the PDF packs (they include a note page instead). Download the Word CV separately and attach it next to the pack.
@@ -294,6 +298,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
               ))}
             </ol>
           </SectionCard>
+          {canManage ? <CvContractCheckCard cvSubmissionId={s.id} /> : null}
           {feedback ? (
             <SectionCard title="Employer feedback" description="Verified work history: answered by the employer through the private feedback link." >
               <div className="space-y-2 text-sm" data-testid="cv-employer-feedback">
@@ -354,6 +359,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
               ) : null}
             </SectionCard>
           ) : null}
+          <FamilyContactsCard cvSubmissionId={s.id} />
           <SectionCard title="Remarks (staff only)" description="Never shown to the candidate. Changes are recorded in the audit log.">
             {canManage ? (
               <ActionForm

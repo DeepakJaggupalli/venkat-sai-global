@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 
 import { ActionForm } from "@/components/admin/action-form";
 import { AssignSelect } from "@/components/admin/assign-select";
+import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
 import { PriorityBadge } from "@/components/admin/priority-badge";
 import { listStaffOptions, userNames } from "@/components/admin/queries";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
@@ -113,6 +114,7 @@ export default async function ApprovalDetailPage({ params }: { params: Params })
         backLink={{ href: "/admin/approvals", label: "Back to approval centre" }}
         actions={adminHref ? [{ label: "Open the record", href: adminHref, icon: <ExternalLink />, variant: "outline" }] : undefined}
       />
+      <EmployerWatchBanner target={request.type === "requirement_request" ? { requirementId: request.entityId } : { organizationId: request.organizationId }} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">

@@ -43,22 +43,28 @@ export type NotifyInput = {
   dedupeKey?: string;
 };
 
-export async function notify(input: NotifyInput, opts: { tx?: DbOrTx; runAt?: Date } = {}): Promise<void> {
+/**
+ * `queue`: an own task queue (default "default") lets urgent alerts be processed right after the response
+ * (e.g. help-requests' "urgent" queue); the cron tick and the worker process every queue.
+ */
+export async function notify(input: NotifyInput, opts: { tx?: DbOrTx; runAt?: Date; queue?: string } = {}): Promise<void> {
   if (!input.recipients.length) return;
   await enqueueTask("notifications.dispatch", input as unknown as Record<string, unknown>, {
     tx: opts.tx,
     runAt: opts.runAt,
+    queue: opts.queue,
     dedupeKey: input.dedupeKey ? `notify:${input.dedupeKey}` : undefined,
   });
 }
 
-/** Notify every active staff member holding a permission (e.g. new approval → approvals.view). */
+/** Notify every active staff member holding a permission (e.g. new approval → approvals.view). `queue` as for notify(). */
 export async function notifyStaff(
   input: Omit<NotifyInput, "recipients"> & { permission: PlatformPermission },
-  opts: { tx?: DbOrTx } = {},
+  opts: { tx?: DbOrTx; queue?: string } = {},
 ): Promise<void> {
   await enqueueTask("notifications.dispatch_staff", input as unknown as Record<string, unknown>, {
     tx: opts.tx,
+    queue: opts.queue,
     dedupeKey: input.dedupeKey ? `notify-staff:${input.dedupeKey}` : undefined,
   });
 }

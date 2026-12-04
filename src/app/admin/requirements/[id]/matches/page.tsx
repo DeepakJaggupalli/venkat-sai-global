@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
 import { requireStaff } from "@/modules/identity/authz";
 import { getRequirementCriteria } from "@/modules/operations/cv-matching";
 
@@ -20,6 +21,7 @@ export default async function RequirementMatchesPage({ params }: { params: Promi
       criteria={criteria}
       breadcrumb={[{ label: "Requirements", href: "/admin/requirements" }, { label: criteria.code ?? criteria.title, href: `/admin/requirements/${criteria.ref.id}` }, { label: "Matching CVs" }]}
       back={{ href: `/admin/requirements/${criteria.ref.id}`, label: "Back to requirement" }}
+      notice={<EmployerWatchBanner target={{ requirementId: criteria.ref.id }} />}
     />
   );
 }

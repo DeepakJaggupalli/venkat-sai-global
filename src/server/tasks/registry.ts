@@ -5,10 +5,13 @@ import { tasks as backupTasks } from "@/modules/backup/tasks";
 import { tasks as candidatesTasks } from "@/modules/candidates/tasks";
 import { tasks as checkinsTasks } from "@/modules/checkins/tasks";
 import { tasks as employerFeedbackTasks } from "@/modules/employer-feedback/tasks";
+import { tasks as employerPapersTasks } from "@/modules/employer-papers/tasks";
 import { tasks as commercialTasks } from "@/modules/commercial/tasks";
 import { tasks as contentTasks } from "@/modules/content/tasks";
 import { tasks as documentsTasks } from "@/modules/documents/tasks";
+import { tasks as familyContactsTasks } from "@/modules/family-contacts/tasks";
 import { tasks as filesTasks } from "@/modules/files/tasks";
+import { tasks as helpRequestsTasks } from "@/modules/help-requests/tasks";
 import { tasks as identityTasks } from "@/modules/identity/tasks";
 import { tasks as jobsTasks } from "@/modules/jobs/tasks";
 import { tasks as notificationsTasks } from "@/modules/notifications/tasks";
@@ -33,8 +36,11 @@ export const taskHandlers: TaskHandlers = {
   ...recruitmentTasks,
   ...trainingTasks,
   ...documentsTasks,
+  ...familyContactsTasks,
   ...checkinsTasks,
+  ...helpRequestsTasks,
   ...employerFeedbackTasks,
+  ...employerPapersTasks,
   ...seoTasks,
   ...operationsTasks,
   ...commercialTasks,

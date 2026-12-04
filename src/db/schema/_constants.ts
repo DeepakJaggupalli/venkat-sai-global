@@ -104,7 +104,11 @@ export const FILE_PURPOSES = [
   "resume_service",
   /** Web Share Target / "Choose a file" on /share: short-lived (2 h) private holding area before the visitor picks CV or requirement. */
   "shared_upload",
+  /** Employer papers for a workforce requirement (demand letter, power of attorney, contract); staff only, sensitive. */
+  "employer_paper",
   "invoice",
+  /** Bill or receipt for money the office spent on a client requirement (costs and profit); staff-only, sensitive. */
+  "cost_receipt",
   "data_export",
   "other",
 ] as const;

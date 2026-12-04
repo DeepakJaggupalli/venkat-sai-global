@@ -83,7 +83,8 @@ export async function uniqueSlug(base: string, exists: (slug: string) => Promise
 export function toCsv<T extends Record<string, unknown>>(rows: T[], columns: { key: keyof T; header: string }[]): string {
   const escape = (value: unknown) => {
     let s = value === null || value === undefined ? "" : value instanceof Date ? value.toISOString() : String(value);
-    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    // A plain negative number cannot run a formula: keep it a number.
+    if (/^[=+\-@\t\r]/.test(s) && !/^-\d+(?:\.\d+)?$/.test(s)) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const head = columns.map((c) => escape(c.header)).join(",");

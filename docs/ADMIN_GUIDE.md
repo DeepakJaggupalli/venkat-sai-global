@@ -223,6 +223,36 @@ Referrers check their own list at `/refer` with their mobile number and code. Th
 name and last initial, trade, a simple stage (CV received, In progress, Placed abroad, Closed) and the reward status;
 never phone numbers, documents or staff notes. The referred person never pays anything.
 
+## 3d. Workers abroad: help requests, contract problems and family contacts
+
+Workers who travelled (CV status **Departed**) get a safety check-in on WhatsApp on the days set in Settings,
+Recruitment (`/admin/checkins`). Three things build on it. All need `candidates.manage`; full phone numbers also need
+`candidates.view_contact`. Each has its own switch in Settings, Modules (Recruitment), and the worker pages are in
+English, Hindi and Telugu.
+
+1. **Help requests** (`/admin/help-requests`) — the one urgent queue. A worker presses **I need help** on their
+   check-in link or under **Urgent help** in the People Portal; a family member presses **We cannot reach them** on
+   their private page. Everyone with `candidates.manage` is alerted at once (in the app and by email; SMS and WhatsApp
+   only when set up), the business inbox gets a copy with the phone numbers, and a banner shows on the home screen.
+   Open the request, press **Take it**, then call or WhatsApp the worker with the buttons on the page. Add notes as
+   you go; when it is done choose what happened, write what you did and press **Resolve**. If nobody takes a request
+   within `help_requests.remind_after_minutes` (default 30), everyone is reminded once. A worker has one open request
+   at a time: pressing again adds to it.
+2. **Contract problems** (`/admin/checkins/contracts`, card in the Worker check-ins tabs) — until a worker answers
+   it, each check-in (and the People Portal home) asks "Is your job and pay the same as your contract?". **No** or
+   **Not sure** opens an item and alerts the team; the worker's own words stay in the Command Centre. Talk to the
+   worker first, then the employer or agency, and close the item with what you found (**Mark resolved**). An answer
+   given on a call goes in with **Record an answer from a call** on the CV page.
+3. **Family contacts** (`/admin/family-contacts`, and the card on the CV page from the Visa stage) — up to two family
+   members per worker. Read the consent wording to the worker and tick the box only if they agree; workers can also
+   add or remove contacts on their check-in page and in the People Portal. The family gets a welcome message and a
+   short message each time the worker checks in safely, with a private link. Messages go by SMS only when SMS is
+   switched on and set up; otherwise they wait under **To send**: press **Send on WhatsApp** (the message opens in the
+   family's language). Contacts are deleted `family_contacts.keep_days` after travel (default 730).
+
+From a help request or a contract problem you can add the employer to the **employer watch list** (§8). Never share
+a worker's words, a family's number or a contract answer with the employer or a partner.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,
@@ -270,6 +300,14 @@ request. Staff cannot process their own request, and staff accounts are not eras
   Open one (`/admin/requirements/<id>`) to assign an owner, add a quotation, edit the lines (trade, count,
   salary), write internal notes. Approve it in the approval centre; then deliver role by role: link each line
   to a **job** and record how many are filled. Every status change notifies the employer.
+- **Employer papers** (card on the requirement page; switch `ops.employer_papers`): **Add paper** for the demand
+  letter, power of attorney, employment contract or any other paper, with its scan (PDF or photo, 4 MB), reference
+  number, issue and expiry dates and attestation. Staff only (`requirements.view` to see and open, `requirements.manage`
+  to add, edit and delete); never shown to employers, partners or workers. A requirement in delivery for work abroad
+  shows **Missing papers** until the demand letter, power of attorney and contract are in. The **Papers** column on
+  `/admin/requirements` shows expired, missing and expiring papers. A daily alert lists papers that expire within
+  `employer_papers.expiry_warning_days` (default 30) or have just expired: ask the employer for renewed papers in time.
+- **Costs and profit** (cards on the requirement page for staff who also hold `commercial.reports`): see §11.
 - **Jobs** (`/admin/jobs`, `/admin/jobs/new`): review employer submissions, publish Venkat Sai-managed roles,
   keep listings current. Jobs past their deadline close automatically.
 - **Candidates** (`/admin/candidates`): search every profile. Results are masked; revealing contact details or
@@ -303,6 +341,16 @@ Other actions on the organisation page: **assign an account manager** (the staff
 hears from), **suspend** / **reactivate** (suspended organisations cannot post or submit), **expire** a
 verification or licence, change a member's status. Users across all portals: `/admin/users`,
 `/admin/users/<id>` (staff roles, status, sessions, two-factor reset; "Create staff user" on the list for new staff).
+
+**Employer watch list** (`/admin/employer-watch`, the **Watch list** card on an employer's page; switch
+`ops.employer_watch`): employers that workers or staff reported problems with. Internal only — never tell the
+employer, a partner or a worker. **Watch** (`orgs.manage` or `candidates.manage`) shows a warning on the employer's
+requirements, applications and CVs. **Do not send** (`orgs.manage`) also blocks the staff steps that move a worker or
+a requirement forward for that employer: approving or resuming the requirement, adding or sharing workers,
+interviews, offers, mobilisation and the CV stages from Selected to Departed. Pick the reason and write only the
+facts. If one case is safe to go ahead, someone with `orgs.manage` presses **Allow** on that requirement, application
+or CV and writes why. When the problem is fixed, **Clear flag** with a reason (Do not send can be kept on Watch).
+Staff with `recruitment.manage` are told when Do not send is set or cleared. Flags are never deleted.
 
 **Training oversight** (`/admin/training`): every course (`/admin/training/courses`), batch
 (`/admin/training/batches`, with an Excel export per batch), enrolment and certificate
@@ -379,6 +427,14 @@ Amounts are always shown per currency and never added across currencies. Candida
   Open an invoice for **Download PDF** and **WhatsApp** (message to the organisation's number with the amount and
   where to download it); payments and voiding stay on **Payments and full record**. Organisations see these
   invoices with a PDF button under Billing (`/agency/billing` or `/employer/billing`).
+- **Costs and profit** (`/admin/commercial/profit`; switch `commercial.requirement_costs`): what each client
+  requirement cost and earned. **Add a cost** (category, amount and currency, date paid, who was paid, optional
+  receipt) and **Count an invoice** for the requirement (only issued invoices to that requirement's employer; one
+  invoice counts for one requirement) — here or in the Profit and Costs cards on the requirement page. Revenue is the
+  counted invoices before tax, minus their credit notes; payments from workers and quotations never count. Profit and
+  margin are shown per currency and never added across currencies. Views: **By requirement**, **By employer**, **All
+  costs**, each with a date range and a CSV download (logged). Reading needs `commercial.reports`; adding costs and
+  counting invoices needs `commercial.payments`. Removing a cost keeps it in the audit log.
 - **Payments** (`/admin/commercial/payments`, `/new`): record bank transfers (UTR), UPI references, cheques and
   cash against invoices; online payments appear here automatically.
 - **Refunds** (`/admin/commercial/refunds`): request a refund from a payment; a second person approves; a **credit
@@ -477,7 +533,8 @@ are about to act on it.
 **Excel exports** (all logged, 5,000 rows maximum, same masking as the screen):
 `/admin/cv-submissions/export`, `/admin/candidates/export`, `/admin/pipeline/export` (`?job=` per job),
 `/admin/resume-requests/export`, `/admin/partners/submissions/export`, `/admin/training/batches/<id>/export`,
-`/admin/analytics/exports`, `/admin/audit/export`, taxonomy exports at `/admin/settings/taxonomies/<kind>/export`.
+`/admin/analytics/exports`, `/admin/audit/export`, taxonomy exports at `/admin/settings/taxonomies/<kind>/export`,
+and the costs and profit CSV at `/admin/commercial/profit/export` (audited; up to 10,000 cost lines).
 The full backup (`/admin/system/backup/download`, Super Admin, every area, 20,000 rows per sheet) is logged the same
 way. Employers only get aggregate reports. Keep exported files on the office computer, delete them when done, never
 forward them on WhatsApp.
@@ -491,6 +548,8 @@ forward them on WhatsApp.
   a live counter or an approved manual metric with evidence. No invented testimonials, logos or partnerships.
 - **Never tell an employer which partner sourced a candidate**, and never share Venkat Sai's commercial terms with
   partners. The platform hides both; do not undo that on the phone.
+- **Never mention the employer watch list outside the team**, and never pass on what a worker said in a help request
+  or contract answer, or a family's number, to an employer or partner.
 - **Never share a candidate's contact details, passport number or documents outside the platform without a
   logged reason** — reveal in the Command Centre (which logs it), use the WhatsApp/Call buttons, and send
   documents to employers through the pipeline share or the packs, not as loose forwards.

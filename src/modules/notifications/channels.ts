@@ -52,10 +52,10 @@ export function reachesInactiveAccounts(event: Pick<EventMeta, "category" | "man
   return event.mandatory && event.category === "account";
 }
 
-const SECRET_LINK_EVENTS: ReadonlySet<string> = new Set<NotificationEvent>(["org.invitation"]);
+const SECRET_LINK_EVENTS: ReadonlySet<string> = new Set<NotificationEvent>(["org.invitation", "family.contact_added", "family.checkin_safe"]);
 
 /**
- * Events whose `link` carries a single-use secret (the invitation token). The dispatch tasks render with it and
+ * Events whose `link` carries a secret (the invitation token, a family's private page). The dispatch tasks render with it and
  * then strip it from their stored payload, so the secret does not stay in background_jobs until cleanup.
  */
 export function hasSecretLink(event: unknown): boolean {

@@ -84,6 +84,8 @@ export const SETTINGS = {
   "recruitment.job_default_duration_days": { default: 30, label: "Default job listing duration (days)", group: "Recruitment" },
   "recruitment.partner_attribution_days": { default: 90, label: "Partner candidate attribution window (days)", group: "Recruitment" },
   "recruitment.profile_unlock_days": { default: 90, label: "How long an employer contact unlock lasts (days)", group: "Recruitment" },
+  /** Employer papers on requirements: "Expires in N days" badges and the daily staff alert use this window. */
+  "employer_papers.expiry_warning_days": { default: 30, label: "Warn about employer papers expiring within (days)", group: "Recruitment" },
 
   // Referrals ("Refer a friend", /refer and /admin/referrals)
   /** Reward wording shown on /refer, written by the business (e.g. amount and currency). Blank = no amount is shown. */
@@ -131,6 +133,10 @@ export const SETTINGS = {
   "checkins.first_day": { default: 7, label: "First safety check-in (days after travel)", group: "Recruitment" },
   "employer_feedback.after_days": { default: 90, label: "Ask the employer for feedback (days after travel)", group: "Recruitment" },
   "checkins.second_day": { default: 30, label: "Second safety check-in (days after travel, 0 = none)", group: "Recruitment" },
+  // Urgent help requests from workers abroad (/admin/help-requests): one reminder when nobody takes a request in time.
+  "help_requests.remind_after_minutes": { default: 30, label: "Remind the team when nobody takes an urgent help request (minutes)", group: "Recruitment" },
+  // Family contacts of workers abroad: deleted this many days after departure (and the TTL of each family link).
+  "family_contacts.keep_days": { default: 730, label: "Keep family contacts after travel (days)", group: "Recruitment" },
   // Google review link from the Google Business Profile (edited on /admin/reviews/google).
   "reviews.google_review_url": { default: "", label: "Google review link", group: "Google reviews" },
   // Search engines (edited on /admin/seo): ownership codes from Google Search Console and Bing Webmaster Tools.

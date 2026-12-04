@@ -12,7 +12,7 @@ import { getSetting } from "@/modules/settings";
  * raw email recipient, so it uses whichever email transport is configured (SMTP when set, the dev outbox
  * otherwise). Staff wording (`forStaff: true`); the link points at the Command Centre, never at a file.
  */
-export async function notifyBusinessInbox(input: { event: NotificationEvent; data: Record<string, unknown>; link: string }, tx: DbOrTx): Promise<void> {
+export async function notifyBusinessInbox(input: { event: NotificationEvent; data: Record<string, unknown>; link: string }, tx: DbOrTx, opts: { queue?: string } = {}): Promise<void> {
   let email: string;
   try {
     email = String((await getSetting("notifications.business_inbox_email")) ?? "").trim().toLowerCase();
@@ -21,5 +21,5 @@ export async function notifyBusinessInbox(input: { event: NotificationEvent; dat
     return;
   }
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
-  await notify({ event: input.event, recipients: [{ email, name: "Venkat Sai team" }], data: { ...input.data, forStaff: true }, link: input.link, channels: ["email"] }, { tx });
+  await notify({ event: input.event, recipients: [{ email, name: "Venkat Sai team" }], data: { ...input.data, forStaff: true }, link: input.link, channels: ["email"] }, { tx, queue: opts.queue });
 }

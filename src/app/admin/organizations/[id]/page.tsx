@@ -6,6 +6,8 @@ import { CheckCircle2, CircleAlert, ExternalLink } from "lucide-react";
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { AssignSelect } from "@/components/admin/assign-select";
+import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
+import { EmployerWatchCard } from "@/components/admin/employer-watch/watch-card";
 import { InternalNotesPanel } from "@/components/admin/internal-notes";
 import { listStaffOptions } from "@/components/admin/queries";
 import { FileLink } from "@/components/files";
@@ -118,6 +120,7 @@ export default async function OrganizationDetailPage({ params }: { params: Param
           Verification lapses in {overview.verificationDaysLeft} {overview.verificationDaysLeft === 1 ? "day" : "days"}. The organisation has been reminded to renew.
         </Callout>
       ) : null}
+      {org.type === "employer" ? <EmployerWatchBanner target={{ organizationId: org.id }} /> : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
@@ -148,6 +151,8 @@ export default async function OrganizationDetailPage({ params }: { params: Param
               ]}
             />
           </SectionCard>
+
+          {org.type === "employer" ? <EmployerWatchCard organizationId={org.id} /> : null}
 
           <SectionCard title="Verification readiness" description="What the organisation needs before it can be verified.">
             <ul className="space-y-2">

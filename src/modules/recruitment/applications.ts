@@ -25,6 +25,7 @@ import { trackServer } from "@/modules/analytics/server";
 import { audit } from "@/modules/audit";
 import { isMinor } from "@/modules/candidates/profile-rules";
 import { hasGuardianConsentRecord } from "@/modules/candidates/refs";
+import { assertCanAddWorker, assertCanSendWorkers } from "@/modules/employer-watch/guard";
 import { requireUploadedFile } from "@/modules/files";
 import { notify, notifyOrganization, notifyStaff } from "@/modules/notifications";
 
@@ -217,6 +218,8 @@ export async function createApplicationInTx(tx: DbOrTx, origin: ApplicationOrigi
   if (origin.kind !== "candidate" && job.organizationId && (candidate.blockedOrganizationIds ?? []).includes(job.organizationId)) {
     throw new ActionError("The candidate has asked not to be shared with this employer.", { code: "candidate_blocked_org" });
   }
+  // Employer watch list: staff-created applications and accepted partner submissions (a candidate's own never checks).
+  if (origin.kind !== "candidate") await assertCanAddWorker(job.organizationId, { candidateId: input.candidateId, jobId: job.id }, tx);
   if (job.isOverseas) {
     const minor = isMinor(candidate.dateOfBirth, await hasGuardianConsentRecord(candidate.userId, tx), now);
     const minorBlocker = minorOverseasBlocker(job, minor, origin.kind);
@@ -591,6 +594,7 @@ export async function shareApplicationsWithEmployer(ctx: StaffActor["ctx"], appl
         const scope = await requireApplication({ kind: "staff", ctx }, id, "manage", tx, { lock: true });
         if (!scope.job.organizationId) throw new ActionError("This job has no employer organisation to share with.", { code: "no_employer" });
         if (scope.sharedWithEmployerAt) return;
+        await assertCanSendWorkers(scope.job.organizationId, { candidateId: scope.candidateId }, tx);
         if (!scope.consentToShareAt) throw new ActionError("The candidate has not agreed to share this application.", { code: "no_consent" });
         if (scope.status === "withdrawn") throw new ActionError("The candidate withdrew this application.", { code: "withdrawn" });
         const now = new Date();

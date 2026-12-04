@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { ActionButton } from "@/components/admin/action-button";
 import { AssignSelect } from "@/components/admin/assign-select";
+import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
 import { listStaffOptions } from "@/components/admin/queries";
 import { Callout } from "@/components/shared/callout";
 import { DateText } from "@/components/shared/date-text";
@@ -85,6 +86,7 @@ export default async function StaffApplicationPage({ params }: { params: Promise
           </div>
         }
       />
+      <EmployerWatchBanner target={{ applicationId: app.id }} />
 
       {managedUnshared ? <Callout tone="info" title="Venkat Sai-managed job">This application has not been shared with the employer yet.</Callout> : null}
       {app.knockoutFlags.length ? (

@@ -66,6 +66,13 @@ describe("path classes", () => {
     expect(isTrackablePath("/jobs")).toBe(true);
   });
 
+  it("excludes the private pages of workers abroad and their families", () => {
+    expect(isTrackablePath("/checkin/ABCDEF123456")).toBe(false);
+    expect(isTrackablePath("/family/token")).toBe(false);
+    expect(isTrackablePath("/talent/need-help")).toBe(false);
+    expect(isTrackablePath("/talent/jobs")).toBe(true);
+  });
+
   it("recognises signed-in areas", () => {
     expect(isPrivateAreaPath("/talent/profile")).toBe(true);
     expect(isPrivateAreaPath("/account")).toBe(true);

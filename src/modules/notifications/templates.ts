@@ -278,11 +278,28 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "View requirement",
     sample: { forStaff: true, organizationName: S.organizationName, code: "VSG-REQ-000123", title: "Sample requirement", totalPositions: 20, countryName: "Sample country", source: "public_form" },
   },
+  // Staff only: no flag details and no worker names (src/modules/employer-watch).
+  "employer_watch.changed": {
+    subject: "{{#cleared}}Do not send cleared{{/cleared}}{{^cleared}}Do not send{{/cleared}}{{#employerName}}: {{employerName}}{{/employerName}}",
+    body: "{{^cleared}}**{{#employerName}}{{employerName}}{{/employerName}}{{^employerName}}An employer{{/employerName}}** is now marked **Do not send** on the employer watch list{{#reason}} ({{reason}}){{/reason}}{{#byName}} by {{byName}}{{/byName}}. Your team cannot move workers forward for this employer until the flag is cleared, unless someone who can manage employers allows a worker or requirement with a reason. Check on any workers already with this employer.{{/cleared}}{{#cleared}}The **Do not send** flag on **{{#employerName}}{{employerName}}{{/employerName}}{{^employerName}}an employer{{/employerName}}**{{#reason}} ({{reason}}){{/reason}} was cleared{{#byName}} by {{byName}}{{/byName}}.{{/cleared}}\n\nInternal: never share the watch list with employers, partners or workers.",
+    cta: "Open the watch list",
+    sample: { employerName: S.organizationName, cleared: false, reason: "Unpaid wages", byName: "Staff name" },
+  },
   "requirement.status_changed": {
     subject: "Update on requirement {{code}}",
     body: `{{#forStaff}}Workforce requirement **{{title}}** ({{code}}){{#organizationName}} from {{organizationName}}{{/organizationName}} is now **{{status}}**.{{/forStaff}}{{^forStaff}}${HELLO}\n\nThe status of your workforce requirement **{{title}}** ({{code}}) is now **{{status}}**.{{/forStaff}}{{#reason}}\n\n{{reason}}{{/reason}}`,
     cta: "View requirement",
     sample: { recipientName: S.recipientName, code: "VSG-REQ-000123", title: "Sample requirement", status: "Approved" },
+  },
+  "employer_papers.expiry_digest": {
+    subject: "Employer papers expiring soon or expired: {{count}}",
+    body: "Employer papers that expire soon{{#days}} (within {{days}} days){{/days}} or have just expired:\n\n{{items}}\n\nAsk the employer for renewed papers in good time. Open the requirements in the Command Centre (sign-in required).",
+    cta: "Open requirements",
+    sample: {
+      count: 2,
+      days: 30,
+      items: "Demand letter (ref DL-0001), VSG-REQ-000123, Sample company: expires 2027-01-15 (in 12 days)\nPower of attorney, VSG-REQ-000124, Sample company: expired on 2026-12-01",
+    },
   },
 
   // -------------------------------------------------------------------------
@@ -320,6 +337,14 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
       seatsLeft: "8",
     },
   },
+  // Staff only: no message text; phone numbers only in the business inbox copy (help-requests/alerts.ts).
+  "help.requested": {
+    subject: "{{#reminder}}Still waiting: {{/reminder}}Urgent help request{{#code}} {{code}}{{/code}}{{#kindText}}: {{kindText}}{{/kindText}}{{#name}} - {{name}}{{/name}}",
+    body: "{{#reminder}}Nobody has taken this request yet. It was sent {{waiting}} ago.\n\n{{/reminder}}{{#update}}The worker pressed I need help again{{#kindChanged}} and changed the problem to {{kindText}}{{/kindChanged}}.\n\n{{/update}}A worker{{#name}}, **{{name}}**,{{/name}} pressed I need help{{#countryName}} in {{countryName}}{{/countryName}}.\n\n- Reference: {{code}}\n- Problem: {{kindText}}{{#trade}}\n- Trade: {{trade}}{{/trade}}{{#employer}}\n- Employer: {{employer}}{{/employer}}{{#via}}\n- Sent from: {{via}}{{/via}}{{#phone}}\n- Call: {{phone}}{{/phone}}{{#whatsapp}}\n- WhatsApp: {{whatsapp}}{{/whatsapp}}\n\nOpen it in the Command Centre (sign-in required), press Take it and contact the worker.",
+    cta: "Open help request",
+    sms: "Venkat Sai URGENT: {{#name}}{{name}}{{/name}}{{^name}}A worker{{/name}} needs help ({{kindText}}), {{code}}. Open Help requests in the Command Centre.",
+    sample: { code: "VSG-HLP-000123", name: "Worker name", kindText: "Salary not paid", countryName: "Sample country", trade: "Sample trade", employer: S.organizationName, via: "Check-in link", phone: "+971 50 000 0000" },
+  },
   "documents.expiry_digest": {
     subject: "{{count}} passports or documents expiring soon",
     body: "These passports and documents reached an expiry reminder today (6, 3 or 1 month before they expire):\n\n{{items}}\n\nContact the candidates so they can renew in time. Open the lists in the Command Centre (sign-in required).",
@@ -332,6 +357,12 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Update my details",
     sms: "Venkat Sai Global: your {{document}} expires on {{expiresOn}}. Please renew it in time.",
     sample: { recipientName: S.recipientName, document: "passport", expiresOn: "2027-03-01", period: "6 months" },
+  },
+  "checkin.contract_problem": {
+    subject: "Contract problem{{#name}}: {{name}}{{/name}}{{#code}} ({{code}}){{/code}}",
+    body: "{{#name}}**{{name}}**{{/name}}{{^name}}A worker{{/name}}{{#trade}} ({{trade}}{{#employer}}, {{employer}}{{/employer}}{{#countryName}}, {{countryName}}{{/countryName}}){{/trade}} answered **{{answer}}** to \"Is your job and pay the same as your contract?\"{{#via}} ({{via}}){{/via}}.\n\nCall or WhatsApp the worker today, and talk to them before you contact the employer. Anything they wrote is in the Command Centre (sign-in required).",
+    cta: "Open contract problems",
+    sample: { code: "VSG-CV-000123", name: "Worker name", trade: "Sample trade", employer: S.organizationName, countryName: "Sample country", answer: "No, it is different", via: "Check-in, day 7" },
   },
   "resume.requested": {
     subject: "Resume request {{code}}{{#name}} - {{name}}{{/name}}",
@@ -633,6 +664,31 @@ Your billing dispute is now **{{statusLabel}}**.{{#resolution}} Resolution: {{re
     body: "{{body}}",
     cta: "Read more",
     sample: { title: "Sample announcement", body: "Sample announcement text." },
+  },
+
+  // -------------------------------------------------------------------------
+  // Family contacts of workers abroad (SMS to the family; alert to staff). The family messages carry only first
+  // names, the check-in date and the private link; the staff alert never carries the family's number or message.
+  // -------------------------------------------------------------------------
+  "family.contact_added": {
+    subject: "{{#workerFirstName}}{{workerFirstName}} added you as a family contact{{/workerFirstName}}{{^workerFirstName}}You were added as a family contact{{/workerFirstName}}",
+    body: "Hello{{#familyName}} {{familyName}}{{/familyName}},\n\nThis is Venkat Sai Global, Visakhapatnam. {{#workerFirstName}}{{workerFirstName}}{{/workerFirstName}}{{^workerFirstName}}A worker abroad{{/workerFirstName}} added you as a family contact. When they check in safely with us, we will send you a short message.\n\nOn your private page you can also tell us if you cannot reach them, or stop these messages.",
+    cta: "Open your private page",
+    sms: "Venkat Sai Global: {{#workerFirstName}}{{workerFirstName}}{{/workerFirstName}}{{^workerFirstName}}a worker abroad{{/workerFirstName}} added you as a family contact. We will message you when they check in safely.{{#link}} Private page: {{link}}{{/link}}",
+    sample: { familyName: "Family member name", workerFirstName: "Worker name" },
+  },
+  "family.checkin_safe": {
+    subject: "{{#workerFirstName}}{{workerFirstName}}{{/workerFirstName}}{{^workerFirstName}}Your family member{{/workerFirstName}} checked in safely{{#checkinDate}} on {{checkinDate}}{{/checkinDate}}",
+    body: "Hello{{#familyName}} {{familyName}}{{/familyName}},\n\nThis is Venkat Sai Global. {{#workerFirstName}}{{workerFirstName}}{{/workerFirstName}}{{^workerFirstName}}Your family member{{/workerFirstName}} checked in with us{{#checkinDate}} on {{checkinDate}}{{/checkinDate}} and said they are safe.",
+    cta: "Open your private page",
+    sms: "Venkat Sai Global: {{#workerFirstName}}{{workerFirstName}}{{/workerFirstName}}{{^workerFirstName}}your family member{{/workerFirstName}} checked in safely{{#checkinDate}} on {{checkinDate}}{{/checkinDate}}.{{#link}} Private page: {{link}}{{/link}}",
+    sample: { familyName: "Family member name", workerFirstName: "Worker name", checkinDate: "2026-12-01" },
+  },
+  "family.cannot_reach": {
+    subject: "Family cannot reach {{#workerName}}{{workerName}}{{/workerName}}{{^workerName}}a worker abroad{{/workerName}}{{#cvCode}} ({{cvCode}}){{/cvCode}}",
+    body: "A family member{{#relationLabel}} ({{relationLabel}}){{/relationLabel}} says they cannot reach {{#workerName}}**{{workerName}}**{{/workerName}}{{^workerName}}the worker{{/workerName}}{{#countryName}} in {{countryName}}{{/countryName}}.\n\nOpen the help request in the Command Centre (sign-in required) to read their message and see their number. Try to reach the worker, then call the family back.",
+    cta: "Open the help request",
+    sample: { workerName: "Worker name", cvCode: "VSG-CV-000123", relation: "mother", relationLabel: "Mother", countryName: "Sample country" },
   },
 };
 

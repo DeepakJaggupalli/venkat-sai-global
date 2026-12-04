@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Building2 } from "lucide-react";
 import { z } from "zod";
 
+import { WatchBadge } from "@/components/admin/employer-watch/watch-badge";
 import { OrgAvatar } from "@/components/shared/avatars";
 import { DataTable } from "@/components/shared/data-table";
 import { DateText } from "@/components/shared/date-text";
@@ -14,6 +15,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { EMPLOYER_KINDS, ORG_STATUSES, ORG_TYPES, type OrgType } from "@/db/schema/_constants";
 import { humanize } from "@/lib/format";
 import { parsePage } from "@/lib/http";
+import { watchLevelsFor } from "@/modules/employer-watch/queries";
 import { requireStaff } from "@/modules/identity/authz";
 import { ORG_TYPE_LABELS } from "@/modules/organizations/constants";
 import { EMPLOYER_KIND_LABELS } from "@/modules/organizations/employer-kind";
@@ -55,6 +57,7 @@ export default async function OrganizationsPage({ searchParams }: { searchParams
     countOrganizationsByStatus(staff),
     countryOptions(),
   ]);
+  const watch = await watchLevelsFor(staff, result.items.filter((o) => o.type === "employer").map((o) => o.id));
   const scoped = counts.filter((c) => !f.type || c.type === f.type);
   const pending = scoped.filter((c) => c.status === "pending" || c.status === "under_review").reduce((a, c) => a + c.count, 0);
   const verified = scoped.filter((c) => c.status === "verified").reduce((a, c) => a + c.count, 0);
@@ -119,6 +122,7 @@ export default async function OrganizationsPage({ searchParams }: { searchParams
                     <OrgAvatar name={o.name} size="sm" verified={o.status === "verified"} />
                     <div className="min-w-0">
                       <p className="truncate font-medium text-foreground">{o.name}</p>
+                      <WatchBadge level={watch.get(o.id)} />
                       <p className="text-xs text-muted-foreground">
                         {o.employerKind ? `${ORG_TYPE_LABELS[o.type]} · ${EMPLOYER_KIND_LABELS[o.employerKind]}` : ORG_TYPE_LABELS[o.type]}
                         {o.city || o.countryCode ? ` · ${[o.city, o.countryCode].filter(Boolean).join(", ")}` : ""}

@@ -41,7 +41,9 @@ import {
   Plane,
   Search,
   Settings,
+  ShieldAlert,
   ShieldCheck,
+  Siren,
   Sparkles,
   Target,
   UserCircle,
@@ -51,6 +53,7 @@ import {
 } from "lucide-react";
 
 import { PORTAL_HELP_HREF } from "@/components/layout/portal-help";
+import type { FeatureKey } from "@/config/features";
 import type { PortalKey } from "@/config/navigation";
 
 export type GuidePortalKey = PortalKey;
@@ -86,6 +89,8 @@ export type GuideSection = {
   links: readonly GuideLink[];
   faqs?: readonly GuideFaq[];
   permission?: GuidePermission;
+  /** The switch whose pages this section links to (they show "page not found" while it is off): the section hides then. */
+  feature?: FeatureKey;
 };
 
 export type PortalGuide = {
@@ -424,8 +429,26 @@ const ADMIN: PortalGuide = {
         "Set a CV to Departed when the worker flies. On the days set in Settings, Recruitment (7 and 30 by default), a check-in appears under To send.",
         "Press Send on WhatsApp: WhatsApp opens with the message and the private link.",
         "If the worker says no or writes a message, it shows under Needs help and on your home screen. Contact them, then press Mark handled with a note.",
+        "If a worker says the job or pay is not as in the contract (or is not sure), it shows under Contract problems and on your home screen. Talk to the worker first, then the employer or agency, and record what you found.",
       ],
-      links: [{ label: "Worker check-ins", href: "/admin/checkins" }],
+      links: [
+        { label: "Worker check-ins", href: "/admin/checkins" },
+        { label: "Contract problems", href: "/admin/checkins/contracts" },
+      ],
+    },
+    {
+      id: "help-requests",
+      topic: "Urgent help requests",
+      summary: "Workers abroad press I need help on their check-in link or in the People Portal; families can report they cannot reach them.",
+      icon: Siren,
+      permission: "candidates.manage",
+      steps: [
+        "Everyone with this permission is alerted at once (in the app and by email; SMS and WhatsApp only when set up). The business inbox gets a copy with the phone numbers, and a banner shows on your home screen.",
+        "Open the request and press Take it, then call or WhatsApp the worker with the buttons on the page.",
+        "Add notes as you go. When it is done, choose what happened, write what you did and press Resolve.",
+        "If nobody takes a request in time (Settings, Recruitment), everyone is reminded once.",
+      ],
+      links: [{ label: "Help requests", href: "/admin/help-requests" }],
     },
     {
       id: "referrals-reviews-resumes",
@@ -445,6 +468,20 @@ const ADMIN: PortalGuide = {
       ],
     },
     {
+      id: "family-contacts",
+      topic: "Family contacts of workers abroad",
+      summary: "Tell up to two family members when a worker checks in safely; families can tell you if they cannot reach the worker.",
+      icon: Users,
+      permission: "candidates.manage",
+      steps: [
+        "From the Visa stage, add family members under Family contacts on the CV page. Read the consent wording to the worker and tick the box only if they agree.",
+        "Workers can also add or remove family contacts on their check-in page and in the People Portal.",
+        "Messages to send on WhatsApp wait under To send. Press Send on WhatsApp: WhatsApp opens with the message in the family's language and their private link.",
+        "When a family says they cannot reach the worker, it shows under Help requests. Take it, try to reach the worker, then call the family back and resolve it.",
+      ],
+      links: [{ label: "Family contacts", href: "/admin/family-contacts" }],
+    },
+    {
       id: "leads-support",
       topic: "Leads, support and privacy requests",
       summary: "Enquiries from the website, help requests and data requests.",
@@ -462,6 +499,21 @@ const ADMIN: PortalGuide = {
         { label: "Record a call or walk-in", href: "/admin/support/new", permission: "support.manage" },
         { label: "Privacy requests", href: "/admin/privacy", permission: "privacy.requests" },
       ],
+    },
+    {
+      id: "employer-watch-list",
+      topic: "Employer watch list",
+      summary: "Employers that workers or staff reported problems with. Internal only: never tell the employer, partners or workers.",
+      icon: ShieldAlert,
+      permission: ["orgs.view", "candidates.manage"],
+      feature: "ops.employer_watch",
+      steps: [
+        "Add an employer from its page (Watch list card) or from a worker's help request or contract check. Choose Watch or Do not send, pick the reason and write only the facts.",
+        "Watch shows a warning on the employer's requirements, applications and CVs. Do not send blocks moving workers forward to that employer.",
+        "If one case is safe to go ahead, someone who can manage employers presses Allow on that page and writes why. Allowing a requirement also lets your team add workers to its jobs; each worker is then allowed on their application.",
+        "When the problem is fixed, open the employer's page and press Clear with a reason. Do not send can be kept on Watch.",
+      ],
+      links: [{ label: "Employer watch list", href: "/admin/employer-watch" }],
     },
     {
       id: "website",
@@ -1357,14 +1409,21 @@ export function canSeeGuideItem(permission: GuidePermission | undefined, permiss
   return typeof permission === "string" ? has(permission) : permission.some(has);
 }
 
-/** The guide of `portal` with steps, sections and section links the viewer cannot use left out. */
-export function guideFor(portal: GuidePortalKey, permissions: readonly string[] | ReadonlySet<string> | null = null): PortalGuide {
+/**
+ * The guide of `portal` with steps, sections and section links the viewer cannot use left out. `features` (the switches
+ * that are on) also leaves out sections whose `feature` is off; null keeps every section.
+ */
+export function guideFor(
+  portal: GuidePortalKey,
+  permissions: readonly string[] | ReadonlySet<string> | null = null,
+  features: ReadonlySet<FeatureKey> | null = null,
+): PortalGuide {
   const guide = PORTAL_GUIDES[portal];
   return {
     ...guide,
     quickSteps: guide.quickSteps.filter((step) => canSeeGuideItem(step.permission, permissions)),
     sections: guide.sections
-      .filter((section) => canSeeGuideItem(section.permission, permissions))
+      .filter((section) => canSeeGuideItem(section.permission, permissions) && (!section.feature || features === null || features.has(section.feature)))
       .map((section) => ({ ...section, links: section.links.filter((link) => canSeeGuideItem(link.permission, permissions)) })),
   };
 }

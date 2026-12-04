@@ -36,6 +36,12 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "security.max_failed_logins": { min: 3, max: 50 },
   "checkins.first_day": { min: 1, max: 60, hint: "A short WhatsApp check-in for the worker (reached safely, paid on time, treated well)." },
   "checkins.second_day": { min: 0, max: 180, hint: "Must be later than the first. 0 = only one check-in." },
+  "help_requests.remind_after_minutes": { min: 5, max: 720, hint: "Help requests alert the team at once. If nobody presses Take it within this time, everyone is reminded once." },
+  "family_contacts.keep_days": {
+    min: 90,
+    max: 1095,
+    hint: "Family contacts and their private page are deleted this many days after the worker travels. Workers who do not travel lose them 30 days after leaving the Visa, Ticket or Departed stage.",
+  },
   "employer_feedback.after_days": { min: 30, max: 365, hint: "A private link for the employer to rate the worker's work and conduct (Employer feedback page)." },
   "security.lockout_minutes": { min: 1, max: 1440 },
   "privacy.data_request_sla_days": { min: 1, max: 90, hint: "The DPDP Rules set the outer limit; keep this at or below it." },
@@ -59,6 +65,7 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "recruitment.job_default_duration_days": { min: 1, max: 365 },
   "recruitment.partner_attribution_days": { min: 1, max: 730 },
   "recruitment.profile_unlock_days": { min: 1, max: 730 },
+  "employer_papers.expiry_warning_days": { min: 1, max: 180, hint: "Papers that expire within this many days show “Expiring” on requirements and go into the daily staff alert." },
   "referrals.reward_text": {
     maxLength: 200,
     hint: "Shown on /refer exactly as written. Include the currency, and say when it is paid. Leave blank and the page shows no amount.",

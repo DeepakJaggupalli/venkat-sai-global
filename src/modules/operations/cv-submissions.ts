@@ -15,6 +15,8 @@ import { paginated, type PageQuery, type Paginated } from "@/lib/http";
 import { audit, logDataAccess, logSecurityEvent } from "@/modules/audit";
 import { last4, normaliseIdentityNumber } from "@/modules/candidates/profile-rules";
 import { getPublishedEntryBySlug } from "@/modules/content/queries";
+import { assertCanSendWorkers } from "@/modules/employer-watch/guard";
+import { cvMoveSendsWorker } from "@/modules/employer-watch/rules";
 import { FileValidationError, fileUrl, softDeleteFile, storeFile } from "@/modules/files";
 import { claimSharedUpload } from "@/modules/files/shared-uploads";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
@@ -591,6 +593,7 @@ export async function setCvSubmissionStatus(ctx: StaffContext, input: { id: stri
     const statusChanged = current.status !== input.status;
     const noteChanged = note !== undefined && (current.candidateNote ?? null) !== note;
     if (!statusChanged && !noteChanged) return;
+    if (statusChanged && cvMoveSendsWorker(current.status, input.status)) await assertCanSendWorkers(current.placedOrganizationId, { cvSubmissionId: current.id }, tx);
     const stamp = new Date();
     await tx
       .update(cvSubmissions)

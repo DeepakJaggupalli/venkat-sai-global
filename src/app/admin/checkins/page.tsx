@@ -4,6 +4,8 @@ import Link from "next/link";
 
 import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
+import { ContractBadge } from "@/components/admin/contract-checks/contract-badge";
+import { ContractChecksTab } from "@/components/admin/contract-checks/contract-checks-tab";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -12,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import type { CheckinStatus } from "@/db/schema/worker-checkins";
 import { sp, type SearchParams } from "@/lib/http";
 import { checkinDays, checkinDaysText, countCheckins, ensureCheckinsQuietly, listCheckins, type CheckinListItem } from "@/modules/checkins/service";
+import { contractChecksOn, contractSummariesForCvs } from "@/modules/contract-checks/service";
 import { requireStaff } from "@/modules/identity/authz";
 
 import { handleCheckinAction } from "./actions";
@@ -43,11 +46,12 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
   const ctx = await requireStaff("candidates.manage");
   await ensureCheckinsQuietly();
   const params = await searchParams;
-  const [counts, days] = await Promise.all([countCheckins(), checkinDays()]);
+  const [counts, days, askContract] = await Promise.all([countCheckins(), checkinDays(), contractChecksOn()]);
   const when = checkinDaysText(days);
   const fallback = counts.needs_help ? "help" : "due";
   const tab = TABS.find((t) => t.key === sp(params, "tab")) ?? TABS.find((t) => t.key === fallback)!;
   const items = await listCheckins(ctx, tab.statuses);
+  const contracts = await contractSummariesForCvs(ctx, items.map((c) => c.cvSubmissionId));
   const n = (t: (typeof TABS)[number]) => t.statuses.reduce((a, s) => a + counts[s], 0);
 
   const row = (c: CheckinListItem) => (
@@ -64,9 +68,12 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
             </Link>
           </p>
         </div>
-        <StatusBadge size="sm" tone={c.status === "needs_help" ? "danger" : c.status === "answered" ? "success" : "info"}>
-          Day {c.dayMark}
-        </StatusBadge>
+        <div className="flex flex-wrap items-center gap-2">
+          <ContractBadge summary={contracts.get(c.cvSubmissionId)} />
+          <StatusBadge size="sm" tone={c.status === "needs_help" ? "danger" : c.status === "answered" ? "success" : "info"}>
+            Day {c.dayMark}
+          </StatusBadge>
+        </div>
       </div>
       {c.answeredAt ? (
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -108,7 +115,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
       <FeatureOffNotice feature="ops.worker_checkins" />
       <PageHeader
         title="Worker check-ins"
-        description={`${when} after a worker travels (CV status Departed), a short check-in is ready: send it on WhatsApp with one click. The worker answers 3 questions. Anyone who needs help shows here and on your home screen until you handle it. Change the days in Settings, Recruitment.`}
+        description={`${when} after a worker travels (CV status Departed), a short check-in is ready: send it on WhatsApp with one click. The worker answers 3 questions${askContract ? " and, until they have answered it, whether the job and pay are the same as the contract" : ""}. Anyone who needs help shows here and on your home screen until you handle it. Change the days in Settings, Recruitment.`}
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Worker check-ins" }]}
       />
       <nav aria-label="Check-in status" className="-mx-1 overflow-x-auto px-1">
@@ -125,6 +132,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
               </a>
             </li>
           ))}
+          <ContractChecksTab ctx={ctx} />
         </ol>
       </nav>
       {items.length ? (

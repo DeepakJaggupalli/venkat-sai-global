@@ -7,6 +7,7 @@ import { requirementRequests } from "@/db/schema";
 import { ActionError } from "@/lib/actions";
 import type { ApprovalDecision, ApprovalRequestRow } from "@/modules/approvals/types";
 import { audit } from "@/modules/audit";
+import { assertCanSendWorkers } from "@/modules/employer-watch/guard";
 
 import { REQUIREMENT_AWAITING_DECISION } from "./constants";
 import { notifyRequirementSubmitter, type RequirementRow } from "./requirement-notify";
@@ -34,6 +35,8 @@ export async function applyRequirementDecision(args: {
   if (!REQUIREMENT_AWAITING_DECISION.includes(requirement.status)) {
     throw new ActionError(`This requirement is already ${requirement.status.replace(/_/g, " ")}; refresh the approval to see its current state.`);
   }
+  // Employer watch list: approving a Do not send employer's requirement needs an allowance (staff decision only).
+  if (decision === "approved") await assertCanSendWorkers(requirement.organizationId, { requirementId: requirement.id }, tx);
 
   const now = new Date();
   let patch: Partial<typeof requirementRequests.$inferInsert>;

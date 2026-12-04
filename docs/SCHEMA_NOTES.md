@@ -519,6 +519,12 @@ Catch these (`error.code` + `error.constraint`) and turn them into user-facing m
 | media_assets_public_chk | A public asset needs a people assessment, consent and (images) alt text. |
 | public_metrics_display_chk | A visible manual figure needs a definition, evidence and a current approval. |
 | media_folders_parent_name_uq | A folder with this name already exists here. |
+| help_requests_open_cv_uq / help_requests_open_user_uq | The worker already has an unresolved help request: add an event to it instead (a family report adds `family_report`). |
+| worker_family_contacts_cv_slot_uq / worker_family_contacts_cv_phone_uq | The CV already has two family contacts / this number is already a family contact of the CV. |
+| worker_contract_checks_cv_uq | The CV already has a contract answer (escalate the existing row; never a second one). |
+| employer_papers_file_uq | The scan is already linked to another employer paper. |
+| requirement_invoices_invoice_uq | The invoice already counts for a requirement. |
+| employer_watch_allowances_live_uq | This subject already has a live allowance for the flag (treat as success). |
 
 ## 6. Changes made during schema integration
 
@@ -572,6 +578,7 @@ Items 1–4 of the integration list are resolved (see §8). Remaining:
    `$defaultFn(() => [])` per rule 1.
 2. Composite-FK column order: local databases created before integration may keep re-creating the commercial
    composite FKs on push; recreate them (`node scripts/test-db.mjs <name>`).
+3. Resolved `help_requests` (and their events) have no retention rule yet; add them to a retention task (§9).
 
 ## 8. Stage 1 service-layer changes (migration `0001_stage1_domain_services`)
 
@@ -596,3 +603,38 @@ Generated with `drizzle-kit generate`; applied with `npm run db:migrate`. Verifi
   footer text in `site_settings`); media consent withdrawal makes the asset internal instead of unpublishing
   entries; announcements never fan out as notifications (`sendNotification` always false);
   `AnalyticsFunnelStep.match` accepts `props` (exact-match event properties).
+
+## 9. Worker welfare and office tools (migration `0015_worker_welfare_and_office`)
+
+Generated with `drizzle-kit generate`. Additive only: 10 new tables with 38 foreign keys, 51 indexes and 30 CHECK
+constraints; no existing table is altered. Six schema files, layers 29–34 (DATA_MODEL §1 and §4):
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 29 | worker-family-contacts.ts | worker_family_contacts, worker_family_messages | `ops.family_contacts` |
+| 30 | help-requests.ts | help_requests, help_request_events | `ops.help_requests` |
+| 31 | contract-checks.ts | worker_contract_checks | `ops.contract_checks` |
+| 32 | employer-papers.ts | employer_papers | `ops.employer_papers` |
+| 33 | requirement-costs.ts | requirement_costs, requirement_invoices | `commercial.requirement_costs` |
+| 34 | employer-watch.ts | employer_watch_flags, employer_watch_allowances | `ops.employer_watch` |
+
+- **One urgent staff queue.** Family reports ("we cannot reach them") are `help_requests` rows with `source = family`
+  and `kind = lost_contact`; `help_requests_owner_chk` requires the CV for them, and `contact_phone` is the worker's
+  CV number (E.164; the family's own number stays on `worker_family_contacts`). The only foreign key between the new
+  files is `help_requests.family_contact_id → worker_family_contacts.id` (ON DELETE SET NULL), which is why layer 29
+  comes before layer 30.
+- **URL links, not foreign keys.** Help requests and contract checks open the watch list with
+  `/admin/employer-watch/new?cv=…&source=…`; nothing in the watch-list tables points back at them.
+- **Partial and expression unique indexes** (rules 2 and 3 of §2): `worker_family_messages_welcome_uq`,
+  `worker_family_messages_checkin_uq`, `help_requests_open_cv_uq`, `help_requests_open_user_uq` and
+  `employer_watch_allowances_live_uq` (on `flag_id` and `coalesce(requirement_id, candidate_id, cv_submission_id)`).
+  Insert with `onConflictDoNothing()` without a target; services map the unique violations listed in §5.
+- **Named foreign keys:** the three subject FKs of `employer_watch_allowances` are named explicitly
+  (`employer_watch_allowances_requirement_fk`, `_candidate_fk`, `_cv_fk`) because the generated names exceed 63 bytes.
+- **Deletes:** family contacts, family messages, contract checks and employer papers cascade with their CV or
+  requirement; `requirement_costs` keeps the default (restrict), so a requirement with costs cannot be deleted, and
+  costs themselves are soft-deleted (`deleted_at`); watch flags are cleared and allowances revoked, never deleted.
+- **New file purposes** (`FILE_PURPOSES`, no DDL): `employer_paper` and `cost_receipt`, both private and sensitive
+  (see `src/modules/files/README.md`).
+- **Retention:** `family_contacts.cleanup` deletes family contacts `family_contacts.keep_days` after travel. Resolved
+  help requests are not purged automatically yet (open item).

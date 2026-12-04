@@ -26,6 +26,7 @@ import {
   Star,
   Tags,
   Target,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -58,6 +59,7 @@ import {
   type StatTileTone,
 } from "@/components/dashboard";
 import { ChartCard } from "@/components/dashboard/chart-card";
+import { HelpRequestsAlert } from "@/components/help-requests/help-requests-alert";
 import { Callout } from "@/components/shared/callout";
 import { DEFAULT_ROLES } from "@/config/permissions";
 import { formatMoney } from "@/lib/format";
@@ -66,7 +68,9 @@ import { getAnalyticsRange } from "@/modules/analytics/access";
 import { getAnalyticsOverview } from "@/modules/analytics/queries";
 import type { AnalyticsOverview } from "@/modules/analytics/types";
 import { countCheckins, ensureCheckinsQuietly } from "@/modules/checkins/service";
+import { countFamilyMessagesToSend } from "@/modules/family-contacts/queries";
 import { countDocumentsByStatus, countInternshipApplications, ensureAutoDocumentsQuietly } from "@/modules/documents/service";
+import { countOpenContractChecks } from "@/modules/contract-checks/service";
 import { countPaymentsByStatus } from "@/modules/upi/service";
 import { requireStaff, staffCan, type StaffContext } from "@/modules/identity/authz";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
@@ -121,10 +125,18 @@ export default async function CommandCentreHomePage() {
     const toConfirm = await countPaymentsByStatus().then((c) => c.submitted).catch(() => null);
     attention.push({ key: "upi-payments", label: "UPI payments to confirm", value: toConfirm, href: "/admin/payments", icon: Wallet, tone: "attention", hint: "Check your bank app, then confirm" });
   }
+  if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins") && on.has("ops.contract_checks")) {
+    const openContracts = await countOpenContractChecks(staff).catch(() => null);
+    attention.unshift({ key: "contract-checks", label: "Contract problems from workers", value: openContracts, href: "/admin/checkins/contracts", icon: FileWarning, tone: "attention", hint: "Job or pay not as in the contract" });
+  }
   if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins")) {
     const checkins = await ensureCheckinsQuietly().then(() => countCheckins()).catch(() => null);
     attention.unshift({ key: "checkins-help", label: "Workers abroad who need help", value: checkins?.needs_help ?? null, href: "/admin/checkins?tab=help", icon: HeartHandshake, tone: "attention", hint: "From their safety check-in" });
     attention.push({ key: "checkins-due", label: "Check-ins to send", value: checkins?.due ?? null, href: "/admin/checkins?tab=due", icon: MessageCircle, tone: "attention", hint: "Safety check-ins after travel" });
+  }
+  if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins") && on.has("ops.family_contacts")) {
+    const toSend = await countFamilyMessagesToSend().catch(() => null);
+    attention.push({ key: "family-messages", label: "Family messages to send", value: toSend, href: "/admin/family-contacts", icon: Users, tone: "attention", hint: "Tell families their worker checked in safely" });
   }
   const glance = glanceTiles(s, traffic);
   const waiting = attention.filter((t) => t.tone === "attention" && typeof t.value === "number" && t.value > 0).length;
@@ -156,6 +168,7 @@ export default async function CommandCentreHomePage() {
           Live figures · tap a number to open the list
         </span>
       </DashboardHeader>
+      <HelpRequestsAlert staff={staff} />
 
       {s.partial ? (
         <Callout tone="warning" title="Some figures did not load">

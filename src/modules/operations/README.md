@@ -103,6 +103,9 @@ Employer submissions (not drafts) first check `checkEntitlement(orgId, "bulk_req
 `requirement_submitted { kind }` (public form and employer submissions), `employer_enquiry_submitted { formId }`
 (enquiry type employer) and `contact_form_submitted { formId, enquiryType }` (every other enquiry type).
 The approval handler sets `notifiesSubmitter` (every decision sends `requirement.status_changed`).
+`employer_do_not_send` (staff actions only): approving or resuming delivery of a requirement, and moving a CV supplied to
+the employer into Selected to Departed, are refused while the employer is marked Do not send on the watch list without
+an allowance; see src/modules/employer-watch/README.md.
 
 Flow: submitted requirements go to the approval centre (`requirement_request`, priority from urgency) and staff
 with `requirements.view` get `requirement.received` (the owner only, once assigned); the submitter gets an

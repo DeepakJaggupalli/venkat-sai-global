@@ -23,10 +23,13 @@ import { asCandidate } from "@/modules/recruitment/service";
 import { listCandidateEnrolments } from "@/modules/training/queries";
 
 import { DocumentsCard } from "../_components/documents-card";
+import { UrgentHelpCard } from "@/components/help-requests/urgent-help-card";
 import { JourneyCard } from "../_components/journey-card";
+import { FamilyContactsHomeCard } from "../_components/family-contacts-card";
 import { buildTalentChecklist, monthSeries, postersForTrades, talentActionsFor } from "../_lib/dashboard";
 import { countOwnApplicationsByMonth, listCategoryNames, listLinkedCvSubmissions, listOwnBookings, listOwnDocumentReminders, type DocumentReminder } from "../_lib/dashboard-queries";
 import { requireOnboardedCandidate } from "../_lib/guard";
+import { ContractCheckPrompt } from "../_components/contract-check-prompt";
 import { countOwnApplicationsByStatus } from "../applications/_lib/queries";
 import { stageLabel, stageTone } from "../applications/_lib/stage";
 
@@ -296,7 +299,9 @@ export default async function TalentDashboardPage() {
           {t("home.minorNote")}
         </Callout>
       ) : null}
+      <UrgentHelpCard user={user} minor={minor} />
 
+      {minor ? null : <ContractCheckPrompt user={user} />}
       <StatGrid label={t("home.stats.label")}>
         <StatTile
           label={t("home.stats.profile")}
@@ -368,6 +373,7 @@ export default async function TalentDashboardPage() {
         </div>
         <div className="space-y-6">
           {howToUse}
+          {minor ? null : <FamilyContactsHomeCard submissions={cvs} />}
           {minor ? null : documentsCard}
         </div>
       </div>

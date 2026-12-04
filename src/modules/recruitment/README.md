@@ -157,6 +157,9 @@ Error codes: `job_unavailable`, `job_closed`, `job_expired`, `external_apply`, `
 `screening_incomplete` (fieldErrors `answers.<questionId>`), `candidate_inactive`, `candidate_blocked_org`,
 `workflow_missing`, `unknown_stage`, transition reasons (`same_stage`, `stage_inactive`, `actor_not_allowed`,
 `from_final`, `withdrawn_is_final`, `target_not_allowed`), `not_found`, `forbidden`.
+`employer_do_not_send`: staff steps toward an employer marked Do not send on the watch list (staff applications and
+accepted partner submissions, sharing, forward moves into interview/decision/offer/pre-joining, scheduling interviews,
+issuing offers, mobilisation medical to departed); see src/modules/employer-watch/README.md.
 
 ## Read models (`application-queries.ts`)
 

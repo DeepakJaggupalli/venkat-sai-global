@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PORTAL_LABEL, PORTAL_HOME } from "@/config/navigation";
 import { CONTACT, telHref, whatsappHref } from "@/config/contact";
+import type { FeatureKey } from "@/config/features";
 import { guideFor, type GuidePortalKey } from "@/config/portal-guides";
 import { PORTAL_SUPPORT_HREF } from "@/components/layout/portal-config";
 import { WhatsAppIcon } from "@/components/public/contact-links";
@@ -13,6 +14,8 @@ export type PortalHelpPageProps = {
   portal: GuidePortalKey;
   /** Viewer's permissions (sections their role cannot use are left out); null for the People Portal. */
   permissions: readonly string[] | ReadonlySet<string> | null;
+  /** Switches that are on (sections about a switched-off feature are left out); omit to show every section. */
+  features?: ReadonlySet<FeatureKey> | null;
 };
 
 const PILL =
@@ -23,9 +26,9 @@ const PILL =
  * links, common questions, and how to get help (WhatsApp for external portals; "ask your manager or the owner"
  * for staff). Content comes from src/config/portal-guides.ts. Server component; the page calls its own guard.
  */
-export function PortalHelpPage({ portal, permissions }: PortalHelpPageProps) {
-  const guide = guideFor(portal, permissions);
-  const hidden = permissions !== null && guide.sections.length < guideFor(portal, null).sections.length;
+export function PortalHelpPage({ portal, permissions, features = null }: PortalHelpPageProps) {
+  const guide = guideFor(portal, permissions, features);
+  const hidden = permissions !== null && guide.sections.length < guideFor(portal, null, features).sections.length;
   const sections = guide.sections.map(({ icon: Icon, faqs, ...section }) => ({ ...section, icon: <Icon />, faqs: faqs ?? [] }));
 
   return (

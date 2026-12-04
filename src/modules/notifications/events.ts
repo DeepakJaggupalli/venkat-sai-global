@@ -99,7 +99,11 @@ export const NOTIFICATION_EVENTS = {
 
   // Requirements (employer-facing + staff)
   "requirement.received": e("Workforce requirement received", "recruitment", ["in_app", "email"]),
+  // Staff only (recruitment.manage): an employer marked Do not send on the internal watch list, or that flag cleared.
+  "employer_watch.changed": e("Employer marked Do not send, or that flag cleared (staff)", "recruitment", ["in_app", "email"]),
   "requirement.status_changed": e("Requirement status updated", "recruitment", ["in_app", "email"]),
+  // Daily staff digest (requirements.manage, in-app) + business inbox copy: employer papers that expire soon or have just expired.
+  "employer_papers.expiry_digest": e("Employer papers expiring soon (staff digest)", "recruitment", ["in_app", "email"]),
 
   // Enquiries from the public contact forms (staff alert; the sender's acknowledgement passes `forStaff: false`)
   "enquiry.received": e("Enquiry received", "support", ["in_app", "email"]),
@@ -108,10 +112,16 @@ export const NOTIFICATION_EVENTS = {
   "resume.requested": e("Resume service request received", "recruitment", ["in_app", "email"]),
   // A trade test or training seat booked on the public /book page (staff alert + business inbox copy)
   "booking.received": e("Trade test or training seat booked", "recruitment", ["in_app", "email"]),
+  // A worker abroad answered "no" or "not sure" to "Is your job and pay the same as your contract?" (staff + business
+  // inbox copy; never the worker's comment or phone number).
+  "checkin.contract_problem": e("Worker says the job or pay is not as in the contract (staff)", "recruitment", ["in_app", "email"]),
   // Daily digest of passports (6/3/1 months) and documents (30 days) reaching an expiry reminder (staff + business inbox).
   "documents.expiry_digest": e("Passports and documents expiring soon (staff digest)", "recruitment", ["in_app", "email"]),
   // The candidate's own passport, document or credential expires soon (6, 3 or 1 month before).
   "documents.expiring": e("Your passport or document expires soon", "account", ["in_app", "email"]),
+  // A worker abroad (or their family) pressed "I need help": every candidates.manage holder + business inbox copy (urgent queue).
+  // SMS and WhatsApp are added per call (help-requests/alerts.ts) so the "recruitment" preference defaults stay unchanged.
+  "help.requested": e("Urgent help request from a worker abroad (staff)", "recruitment", ["in_app", "email"], true),
 
   // Recruitment partners
   "partner.assignment_created": e("New requirement assigned", "recruitment", ["in_app", "email"]),
@@ -170,6 +180,15 @@ export const NOTIFICATION_EVENTS = {
   // Messages & announcements
   "message.received": e("New message", "messages", ["in_app", "email"]),
   "announcement.published": e("Announcement", "announcements", ["in_app"]),
+
+  // Family contacts of workers abroad (src/modules/family-contacts). The two family messages go only to raw phone
+  // numbers by SMS (when SMS is on and configured). They sit in "account" on purpose: that category already has SMS on
+  // by default (candidate.partner_submission_notice), so adding them changes no user's preference defaults
+  // (categoryChannelDefault); "recruitment" would switch SMS on for every user of that category.
+  "family.contact_added": e("Family contact added: welcome message to the family (SMS)", "account", ["sms"]),
+  "family.checkin_safe": e("Worker checked in safely: message to the family (SMS)", "account", ["sms"]),
+  // Staff (candidates.manage): a family pressed "We cannot reach them". Mandatory: nobody can opt out of a safety alert.
+  "family.cannot_reach": e("A family cannot reach a worker abroad (staff)", "recruitment", ["in_app", "email"], true),
 } as const satisfies Record<string, EventDef>;
 
 export type NotificationEvent = keyof typeof NOTIFICATION_EVENTS;

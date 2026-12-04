@@ -72,8 +72,27 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
   return locale === "ar" ? "rtl" : "ltr";
 }
 
-/** One namespace per area so different owners never edit the same file. */
-export const NAMESPACES = ["common", "auth", "talent-dashboard", "talent-profile", "talent-jobs", "talent-training", "talent-account", "talent-messages", "public-safety", "public-marketing"] as const;
+/**
+ * One namespace per area so different owners never edit the same file.
+ * talent-* namespaces are sent to every People Portal page (src/app/talent/layout.tsx). The worker-* and checkin
+ * namespaces are server-side only (getT / MESSAGES[locale]): they are used on public pages too (/checkin, /family), so
+ * client components get their labels as props.
+ */
+export const NAMESPACES = [
+  "common",
+  "auth",
+  "talent-dashboard",
+  "talent-profile",
+  "talent-jobs",
+  "talent-training",
+  "talent-account",
+  "talent-messages",
+  "public-safety",
+  "public-marketing",
+  "checkin",
+  "worker-help",
+  "worker-family",
+] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
 export function isLocale(value: string | null | undefined): value is Locale {

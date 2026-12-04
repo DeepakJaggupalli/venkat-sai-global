@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/admin/action-button";
 import { CopyLinkButton } from "@/components/admin/copy-link-button";
+import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
 import { Callout } from "@/components/shared/callout";
 import { CopyButton } from "@/components/shared/copy-button";
 import { DataTable } from "@/components/shared/data-table";
@@ -174,6 +175,7 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
           </div>
         }
       />
+      {isInterview ? <EmployerWatchBanner target={{ employerName: slot.employerName }} /> : null}
 
       {created ? (
         <Callout tone="success" title="The date is open for booking" action={{ label: "Share on WhatsApp", href: shareHref, external: true }}>

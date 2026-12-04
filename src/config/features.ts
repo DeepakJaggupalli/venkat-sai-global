@@ -33,6 +33,7 @@ export const FEATURES = {
   // Commercial
   "commercial.subscriptions": { default: true, name: "Plans and subscriptions", category: "Commercial" },
   "commercial.online_payments": { default: false, name: "Online card/UPI payments (requires gateway keys)", category: "Commercial" },
+  "commercial.requirement_costs": { default: true, name: "Costs and profit per requirement (costs on requirement pages, profit report)", category: "Commercial" },
 
   // Notifications
   "notifications.email": { default: true, name: "Email notifications", category: "Notifications" },
@@ -72,8 +73,13 @@ export const FEATURES = {
   "ops.qr_checkin": { default: true, name: "Entry passes with a QR code and QR check-in (trade tests, training seats, interview days)", category: "Recruitment" },
   "ops.skill_videos": { default: true, name: "Skill videos (links from workers and staff, shared with employers after review)", category: "Recruitment" },
   "ops.employer_feedback": { default: true, name: "Employer feedback on placed workers (verified work history)", category: "Recruitment" },
+  "ops.employer_watch": { default: true, name: "Employer watch list (warnings, and do-not-send blocks for your team)", category: "Recruitment" },
   "ops.worker_checkins": { default: true, name: "Safety check-ins after travel (days set in Settings, Recruitment)", category: "Recruitment" },
+  "ops.help_requests": { default: true, name: "Urgent help button for workers abroad (check-in links and People Portal)", category: "Recruitment" },
+  "ops.family_contacts": { default: true, name: "Family contacts for workers abroad: safe check-in messages and the private family page (needs safety check-ins on)", category: "Recruitment" },
+  "ops.contract_checks": { default: true, name: "Contract check after arrival (check-ins ask if the job and pay match the contract; needs safety check-ins on)", category: "Recruitment" },
   "ops.cv_matching": { default: true, name: "CV matching for requirements", category: "Recruitment" },
+  "ops.employer_papers": { default: true, name: "Employer papers on requirements (demand letter, power of attorney, contract, expiry alerts)", category: "Recruitment" },
   "ops.cv_import": { default: true, name: "Excel CV import", category: "Recruitment" },
   "ops.worker_invoices": { default: true, name: "Per-worker invoices to employers", category: "Recruitment" },
 

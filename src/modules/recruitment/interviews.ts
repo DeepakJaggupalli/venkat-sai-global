@@ -26,6 +26,7 @@ import { ActionError } from "@/lib/actions";
 import { nextCode } from "@/lib/codes";
 import { paginated, type PageQuery, type Paginated } from "@/lib/http";
 import { audit } from "@/modules/audit";
+import { assertCanSendWorkers } from "@/modules/employer-watch/guard";
 import type { OrgContext } from "@/modules/identity/authz";
 import { notify, notifyOrganization, notifyStaff, type NotificationRecipient } from "@/modules/notifications";
 
@@ -208,6 +209,7 @@ export async function scheduleInterview(actor: HiringActor, input: ScheduleInter
     if (!scope) throw notFoundError("Application");
     assertCanManageInterviews(actor, scope);
     if (scope.status !== "active") throw new ActionError("Interviews can only be scheduled for open applications.", { code: "application_closed" });
+    if (actor.kind === "staff") await assertCanSendWorkers(scope.job.organizationId, { candidateId: scope.candidateId }, tx);
     const { start, end } = resolveSchedule(data, now);
     const participants = await validateParticipants(actor, scope, data.participants, tx);
 
