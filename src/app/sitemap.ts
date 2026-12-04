@@ -8,6 +8,7 @@ import { getPublishedSlugs } from "@/modules/content/queries";
 import { searchJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import { featureForPath } from "@/config/feature-paths";
+import { PRACTICE_TESTS, practiceTestPath, PRACTICE_TESTS_PATH } from "@/modules/practice-tests/content";
 import { liveCombos } from "@/modules/seo-landing/openings";
 import { CITIES, COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, LOCAL, LOCAL_PAGE_PATH, tradePath, TRADE_JOBS_PATH, TRADES } from "@/modules/seo-landing/registry";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
@@ -26,6 +27,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/jobs", priority: 0.9, changeFrequency: "hourly" },
   { path: "/requirements", priority: 0.9, changeFrequency: "daily" },
   { path: "/before-you-fly", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/arabic-for-work", priority: 0.7, changeFrequency: "monthly" },
   { path: "/send-cv", priority: 0.8, changeFrequency: "yearly" },
   { path: "/employers", priority: 0.9, changeFrequency: "monthly" },
   { path: "/employers/request", priority: 0.8, changeFrequency: "yearly" },
@@ -39,6 +41,8 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/global-reach", priority: 0.7, changeFrequency: "weekly" },
   { path: "/training", priority: 0.8, changeFrequency: "daily" },
   { path: "/book", priority: 0.7, changeFrequency: "weekly" },
+  { path: PRACTICE_TESTS_PATH, priority: 0.6, changeFrequency: "monthly" },
+  ...PRACTICE_TESTS.map((t) => ({ path: practiceTestPath(t.slug), priority: 0.5, changeFrequency: "monthly" as const })),
   { path: "/refer", priority: 0.5, changeFrequency: "monthly" },
   { path: "/about", priority: 0.7, changeFrequency: "monthly" },
   { path: "/success-stories", priority: 0.6, changeFrequency: "weekly" },

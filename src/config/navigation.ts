@@ -20,6 +20,7 @@ import {
   CircleHelp,
   Clapperboard,
   ClipboardList,
+  CodeXml,
   Coins,
   CreditCard,
   DatabaseBackup,
@@ -317,6 +318,7 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
       items: [
         { title: "Content", href: "/admin/content", icon: Newspaper, permission: "content.view" },
         { title: "Requirement posters", href: "/admin/requirements/posters", icon: Megaphone, permission: "content.view" },
+        { title: "Job widget", href: "/admin/content/job-widget", icon: CodeXml, permission: "content.view" },
         { title: "Media library", href: "/admin/media", icon: ImageIcon, permission: "media.manage" },
         { title: "Announcements", href: "/admin/announcements", icon: Megaphone, permission: "announcements.manage" },
         { title: "Public statistics", href: "/admin/public-metrics", icon: Activity, permission: "metrics.public_manage" },

@@ -1,4 +1,4 @@
-import { FileSpreadsheet, MessageCircle, Pencil, Phone, Printer, Share2, Users } from "lucide-react";
+import { FileSpreadsheet, FileStack, MessageCircle, Pencil, Phone, Printer, Share2, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,6 +18,7 @@ import { whatsappHref } from "@/config/contact";
 import { absoluteUrl } from "@/lib/env";
 import { sp as pick, type SearchParams } from "@/lib/http";
 import { bookingPassLinkAction, makeSelectionLetterAction, setBookingOutcomeAction } from "@/modules/bookings/actions";
+import { CANDIDATE_PACK_PERMISSIONS } from "@/modules/bookings/pack";
 import { getSlotForStaff, type StaffBookingItem } from "@/modules/bookings/queries";
 import {
   cancelledWhatsAppMessage,
@@ -131,6 +132,8 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
   const on = await enabledFeatures();
   const passOn = on.has("ops.qr_checkin");
   const canLetters = isInterview && on.has("documents.enabled") && on.has("documents.selection_letters") && staffCan(ctx, "training.certificates");
+  // Everyone's CVs in one PDF for the panel (it also needs the CV pack permissions).
+  const canPack = on.has("ops.interview_packs") && !cancelled && active.length > 0 && staffCan(ctx, CANDIDATE_PACK_PERMISSIONS);
   const letters = canLetters ? await selectionLettersFor(bookings.map((b) => b.id)) : new Map<string, { id: string; status: IssuedDocumentStatus }>();
   const messageFor = (b: StaffBookingItem) => (changed ? changedWhatsAppMessage({ name: b.name, code: b.code, slot: words }) : personWhatsAppMessage({ name: b.name, code: b.code, slot: words }));
 
@@ -160,6 +163,14 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
                 Download Excel
               </a>
             </Button>
+            {canPack ? (
+              <Button asChild variant="outline" className="min-h-11">
+                <a href={`${BOOKINGS_ADMIN_PATH}/${slot.id}/pack`} rel="nofollow" data-testid="download-candidate-pack">
+                  <FileStack aria-hidden="true" />
+                  Download candidate pack (PDF)
+                </a>
+              </Button>
+            ) : null}
           </div>
         }
       />

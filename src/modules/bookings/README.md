@@ -33,14 +33,16 @@ Tables (`src/db/schema/bookings.ts`): `booking_slots` (code `VSG-SLT-…`) and `
 |---|---|
 | `schemas.ts` (client-safe) | `BOOKINGS_PERMISSION` (`recruitment.assessments`), paths, labels/tones, `bookingRequestSchema`, `staffBookingSchema`, `bookingSlotSchema`, `slotCancelSchema`, `bookingStatusSchema`, `publicSlotFiltersSchema`, `staffSlotFiltersSchema`, `PublicSlotView`, `BookingResult` |
 | `rules.ts` (client-safe, pure) | `venueNow`, `isSlotUpcoming`, `seatsLeft`, `seatsLeftLabel`, `formatSlotDate`, `formatClock`, `formatTimeRange`, `groupByDate`, WhatsApp message builders, `whatsappShareHref`, `buildIcs` |
-| `queries.ts` | `listPublicSlots`, `getPublicSlot`, `findPublicCourse`, `countBookableSlotsForCourse`, `listSlotsForStaff`, `upcomingSlotSummary`, `getSlotForStaff` (phones need `candidates.view_contact`, views logged), `listCourseOptions` |
+| `queries.ts` | `listPublicSlots`, `getPublicSlot`, `findPublicCourse`, `countBookableSlotsForCourse`, `listSlotsForStaff`, `upcomingSlotSummary`, `getSlotForStaff` (phones need `candidates.view_contact`, views logged), `listBookingPackLinks` (candidate pack: profiles and CV submissions that may stand behind each booking), `listCourseOptions` |
+| `pack.ts` (pure, no database) | `CANDIDATE_PACK_PERMISSIONS`, `PACK_MAX_PEOPLE`, `packSource`, `buildPackRows`, `packCoverModel`, `addPackCover`, `renderPackSummary`, `packFilename` (candidate pack PDF for one date, switch `ops.interview_packs`) |
 | `service.ts` | `bookSlot` (public), `createStaffBooking`, `setBookingStatus`, `createSlot`, `updateSlot`, `setSlotOpen`, `cancelSlot` |
 | `actions.ts` | `bookSlotAction`, `saveSlotAction`, `setSlotOpenAction`, `cancelSlotAction`, `setBookingStatusAction`, `addStaffBookingAction` |
 
 Notifications: `booking.received` (staff in-app without the phone number; business inbox email with it).
 
 Routes: `/book`, `/book/<slot code>`, `/book/<slot code>/calendar` (.ics), `/admin/bookings`, `/admin/bookings/new`,
-`/admin/bookings/<id>`, `/admin/bookings/<id>/edit`, `/admin/bookings/<id>/print`, `/admin/bookings/<id>/export`.
+`/admin/bookings/<id>`, `/admin/bookings/<id>/edit`, `/admin/bookings/<id>/print`, `/admin/bookings/<id>/export`,
+`/admin/bookings/<id>/pack` (candidate pack PDF).
 
-Tests: `rules.test.ts` (pure logic and schemas), `bookings.integration.test.ts` (race for the last seat, duplicate
+Tests: `rules.test.ts` (pure logic and schemas), `pack.test.ts` (candidate pack rows and cover), `bookings.integration.test.ts` (race for the last seat, duplicate
 phone, cancel frees seats, closed / past / cancelled slots, notifications, masking) against a `vsg_t_*` database.

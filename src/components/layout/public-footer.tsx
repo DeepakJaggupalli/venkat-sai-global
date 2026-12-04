@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { ContactIcons, ContactList, MapEmbed, resolveContact, WhatsAppIcon, type ResolvedContact } from "@/components/public/contact-links";
 import { InstallAppButton } from "@/components/public/install-app-button";
+import { IfFeature } from "@/components/shared/if-feature";
 import { CONTACT } from "@/config/contact";
 import { BRAND } from "@/config/site";
 import { cn } from "@/lib/utils";
@@ -163,6 +164,17 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
 
       {showJobsAbroad ? <JobsAbroadLinks showBeforeYouFly={showBeforeYouFly} /> : null}
 
+      {/* Its own row, so the link follows only its own switch (not the jobs abroad pages). */}
+      <IfFeature feature="site.practice_tests">
+        <div className="border-t border-border">
+          <div className="container-page py-6 text-sm">
+            <Link href="/practice-tests" className="font-semibold text-teal-strong hover:underline" data-testid="footer-practice-tests">
+              Free practice tests for trades
+            </Link>
+          </div>
+        </div>
+      </IfFeature>
+
       <div className="border-t border-border">
         {/* Extra bottom padding on phones keeps the legal links clear of the floating WhatsApp button. */}
         <div className="container-page flex flex-col gap-5 pt-6 pb-24 lg:flex-row lg:items-center lg:justify-between lg:pb-8">
@@ -229,6 +241,11 @@ function JobsAbroadLinks({ showBeforeYouFly }: { showBeforeYouFly: boolean }) {
             Before you fly: checklist
           </Link>
         ) : null}
+        <IfFeature feature="site.arabic_phrasebook">
+          <Link href="/arabic-for-work" className="font-semibold text-teal-strong hover:underline">
+            Arabic for work: phrasebook
+          </Link>
+        </IfFeature>
       </div>
     </nav>
   );

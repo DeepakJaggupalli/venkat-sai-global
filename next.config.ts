@@ -14,8 +14,6 @@ const isProd = process.env.NODE_ENV === "production";
  */
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  // SAMEORIGIN (not DENY) so the admin heatmap viewer can frame public pages.
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
@@ -25,6 +23,14 @@ const securityHeaders = [
     ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]
     : []),
 ];
+
+/**
+ * X-Frame-Options SAMEORIGIN (not DENY, so the admin heatmap viewer can frame public pages) on every path except the
+ * job openings widget, which partner websites frame. The source mirrors FRAMEABLE_PATHS in src/proxy.ts (whose CSP
+ * allows any frame ancestor there); src/modules/job-widget/frame-headers.test.ts keeps the two in step.
+ */
+const sameOriginFramingHeaders = [{ key: "X-Frame-Options", value: "SAMEORIGIN" }];
+const NOT_FRAMEABLE_SOURCE = "/:path((?!embed/openings$).*)";
 
 const s3PublicHost = process.env.STORAGE_PUBLIC_HOST;
 
@@ -54,7 +60,10 @@ const nextConfig: NextConfig = {
     remotePatterns: s3PublicHost ? [{ protocol: "https", hostname: s3PublicHost }] : [],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: NOT_FRAMEABLE_SOURCE, headers: sameOriginFramingHeaders },
+    ];
   },
   turbopack: {
     rules: {

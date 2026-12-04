@@ -1,15 +1,17 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, gte, isNull, lt, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, isNotNull, isNull, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "@/db";
-import { bookingSlots, courses, slotBookings, users } from "@/db/schema";
+import { bookingSlots, candidateDocuments, candidateProfiles, courses, cvSubmissions, slotBookings, users } from "@/db/schema";
 import type { BookingSlotKind, SlotBookingOutcome, SlotBookingSource, SlotBookingStatus } from "@/db/schema/bookings";
+import { ActionError } from "@/lib/actions";
 import { notDemoOrganizationRefSql } from "@/lib/demo-accounts";
 import { maskPhone } from "@/lib/format";
 import { paginated, type PageQuery, type Paginated } from "@/lib/http";
 import { logDataAccess } from "@/modules/audit";
+import { candidateIsMinorSql } from "@/modules/candidates/minor-sql";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 
 import { assertBookingsStaff, slotState, toPublicSlot, upcomingCondition, type SlotRow } from "./internal";
@@ -274,6 +276,75 @@ export async function getSlotForStaff(ctx: StaffContext, id: string, opts: { log
     bookings: items,
     canContact,
   };
+}
+
+/** A People Portal profile that may stand behind a booking, with the names ./pack.ts compares with the booking's. */
+export type PackProfileMatch = { candidateId: string; legalName: string | null; displayName: string; hasResume: boolean; isMinor: boolean };
+
+/** Who may stand behind a booking, for the candidate pack PDF (./pack.ts checks the names and picks the documents). */
+export type BookingPackLink = {
+  /** The profile of the account the booking was made from (signed in on /book). */
+  ownProfile: PackProfileMatch | null;
+  /** The profile of the account whose verified number is the booking's number. */
+  phoneProfile: PackProfileMatch | null;
+  /** CV submissions sent from the booking's number, newest first. */
+  submissions: { id: string; name: string }[];
+};
+
+/** CV submissions read per booking number: an agent's number can hold many, a person's own CV is among the latest. */
+const PACK_SUBMISSIONS_PER_NUMBER = 20;
+
+/**
+ * Who may stand behind each active booking of a slot (by booking id; bookings with nobody are left out), for the
+ * candidate pack PDF: the profile of the active account the booking was made from, the profile of the active account
+ * whose verified number is the booking's number, and the latest CV submissions from that number. Neither the number
+ * nor the signed-in booker proves who a booking is for (family phones, agents), so the names come along and ./pack.ts
+ * uses a match only under the booking's name. Numbers never leave the queries.
+ */
+export async function listBookingPackLinks(ctx: StaffContext, slotId: string): Promise<Map<string, BookingPackLink>> {
+  assertBookingsStaff(ctx);
+  if (!staffCan(ctx, "candidates.view")) throw new ActionError("You do not have permission to do this.", { code: "forbidden" });
+  const active = and(eq(slotBookings.slotId, slotId), ne(slotBookings.status, "cancelled"));
+  const latestSubmissions = db
+    .select({ id: cvSubmissions.id, name: cvSubmissions.name, createdAt: cvSubmissions.createdAt })
+    .from(cvSubmissions)
+    .where(eq(cvSubmissions.phone, slotBookings.phone))
+    .orderBy(desc(cvSubmissions.createdAt))
+    .limit(PACK_SUBMISSIONS_PER_NUMBER)
+    .as("pack_submissions");
+  const [profiles, submissions] = await Promise.all([
+    db
+      .select({
+        bookingId: slotBookings.id,
+        bookedByUserId: slotBookings.userId,
+        userId: users.id,
+        candidateId: candidateProfiles.id,
+        legalName: candidateProfiles.legalName,
+        displayName: users.displayName,
+        hasResume: sql<boolean>`(${candidateProfiles.resumeFileId} is not null or exists (select 1 from ${candidateDocuments} where ${and(eq(candidateDocuments.candidateId, candidateProfiles.id), eq(candidateDocuments.documentType, "resume"), isNull(candidateDocuments.deletedAt))}))`,
+        isMinor: sql<boolean>`${candidateIsMinorSql}`,
+      })
+      .from(slotBookings)
+      // The account the booking was made from and the one whose verified number it is (often the same account).
+      .innerJoin(users, and(eq(users.status, "active"), or(eq(users.id, slotBookings.userId), and(eq(users.phone, slotBookings.phone), isNotNull(users.phoneVerifiedAt)))))
+      .innerJoin(candidateProfiles, and(eq(candidateProfiles.userId, users.id), isNull(candidateProfiles.deletedAt)))
+      .where(active),
+    db
+      .select({ bookingId: slotBookings.id, id: latestSubmissions.id, name: latestSubmissions.name })
+      .from(slotBookings)
+      .crossJoinLateral(latestSubmissions)
+      .where(active)
+      .orderBy(desc(latestSubmissions.createdAt)),
+  ]);
+  const links = new Map<string, BookingPackLink>();
+  const linkOf = (bookingId: string): BookingPackLink => {
+    const link = links.get(bookingId) ?? { ownProfile: null, phoneProfile: null, submissions: [] };
+    links.set(bookingId, link);
+    return link;
+  };
+  for (const { bookingId, bookedByUserId, userId, ...profile } of profiles) linkOf(bookingId)[userId === bookedByUserId ? "ownProfile" : "phoneProfile"] = profile;
+  for (const { bookingId, ...submission } of submissions) linkOf(bookingId).submissions.push(submission);
+  return links;
 }
 
 /** Venkat Sai's own courses for the slot form (published or not, never deleted); the current one is always kept. */

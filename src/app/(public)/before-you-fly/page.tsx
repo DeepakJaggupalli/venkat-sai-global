@@ -7,8 +7,10 @@ import { PageHero } from "@/components/public/page-hero";
 import { FaqBlock, GuideSections, KeyFactsBlock, LandingActions, LinkChips, OfficialLinks, ReviewNote } from "@/components/public/seo-landing/blocks";
 import { PrintButton } from "@/components/public/seo-landing/print-button";
 import { buildPageMetadata } from "@/components/public/server";
+import { IfFeature } from "@/components/shared/if-feature";
 import { stockPhoto } from "@/content/stock-photos";
 import { absoluteUrl } from "@/lib/env";
+import { ARABIC_FOR_WORK_PATH } from "@/modules/seo-landing/content/arabic-phrases";
 import { BEFORE_YOU_FLY, BEFORE_YOU_FLY_COUNTRY_SECTIONS, BEFORE_YOU_FLY_PATH } from "@/modules/seo-landing/content/before-you-fly";
 import { COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
@@ -123,6 +125,9 @@ export default async function BeforeYouFlyPage() {
               </ul>
             </section>
             <OfficialLinks links={[...new Map(GULF.flatMap((c) => c.officialLinks).map((l) => [l.url, l])).values()].slice(0, 12)} />
+            <IfFeature feature="site.arabic_phrasebook">
+              <LinkChips title="Learn a few Arabic words" links={[{ href: ARABIC_FOR_WORK_PATH, label: "Arabic for work: phrasebook" }]} testId="before-you-fly-arabic" />
+            </IfFeature>
             <LinkChips title="Jobs by country" links={GULF.map((c) => ({ href: countryPath(c.slug), label: `Jobs in ${c.name}` }))} />
           </aside>
         </div>

@@ -16,6 +16,8 @@ import { NextResponse, type NextRequest } from "next/server";
  *  4. Travel Agency Portal: /agency/… is served by the employer workspace (/employer/…) through a rewrite,
  *     with `x-vsg-portal: agency` so the employer layout brands it and applies the /agency vs /employer rule.
  *     The header is always stripped from incoming requests (clients cannot set it).
+ *  5. Framing: only this site may frame a page (frame-ancestors 'self'), except FRAMEABLE_PATHS (the job openings
+ *     widget), which any site may frame and where the session cookie is never refreshed.
  */
 
 /** Must match SESSION_COOKIE in src/modules/identity/session.ts (duplicated: proxy cannot import server modules). */
@@ -35,6 +37,17 @@ export function agencyRewritePath(pathname: string): string | null {
 /** True for a protected portal path ("/admin", "/admin/…"), false for look-alikes ("/administration"). */
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+/**
+ * Pages other websites may show in an iframe: the job openings widget that ITIs, polytechnics and partners paste into
+ * their pages (src/app/embed/openings). next.config.ts leaves X-Frame-Options out for the same paths.
+ */
+export const FRAMEABLE_PATHS = ["/embed/openings"] as const;
+
+/** Exact paths only: "/embed/openings" is frameable, "/embed/openings/x" and "/embed" are not. */
+export function isFrameablePath(pathname: string): boolean {
+  return (FRAMEABLE_PATHS as readonly string[]).includes(pathname);
 }
 
 /** Third-party origins allowed by the CSP (keep in sync with the integrations in use). */
@@ -71,16 +84,20 @@ const FORM_ACTION_HOSTS = ["https://accounts.google.com", "https://checkout.stri
  *   browsers fall back to them). Development adds 'unsafe-eval' (React dev tooling needs eval).
  * - style-src allows inline styles (Next.js / Radix inject them); no nonce there on purpose —
  *   a nonce would make browsers ignore 'unsafe-inline'.
+ * - frame-ancestors: this site only, or any site for a frameable page (see FRAMEABLE_PATHS).
  */
 export function buildContentSecurityPolicy({
   nonce,
   isDev,
   upgradeInsecureRequests = !isDev,
+  frameable = false,
 }: {
   nonce: string;
   isDev: boolean;
   /** Production default; off for localhost so `next start` over plain http keeps working. */
   upgradeInsecureRequests?: boolean;
+  /** Any website may show the page in an iframe. */
+  frameable?: boolean;
 }): string {
   const directives: [string, string[]][] = [
     ["default-src", ["'self'"]],
@@ -90,7 +107,7 @@ export function buildContentSecurityPolicy({
     ["font-src", ["'self'", "data:"]],
     ["connect-src", ["'self'", ...CONNECT_HOSTS, ...(isDev ? ["ws:", "wss:"] : [])]],
     ["frame-src", ["'self'", ...FRAME_HOSTS]],
-    ["frame-ancestors", ["'self'"]],
+    ["frame-ancestors", frameable ? ["*"] : ["'self'"]],
     ["base-uri", ["'self'"]],
     ["form-action", ["'self'", ...FORM_ACTION_HOSTS]],
     ["object-src", ["'none'"]],
@@ -144,7 +161,8 @@ export function proxy(request: NextRequest): NextResponse {
 
   const nonce = createNonce();
   const isDev = process.env.NODE_ENV === "development";
-  const csp = buildContentSecurityPolicy({ nonce, isDev, upgradeInsecureRequests: !isDev && !isLocalHost(request.nextUrl.hostname) });
+  const frameable = isFrameablePath(pathname);
+  const csp = buildContentSecurityPolicy({ nonce, isDev, upgradeInsecureRequests: !isDev && !isLocalHost(request.nextUrl.hostname), frameable });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
@@ -165,7 +183,8 @@ export function proxy(request: NextRequest): NextResponse {
   }
   response.headers.set("Content-Security-Policy", csp);
   response.headers.set("X-Request-Id", requestId);
-  refreshSessionCookie(request, response);
+  // Frameable pages are public and kept by shared caches: they never carry a Set-Cookie.
+  if (!frameable) refreshSessionCookie(request, response);
   return response;
 }
 

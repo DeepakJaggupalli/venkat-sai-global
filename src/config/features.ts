@@ -57,6 +57,9 @@ export const FEATURES = {
   "site.careers": { default: true, name: "Careers page (/careers)", category: "Website" },
   "site.landing_pages": { default: true, name: "Jobs abroad, trade and Visakhapatnam landing pages", category: "Website" },
   "site.before_you_fly": { default: true, name: "Before you fly checklist for workers (/before-you-fly)", category: "Website" },
+  "site.arabic_phrasebook": { default: true, name: "Arabic phrasebook for workers (/arabic-for-work)", category: "Website" },
+  "site.practice_tests": { default: true, name: "Free practice tests for trades (/practice-tests)", category: "Website" },
+  "site.job_widget": { default: true, name: "Job openings widget for partner websites (/embed/openings)", category: "Website" },
   "site.certificate_check": { default: true, name: "Public certificate and letter check (/verify-certificate)", category: "Website" },
   "site.whatsapp_button": { default: true, name: "Floating WhatsApp button", category: "Website" },
   "site.install_app": { default: true, name: "Install-the-app button", category: "Website" },
@@ -65,6 +68,7 @@ export const FEATURES = {
 
   // Recruitment operations
   "ops.interview_days": { default: true, name: "Employer interview days (booking, results, selection letters)", category: "Recruitment" },
+  "ops.interview_packs": { default: true, name: "Candidate pack PDF for interview and test days (all booked candidates in one file)", category: "Recruitment" },
   "ops.qr_checkin": { default: true, name: "Entry passes with a QR code and QR check-in (trade tests, training seats, interview days)", category: "Recruitment" },
   "ops.skill_videos": { default: true, name: "Skill videos (links from workers and staff, shared with employers after review)", category: "Recruitment" },
   "ops.employer_feedback": { default: true, name: "Employer feedback on placed workers (verified work history)", category: "Recruitment" },
