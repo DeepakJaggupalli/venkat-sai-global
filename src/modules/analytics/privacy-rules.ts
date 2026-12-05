@@ -18,7 +18,7 @@
  * workers abroad and their families: check-in codes and family links identify a person, and a visit to the People
  * Portal's urgent help page says that a worker is asking for help).
  */
-export const EXCLUDED_PATH_PREFIXES = ["/admin", "/dev", "/api", "/_next", "/family", "/checkin", "/talent/need-help"] as const;
+export const EXCLUDED_PATH_PREFIXES = ["/admin", "/dev", "/api", "/_next", "/family", "/checkin", "/talent/need-help", "/shortlist"] as const;
 
 /** Signed-in areas: session-insight tools (Clarity) are masked completely here. */
 export const PRIVATE_AREA_PREFIXES = ["/talent", "/employer", "/recruiter", "/institution", "/admin", "/account", "/notifications"] as const;

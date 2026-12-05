@@ -355,6 +355,8 @@ export const SUPPORT_TICKET_CATEGORIES = [
   "complaint",
   "grievance",
   "overseas_employment_issue",
+  /** A fake job, agent or message reported on /verify-staff (src/modules/staff-check); worked like any ticket. */
+  "fraud_report",
   "other",
 ] as const;
 export type SupportTicketCategory = (typeof SUPPORT_TICKET_CATEGORIES)[number];

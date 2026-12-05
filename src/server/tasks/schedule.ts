@@ -21,6 +21,7 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "analytics.retention", everyMinutes: 1440, description: "Delete analytics data past its retention period" },
   { type: "privacy.sla_watch", everyMinutes: 1440, description: "Alert on data-subject requests approaching their deadline" },
   { type: "support.sla_watch", everyMinutes: 60, description: "Flag tickets breaching SLA and escalate grievances" },
+  { type: "staff_check.purge_reports", everyMinutes: 1440, description: "Clear the reporter's contact details and screenshots from closed fake job reports past the keep period" },
   { type: "organizations.verification_expiry", everyMinutes: 1440, description: "Expire lapsed verifications/licences and warn before expiry" },
   { type: "documents.expiry_alerts", everyMinutes: 1440, description: "Daily digest of passports and documents expiring soon; remind the candidates" },
   { type: "backup.daily_email", everyMinutes: 1440, description: "Email the daily Excel backup of the business data (to the business inbox unless another address is set)" },
@@ -31,5 +32,6 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "family_contacts.cleanup", everyMinutes: 1440, description: "Delete family contacts after the retention period or when the worker did not travel" },
   { type: "employer_feedback.create", everyMinutes: 1440, description: "Ask employers for feedback on placed workers (90 days after travel by default)" },
   { type: "employer_papers.expiry_alerts", everyMinutes: 1440, description: "Tell staff about employer papers (demand letters, powers of attorney, contracts) that expire soon or have just expired" },
+  { type: "returning_workers.daily", everyMinutes: 1440, description: "Remind workers abroad before their contract ends to tell us about their next job, and close or delete old returning-worker records" },
   { type: "seo.indexnow", everyMinutes: 1440, description: "Tell search engines (IndexNow) about new requirements, jobs and the landing pages that list them" },
 ];

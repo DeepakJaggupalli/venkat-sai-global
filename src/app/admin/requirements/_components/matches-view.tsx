@@ -9,13 +9,16 @@ import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 import { canContactMatches, findMatches, MATCH_LIMIT, type MatchCriteria } from "@/modules/operations/cv-matching";
+import { withReturningOrder } from "@/modules/returning-workers/queries";
+import { ReturningMatchesCallout } from "@/components/admin/returning-workers/matches-callout";
 
 import { MatchList, type MatchRow } from "./match-list";
 
 /** "Matching CVs" page body shared by requirement posters and operations requirements. `notice` renders under the header (e.g. the employer watch banner). */
 export async function MatchesView({ ctx, criteria, breadcrumb, back, editHref, notice }: { ctx: StaffContext; criteria: MatchCriteria; breadcrumb: { label: string; href?: string }[]; back: { href: string; label: string }; editHref?: string; notice?: ReactNode }) {
   const result = await findMatches(ctx, criteria);
-  const rows: MatchRow[] = result.items.map((m) => ({
+  const ordered = await withReturningOrder(ctx, result.items);
+  const rows: MatchRow[] = ordered.items.map((m) => ({
     kind: m.kind,
     id: m.id,
     code: m.code,
@@ -30,6 +33,7 @@ export async function MatchesView({ ctx, criteria, breadcrumb, back, editHref, n
     hasPhone: m.hasPhone,
     createdAt: m.createdAt.toISOString(),
     reason: m.reason,
+    returning: m.returning,
   }));
   const total = result.items.length;
   const trades = criteria.trades.length ? criteria.trades.join(", ") : "No trades listed";
@@ -49,6 +53,7 @@ export async function MatchesView({ ctx, criteria, breadcrumb, back, editHref, n
         ]}
       />
       {notice}
+      <ReturningMatchesCallout count={ordered.availableCount} canOpenList={staffCan(ctx, "candidates.manage")} />
       {!criteria.publicUrl ? (
         <Callout tone="info" title="No public page yet">
           WhatsApp messages will name the requirement and country but carry no link until {criteria.ref.kind === "poster" ? "the poster is published" : "a job for this requirement is published"}.

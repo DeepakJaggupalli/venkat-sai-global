@@ -1,11 +1,17 @@
-import { CalendarCheck2, ClipboardCheck, Info } from "lucide-react";
+import { CalendarCheck2, ClipboardCheck, Info, Languages } from "lucide-react";
 import Link from "next/link";
 
+import { intlLocale, splitAround } from "@/components/public/marketing-i18n";
 import { CONTACT_BUTTON_STYLES } from "@/components/public/requirements/contact-buttons";
 import { SendCvButton } from "@/components/public/seo-landing/blocks";
 import { IfFeature } from "@/components/shared/if-feature";
+import type { PublicLocale } from "@/i18n/config";
+import { formatDate } from "@/lib/format";
 import { PRACTICE_TESTS_PATH, practiceTestPath, practiceTestsForTrade } from "@/modules/practice-tests/content";
+import type { TranslatedPracticeLocale } from "@/modules/practice-tests/locales";
 import { featureOn } from "@/modules/settings/feature-gate";
+
+import type { PracticeNextStepLabels, PracticeNoteLabels } from "./labels";
 
 /**
  * Server blocks for the free practice tests (/practice-tests) and the links to them from other pages. Each block
@@ -14,31 +20,64 @@ import { featureOn } from "@/modules/settings/feature-gate";
 
 const TEXT_LINK = "inline-flex min-h-11 items-center gap-2 font-semibold text-teal-strong underline-offset-4 hover:underline";
 
-/** The "practice only" note on every practice test page. */
-export function PracticeOnlyNote() {
+const NOTE = "flex items-start gap-2 rounded-2xl border border-border bg-white p-4 text-sm text-foreground/85";
+
+/** The "practice only" note on every practice test page, in the page language. */
+export function PracticeOnlyNote({ labels }: { labels: PracticeNoteLabels }) {
   return (
-    <p role="note" className="flex items-start gap-2 rounded-2xl border border-border bg-white p-4 text-sm text-foreground/85" data-testid="practice-only-note">
+    <p role="note" className={NOTE} data-testid="practice-only-note">
       <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-teal-strong" />
       <span>
-        <strong className="font-semibold text-foreground">Practice only: this is not the official trade test and gives no certificate.</strong> The questions cover general basics. Your real test depends on
-        the employer and the job.
+        <strong className="font-semibold text-foreground">{labels.title}</strong> {labels.body}
       </span>
     </p>
   );
 }
 
 /** Next steps after a practice test: book a trade test (site.bookings) and send a CV (site.quick_apply). */
-export function PracticeNextSteps() {
+export function PracticeNextSteps({ labels }: { labels: PracticeNextStepLabels }) {
   return (
     <>
       <IfFeature feature="site.bookings">
         <Link href="/book" className={CONTACT_BUTTON_STYLES.outline} data-testid="practice-book">
           <CalendarCheck2 aria-hidden="true" />
-          Book a trade test
+          {labels.book}
         </Link>
       </IfFeature>
-      <SendCvButton />
+      <SendCvButton label={labels.sendCv} />
     </>
+  );
+}
+
+/**
+ * On a translated test: when the translation was checked, and a link to the English version, which stays the
+ * reference. `text` holds "{date}"; the date is shown in the page language.
+ */
+export function PracticeTranslationNote({ locale, checkedOn, englishHref, text, linkText }: { locale: TranslatedPracticeLocale; checkedOn: string; englishHref: string; text: string; linkText: string }) {
+  const [before, after] = splitAround(text, "date");
+  return (
+    <p role="note" className={NOTE} data-testid="practice-translation-note">
+      <Languages aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-teal-strong" />
+      <span>
+        {before}
+        {/* A date-only value: formatted in UTC so it never shifts a day. */}
+        <time dateTime={checkedOn}>{formatDate(checkedOn, { locale: intlLocale(locale), timeZone: "UTC" })}</time>
+        {after}{" "}
+        <Link href={englishHref} hrefLang="en" className="font-semibold text-teal-strong underline underline-offset-4 hover:no-underline">
+          {linkText}
+        </Link>
+      </span>
+    </p>
+  );
+}
+
+/** "This test is not yet available in తెలుగు": written in the language the visitor asked for. */
+export function PracticeLanguageMissing({ requested, text }: { requested: PublicLocale; text: string }) {
+  return (
+    <p role="note" lang={requested} className={NOTE} data-testid="practice-language-missing">
+      <Languages aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-teal-strong" />
+      <span>{text}</span>
+    </p>
   );
 }
 

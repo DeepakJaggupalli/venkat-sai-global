@@ -525,6 +525,12 @@ Catch these (`error.code` + `error.constraint`) and turn them into user-facing m
 | employer_papers_file_uq | The scan is already linked to another employer paper. |
 | requirement_invoices_invoice_uq | The invoice already counts for a requirement. |
 | employer_watch_allowances_live_uq | This subject already has a live allowance for the flag (treat as success). |
+| staff_verifications_user_uq | This team member is already listed: edit their entry. |
+| staff_verification_identifiers_value_uq | This phone, email or staff ID already confirms another team member. |
+| employer_shortlists_code_uq | Code collision: retry. |
+| employer_shortlist_items_number_uq | Someone else changed the shortlist at the same time: reload and retry. |
+| employer_shortlist_items_cv_uq / employer_shortlist_items_candidate_uq | This person is already on this shortlist. |
+| worker_returns_cv_uq | The placement already has a return row: update it (`onConflictDoNothing({ target: cvSubmissionId })`, then lock it). |
 
 ## 6. Changes made during schema integration
 
@@ -574,11 +580,13 @@ cluster, every database included).
 
 Items 1–4 of the integration list are resolved (see §8). Remaining:
 
-1. `_shared.ts` still exports `emptyTextArray` (unused, kept for raw-SQL backfills); prefer insert-time
-   `$defaultFn(() => [])` per rule 1.
+1. `_shared.ts` still exports `emptyTextArray`, used by `push_subscriptions` and `worker_returns` (§10), whose
+   array defaults push re-issues on every run. Move them to insert-time `$defaultFn(() => [])` per rule 1 (a
+   migration that drops the database defaults) and use that for every new column.
 2. Composite-FK column order: local databases created before integration may keep re-creating the commercial
    composite FKs on push; recreate them (`node scripts/test-db.mjs <name>`).
 3. Resolved `help_requests` (and their events) have no retention rule yet; add them to a retention task (§9).
+4. `employer_shortlist_items` and `worker_returns` are not yet listed in the privacy export and erasure flows (§10).
 
 ## 8. Stage 1 service-layer changes (migration `0001_stage1_domain_services`)
 
@@ -638,3 +646,42 @@ constraints; no existing table is altered. Six schema files, layers 29–34 (DAT
   (see `src/modules/files/README.md`).
 - **Retention:** `family_contacts.cleanup` deletes family contacts `family_contacts.keep_days` after travel. Resolved
   help requests are not purged automatically yet (open item).
+
+## 10. Trust and redeployment (migration `0016_trust_and_redeploy`)
+
+Generated with `drizzle-kit generate`. Additive only: 6 new tables with 20 foreign keys, 27 indexes (7 unique, 2 of
+them partial; 2 partial plain indexes) and 23 CHECK constraints; no existing table is altered and no identifier is
+longer than 63 bytes. Three schema files, layers 35–37 (DATA_MODEL §1 and §4), with no foreign keys between them or
+to the wave-2 tables:
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 35 | staff-verifications.ts | staff_verifications, staff_verification_identifiers | `site.staff_check` |
+| 36 | employer-shortlists.ts | employer_shortlists, employer_shortlist_items, employer_shortlist_events | `ops.employer_shortlists` |
+| 37 | worker-returns.ts | worker_returns | `ops.returning_workers` |
+
+- **No DDL for the rest of the wave.** `fraud_report` is a new value of the text enum
+  `SUPPORT_TICKET_CATEGORIES` (not in the guest `/support` list or the People Portal list); `shortlist_cv` is a new
+  `FILE_PURPOSES` value (private, sensitive; see `src/modules/files/README.md`). The travel documents checklist
+  (`ops.travel_documents`) and the Hindi and Telugu practice tests (`site.practice_tests_languages`) add no tables.
+- **Named foreign keys** (rule 6 of §2): `staff_verification_identifiers_verification_fk`,
+  `employer_shortlist_events_shortlist_fk` and `employer_shortlist_events_item_fk`. The longest generated name is
+  exactly 63 bytes (`employer_shortlist_items_shortlist_id_employer_shortlists_id_fk`).
+- **Partial unique indexes:** `employer_shortlist_items_cv_uq` and `employer_shortlist_items_candidate_uq` (one of
+  the two subject columns is null). Insert with `onConflictDoNothing()` without a target or catch 23505.
+  `worker_returns_cv_uq` is a full unique index, so `onConflictDoNothing({ target: workerReturns.cvSubmissionId })`
+  works.
+- **Users are never deleted:** account erasure (`src/modules/privacy/erasure.ts`) deletes the person's
+  `staff_verifications` row, and its identifiers go with it (cascade).
+- **Deletes:** shortlists cascade with their requirement, items with their shortlist, CV or candidate profile;
+  shortlist events go with their shortlist (cascade) and lose a removed person (`item_id` set null). `cv_copy_file_id`
+  keeps the default (restrict), so a CV copy stays while an item uses it. Return rows cascade with their CV;
+  `new_cv_submission_id` is set null.
+- **Array defaults:** `worker_returns.country_codes` and `trades` use `emptyTextArray` (`'{}'::text[]`) as a
+  database default, as `push_subscriptions` already does, instead of the insert-time default of rule 1. So
+  `drizzle-kit push` re-issues `ALTER COLUMN … SET DEFAULT '{}'::text[]` for them on every run (harmless, same value;
+  open item 1).
+- **Retention:** `staff_check.purge_reports` clears the reporter's details and screenshots of closed fraud reports
+  after `staff_check.report_keep_days`; `returning_workers.daily` closes return rows untouched for a year (outcome
+  `expired`) and deletes closed rows a year after closing. Shortlist rows and return rows are not yet in the privacy
+  export and erasure flows (open item).

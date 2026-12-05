@@ -24,7 +24,7 @@ import { assertCanSendWorkers } from "@/modules/employer-watch/guard";
 import { mobilisationMoveSendsWorker } from "@/modules/employer-watch/rules";
 import type { StaffContext } from "@/modules/identity/authz";
 import { grantFileAccess, requireUploadedFile } from "@/modules/files";
-import { notify } from "@/modules/notifications";
+import { notify, notifyStaff } from "@/modules/notifications";
 
 import { assertOrg, assertStaff, assertUuid, isUuid, loadApplicationScope, publicEmployerName, type ApplicationScope } from "./access";
 import { actorUserId, auditActorType } from "./actors";
@@ -316,7 +316,8 @@ async function loadChecklistItemForUpdate(itemId: string, tx: DbOrTx) {
 
 /**
  * Submit a checklist item (optionally with a document): the candidate for their own candidate-visible
- * items, the sourcing partner (partner.documents.manage) for its candidates, or staff.
+ * items (responsible party "candidate"; what Venkat Sai, the employer or the partner arranges is never sent or
+ * replaced from the People Portal), the sourcing partner (partner.documents.manage) for its candidates, or staff.
  */
 export async function submitChecklistItem(actor: CandidateActor | PartnerActor | StaffActor, input: { itemId: string; fileId?: string | null; note?: string | null }): Promise<void> {
   const data = submitChecklistItemSchema.parse(input);
@@ -324,6 +325,7 @@ export async function submitChecklistItem(actor: CandidateActor | PartnerActor |
     const { item, record, placement, scope } = await loadChecklistItemForUpdate(data.itemId, tx);
     if (actor.kind === "candidate") {
       if (scope.candidateId !== actor.candidateId || !item.isCandidateVisible) throw notFoundError("Checklist item");
+      if (item.responsibleParty !== "candidate") throw new ActionError("This item is arranged for you. There is nothing to send.", { code: "not_your_item" });
     } else if (actor.kind === "partner") {
       assertOrg(actor.ctx, "partner.documents.manage");
       if (placement.partnerOrganizationId !== actor.ctx.organization.id) throw notFoundError("Checklist item");
@@ -361,6 +363,18 @@ export async function submitChecklistItem(actor: CandidateActor | PartnerActor |
       metadata: { itemId: item.id, key: item.key, withFile: Boolean(data.fileId), by: actor.kind },
       tx,
     });
+    if (actor.kind !== "staff") {
+      // Someone must check what the worker or partner sent: the coordinator, else everyone who runs mobilisation.
+      // In-app only; no worker name, phone number or file name in the payload. Sending an item that is not waiting for
+      // review yet always notifies (it is pending, returned or not applicable again only after a staff step); sending
+      // again while it still waits notifies at most once per item per hour.
+      const payload = { mobilisationCode: record.code, item: item.item, jobTitle: scope.job.title, by: actor.kind === "candidate" ? "worker" : "partner" };
+      const link = recruitmentLinks.staffMobilisation(record.id);
+      const now = Date.now();
+      const dedupeKey = item.status === "submitted" ? `mobilisation-item-submitted:${item.id}:${Math.floor(now / 3_600_000)}` : `mobilisation-item-submitted:${item.id}:${item.status}:${now}`;
+      if (record.coordinatorUserId) await notify({ event: "mobilisation.document_submitted", recipients: [{ userId: record.coordinatorUserId }], data: payload, link, dedupeKey }, { tx });
+      else await notifyStaff({ event: "mobilisation.document_submitted", permission: "recruitment.mobilisation", data: payload, link, dedupeKey }, { tx });
+    }
   });
 }
 

@@ -113,6 +113,13 @@
       "when": 1796369752430,
       "tag": "0015_worker_welfare_and_office",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796394833185,
+      "tag": "0016_trust_and_redeploy",
+      "breakpoints": true
     }
   ]
 }

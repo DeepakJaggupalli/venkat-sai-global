@@ -14,6 +14,10 @@ import en_public_marketing from "./en/public-marketing.json";
 import en_checkin from "./en/checkin.json";
 import en_worker_help from "./en/worker-help.json";
 import en_worker_family from "./en/worker-family.json";
+import en_worker_return from "./en/worker-return.json";
+import en_worker_travel from "./en/worker-travel.json";
+import en_staff_check from "./en/staff-check.json";
+import en_practice_tests from "./en/practice-tests.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -27,6 +31,10 @@ import hi_public_marketing from "./hi/public-marketing.json";
 import hi_checkin from "./hi/checkin.json";
 import hi_worker_help from "./hi/worker-help.json";
 import hi_worker_family from "./hi/worker-family.json";
+import hi_worker_return from "./hi/worker-return.json";
+import hi_worker_travel from "./hi/worker-travel.json";
+import hi_staff_check from "./hi/staff-check.json";
+import hi_practice_tests from "./hi/practice-tests.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -40,6 +48,10 @@ import te_public_marketing from "./te/public-marketing.json";
 import te_checkin from "./te/checkin.json";
 import te_worker_help from "./te/worker-help.json";
 import te_worker_family from "./te/worker-family.json";
+import te_worker_return from "./te/worker-return.json";
+import te_worker_travel from "./te/worker-travel.json";
+import te_staff_check from "./te/staff-check.json";
+import te_practice_tests from "./te/practice-tests.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -60,6 +72,10 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "checkin": en_checkin as Messages,
     "worker-help": en_worker_help as Messages,
     "worker-family": en_worker_family as Messages,
+    "worker-return": en_worker_return as Messages,
+    "worker-travel": en_worker_travel as Messages,
+    "staff-check": en_staff_check as Messages,
+    "practice-tests": en_practice_tests as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -75,6 +91,10 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "checkin": hi_checkin as Messages,
     "worker-help": hi_worker_help as Messages,
     "worker-family": hi_worker_family as Messages,
+    "worker-return": hi_worker_return as Messages,
+    "worker-travel": hi_worker_travel as Messages,
+    "staff-check": hi_staff_check as Messages,
+    "practice-tests": hi_practice_tests as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -90,6 +110,10 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "checkin": te_checkin as Messages,
     "worker-help": te_worker_help as Messages,
     "worker-family": te_worker_family as Messages,
+    "worker-return": te_worker_return as Messages,
+    "worker-travel": te_worker_travel as Messages,
+    "staff-check": te_staff_check as Messages,
+    "practice-tests": te_practice_tests as Messages,
   },
 };
 

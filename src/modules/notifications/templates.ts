@@ -268,6 +268,13 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "View placement",
     sample: { candidateName: "Candidate name", jobTitle: S.jobTitle, joinedOn: "2026-11-01" },
   },
+  // Staff only (in-app): no worker name, phone number or file name (src/modules/travel-documents).
+  "mobilisation.document_submitted": {
+    subject: "Travel document to check{{#item}}: {{item}}{{/item}}{{#mobilisationCode}} ({{mobilisationCode}}){{/mobilisationCode}}",
+    body: "The {{by}} sent {{#item}}**{{item}}**{{/item}}{{^item}}a checklist item{{/item}}{{#jobTitle}} for {{jobTitle}}{{/jobTitle}}. Open the mobilisation record, check it, then verify it or return it with a reason the worker will see.",
+    cta: "Open the mobilisation record",
+    sample: { mobilisationCode: "VSG-MOB-000123", item: "Passport valid for travel", jobTitle: S.jobTitle, by: "worker" },
+  },
 
   // -------------------------------------------------------------------------
   // Workforce requirements
@@ -300,6 +307,30 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
       days: 30,
       items: "Demand letter (ref DL-0001), VSG-REQ-000123, Sample company: expires 2027-01-15 (in 12 days)\nPower of attorney, VSG-REQ-000124, Sample company: expired on 2026-12-01",
     },
+  },
+  "employer_shortlist.answered": {
+    subject: "{{#employerName}}{{employerName}}{{/employerName}}{{^employerName}}The employer{{/employerName}} answered shortlist{{#code}} {{code}}{{/code}}",
+    body: "{{#employerName}}{{employerName}}{{/employerName}}{{^employerName}}The employer{{/employerName}} sent answers on the shortlist{{#title}} **{{title}}**{{/title}}{{#code}} ({{code}}){{/code}}{{#requirementCode}} for {{requirementCode}}{{#requirementTitle}}, {{requirementTitle}}{{/requirementTitle}}{{/requirementCode}}.\n\n- Interview: {{interview}}\n- Maybe: {{maybe}}\n- Not suitable: {{notSuitable}}\n- Not answered yet: {{open}}{{#respondentName}}\n\nAnswered by {{respondentName}}{{#respondentRole}}, {{respondentRole}}{{/respondentRole}}.{{/respondentName}}\n\nOpen the shortlist in the Command Centre to read the notes and arrange interviews (sign-in required).",
+    cta: "Open the shortlist",
+    sample: {
+      code: "VSG-SHL-000123",
+      title: "TIG welders, first batch",
+      requirementCode: "VSG-REQ-000123",
+      requirementTitle: "Sample requirement",
+      employerName: S.organizationName,
+      interview: 2,
+      maybe: 1,
+      notSuitable: 1,
+      open: 0,
+      respondentName: "Respondent name",
+      respondentRole: "Site manager",
+    },
+  },
+  "employer_shortlist.shared": {
+    subject: "Candidates{{#requirementTitle}} for {{requirementTitle}}{{/requirementTitle}} from Venkat Sai Global",
+    body: `${HELLO}\n\nWe have shortlisted {{#candidates}}{{candidates}}{{/candidates}}{{^candidates}}candidates{{/candidates}}{{#requirementTitle}} for **{{requirementTitle}}**{{/requirementTitle}}{{#requirementCode}} ({{requirementCode}}){{/requirementCode}}. On the private page you can see each candidate's trade, experience, Venkat Sai assessment notes and skill videos, download a PDF, and mark each one Interview, Maybe or Not suitable.\n\nThe link works{{#expiresOn}} until {{expiresOn}}{{/expiresOn}}{{^expiresOn}} for a limited time{{/expiresOn}}. Please do not forward it. We share contact details when you choose to interview.`,
+    cta: "Open the shortlist",
+    sample: { recipientName: S.recipientName, requirementCode: "VSG-REQ-000123", requirementTitle: "Sample requirement", candidates: "3 candidates", expiresOn: "31 Dec 2026" },
   },
 
   // -------------------------------------------------------------------------
@@ -344,6 +375,26 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Open help request",
     sms: "Venkat Sai URGENT: {{#name}}{{name}}{{/name}}{{^name}}A worker{{/name}} needs help ({{kindText}}), {{code}}. Open Help requests in the Command Centre.",
     sample: { code: "VSG-HLP-000123", name: "Worker name", kindText: "Salary not paid", countryName: "Sample country", trade: "Sample trade", employer: S.organizationName, via: "Check-in link", phone: "+971 50 000 0000" },
+  },
+  // Returning workers (src/modules/returning-workers): staff alert and business inbox copy. Never the phone or the
+  // worker's own note; contact goes through the logged WhatsApp button in the Command Centre.
+  "returning.worker_back": {
+    subject: "Worker back and looking for work{{#name}}: {{name}}{{/name}}{{#code}} ({{code}}){{/code}}",
+    body: "A worker we placed{{#countryName}} in {{countryName}}{{/countryName}}{{#name}}, **{{name}}**,{{/name}} says in the People Portal that they are back and looking for a new job.\n\n{{#code}}- Reference: {{code}}\n{{/code}}{{#trade}}- Trade: {{trade}}\n{{/trade}}{{#availableFrom}}- Can start from: {{availableFrom}}\n{{/availableFrom}}{{#countries}}- Countries wanted: {{countries}}\n{{/countries}}{{#trades}}- Trades wanted: {{trades}}\n{{/trades}}\nOpen Returning workers in the Command Centre (sign-in required) to see their work history and contact them.",
+    cta: "Open returning workers",
+    sample: { code: "VSG-CV-000123", name: "Worker name", trade: "Sample trade", countryName: "Sample country", availableFrom: "5 Jan 2027", countries: "Sample country, Other country", trades: "Sample trade" },
+  },
+  "returning.contract_ending": {
+    subject: "Your contract{{#countryName}} in {{countryName}}{{/countryName}} ends{{#endsOn}} on {{endsOn}}{{/endsOn}}{{^endsOn}} soon{{/endsOn}}",
+    body: `${HELLO}\n\nYour contract{{#trade}} as {{trade}}{{/trade}}{{#countryName}} in {{countryName}}{{/countryName}} ends{{#endsOn}} on **{{endsOn}}**{{/endsOn}}{{^endsOn}} soon{{/endsOn}}. If you would like another job abroad, tell us when you can start and which countries you would like to work in, and we will look for matching requirements.\n\nIf you have already told us, or you are not looking, you can ignore this message. We never charge workers for a job.`,
+    cta: "Tell us about your next job",
+    sample: { recipientName: S.recipientName, endsOn: "5 Jan 2027", trade: "Sample trade", countryName: "Sample country" },
+  },
+  "returning.contracts_ending": {
+    subject: "Worker contracts ending soon{{#count}}: {{count}}{{/count}}{{#days}} in the next {{days}} days{{/days}}",
+    body: "{{#count}}**{{count}}**{{/count}}{{^count}}Some{{/count}} workers we placed have a contract that ends{{#days}} in the next {{days}} days{{/days}}{{^days}} soon{{/days}}.{{#withAccount}} {{withAccount}} of them have a People Portal account and got a reminder to tell us about their next job.{{/withAccount}}\n\nOpen the Coming back tab in Returning workers (sign-in required) and plan their next job with them.",
+    cta: "Open returning workers",
+    sample: { count: 3, days: 45, withAccount: 2 },
   },
   "documents.expiry_digest": {
     subject: "{{count}} passports or documents expiring soon",

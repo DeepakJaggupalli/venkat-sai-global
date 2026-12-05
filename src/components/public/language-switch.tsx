@@ -6,13 +6,26 @@ import { cn } from "@/lib/utils";
 
 /**
  * Small "English / हिन्दी / తెలుగు / ଓଡ଼ିଆ / العربية" switch for a translated public page. Links use `?lang=` (as on
- * /safe-recruitment), so the choice can be shared and the visitor's saved preference is not changed.
+ * /safe-recruitment), so the choice can be shared and the visitor's saved preference is not changed. `locales` limits
+ * the switch to the languages the page really has (e.g. the practice tests: English plus the checked translations).
  */
-export function LanguageSwitch({ path, locale, label, className }: { path: string; locale: PublicLocale; label: string; className?: string }) {
+export function LanguageSwitch({
+  path,
+  locale,
+  label,
+  locales = PUBLIC_LOCALES,
+  className,
+}: {
+  path: string;
+  locale: PublicLocale;
+  label: string;
+  locales?: readonly PublicLocale[];
+  className?: string;
+}) {
   return (
     <nav aria-label={label} className={cn("flex flex-wrap items-center gap-2 text-sm", className)} data-testid="language-switch">
       <Languages aria-hidden="true" className="size-4 text-muted-foreground" />
-      {PUBLIC_LOCALES.map((code) => (
+      {locales.map((code) => (
         <Link
           key={code}
           href={`${path}?lang=${code}`}

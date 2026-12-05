@@ -193,7 +193,8 @@ export async function insertTicket(tx: DbOrTx, input: InsertTicketInput, sla: Sl
   return ticket!;
 }
 
-async function acknowledge(ticket: TicketRow, tx: DbOrTx): Promise<void> {
+/** Acknowledge a new ticket to its requester (account or email); nothing for phone-only and anonymous requesters. */
+export async function acknowledge(ticket: TicketRow, tx: DbOrTx): Promise<void> {
   const recipient = requesterRecipient(ticket);
   if (!recipient) return;
   await notify(
@@ -208,7 +209,8 @@ async function acknowledge(ticket: TicketRow, tx: DbOrTx): Promise<void> {
   );
 }
 
-async function announceNewTicket(ticket: TicketRow, tx: DbOrTx): Promise<void> {
+/** Tell the assignee, or the support team when nobody is assigned, about a new ticket (in-app). */
+export async function announceNewTicket(ticket: TicketRow, tx: DbOrTx): Promise<void> {
   await notifySupportTeam(
     ticket,
     {

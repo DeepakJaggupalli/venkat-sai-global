@@ -20,6 +20,9 @@ import { getFiles, toFileSummary } from "@/modules/files";
 import { getApplicationForCandidate } from "@/modules/recruitment/queries";
 import { asCandidate } from "@/modules/recruitment/service";
 import type { CandidateApplicationDetail } from "@/modules/recruitment/types";
+import { featureOn } from "@/modules/settings/feature-gate";
+import { mobilisationStatusLabel, travelItemName, travelItemText } from "@/modules/travel-documents/labels";
+import { isOpenMobilisationStatus } from "@/modules/travel-documents/rules";
 
 import { InterviewCard } from "../../interviews/interview-card";
 import { stageDescription, stageLabel, stageTone } from "../_lib/stage";
@@ -67,14 +70,15 @@ function answerText(value: unknown, t: (k: string) => string): string {
 export default async function ApplicationDetailPage({ params }: PageProps) {
   const { id } = await params;
   const { session, app } = await load(id);
-  const [t, locale] = await Promise.all([getT("talent-jobs"), getLocale()]);
+  const [t, locale, tTravel, travelOn] = await Promise.all([getT("talent-jobs"), getLocale(), getT("worker-travel"), featureOn("ops.travel_documents")]);
   const timeZone = session.user.timezone ?? env().DEFAULT_TIMEZONE;
   const loc = intlLocale(locale);
   const fileIds = [app.resumeFileId, ...app.offers.flatMap((o) => [o.offerFileId, o.signedOfferFileId])].filter((v): v is string => !!v);
   const files = new Map((await getFiles(fileIds)).map((f) => [f.id, toFileSummary(f)]));
   const resume = app.resumeFileId ? files.get(app.resumeFileId) : undefined;
   const openOffers = app.offers.filter((o) => o.canRespond);
-  const requested = app.mobilisation?.checklist.filter((c) => c.responsibleParty === "candidate") ?? [];
+  // Standard items in the candidate's language (worker-travel, by template key); items staff added keep their words.
+  const requested = (app.mobilisation?.checklist.filter((c) => c.responsibleParty === "candidate") ?? []).map((c) => ({ ...c, name: travelItemName(tTravel, c), text: travelItemText(tTravel, c) }));
   const description = stageDescription(app.stage, locale);
   const helpHref = `/talent/support?application=${encodeURIComponent(app.code)}`;
 
@@ -175,7 +179,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
           <div className="space-y-4">
             <p className="text-sm">
               <span className="text-muted-foreground">{t("documents.progress")}: </span>
-              <span className="font-medium">{app.mobilisation.statusLabel}</span>
+              <span className="font-medium">{mobilisationStatusLabel(tTravel, app.mobilisation.status)}</span>
             </p>
             {app.mobilisation.candidateInstructions ? <p className="rounded-lg bg-surface-subtle px-3 py-2 text-sm whitespace-pre-line">{app.mobilisation.candidateInstructions}</p> : null}
             {app.mobilisation.travelDate ? <p className="text-sm">{t("documents.travelDate", { date: formatDate(app.mobilisation.travelDate, { timeZone: "UTC", locale: loc }) })}</p> : null}
@@ -185,10 +189,10 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
                   <li key={item.id} className="flex flex-wrap items-start justify-between gap-3 p-3">
                     <div className="min-w-0 space-y-0.5">
                       <p className="text-sm font-medium">
-                        {item.item}
+                        {item.name}
                         {item.isRequired ? <span className="ms-1 text-xs font-normal text-muted-foreground">({t("detail.required")})</span> : null}
                       </p>
-                      {item.description ? <p className="text-xs text-muted-foreground">{item.description}</p> : null}
+                      {item.text ? <p className="text-xs text-muted-foreground">{item.text}</p> : null}
                       {item.dueDate ? <p className="text-xs text-muted-foreground">{t("documents.due", { date: formatDate(item.dueDate, { timeZone: "UTC", locale: loc }) })}</p> : null}
                       {item.status === "rejected" && item.rejectionReason ? <p className="text-xs text-danger-strong">{t("documents.rejected", { reason: item.rejectionReason })}</p> : null}
                     </div>
@@ -196,7 +200,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
                       <StatusBadge tone={item.status === "verified" ? "success" : item.status === "rejected" ? "danger" : item.status === "submitted" ? "info" : "neutral"} size="sm">
                         {enumLabel(t, "checklistStatus", item.status)}
                       </StatusBadge>
-                      {item.status === "pending" || item.status === "rejected" ? <ChecklistSubmit itemId={item.id} itemName={item.item} /> : null}
+                      {item.status === "pending" || item.status === "rejected" ? <ChecklistSubmit itemId={item.id} itemName={item.name} /> : null}
                     </div>
                   </li>
                 ))}
@@ -205,6 +209,11 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
               <p className="text-sm text-muted-foreground">{t("documents.none")}</p>
             )}
             <p className="text-xs text-muted-foreground">{t("documents.pdot")}</p>
+            {travelOn && isOpenMobilisationStatus(app.mobilisation.status) ? (
+              <Link href="/talent/travel" className="text-sm font-medium text-teal-strong underline underline-offset-2" data-testid="application-travel-link">
+                {tTravel("link.fromApplication")}
+              </Link>
+            ) : null}
           </div>
         </SectionCard>
       ) : null}

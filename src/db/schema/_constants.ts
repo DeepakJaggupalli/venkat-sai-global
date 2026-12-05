@@ -106,6 +106,8 @@ export const FILE_PURPOSES = [
   "shared_upload",
   /** Employer papers for a workforce requirement (demand letter, power of attorney, contract); staff only, sensitive. */
   "employer_paper",
+  /** CV copy for an employer shortlist link (phone, email, address and passport number removed by staff); staff only, sensitive. */
+  "shortlist_cv",
   "invoice",
   /** Bill or receipt for money the office spent on a client requirement (costs and profit); staff-only, sensitive. */
   "cost_receipt",

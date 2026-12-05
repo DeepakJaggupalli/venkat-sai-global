@@ -43,6 +43,12 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
     hint: "Family contacts and their private page are deleted this many days after the worker travels. Workers who do not travel lose them 30 days after leaving the Visa, Ticket or Departed stage.",
   },
   "employer_feedback.after_days": { min: 30, max: 365, hint: "A private link for the employer to rate the worker's work and conduct (Employer feedback page)." },
+  "employer_shortlists.link_days": { min: 1, max: 90, hint: "The default when staff share a shortlist link. Each link can be extended later without changing it, up to 90 days." },
+  "returning_workers.remind_days_before": {
+    min: 0,
+    max: 120,
+    hint: "Workers with a People Portal account, and the team, are reminded this many days before a contract end date that the worker or staff recorded. 0 = no reminders.",
+  },
   "security.lockout_minutes": { min: 1, max: 1440 },
   "privacy.data_request_sla_days": { min: 1, max: 90, hint: "The DPDP Rules set the outer limit; keep this at or below it." },
   "privacy.grievance_ack_hours": { min: 1, max: 168, hint: "Shown on the grievance page and used for acknowledgement alerts." },
@@ -76,6 +82,11 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "support.sla_hours_high": { min: 1, max: 720 },
   "support.sla_hours_normal": { min: 1, max: 720 },
   "support.sla_hours_low": { min: 1, max: 720 },
+  "staff_check.report_keep_days": {
+    min: 90,
+    max: 1095,
+    hint: "Counted from when a fake job report is resolved or closed. Keep a report open or on hold if the police or a court still need the screenshot.",
+  },
 };
 
 function baseKind(value: unknown): SettingInputKind {

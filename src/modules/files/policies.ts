@@ -494,6 +494,21 @@ export const FILE_POLICIES: Record<FilePurpose, FilePolicy> = {
     upload: [{ kind: "staff", permissions: ["requirements.manage"] }],
     staffView: ["requirements.view"],
   },
+  // CV copies for employer shortlist links (src/modules/employer-shortlists): staff upload a copy with the phone, email,
+  // address and passport number removed. Sensitive (reads logged, never cached). The employer receives it only inside the
+  // watermarked PDF served by employer-shortlists, never through /api/v1/files. 4 MB keeps the request under the Vercel limit.
+  shortlist_cv: {
+    ...base,
+    purpose: "shortlist_cv",
+    label: "CV copy for an employer",
+    allowedMimeTypes: SCANS,
+    maxBytes: 4 * MB,
+    imageVariants: ["thumb"],
+    sensitive: true,
+    dataCategory: "documents",
+    upload: [{ kind: "staff", permissions: ["recruitment.manage"] }],
+    staffView: ["recruitment.manage", "candidates.view_documents"],
+  },
   invoice: {
     ...base,
     purpose: "invoice",

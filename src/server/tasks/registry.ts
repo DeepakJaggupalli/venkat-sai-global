@@ -20,7 +20,9 @@ import { tasks as organizationsTasks } from "@/modules/organizations/tasks";
 import { tasks as privacyTasks } from "@/modules/privacy/tasks";
 import { tasks as pushTasks } from "@/modules/push/tasks";
 import { tasks as recruitmentTasks } from "@/modules/recruitment/tasks";
+import { tasks as returningWorkersTasks } from "@/modules/returning-workers/tasks";
 import { tasks as seoTasks } from "@/modules/seo-landing/tasks";
+import { tasks as staffCheckTasks } from "@/modules/staff-check/tasks";
 import { tasks as trainingTasks } from "@/modules/training/tasks";
 
 import { tasks as systemTasks } from "./system-tasks";
@@ -41,8 +43,10 @@ export const taskHandlers: TaskHandlers = {
   ...helpRequestsTasks,
   ...employerFeedbackTasks,
   ...employerPapersTasks,
+  ...returningWorkersTasks,
   ...seoTasks,
   ...operationsTasks,
+  ...staffCheckTasks,
   ...commercialTasks,
   ...notificationsTasks,
   ...contentTasks,

@@ -70,9 +70,12 @@ describe("scoreBand", () => {
 });
 
 describe("practiceShareText", () => {
-  it("says the score and the test, then links to it", () => {
-    expect(practiceShareText({ title: "Welder practice test", correct: 9, total: 12, url: "https://example.test/practice-tests/welder" })).toBe(
-      "I scored 9/12 on the Welder practice test at Venkat Sai Global.\nTry it free: https://example.test/practice-tests/welder",
-    );
+  it("fills in the score, leaving the text the server prepared as it is", () => {
+    const template = "I scored {correct}/{total} on the Welder practice test at Venkat Sai Global.\nTry it free: https://example.test/practice-tests/welder";
+    expect(practiceShareText(template, { correct: 9, total: 12 })).toBe("I scored 9/12 on the Welder practice test at Venkat Sai Global.\nTry it free: https://example.test/practice-tests/welder");
+  });
+
+  it("fills every occurrence and leaves other placeholders alone", () => {
+    expect(practiceShareText("{correct} {correct}/{total} {title}", { correct: 0, total: 12 })).toBe("0 0/12 {title}");
   });
 });

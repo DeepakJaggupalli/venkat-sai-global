@@ -10,14 +10,28 @@ import { rigger } from "./questions/rigger";
 import { scaffolder } from "./questions/scaffolder";
 import { siteSafety } from "./questions/site-safety";
 import { welder } from "./questions/welder";
+import type { PracticeLocale } from "./locales";
 import type { PracticeTest } from "./types";
 
 export const PRACTICE_TESTS_PATH = "/practice-tests";
 
 export const PRACTICE_TESTS: readonly PracticeTest[] = [siteSafety, welder, pipeFitter, electrician, plumber, hvacTechnician, rigger, scaffolder];
 
-export function practiceTestPath(slug: string): string {
-  return `${PRACTICE_TESTS_PATH}/${slug}`;
+/**
+ * A test's page. `lang` adds `?lang=` (a language picked on the page or in a shared link); without it the page
+ * follows the visitor's saved language, so the sitemap, footer and trade pages link to the bare path.
+ */
+export function practiceTestPath(slug: string, lang?: PracticeLocale): string {
+  return withLang(`${PRACTICE_TESTS_PATH}/${slug}`, lang);
+}
+
+/** The index page, with `?lang=` only when a language is given (see practiceTestPath). */
+export function practiceTestsIndexPath(lang?: PracticeLocale): string {
+  return withLang(PRACTICE_TESTS_PATH, lang);
+}
+
+function withLang(path: string, lang: PracticeLocale | undefined): string {
+  return lang ? `${path}?lang=${lang}` : path;
 }
 
 export function practiceTestBySlug(slug: string): PracticeTest | undefined {

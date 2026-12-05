@@ -22,6 +22,7 @@ import {
   oauthAccounts,
   organizationMembers,
   savedJobs,
+  staffVerifications,
   supportTickets,
   userTwoFactor,
   users,
@@ -139,6 +140,7 @@ export async function eraseAccount(ctx: StaffContext, input: { userId: string; r
     await tx.delete(oauthAccounts).where(eq(oauthAccounts.userId, userId));
     await tx.delete(userTwoFactor).where(eq(userTwoFactor.userId, userId));
     await tx.delete(verificationTokens).where(eq(verificationTokens.userId, userId));
+    await tx.delete(staffVerifications).where(eq(staffVerifications.userId, userId));
     // Before the memberships go: an organisation this person solely owns gets a new owner or is flagged to staff.
     const handovers = await handOverSoleOwnerships(tx, userId, { requestCode: input.requestCode, actorUserId: ctx.user.id });
     const memberships = await tx

@@ -21,6 +21,7 @@ import { seedEmployerQa } from "./e2e-employer";
 import { seedPartnerInstitutionQa } from "./e2e-partner-institution";
 import { seedPublicQa } from "./e2e-public";
 import { seedTalentQa } from "./e2e-talent";
+import { seedTravelDocumentsQa } from "./e2e-travel-documents";
 import {
   dateOfBirthForAge,
   e2eEmail,
@@ -364,6 +365,7 @@ export async function runE2eSeed(opts: E2eSeedOptions = {}): Promise<E2eSeedResu
 
   // ---- People Portal QA block (qa:talent): see ./e2e-talent.ts ----
   Object.assign(env, await seedTalentQa({ staff, employer: employerCtx, keptPasswords: kept, log }));
+  Object.assign(env, await seedTravelDocumentsQa({ staff, employer: employerCtx, keptPasswords: kept, log }));
   // ---- end People Portal QA block ----
 
   // ---- Partner and Institution QA block (qa:partner-institution): see ./e2e-partner-institution.ts ----

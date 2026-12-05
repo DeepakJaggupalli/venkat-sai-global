@@ -25,7 +25,9 @@ import { listCandidateEnrolments } from "@/modules/training/queries";
 import { DocumentsCard } from "../_components/documents-card";
 import { UrgentHelpCard } from "@/components/help-requests/urgent-help-card";
 import { JourneyCard } from "../_components/journey-card";
+import { TravelDocumentsHomeCard } from "../_components/travel-documents-card";
 import { FamilyContactsHomeCard } from "../_components/family-contacts-card";
+import { ReturningWorkerHomeCard } from "@/components/returning-workers/home-card";
 import { buildTalentChecklist, monthSeries, postersForTrades, talentActionsFor } from "../_lib/dashboard";
 import { countOwnApplicationsByMonth, listCategoryNames, listLinkedCvSubmissions, listOwnBookings, listOwnDocumentReminders, type DocumentReminder } from "../_lib/dashboard-queries";
 import { requireOnboardedCandidate } from "../_lib/guard";
@@ -342,6 +344,7 @@ export default async function TalentDashboardPage() {
               items={checklist.map((c) => ({ id: c.key, label: t(`home.checklist.${c.key}`), description: t(`home.checklist.${c.key}.hint`), done: c.done, href: c.href }))}
             />
           ) : null}
+          {minor ? null : <TravelDocumentsHomeCard user={user} candidate={candidate} />}
           {minor ? (
             documentsCard
           ) : (
@@ -374,6 +377,7 @@ export default async function TalentDashboardPage() {
         <div className="space-y-6">
           {howToUse}
           {minor ? null : <FamilyContactsHomeCard submissions={cvs} />}
+          {minor ? null : <ReturningWorkerHomeCard user={user} />}
           {minor ? null : documentsCard}
         </div>
       </div>

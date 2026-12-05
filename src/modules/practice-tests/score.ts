@@ -1,8 +1,6 @@
 /**
  * Marking for the practice tests (client-safe, pure). It runs in the browser: answers are never sent or stored.
  */
-import { BRAND } from "@/config/site";
-
 import type { PracticeQuestion } from "./types";
 
 /** Coarse result band: the only part of a score that analytics may record. */
@@ -50,7 +48,11 @@ export function scorePracticeTest(questions: readonly MarkableQuestion[], answer
   return { correct, total, percent: total ? Math.round((correct / total) * 100) : 0, band: scoreBand(correct, total), results };
 }
 
-/** WhatsApp share text, e.g. "I scored 9/12 on the Welder practice test at Venkat Sai Global." and the page link. */
-export function practiceShareText({ title, correct, total, url }: { title: string; correct: number; total: number; url: string }): string {
-  return `I scored ${correct}/${total} on the ${title} at ${BRAND.name}.\nTry it free: ${url}`;
+/**
+ * WhatsApp share text in the page language, e.g. "I scored 9/12 on the Welder practice test at Venkat Sai Global." and
+ * the page link. The server fills the test title, the brand and the link into the catalogue text (practiceQuizLabels);
+ * only the score is known in the browser, so this fills {correct} and {total}.
+ */
+export function practiceShareText(template: string, { correct, total }: { correct: number; total: number }): string {
+  return template.replace(/\{(correct|total)\}/g, (_, name: string) => String(name === "correct" ? correct : total));
 }

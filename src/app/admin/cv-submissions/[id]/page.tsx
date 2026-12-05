@@ -23,9 +23,11 @@ import {
   CV_SUBMISSION_STATUS_VALUES,
 } from "@/modules/operations/cv-submission-schemas";
 import { listCvSubmissionDocuments } from "@/modules/operations/cv-submission-documents";
+import { CvTravelFileSummary } from "@/components/admin/travel-documents/cv-travel-file-summary";
 import { getCvSubmission } from "@/modules/operations/cv-submissions";
 import { feedbackForCv } from "@/modules/employer-feedback/service";
 import { CvContractCheckCard } from "@/components/admin/contract-checks/cv-contract-card";
+import { ReturningWorkerCvCard } from "@/components/admin/returning-workers/cv-returning-card";
 import { featureOn } from "@/modules/settings/feature-gate";
 import { SKILL_VIDEO_STATUS_LABELS, SKILL_VIDEO_STATUS_TONE } from "@/modules/skill-videos/links";
 import { listVideosFor } from "@/modules/skill-videos/service";
@@ -299,6 +301,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
             </ol>
           </SectionCard>
           {canManage ? <CvContractCheckCard cvSubmissionId={s.id} /> : null}
+          {canManage ? <ReturningWorkerCvCard cvSubmissionId={s.id} /> : null}
           {feedback ? (
             <SectionCard title="Employer feedback" description="Verified work history: answered by the employer through the private feedback link." >
               <div className="space-y-2 text-sm" data-testid="cv-employer-feedback">
@@ -380,6 +383,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
           </SectionCard>
         </div>
       </div>
+      <CvTravelFileSummary submissionId={s.id} status={s.status} />
       <DocumentsCard submissionId={s.id} code={s.code} name={s.name} phone={s.phone} documents={documents} canManage={canManage} />
     </div>
   );

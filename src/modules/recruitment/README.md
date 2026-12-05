@@ -269,7 +269,7 @@ updatePlacement(actor, UpdatePlacementInput)        // staff: status/fee/deadlin
 linkReplacementPlacement(staffCtx, { placementId, replacesPlacementId })     // replaced placement → completed
 startMobilisation(staffCtx, { placementId, destinationCountryCode })          // when none was created automatically
 updateMobilisation(staffCtx, UpdateMobilisationInput)   // gated statuses; visa number encrypted (+ last 4); candidate notified
-addChecklistItem(staffCtx, …), submitChecklistItem(candidate | partner | staff, { itemId, fileId?, note? }),
+addChecklistItem(staffCtx, …), submitChecklistItem(candidate | partner | staff, { itemId, fileId?, note? }),  // candidate: own items only (responsible party "candidate")
 reviewChecklistItem(staffCtx, { itemId, decision: verified | rejected | not_applicable | pending, rejectionReason?, notes? })
 listPlacementsForStaff, listPlacementsForEmployer, getPlacementForApplication,
 getMobilisationForStaff, getMobilisationForPartner, getMobilisationForCandidate, listMobilisationsForStaff
@@ -344,6 +344,7 @@ only — complaint / grievance tickets linked to the partner).
 | `offer.responded` | employer (`employer.offers.manage`), staff (`recruitment.mobilisation`) | offerCode, applicationCode, jobTitle, response (`accepted` / `declined` / `expired`) |
 | `placement.mobilisation_update` | candidate (status changes, rejected checklist items); staff when a replacement is needed | mobilisationCode, jobTitle, status, statusKey / item, message |
 | `placement.joined` | employer, staff (`recruitment.view`), sourcing partner | placementCode, applicationCode, jobTitle, joinedOn |
+| `mobilisation.document_submitted` **(new, in-app)** | the mobilisation coordinator, else staff (`recruitment.mobilisation`), when the worker or a partner sends a checklist item (`submitChecklistItem`; not for staff uploads; every send of an item not yet waiting for review, at most one per item per hour while it waits) | mobilisationCode, item (stored item text), jobTitle, by (`worker` / `partner`); no names, phone numbers or file names |
 | `partner.assignment_created` / `partner.assignment_updated` **(new)** | partner (`partner.requirements.view`) | title, requirementCode, jobCode, positionsTarget, dueDate / status, reason |
 | `partner.submission_received` **(new)** | staff (`recruitment.manage`) | submissionCode, partnerName, assignmentTitle, duplicate, possibleDuplicates |
 | `partner.submission_status_changed` | partner (`partner.submissions.view`) | submissionCode, status, feedback, reason, applicationCode |

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { RelativeTime } from "@/components/shared/relative-time";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { ReturningBadge, type ReturningFlag } from "@/components/returning-workers/returning-badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { CvSubmissionStatus } from "@/db/schema/cv-submissions";
@@ -30,6 +31,8 @@ export type MatchRow = {
   hasPhone: boolean;
   createdAt: string;
   reason: string;
+  /** A worker we placed who is back or whose contract ends soon (returning workers); null otherwise. */
+  returning?: ReturningFlag | null;
 };
 
 type Props = {
@@ -183,6 +186,7 @@ export function MatchList({ target, rows, canContact, canManage }: Props) {
                     ) : (
                       <span className="text-muted-foreground">Profile</span>
                     )}
+                    {r.returning ? <ReturningBadge flag={r.returning} className="mt-1" /> : null}
                   </td>
                   <td className="p-3">
                     <div className="flex flex-wrap items-center gap-2">

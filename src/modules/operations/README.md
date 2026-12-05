@@ -17,6 +17,7 @@ and `thread-access.ts` (client-safe).
 | `enquiries.ts` / `enquiries-queries.ts` | Public contact form + staff processing |
 | `requirements.ts` / `requirements-queries.ts` / `requirement-decisions.ts` / `requirement-notify.ts` | Workforce requirements |
 | `support.ts` / `support-queries.ts` | Helpdesk, grievances, SLA watch |
+| `fraud-reports.ts` | Fake job / agent reports from "Verify our staff" (ticket creation, purge of closed reports) |
 | `work.ts` / `work-queries.ts` | Internal tasks, internal notes, reminders |
 | `threads.ts` / `threads-queries.ts` | Message threads |
 | `entities.ts` | Existence / organisation-ownership checks for polymorphic references |
@@ -144,6 +145,25 @@ listTickets(ctx, filters, page), getTicket(ctx, ticketId), ticketQueueCounts(ctx
 - Notifications: `support.ticket_created` (requester; staff in-app, grievance officers also by email),
   `support.ticket_reply` (both directions), `support.ticket_resolved`, `work.assigned`, `support.sla_breached`.
 - Guest form: honeypot, rate limits per IP hash and email (5 / hour), guest categories only, consent required.
+- `acknowledge(ticket, tx)` (requester acknowledgement) and `announceNewTicket(ticket, tx)` (support team
+  `support.ticket_created`) are exported for other ticket creators in this module.
+
+### Fake job reports (`fraud-reports.ts`, server-only)
+
+```ts
+createFraudReportTicket(input: FraudReportTicketInput, tx): Promise<{ id; code }>   // called by staff-check's submitFraudReport
+purgeOldFraudReports(before: Date): Promise<{ tickets; files }>                     // called by the staff_check.purge_reports task
+FRAUD_REPORT_FILE_SOURCE = "fraud_report"                                            // files.metadata.source of report screenshots
+```
+
+- A report is a `fraud_report` ticket (portal public, channel web; not a guest or portal category) created with
+  `insertTicket`, an optional staff-only system note (who the reported contact belongs to), audit,
+  `acknowledge`, `announceNewTicket` and the business inbox (`support.ticket_created`). Priority is set by the
+  caller (urgent when the worker already paid).
+- Purge: resolved or closed fraud reports older than `staff_check.report_keep_days` lose the requester's name,
+  email, phone and IP hash, the author name of their messages and their screenshots (soft-deleted); the ticket,
+  its code and the account link stay. Each ticket is locked and checked again first, so a report reopened while
+  the purge runs is kept. Idempotent; audited as `fraud_report.purged`.
 
 ### Internal tasks and notes
 

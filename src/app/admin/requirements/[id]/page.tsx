@@ -10,6 +10,7 @@ import { AssignSelect } from "@/components/admin/assign-select";
 import { InternalNotesPanel } from "@/components/admin/internal-notes";
 import { listStaffOptions } from "@/components/admin/queries";
 import { RequirementMoneySection } from "@/components/admin/requirement-costs/requirement-money-section";
+import { RequirementShortlistsCard } from "@/components/admin/employer-shortlists/requirement-shortlists-card";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
 import { Callout } from "@/components/shared/callout";
 import { DataTable } from "@/components/shared/data-table";
@@ -265,6 +266,7 @@ export default async function RequirementDetailPage({ params }: { params: Params
           </SectionCard>
 
           <EmployerPapersCard ctx={ctx} requirement={r} />
+          <RequirementShortlistsCard ctx={ctx} requirement={r} />
 
           <SectionCard title="Details">
             <KeyValueList

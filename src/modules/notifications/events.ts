@@ -96,6 +96,7 @@ export const NOTIFICATION_EVENTS = {
   "offer.responded": e("Offer accepted / declined", "recruitment", ["in_app", "email"]),
   "placement.mobilisation_update": e("Mobilisation update", "applications", ["in_app", "email"]),
   "placement.joined": e("Joining confirmed", "recruitment", ["in_app"]),
+  "mobilisation.document_submitted": e("Worker or partner sent a travel document to check (staff)", "recruitment", ["in_app"]),
 
   // Requirements (employer-facing + staff)
   "requirement.received": e("Workforce requirement received", "recruitment", ["in_app", "email"]),
@@ -104,6 +105,10 @@ export const NOTIFICATION_EVENTS = {
   "requirement.status_changed": e("Requirement status updated", "recruitment", ["in_app", "email"]),
   // Daily staff digest (requirements.manage, in-app) + business inbox copy: employer papers that expire soon or have just expired.
   "employer_papers.expiry_digest": e("Employer papers expiring soon (staff digest)", "recruitment", ["in_app", "email"]),
+  // Staff (requirement owner, shortlist creator and sharer): the employer sent answers on a shortlist link (counts only, never names or notes).
+  "employer_shortlist.answered": e("Employer answered a shortlist (staff)", "recruitment", ["in_app", "email"]),
+  // The requirement's contact email, only when staff press "Email the link": the private shortlist page for the employer.
+  "employer_shortlist.shared": e("Shortlist link sent to the employer contact (email)", "recruitment", ["email"]),
 
   // Enquiries from the public contact forms (staff alert; the sender's acknowledgement passes `forStaff: false`)
   "enquiry.received": e("Enquiry received", "support", ["in_app", "email"]),
@@ -122,6 +127,14 @@ export const NOTIFICATION_EVENTS = {
   // A worker abroad (or their family) pressed "I need help": every candidates.manage holder + business inbox copy (urgent queue).
   // SMS and WhatsApp are added per call (help-requests/alerts.ts) so the "recruitment" preference defaults stay unchanged.
   "help.requested": e("Urgent help request from a worker abroad (staff)", "recruitment", ["in_app", "email"], true),
+  // Returning workers (src/modules/returning-workers). Staff (candidates.manage, in-app) + business inbox copy when a
+  // worker we placed says in the People Portal they are back; never the phone or the worker's note.
+  "returning.worker_back": e("A worker we placed is back and wants a new job (staff)", "recruitment", ["in_app", "email"]),
+  // To the worker's own account before a contract end they or staff recorded. Category "account" on purpose: it adds
+  // no channel to the recruitment preference defaults.
+  "returning.contract_ending": e("Your contract ends soon: tell us about your next job", "account", ["in_app", "email"]),
+  // Daily staff digest (in-app) when contract-end reminders went out.
+  "returning.contracts_ending": e("Worker contracts ending soon (staff digest)", "recruitment", ["in_app"]),
 
   // Recruitment partners
   "partner.assignment_created": e("New requirement assigned", "recruitment", ["in_app", "email"]),

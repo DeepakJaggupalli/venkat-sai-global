@@ -232,6 +232,7 @@ export const TICKET_CATEGORY_LABELS = {
   complaint: "Complaint",
   grievance: "Grievance (formal)",
   overseas_employment_issue: "Overseas employment issue",
+  fraud_report: "Fake job or agent report",
   other: "Other",
 } as const satisfies Record<SupportTicketCategory, string>;
 

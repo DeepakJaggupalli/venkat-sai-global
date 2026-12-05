@@ -63,6 +63,7 @@ describe.skipIf(!enabled)("admin settings and system (PostgreSQL)", async () => 
       "support.sla_hours_high": "8",
       "support.sla_hours_normal": "24",
       "support.sla_hours_low": "48",
+      "staff_check.report_keep_days": "365",
     });
     expect(first.changed).toEqual(["support.sla_hours_low"]);
     const states = await settingsAdmin.loadSettingStates(["support.sla_hours_low"]);

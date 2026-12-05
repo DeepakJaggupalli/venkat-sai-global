@@ -87,6 +87,7 @@ const COMPANY_LINKS = [
   { title: "Request workers", href: "/employers/request" },
   { title: "We never charge candidates", href: "/safe-recruitment" },
   { title: "Verify a certificate", href: "/verify-certificate" },
+  { title: "Verify our staff", href: "/verify-staff" },
 ];
 
 export const NAVIGATION_SEED: SeedEntrySpec = {

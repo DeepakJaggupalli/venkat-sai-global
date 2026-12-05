@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { TRADES } from "@/modules/seo-landing/registry";
 
-import { PRACTICE_TESTS, PRACTICE_TESTS_PATH, practiceTestBySlug, practiceTestPath, practiceTestsForTrade } from "./content";
+import { PRACTICE_TESTS, PRACTICE_TESTS_PATH, practiceTestBySlug, practiceTestPath, practiceTestsForTrade, practiceTestsIndexPath } from "./content";
 
 const questions = PRACTICE_TESTS.flatMap((t) => t.questions);
 const normalise = (text: string) => text.trim().toLowerCase().replace(/\s+/g, " ");
@@ -96,5 +96,13 @@ describe("practice tests content", () => {
     expect(practiceTestBySlug("unknown")).toBeUndefined();
     expect(practiceTestPath("plumber")).toBe("/practice-tests/plumber");
     expect(PRACTICE_TESTS_PATH).toBe("/practice-tests");
+  });
+
+  it("adds ?lang= only when a language is given, so the sitemap, footer and trade pages keep the bare path", () => {
+    expect(practiceTestPath("welder")).toBe("/practice-tests/welder");
+    expect(practiceTestPath("welder", "te")).toBe("/practice-tests/welder?lang=te");
+    expect(practiceTestPath("welder", "en")).toBe("/practice-tests/welder?lang=en");
+    expect(practiceTestsIndexPath()).toBe("/practice-tests");
+    expect(practiceTestsIndexPath("hi")).toBe("/practice-tests?lang=hi");
   });
 });

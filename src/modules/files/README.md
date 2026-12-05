@@ -137,6 +137,7 @@ if (await canAccessFile(await getCurrentFileViewer(), file)) link = fileUrl(file
 | resume_service | JPG PNG PDF DOCX | 10 MB | private | thumb | system only (resume-service: public photo, generated resume) | candidates.manage | — |
 | shared_upload | JPG PNG WebP PDF DOCX DOC | 4 MB | private (owner-only, 2 h) | thumb | system only (`/share` Web Share Target; `shared-uploads.ts`) | — (token holder only) | — |
 | employer_paper | PDF images | 4 MB | private | thumb | staff requirements.manage | requirements.view | — |
+| shortlist_cv | PDF images | 4 MB | private | thumb | staff recruitment.manage | recruitment.manage / candidates.view_documents (employers only inside the shortlist PDF) | — |
 | invoice | PDF | 10 MB | private | — | staff commercial.invoices · system | commercial.view | billing roles |
 | cost_receipt | PDF images | 10 MB | private | thumb | staff commercial.payments | commercial.reports / commercial.payments | — |
 | data_export | ZIP JSON CSV PDF | 500 MB | private | — | system only | **owner only** | **owner only** |

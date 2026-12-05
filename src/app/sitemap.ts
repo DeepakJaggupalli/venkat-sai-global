@@ -53,6 +53,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/contact", priority: 0.6, changeFrequency: "yearly" },
   { path: "/safe-recruitment", priority: 0.6, changeFrequency: "yearly" },
   { path: "/verify-certificate", priority: 0.4, changeFrequency: "yearly" },
+  { path: "/verify-staff", priority: 0.5, changeFrequency: "yearly" },
   { path: "/grievance", priority: 0.3, changeFrequency: "yearly" },
 ];
 

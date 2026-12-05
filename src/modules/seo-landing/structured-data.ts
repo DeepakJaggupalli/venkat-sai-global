@@ -38,14 +38,15 @@ export function openingsJsonLd(name: string, urls: string[]): JsonLd | null {
   };
 }
 
-export function webPageJsonLd(input: { name: string; description: string; url: string; reviewedOn?: string; about?: string }): JsonLd {
+/** `inLanguage` is the page language (a BCP 47 code such as "te"); English unless given. */
+export function webPageJsonLd(input: { name: string; description: string; url: string; reviewedOn?: string; about?: string; inLanguage?: string }): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: input.name,
     description: input.description,
     url: input.url,
-    inLanguage: "en",
+    inLanguage: input.inLanguage ?? "en",
     ...(input.reviewedOn ? { lastReviewed: input.reviewedOn } : {}),
     ...(input.about ? { about: { "@type": "Place", name: input.about } } : {}),
     publisher: { "@type": "Organization", name: BRAND.legalEntity, alternateName: BRAND.name },

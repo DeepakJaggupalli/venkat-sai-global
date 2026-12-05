@@ -129,6 +129,8 @@ export const SETTINGS = {
   "support.sla_hours_high": { default: 8, label: "High priority SLA (hours)", group: "Support" },
   "support.sla_hours_normal": { default: 24, label: "Normal priority SLA (hours)", group: "Support" },
   "support.sla_hours_low": { default: 72, label: "Low priority SLA (hours)", group: "Support" },
+  // Fake job reports (support desk category fraud_report, from /verify-staff): contact details and screenshots of closed reports are cleared after this many days.
+  "staff_check.report_keep_days": { default: 365, label: "Delete contact details and screenshots of closed fake job reports after (days)", group: "Support" },
   // Worker safety check-ins after travel (CV status Departed).
   "checkins.first_day": { default: 7, label: "First safety check-in (days after travel)", group: "Recruitment" },
   "employer_feedback.after_days": { default: 90, label: "Ask the employer for feedback (days after travel)", group: "Recruitment" },
@@ -137,6 +139,10 @@ export const SETTINGS = {
   "help_requests.remind_after_minutes": { default: 30, label: "Remind the team when nobody takes an urgent help request (minutes)", group: "Recruitment" },
   // Family contacts of workers abroad: deleted this many days after departure (and the TTL of each family link).
   "family_contacts.keep_days": { default: 730, label: "Keep family contacts after travel (days)", group: "Recruitment" },
+  // Shortlist links for employers (/shortlist/<token>): the default lifetime of a new link (each link is capped at 90 days).
+  "employer_shortlists.link_days": { default: 14, label: "Shortlist links for employers work for (days, 1 to 90)", group: "Recruitment" },
+  // Returning workers: remind the worker (People Portal) and the team this many days before a recorded contract end (0 = off).
+  "returning_workers.remind_days_before": { default: 45, label: "Remind workers before their contract ends (days, 0 = off)", group: "Recruitment" },
   // Google review link from the Google Business Profile (edited on /admin/reviews/google).
   "reviews.google_review_url": { default: "", label: "Google review link", group: "Google reviews" },
   // Search engines (edited on /admin/seo): ownership codes from Google Search Console and Bing Webmaster Tools.

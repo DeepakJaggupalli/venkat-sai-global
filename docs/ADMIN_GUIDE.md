@@ -58,7 +58,10 @@ requirement it was for, date and status. Filter by status, trade, country or sea
 5. **Documents** (same page): certificates, licences, passport cover / first page / last page, photo on white
    background, other. Add them yourself (one file at a time, max 4 MB) or **Copy upload link** and send it to the
    candidate on WhatsApp — the link is valid for 7 days, lets the candidate add files only and shows nothing that
-   is stored. Passport pages and the photo replace the previous file of that kind.
+   is stored. Passport pages and the photo replace the previous file of that kind. From **Selected** to **Ticket**
+   a **Travel file** card shows which visa-file documents are received and which are still needed (switch
+   `ops.travel_documents`); the worker sees the same list under **Travel documents** in the People Portal once their
+   phone number is verified, and can add the missing ones there.
 6. **CV pack / Visa pack:** `Download CV pack` and `Download visa pack` build one PDF in the standard order
    (resume, certificates, licences, other, passport pages, photo). If the CV is a Word file it cannot be merged;
    download it separately and send it alongside. Both downloads are logged.
@@ -253,6 +256,24 @@ English, Hindi and Telugu.
 From a help request or a contract problem you can add the employer to the **employer watch list** (§8). Never share
 a worker's words, a family's number or a contract answer with the employer or a partner.
 
+## 3e. Returning workers (`/admin/returning-workers`)
+
+Workers we placed (CV status **Departed**) tell us in the People Portal (**Your next job**, from a card on their home
+page) that they are back and want a new job, or when their contract ends. After a call, record the same in the
+**Returning worker** card on the CV page. Needs `candidates.manage` (switch `ops.returning_workers`); the
+**WhatsApp** button also needs `candidates.view_contact` and is logged.
+
+- **Available** lists who can start now or soon, **Coming back** lists workers still abroad with a recorded contract
+  end (soonest first), **Closed** keeps the outcome. Each row shows the work history from our own records:
+  placements, employer feedback, safety check-ins and Venkat Sai assessments (never a certification).
+- When a worker says they are back, everyone with `candidates.manage` is told and the business inbox gets a copy
+  (never the worker's phone or note). `returning_workers.remind_days_before` days before a recorded contract end
+  (default 45, 0 = off) the worker is reminded in the People Portal and the team gets a daily list.
+- Available returning workers come first among CV matches with the same score and carry a badge there.
+- A new job is always a new CV: when the worker applies again, close the record as **Redeployed** and link the new
+  CV. Other outcomes: not looking, found a job elsewhere, cannot reach, other.
+- Open records nobody touched for a year are closed automatically; closed records are deleted a year after closing.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,
@@ -272,6 +293,19 @@ On a ticket (`/admin/support/<id>`): reply (public, goes to the requester) or ad
 shown), assign, set priority, change status, escalate, add tags, attach files. Your first public reply stamps
 the response time and assigns the ticket to you. Resolving needs a short resolution summary; the requester can
 rate it afterwards.
+
+**Fake job or agent reports** (`/admin/support?category=fraud_report`; switch `site.staff_check`) come from the
+public page `/verify-staff`. Reports where the worker already paid money are **urgent**, the others high priority. A
+staff-only note says when the reported number or email belongs to someone on the Verify our staff list. The
+reporter's contact details and screenshot are cleared from resolved or closed reports after `staff_check.report_keep_days` (default 365); keep a report open or on hold while the police or
+a court still need the screenshot.
+
+**Verify our staff** (`/admin/staff-check`; viewing needs `users.view`, changes need `users.manage`): the team
+members the public check may confirm. Add a person only with their agreement: public name, role, and their official
+phone numbers, emails and staff ID card numbers. The check confirms an exact match only, and only while the person is
+shown and their staff account is active, so people who leave stop being confirmed. **Hide** someone who is away;
+**Remove** them when they leave. The office numbers and emails from the site contact settings are confirmed for
+everyone: never add them to one person.
 
 **Grievances** (`/admin/support/grievances`) are formal complaints under the IT Rules and the DPDP Act. Mark a
 ticket as a grievance (type: general, removal of unlawful content, impersonation or intimate content, personal
@@ -308,6 +342,16 @@ request. Staff cannot process their own request, and staff accounts are not eras
   `/admin/requirements` shows expired, missing and expiring papers. A daily alert lists papers that expire within
   `employer_papers.expiry_warning_days` (default 30) or have just expired: ask the employer for renewed papers in time.
 - **Costs and profit** (cards on the requirement page for staff who also hold `commercial.reports`): see §11.
+- **Shortlist links** (Shortlists card on the requirement page; switch `ops.employer_shortlists`): **New shortlist**,
+  add people from the CV matches or the CV search, check each card the employer will read, and **Confirm agreement**
+  for every person (the link cannot be shared before that). Then **Share link** and **Copy link** (WhatsApp) or
+  **Email link** to the requirement's contact. The employer needs no account and answers Interview, Maybe or Not
+  suitable per person; the answers show on the shortlist and the team is alerted. Without a verified organisation or
+  a current demand letter or power of attorney the employer sees initials and a profile sheet only, never full names
+  or the CV pack. Contact details, passport pages and photos are never shared. A link works for
+  `employer_shortlists.link_days` (default 14; **Extend** up to 90 days) and stops when the requirement closes;
+  **Share again** or **Stop link** ends every older copy. Building needs `requirements.view` and `candidates.view`;
+  changes need `recruitment.manage`.
 - **Jobs** (`/admin/jobs`, `/admin/jobs/new`): review employer submissions, publish Venkat Sai-managed roles,
   keep listings current. Jobs past their deadline close automatically.
 - **Candidates** (`/admin/candidates`): search every profile. Results are masked; revealing contact details or
@@ -321,7 +365,10 @@ request. Staff cannot process their own request, and staff accounts are not eras
   procedure reference — results are Venkat Sai assessments, never accredited certifications.
 - **Mobilisation** (`/admin/mobilisation`, `/admin/mobilisation/<id>`): overseas joining after selection —
   checklist and secure documents, visa, medical, emigration clearance, **PDOT (Pre-Departure Orientation
-  Training)**, travel and arrival, coordinator, instructions and notes.
+  Training)**, travel and arrival, coordinator, instructions and notes. Workers see the candidate-visible items under
+  **Travel documents** in the People Portal (switch `ops.travel_documents`), standard items in their language and
+  items you add in your words; the coordinator (else everyone with `recruitment.mobilisation`) gets a notification
+  when a worker or partner sends one.
 - **Partner assignments** (`/admin/partners`, `/admin/partners/new`): which recruitment partners work which
   requirements and jobs, their submissions (`/admin/partners/submissions`, export), agreements, performance.
   Partners only see their own assignments and never Venkat Sai's commercial terms with employers.
@@ -383,6 +430,11 @@ holder) across institutions (`/admin/training/institutions`), plus Venkat Sai's 
 - **Announcements** (`/admin/announcements`, `/admin/announcements/new`): banners and notices for the website and
   portals with audience, placement, start and end; they end automatically. Partners' announcements come through
   approval.
+- **Practice test translations** (`/admin/content/practice-tests`, `content.view`; switch
+  `site.practice_tests_languages`): which Hindi and Telugu practice tests are live, a printable review sheet per test
+  and language, and the page text sheet. A translation goes live only after a native speaker who knows the trade
+  signs its sheet and the developer records the review code; until then visitors see the test in English with a
+  short note. Changing an English question takes its translations offline until they are checked again.
 - **Search** on the website only finds published content.
 
 Improved default copy shipped with new versions is applied by an engineer with `npm run content:refresh`; it

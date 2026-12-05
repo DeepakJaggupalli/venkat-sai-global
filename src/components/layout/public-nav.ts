@@ -153,6 +153,7 @@ export const DEFAULT_FOOTER_COLUMNS: readonly FooterColumn[] = [
       { title: "Request workers", href: PUBLIC_CTA.postRequirement },
       { title: "We never charge candidates", href: "/safe-recruitment" },
       { title: "Verify a certificate", href: "/verify-certificate" },
+      { title: "Verify our staff", href: "/verify-staff" },
     ],
   },
 ];

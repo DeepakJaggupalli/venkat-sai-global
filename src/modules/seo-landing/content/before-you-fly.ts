@@ -17,6 +17,9 @@ const S = {
   pbsk: { label: "Pravasi Bharatiya Sahayata Kendra (Ministry of External Affairs)", url: "https://www.mea.gov.in/owrc-and-pbsk" },
 } satisfies Record<string, Source>;
 
+/** Official sources, reused by the People Portal travel checklist (src/modules/travel-documents/sources.ts). */
+export const BEFORE_YOU_FLY_SOURCES = S;
+
 export type HelpLine = { name: string; lines: string[]; source: Source };
 
 export const BEFORE_YOU_FLY = {

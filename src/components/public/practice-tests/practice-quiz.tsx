@@ -7,21 +7,18 @@ import { WhatsAppIcon } from "@/components/public/contact-links";
 import { CONTACT_BUTTON_STYLES } from "@/components/public/requirements/contact-buttons";
 import { cn } from "@/lib/utils";
 import { track } from "@/modules/analytics/client";
-import { practiceShareText, scorePracticeTest, type PracticeScore, type ScoreBand } from "@/modules/practice-tests/score";
+import type { PracticeLocale } from "@/modules/practice-tests/locales";
+import { practiceShareText, scorePracticeTest, type PracticeScore } from "@/modules/practice-tests/score";
 import type { PracticeQuestion } from "@/modules/practice-tests/types";
 import { whatsappShareHref } from "@/modules/recruitment-posters/share";
 
-/** Analytics form id: form_started / form_submitted carry only this, the test slug and the score band. */
+import { fillLabel, type PracticeQuizLabels } from "./labels";
+
+/** Analytics form id: form_started / form_submitted carry only this, the test slug, the language and the score band. */
 const FORM_ID = "practice_test";
 
 const SUBMIT_CLASS =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-base font-semibold text-white transition-colors hover:bg-[#26262b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-const BAND_MESSAGE: Record<ScoreBand, string> = {
-  "80-100": "Good result. Read the explanations for any questions you missed.",
-  "50-79": "A fair start. Read the explanations below, then try again.",
-  "0-49": "Keep practising. Read the explanations below, then try again.",
-};
 
 /** Moves focus to the element when it mounts (a stable function, so React calls it once per mount). */
 function focusOnMount(element: HTMLElement | null) {
@@ -30,11 +27,14 @@ function focusOnMount(element: HTMLElement | null) {
 
 type PracticeQuizProps = {
   slug: string;
-  /** e.g. "Welder practice test" (used in the share text). */
+  /** e.g. "Welder practice test": the form's accessible name. */
   title: string;
+  /** In the page language; the ids, option order and correct index are always the English test's. */
   questions: readonly PracticeQuestion[];
-  /** Absolute URL of this test's page, added to the WhatsApp share text. */
-  shareUrl: string;
+  /** Language the questions are shown in (analytics `lang`). */
+  locale: PracticeLocale;
+  /** Everything the quiz says, in the page language (built on the server). */
+  labels: PracticeQuizLabels;
   /** Server-rendered next steps after the score (book a trade test, send your CV), each behind its own switch. */
   nextSteps?: ReactNode;
 };
@@ -44,7 +44,7 @@ type PracticeQuizProps = {
  * or stored), then the score, each question marked right or wrong with its explanation, "Try again", the next steps
  * and a WhatsApp share link. Focus moves to the score, and back to the first question on "Try again".
  */
-export function PracticeQuiz({ slug, title, questions, shareUrl, nextSteps }: PracticeQuizProps) {
+export function PracticeQuiz({ slug, title, questions, locale, labels, nextSteps }: PracticeQuizProps) {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [score, setScore] = useState<PracticeScore | null>(null);
   const [retried, setRetried] = useState(false);
@@ -53,7 +53,7 @@ export function PracticeQuiz({ slug, title, questions, shareUrl, nextSteps }: Pr
   const choose = (questionId: string, optionIndex: number) => {
     if (!started.current) {
       started.current = true;
-      track("form_started", { formId: FORM_ID, test: slug });
+      track("form_started", { formId: FORM_ID, test: slug, lang: locale });
     }
     setAnswers((current) => ({ ...current, [questionId]: optionIndex }));
   };
@@ -62,7 +62,7 @@ export function PracticeQuiz({ slug, title, questions, shareUrl, nextSteps }: Pr
     event.preventDefault();
     const result = scorePracticeTest(questions, answers);
     setScore(result);
-    track("form_submitted", { formId: FORM_ID, test: slug, band: result.band });
+    track("form_submitted", { formId: FORM_ID, test: slug, lang: locale, band: result.band });
   };
 
   const tryAgain = () => {
@@ -73,32 +73,32 @@ export function PracticeQuiz({ slug, title, questions, shareUrl, nextSteps }: Pr
   };
 
   if (score) {
-    const shareHref = whatsappShareHref(practiceShareText({ title, correct: score.correct, total: score.total, url: shareUrl }));
+    const shareHref = whatsappShareHref(practiceShareText(labels.shareText, score));
     return (
       <section aria-labelledby="practice-score" className="space-y-8" data-testid="practice-result">
         <div className="rounded-3xl border border-border bg-white p-6 sm:p-8">
           <h2 id="practice-score" ref={focusOnMount} tabIndex={-1} className="font-heading text-3xl font-bold text-navy focus:outline-none" data-testid="practice-score">
-            You scored {score.correct} out of {score.total}
+            {fillLabel(labels.score, { correct: score.correct, total: score.total })}
           </h2>
           <p className="mt-2 text-lg text-muted-foreground">
-            {score.percent}% correct. {BAND_MESSAGE[score.band]}
+            {fillLabel(labels.percent, { percent: score.percent })} {labels.band[score.band]}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <button type="button" onClick={tryAgain} className={CONTACT_BUTTON_STYLES.outline} data-testid="practice-retry">
               <RotateCcw aria-hidden="true" />
-              Try again
+              {labels.retry}
             </button>
             {nextSteps}
             <a href={shareHref} target="_blank" rel="noopener noreferrer" className={CONTACT_BUTTON_STYLES.whatsapp} data-testid="practice-share">
               <WhatsAppIcon className="text-green-strong" />
-              <span>Share your score</span>
-              <span className="sr-only"> on WhatsApp (opens WhatsApp)</span>
+              <span>{labels.share}</span>
+              <span className="sr-only">{labels.shareSr}</span>
             </a>
           </div>
         </div>
 
         <div>
-          <h3 className="font-heading text-xl font-semibold text-navy">Your answers</h3>
+          <h3 className="font-heading text-xl font-semibold text-navy">{labels.yourAnswers}</h3>
           <ol className="mt-4 space-y-4">
             {questions.map((q, n) => {
               // Results are in question order (scorePracticeTest).
@@ -111,16 +111,16 @@ export function PracticeQuiz({ slug, title, questions, shareUrl, nextSteps }: Pr
                   {/* Dark text on the green tint: text-success-strong on bg-success-soft is just under 4.5:1. */}
                   <p className={cn("mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold", right ? "bg-success-soft text-foreground" : "bg-danger-soft text-danger-strong")}>
                     {right ? <CheckCircle2 aria-hidden="true" className="size-4 text-success-strong" /> : <XCircle aria-hidden="true" className="size-4" />}
-                    {right ? "Right" : chosen === null ? "Not answered" : "Wrong"}
+                    {right ? labels.right : chosen === null ? labels.notAnswered : labels.wrong}
                   </p>
                   {chosen !== null ? (
                     <p className="mt-3 text-foreground">
-                      <span className="font-medium">Your answer:</span> {q.options[chosen]}
+                      <span className="font-medium">{labels.yourAnswer}</span> {q.options[chosen]}
                     </p>
                   ) : null}
                   {right ? null : (
                     <p className={cn("text-foreground", chosen === null ? "mt-3" : "mt-1")}>
-                      <span className="font-medium">Right answer:</span> {q.options[q.correctIndex]}
+                      <span className="font-medium">{labels.rightAnswer}</span> {q.options[q.correctIndex]}
                     </p>
                   )}
                   <p className="mt-3 leading-relaxed text-muted-foreground">{q.explanation}</p>
@@ -132,7 +132,7 @@ export function PracticeQuiz({ slug, title, questions, shareUrl, nextSteps }: Pr
 
         <button type="button" onClick={tryAgain} className={CONTACT_BUTTON_STYLES.outline}>
           <RotateCcw aria-hidden="true" />
-          Try again
+          {labels.retry}
         </button>
       </section>
     );
@@ -142,9 +142,9 @@ export function PracticeQuiz({ slug, title, questions, shareUrl, nextSteps }: Pr
   return (
     <form onSubmit={submit} aria-label={title} data-testid="practice-quiz">
       <h2 ref={retried ? focusOnMount : undefined} tabIndex={-1} className="font-heading text-2xl font-semibold text-navy focus:outline-none">
-        Questions
+        {labels.heading}
       </h2>
-      <p className="mt-2 text-muted-foreground">There are {questions.length} questions. Choose one answer for each, then check your answers.</p>
+      <p className="mt-2 text-muted-foreground">{fillLabel(labels.intro, { count: questions.length })}</p>
       <ol className="mt-6 space-y-4">
         {questions.map((q, n) => (
           <li key={q.id} className="rounded-3xl border border-border bg-white p-5 sm:p-6">
@@ -166,10 +166,10 @@ export function PracticeQuiz({ slug, title, questions, shareUrl, nextSteps }: Pr
       </ol>
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         <button type="submit" className={SUBMIT_CLASS} data-testid="practice-submit">
-          Check my answers
+          {labels.submit}
         </button>
         <p className="text-sm text-muted-foreground" data-testid="practice-progress">
-          {answered} of {questions.length} answered
+          {fillLabel(labels.progress, { answered, total: questions.length })}
         </p>
       </div>
     </form>

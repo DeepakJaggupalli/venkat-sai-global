@@ -41,5 +41,6 @@ export const submitChecklistAction = createAction(submitChecklistItemSchema, asy
   const session = await requireConsentedCandidate();
   await submitChecklistItem(asCandidate(session), input);
   revalidatePath("/talent/applications", "layout");
+  revalidatePath("/talent/travel");
   return ok();
 });
