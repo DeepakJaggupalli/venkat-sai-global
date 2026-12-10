@@ -75,9 +75,13 @@ function notePage(doc: PDFDocument, fonts: { regular: PDFFont; bold: PDFFont }, 
     y -= 26;
   }
   y -= 10;
-  for (const line of wrap(winAnsi(body, fonts.regular), fonts.regular, 12, A4[0] - 2 * 72)) {
-    page.drawText(line, { x: 72, y, size: 12, font: fonts.regular, color: rgb(0, 0, 0) });
-    y -= 18;
+  // Split into paragraphs first: winAnsi() turns "\n" into "?", so it must only see single lines.
+  for (const paragraph of body.split(/\r?\n/)) {
+    for (const line of wrap(winAnsi(paragraph, fonts.regular), fonts.regular, 12, A4[0] - 2 * 72)) {
+      page.drawText(line, { x: 72, y, size: 12, font: fonts.regular, color: rgb(0, 0, 0) });
+      y -= 18;
+    }
+    if (!paragraph.trim()) y -= 6;
   }
   return page;
 }
