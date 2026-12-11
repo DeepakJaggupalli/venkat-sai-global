@@ -21,6 +21,7 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/before-you-fly", "site.before_you_fly"],
   ["/arabic-for-work", "site.arabic_phrasebook"],
   ["/practice-tests", "site.practice_tests"],
+  ["/prepare", "site.prep_guide"],
   ["/embed/openings", "site.job_widget"],
   ["/feedback/", "ops.employer_feedback"],
   ["/v/", "ops.skill_videos"],

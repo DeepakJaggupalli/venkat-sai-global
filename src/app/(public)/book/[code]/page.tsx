@@ -12,6 +12,7 @@ import { BOOKING_KIND_LABELS, SLOT_CODE_PATTERN, type PublicSlotView } from "@/m
 
 import { BookingForm } from "../_components/booking-form";
 import { SlotFacts } from "../_components/slot-facts";
+import { PrepGuideLink } from "@/components/public/prep-guide/prep-guide-link";
 import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 type PageProps = { params: Promise<{ code: string }> };
@@ -82,7 +83,7 @@ export default async function BookSlotPage({ params }: PageProps) {
               </div>
             </section>
           ) : (
-            <BookingForm slot={slot} />
+            <BookingForm slot={slot} afterConfirmation={<PrepGuideLink kind={slot.kind} className="mt-5" />} />
           )}
         </div>
       </div>

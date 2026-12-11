@@ -120,6 +120,13 @@
       "when": 1796394833185,
       "tag": "0016_trust_and_redeploy",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796955637313,
+      "tag": "0017_messages_salary_calendar",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/public/page-hero";
 import { PracticeTestsLink } from "@/components/public/practice-tests/blocks";
+import { PrepGuideLink } from "@/components/public/prep-guide/prep-guide-link";
 import { CallButton, WhatsAppButton } from "@/components/public/requirements/contact-buttons";
 import { buildPageMetadata, settle } from "@/components/public/server";
 import { type SearchParams } from "@/lib/http";
@@ -131,6 +132,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         )}
 
         <PracticeTestsLink />
+        <PrepGuideLink />
 
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" />

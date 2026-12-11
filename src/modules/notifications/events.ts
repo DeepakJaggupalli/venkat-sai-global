@@ -135,6 +135,14 @@ export const NOTIFICATION_EVENTS = {
   "returning.contract_ending": e("Your contract ends soon: tell us about your next job", "account", ["in_app", "email"]),
   // Daily staff digest (in-app) when contract-end reminders went out.
   "returning.contracts_ending": e("Worker contracts ending soon (staff digest)", "recruitment", ["in_app"]),
+  // Monthly salary check (src/modules/salary-checks). A worker abroad answered late, not paid or paid less: staff
+  // (candidates.manage, in-app) + business inbox copy, once per month asked; never the worker's note or phone number.
+  "salary.problem": e("Worker says their salary was late, not paid or paid less (staff)", "recruitment", ["in_app", "email"]),
+  // To the worker's own account when the month's question is made. Category "account" on purpose (as
+  // returning.contract_ending): it adds no channel to the recruitment preference defaults.
+  "salary.check_due": e("Tell us about your salary for last month", "account", ["in_app", "email"]),
+  // Monthly staff digest (in-app) when the month's salary checks are ready to send on WhatsApp.
+  "salary.checks_ready": e("Monthly salary checks ready to send (staff digest)", "recruitment", ["in_app"]),
 
   // Recruitment partners
   "partner.assignment_created": e("New requirement assigned", "recruitment", ["in_app", "email"]),

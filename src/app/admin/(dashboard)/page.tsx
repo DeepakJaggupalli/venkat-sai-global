@@ -71,6 +71,7 @@ import { countCheckins, ensureCheckinsQuietly } from "@/modules/checkins/service
 import { countFamilyMessagesToSend } from "@/modules/family-contacts/queries";
 import { countDocumentsByStatus, countInternshipApplications, ensureAutoDocumentsQuietly } from "@/modules/documents/service";
 import { countOpenContractChecks } from "@/modules/contract-checks/service";
+import { countSalaryChecks } from "@/modules/salary-checks/queries";
 import { countPaymentsByStatus } from "@/modules/upi/service";
 import { requireStaff, staffCan, type StaffContext } from "@/modules/identity/authz";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
@@ -128,6 +129,11 @@ export default async function CommandCentreHomePage() {
   if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins") && on.has("ops.contract_checks")) {
     const openContracts = await countOpenContractChecks(staff).catch(() => null);
     attention.unshift({ key: "contract-checks", label: "Contract problems from workers", value: openContracts, href: "/admin/checkins/contracts", icon: FileWarning, tone: "attention", hint: "Job or pay not as in the contract" });
+  }
+  if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins") && on.has("ops.salary_checks")) {
+    const salary = await countSalaryChecks(staff).catch(() => null);
+    attention.unshift({ key: "salary-problems", label: "Salary problems from workers", value: salary?.open ?? null, href: "/admin/checkins/salary", icon: Wallet, tone: "attention", hint: "Late, not paid or paid less" });
+    attention.push({ key: "salary-to-send", label: "Salary checks to send", value: salary?.toSend ?? null, href: "/admin/checkins/salary?show=send", icon: MessageCircle, tone: "attention", hint: "Monthly question about last month’s salary" });
   }
   if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins")) {
     const checkins = await ensureCheckinsQuietly().then(() => countCheckins()).catch(() => null);

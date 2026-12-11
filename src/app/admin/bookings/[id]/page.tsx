@@ -12,6 +12,7 @@ import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { KeyValueList } from "@/components/shared/key-value-list";
 import { PageHeader } from "@/components/shared/page-header";
+import { WhatsappManyButton } from "@/components/admin/whatsapp-batches/whatsapp-many";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -158,6 +159,7 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
                 Print attendance sheet
               </Link>
             </Button>
+            <WhatsappManyButton from={{ kind: "slot", id: slot.id }} label="WhatsApp everyone booked" className="min-h-11" />
             <Button asChild variant="outline" className="min-h-11">
               <a href={`${BOOKINGS_ADMIN_PATH}/${slot.id}/export`} rel="nofollow" data-testid="download-excel">
                 <FileSpreadsheet aria-hidden="true" />

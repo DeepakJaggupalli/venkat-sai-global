@@ -2,7 +2,7 @@
 
 import { CalendarPlus, CheckCircle2, QrCode } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import { CallButton, CONTACT_BUTTON_STYLES, WhatsAppButton } from "@/components/public/requirements/contact-buttons";
 import { cn } from "@/lib/utils";
@@ -14,9 +14,9 @@ import { SlotFacts } from "./slot-facts";
 /**
  * Shown after booking: the booking code, date / time / place, what to bring, WhatsApp to the office (prefilled with
  * the code), an "Add to calendar" file and a call button. A repeated booking from the same number shows the
- * booking that already exists.
+ * booking that already exists. `after`: a server-rendered extra (the interview and trade test guide link).
  */
-export function BookingConfirmation({ result }: { result: BookingResult }) {
+export function BookingConfirmation({ result, after }: { result: BookingResult; after?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -70,6 +70,7 @@ export function BookingConfirmation({ result }: { result: BookingResult }) {
         </a>
         <CallButton label="Call us" className="min-h-14" />
       </div>
+      {after}
       <p className="mt-5 text-sm text-foreground">Need to change or cancel? Message us on WhatsApp with your booking code.</p>
       <Link href="/book" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4">
         See other dates

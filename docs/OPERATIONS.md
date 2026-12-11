@@ -44,7 +44,7 @@ without it (in production; development has insecure fallbacks for the three secu
 | `DATABASE_SSL` | with Neon | *direct* — `true` for Neon and any managed database. |
 | `DATABASE_SSL_REJECT_UNAUTHORIZED` | no | *direct* — certificate check, default on. Leave unset. |
 | `DATABASE_POOL_MAX` | no | *direct* — connections per server process (default 10). Keep small on Vercel (for example 5). |
-| `SESSION_SECRET` | **production** | At least 32 characters; signs sessions and tokens. Changing it signs everyone out. |
+| `SESSION_SECRET` | **production** | At least 32 characters; signs sessions and tokens. Changing it signs everyone out, and WhatsApp opt-outs and the duplicate and repeat checks stop matching (their phone hashes are keyed with it) until the opt-outs are recorded again. |
 | `DATA_ENCRYPTION_KEY` | **production** | 32-byte base64 key that encrypts passport numbers and two-factor secrets. **Losing it makes those fields unreadable forever** — keep a copy in a password manager. |
 | `IP_HASH_SALT` | **production** | At least 16 characters; pseudonymises IP addresses in logs and analytics. |
 | `CRON_SECRET` | for background tasks | Bearer token for `/api/v1/cron/tick`. Without it the endpoint answers 503 and no background work runs. Same value in Vercel and in the GitHub repository secret. |

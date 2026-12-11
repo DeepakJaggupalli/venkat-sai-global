@@ -5,6 +5,7 @@ import { toDataURL } from "qrcode";
 
 import { PageHero } from "@/components/public/page-hero";
 import { PrintButton } from "@/components/public/seo-landing/print-button";
+import { PrepGuideLink } from "@/components/public/prep-guide/prep-guide-link";
 import { bookingCheckinUrl, bookingCodeFromPass } from "@/modules/bookings/pass";
 import { getBookingPass } from "@/modules/bookings/queries";
 import { formatSlotDate, formatTimeRange } from "@/modules/bookings/rules";
@@ -55,6 +56,7 @@ export default async function BookingPassPage({ params }: { params: Promise<{ to
                 <p className="mt-1 whitespace-pre-line text-foreground/85">{pass.slot.instructions}</p>
               </div>
             ) : null}
+            <PrepGuideLink kind={pass.slot.kind} />
             <PrintButton label="Print or save this pass" />
           </div>
           <div className="flex flex-col items-center gap-2">

@@ -8,6 +8,7 @@ import { CandidatePicker } from "@/components/admin/employer-shortlists/candidat
 import { SharePanel } from "@/components/admin/employer-shortlists/share-panel";
 import { ShortlistItems } from "@/components/admin/employer-shortlists/shortlist-items";
 import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
+import { whatsappManyAction } from "@/components/admin/whatsapp-batches/whatsapp-many";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
@@ -61,6 +62,7 @@ export default async function ShortlistBuilderPage({ params, searchParams }: { p
   const [matches, results] = canEdit && items.length < MAX_ITEMS
     ? await shortlistPersonKeys(s.id).then((exclude) => Promise.all([listPickerMatches(ctx, requirement.id, exclude), searchPickerCvs(ctx, q, exclude)]))
     : [null, []];
+  const whatsappMany = items.length ? await whatsappManyAction(ctx, { kind: "shortlist", id: s.id }, "WhatsApp these people") : [];
 
   return (
     <div className="space-y-6">
@@ -81,7 +83,7 @@ export default async function ShortlistBuilderPage({ params, searchParams }: { p
           </StatusBadge>
         }
         backLink={{ href: `/admin/requirements/${requirement.id}`, label: "Back to the requirement" }}
-        actions={items.length ? [{ label: "Preview as employer", href: `${base}/preview`, icon: <Eye />, variant: "outline" }] : undefined}
+        actions={items.length ? [{ label: "Preview as employer", href: `${base}/preview`, icon: <Eye />, variant: "outline" }, ...whatsappMany] : undefined}
       />
       <EmployerWatchBanner target={{ requirementId: requirement.id }} />
 

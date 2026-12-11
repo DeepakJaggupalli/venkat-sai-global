@@ -11,6 +11,7 @@ import { maskPhone } from "@/lib/format";
 import { logDataAccess } from "@/modules/audit";
 import { candidateIsMinorSql } from "@/modules/candidates/minor-sql";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
+import { whatsappOptedOut } from "@/modules/whatsapp-batches/opt-outs";
 
 import { setCvSubmissionStatus } from "./cv-submissions";
 import { assertStaff } from "./internal";
@@ -549,6 +550,7 @@ export async function matchWhatsappHref(ctx: StaffContext, target: MatchTargetRe
   if (!criteria) throw new ActionError("This requirement could not be found.", { code: "not_found" });
   const [found] = await revealMatchPhones(ctx, [person], { target, accessType: "share", reason: `WhatsApp about ${criteria.code ?? criteria.title}` });
   if (!found) throw new ActionError("This person has no phone number we can use.", { code: "not_found" });
+  if (await whatsappOptedOut(found.phone, "job_alert")) throw new ActionError("This number asked not to get job messages on WhatsApp (WhatsApp messages, Opt-outs).", { code: "forbidden" });
   return whatsappChatHref(found.phone, matchOutreachText(criteria, found.name));
 }
 

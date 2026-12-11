@@ -2,6 +2,7 @@ import { PlaneLanding } from "lucide-react";
 import type { Metadata } from "next";
 
 import { ReturningRow } from "@/components/admin/returning-workers/returning-row";
+import { whatsappManyAction } from "@/components/admin/whatsapp-batches/whatsapp-many";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterBar, FilterPendingRegion, FilterScope, FilterSelect, SearchInput } from "@/components/shared/filters";
 import { LinkTabs } from "@/components/shared/link-tabs";
@@ -53,6 +54,7 @@ export default async function ReturningWorkersPage({ searchParams }: { searchPar
   const filtered = Boolean(filters.q || filters.country);
   const limit = filters.tab === "closed" ? CLOSED_LIST_LIMIT : OPEN_LIST_LIMIT;
   const tabCounts: Record<ReturnTab, number> = { available: counts.available, coming: counts.coming, closed: counts.closed };
+  const whatsappMany = filters.tab === "available" ? await whatsappManyAction(ctx, { kind: "returning", country: filters.country }, "WhatsApp available workers") : [];
 
   return (
     <div className="space-y-6">
@@ -62,6 +64,7 @@ export default async function ReturningWorkersPage({ searchParams }: { searchPar
           remindDays ? `Workers with an account and the team are reminded ${remindDays} days before a recorded contract end (Settings, Recruitment).` : "Contract-end reminders are off (Settings, Recruitment)."
         }`}
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Returning workers" }]}
+        actions={whatsappMany}
       />
       <LinkTabs
         label="Returning workers"

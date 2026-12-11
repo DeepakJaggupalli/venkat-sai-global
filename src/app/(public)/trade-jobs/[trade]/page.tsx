@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { TradePracticeTests } from "@/components/public/practice-tests/blocks";
+import { PrepGuideLink } from "@/components/public/prep-guide/prep-guide-link";
 import { FaqBlock, GuideSections, KeyFactsBlock, LandingActions, LinkChips, OpeningsBlock, ReviewNote } from "@/components/public/seo-landing/blocks";
 import { buildPageMetadata } from "@/components/public/server";
 import { IfFeature } from "@/components/shared/if-feature";
@@ -93,6 +94,7 @@ export default async function TradePage({ params }: Props) {
               </IfFeature>
             ) : null}
             <TradePracticeTests tradeSlug={trade.slug} />
+            <PrepGuideLink variant="box" />
             {trade.commonTests?.length ? <KeyFactsBlock facts={trade.commonTests} title="Tests and certificates employers ask for" /> : null}
             <LinkChips title={`${trade.name} jobs by country`} links={COUNTRIES.map((c) => ({ href: comboPath(c.slug, trade.slug), label: `${trade.name} jobs in ${c.name}` }))} testId="landing-country-links" />
             <LinkChips title="Other trades" links={TRADES.filter((t) => t.slug !== trade.slug).map((t) => ({ href: tradePath(t.slug), label: `${t.name} jobs` }))} />

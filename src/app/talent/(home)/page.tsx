@@ -32,6 +32,7 @@ import { buildTalentChecklist, monthSeries, postersForTrades, talentActionsFor }
 import { countOwnApplicationsByMonth, listCategoryNames, listLinkedCvSubmissions, listOwnBookings, listOwnDocumentReminders, type DocumentReminder } from "../_lib/dashboard-queries";
 import { requireOnboardedCandidate } from "../_lib/guard";
 import { ContractCheckPrompt } from "../_components/contract-check-prompt";
+import { SalaryCheckHomeCard } from "@/components/salary-checks/home-card";
 import { countOwnApplicationsByStatus } from "../applications/_lib/queries";
 import { stageLabel, stageTone } from "../applications/_lib/stage";
 
@@ -304,6 +305,7 @@ export default async function TalentDashboardPage() {
       <UrgentHelpCard user={user} minor={minor} />
 
       {minor ? null : <ContractCheckPrompt user={user} />}
+      {minor ? null : <SalaryCheckHomeCard user={user} />}
       <StatGrid label={t("home.stats.label")}>
         <StatTile
           label={t("home.stats.profile")}

@@ -1,0 +1,9 @@
+{
+  "builtin.interview_invite": "Hello {name}, this is Venkat Sai Global.\nYou are invited to the interview for {job} ({country}).\nDate: {date}, {time}\nPlace: {venue}\nPlease bring your passport, CV and certificates. Reply YES to confirm.\nWe never charge workers for a job.",
+  "builtin.trade_test_reminder": "Hello {name}, a reminder from Venkat Sai Global.\nYour trade test is on {date} at {time}.\nTrade: {trade}\nPlace: {venue}\nYour entry pass: {pass_link}\nPlease come 30 minutes early and bring your passport.",
+  "builtin.documents_needed": "Hello {name}, this is Venkat Sai Global about your application.\nYour reference: {ref}\nWe still need: {note}\nUpload them here (the link works for 7 days): {upload_link}\nYou can also send clear photos in this chat.",
+  "builtin.medical_visa_update": "Hello {name}, an update from Venkat Sai Global about {job} ({country}):\n{note}\nCheck your status at any time: {status_link} (your mobile number and reference {ref}).",
+  "builtin.ticket_ready": "Hello {name}, your ticket for {job} ({country}) is ready.\nTravel date: {date}\n{note}\nCall or WhatsApp us on {office_phone} if anything is unclear. Venkat Sai Global",
+  "builtin.job_alert": "Hello {name}, this is Venkat Sai Global.\nWe have an opening for {job} in {country}.\nIt matches your trade: {trade}\nDetails: {link}\nReply here if you are interested. We never charge workers for a job.",
+  "footer.stop": "Reply STOP if you do not want job messages from us."
+}

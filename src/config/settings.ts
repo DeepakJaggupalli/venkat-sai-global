@@ -143,6 +143,19 @@ export const SETTINGS = {
   "employer_shortlists.link_days": { default: 14, label: "Shortlist links for employers work for (days, 1 to 90)", group: "Recruitment" },
   // Returning workers: remind the worker (People Portal) and the team this many days before a recorded contract end (0 = off).
   "returning_workers.remind_days_before": { default: 45, label: "Remind workers before their contract ends (days, 0 = off)", group: "Recruitment" },
+  // WhatsApp send to many (/admin/whatsapp): batch size, chats opened per staff member per office day, repeat gap, and how long batches (the contact history) are kept.
+  "whatsapp_batches.max_recipients": { default: 100, label: "People in one WhatsApp batch (at most 200)", group: "Recruitment" },
+  "whatsapp_batches.daily_opens_per_staff": { default: 150, label: "WhatsApp chats one staff member can open per day", group: "Recruitment" },
+  "whatsapp_batches.repeat_gap_days": { default: 3, label: "Do not send the same WhatsApp template to a number again within (days, 0 = no check)", group: "Recruitment" },
+  "whatsapp_batches.keep_days": { default: 365, label: "Keep WhatsApp batches and their contact history for (days)", group: "Recruitment" },
+  // Monthly salary check for workers abroad (src/modules/salary-checks): the day the question about last month goes out, and when it stops.
+  "salary_checks.day_of_month": { default: 15, label: "Ask workers abroad about last month’s salary on this day of the month", group: "Recruitment" },
+  "salary_checks.max_months": { default: 24, label: "Stop monthly salary checks after (months)", group: "Recruitment" },
+  // Employer scorecards (/admin/employer-scorecard): the limits of the Good, Watch or Concern signal (printed on every scorecard).
+  "employer_scorecard.lookback_months": { default: 24, label: "Employer scorecards: count problems and late payments from the last (months)", group: "Recruitment" },
+  "employer_scorecard.concern_workers": { default: 3, label: "Employer scorecards: workers with a problem that make an employer a Concern", group: "Recruitment" },
+  "employer_scorecard.overdue_watch_days": { default: 30, label: "Employer scorecards: days an invoice is unpaid past its due date for Watch", group: "Recruitment" },
+  "employer_scorecard.overdue_concern_days": { default: 90, label: "Employer scorecards: days an invoice is unpaid past its due date for Concern", group: "Recruitment" },
   // Google review link from the Google Business Profile (edited on /admin/reviews/google).
   "reviews.google_review_url": { default: "", label: "Google review link", group: "Google reviews" },
   // Search engines (edited on /admin/seo): ownership codes from Google Search Console and Bing Webmaster Tools.

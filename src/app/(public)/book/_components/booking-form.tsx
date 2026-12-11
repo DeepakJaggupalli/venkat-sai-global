@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { type ReactNode, useActionState, useState } from "react";
 
 import { ConsentCheckbox, Honeypot } from "@/components/public/forms/form-parts";
 import { FormErrorAlert, FormField, SubmitButton } from "@/components/shared/form";
@@ -18,13 +18,14 @@ const INPUT = "h-12 text-base";
 /**
  * The short booking form: name, mobile, trade (prefilled with the slot's trade), optional email, and "Booking for a
  * company or travel agency?" which adds the organisation name and the number of seats. Consent is required.
+ * afterConfirmation: server-rendered extra shown on the confirmation (the interview and trade test guide link).
  */
-export function BookingForm({ slot }: { slot: PublicSlotView }) {
+export function BookingForm({ slot, afterConfirmation }: { slot: PublicSlotView; afterConfirmation?: ReactNode }) {
   const [state, formAction] = useActionState(bookSlotAction, null);
   const [forOrganization, setForOrganization] = useState(false);
   const maxSeats = Math.max(1, Math.min(MAX_SEATS_PER_BOOKING, slot.seatsLeft));
 
-  if (state?.ok && state.data) return <BookingConfirmation result={state.data} />;
+  if (state?.ok && state.data) return <BookingConfirmation result={state.data} after={afterConfirmation} />;
 
   return (
     <form

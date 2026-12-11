@@ -27,7 +27,9 @@ import { CvTravelFileSummary } from "@/components/admin/travel-documents/cv-trav
 import { getCvSubmission } from "@/modules/operations/cv-submissions";
 import { feedbackForCv } from "@/modules/employer-feedback/service";
 import { CvContractCheckCard } from "@/components/admin/contract-checks/cv-contract-card";
+import { CvSalaryChecksCard } from "@/components/admin/salary-checks/cv-salary-card";
 import { ReturningWorkerCvCard } from "@/components/admin/returning-workers/cv-returning-card";
+import { WhatsappCvCard } from "@/components/admin/whatsapp-batches/cv-whatsapp-card";
 import { featureOn } from "@/modules/settings/feature-gate";
 import { SKILL_VIDEO_STATUS_LABELS, SKILL_VIDEO_STATUS_TONE } from "@/modules/skill-videos/links";
 import { listVideosFor } from "@/modules/skill-videos/service";
@@ -301,7 +303,9 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
             </ol>
           </SectionCard>
           {canManage ? <CvContractCheckCard cvSubmissionId={s.id} /> : null}
+          {canManage ? <CvSalaryChecksCard cvSubmissionId={s.id} /> : null}
           {canManage ? <ReturningWorkerCvCard cvSubmissionId={s.id} /> : null}
+          {canManage ? <WhatsappCvCard cvSubmissionId={s.id} /> : null}
           {feedback ? (
             <SectionCard title="Employer feedback" description="Verified work history: answered by the employer through the private feedback link." >
               <div className="space-y-2 text-sm" data-testid="cv-employer-feedback">

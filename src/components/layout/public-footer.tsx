@@ -165,12 +165,21 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
 
       {showJobsAbroad ? <JobsAbroadLinks showBeforeYouFly={showBeforeYouFly} /> : null}
 
-      {/* Its own row, so the link follows only its own switch (not the jobs abroad pages). */}
+      {/* Each of these rows follows only its own switch (not the jobs abroad pages). */}
       <IfFeature feature="site.practice_tests">
         <div className="border-t border-border">
           <div className="container-page py-6 text-sm">
             <Link href="/practice-tests" className="font-semibold text-teal-strong hover:underline" data-testid="footer-practice-tests">
               Free practice tests for trades
+            </Link>
+          </div>
+        </div>
+      </IfFeature>
+      <IfFeature feature="site.prep_guide">
+        <div className="border-t border-border">
+          <div className="container-page py-6 text-sm">
+            <Link href="/prepare" className="font-semibold text-teal-strong hover:underline" data-testid="footer-prep-guide">
+              Interview and trade test guide
             </Link>
           </div>
         </div>

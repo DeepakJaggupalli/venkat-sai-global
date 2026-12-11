@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ClearedMeta, FlagMeta } from "@/components/admin/employer-watch/flag-meta";
 import { WatchBadge } from "@/components/admin/employer-watch/watch-badge";
+import { ScorecardLink } from "@/components/admin/employer-scorecard/scorecard-link";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
 import { PageHeader } from "@/components/shared/page-header";
@@ -53,6 +54,7 @@ export default async function EmployerWatchPage({ searchParams }: { searchParams
               f.organizationName
             )}
             <WatchBadge level={f.level} />
+            <ScorecardLink organizationId={f.organizationId} organizationName={f.organizationName} />
           </p>
           <p className="text-sm text-foreground">{WATCH_REASON_LABELS[f.reason]}</p>
         </div>

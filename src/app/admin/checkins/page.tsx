@@ -6,6 +6,7 @@ import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { ContractBadge } from "@/components/admin/contract-checks/contract-badge";
 import { ContractChecksTab } from "@/components/admin/contract-checks/contract-checks-tab";
+import { SalaryChecksTab } from "@/components/admin/salary-checks/salary-checks-tab";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -133,6 +134,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
             </li>
           ))}
           <ContractChecksTab ctx={ctx} />
+          <SalaryChecksTab ctx={ctx} />
         </ol>
       </nav>
       {items.length ? (

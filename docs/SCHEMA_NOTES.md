@@ -587,6 +587,8 @@ Items 1–4 of the integration list are resolved (see §8). Remaining:
    composite FKs on push; recreate them (`node scripts/test-db.mjs <name>`).
 3. Resolved `help_requests` (and their events) have no retention rule yet; add them to a retention task (§9).
 4. `employer_shortlist_items` and `worker_returns` are not yet listed in the privacy export and erasure flows (§10).
+5. `worker_salary_checks` and `whatsapp_batch_recipients` are not yet in the privacy export or listed in account
+   erasure; today they go only when their CV, profile or booking is deleted (cascade) or by retention (§11).
 
 ## 8. Stage 1 service-layer changes (migration `0001_stage1_domain_services`)
 
@@ -685,3 +687,44 @@ to the wave-2 tables:
   after `staff_check.report_keep_days`; `returning_workers.daily` closes return rows untouched for a year (outcome
   `expired`) and deletes closed rows a year after closing. Shortlist rows and return rows are not yet in the privacy
   export and erasure flows (open item).
+
+## 11. Office messaging, welfare and calendar (migration `0017_messages_salary_calendar`)
+
+Generated with `drizzle-kit generate`. Additive only: 6 new tables with 17 foreign keys, 26 indexes (6 unique, 1 of
+them partial; 20 plain, 1 of them partial) and 23 CHECK constraints; no existing table is altered. No foreign key is
+named explicitly; the longest generated names are exactly 63 bytes
+(`whatsapp_batch_recipients_cv_submission_id_cv_submissions_id_fk`,
+`whatsapp_batch_recipients_candidate_id_candidate_profiles_id_fk`). Three schema files, layers 38–40, with no foreign
+keys between them or to the wave-2 and wave-3 tables:
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 38 | whatsapp-messages.ts | whatsapp_templates, whatsapp_batches, whatsapp_batch_recipients, whatsapp_opt_outs | `ops.whatsapp_batches` |
+| 39 | salary-checks.ts | worker_salary_checks | `ops.salary_checks` (with `ops.worker_checkins`) |
+| 40 | staff-calendar-feeds.ts | staff_calendar_feeds | `ops.office_calendar`, `ops.office_calendar_feed` |
+
+- **No DDL for the rest of the wave.** The employer scorecard and the interview and trade test guide add no tables.
+- **Unique indexes services rely on:** `whatsapp_templates_built_in_uq` is partial (`built_in_key is not null`):
+  insert with `onConflictDoNothing()` without a target or catch 23505. Full ones, where a target works:
+  `whatsapp_batch_recipients_position_uq` and `whatsapp_batch_recipients_phone_uq` (per batch),
+  `whatsapp_opt_outs_phone_uq` (`onConflictDoUpdate({ target: whatsappOptOuts.phoneHash })`),
+  `worker_salary_checks_cv_month_uq` (`onConflictDoNothing({ target: [cvSubmissionId, salaryMonth] })`) and
+  `staff_calendar_feeds_user_uq` (`onConflictDoUpdate({ target: staffCalendarFeeds.userId })`).
+- **CHECKs worth knowing:** a recipient points at exactly one of CV, profile or booking
+  (`whatsapp_batch_recipients_person_chk` uses `num_nonnulls()`, PostgreSQL 12 or later); `salary_month` is the
+  first of a month; a salary answer, its status, source and answered time are set together, and `on_time` is exactly
+  status `ok`; resolved exactly when `resolved_at` and `outcome` are set; `staff_calendar_feeds.types` holds 1 to 20
+  kinds.
+- **Array column:** `staff_calendar_feeds.types` is `text[] not null` with no default on purpose (rule 1; the
+  service always writes at least one kind), so push does not re-issue a default for it.
+- **Phone hashes:** `whatsapp_batch_recipients.phone_hash` and `whatsapp_opt_outs.phone_hash` are
+  `hmacToken(E.164, "whatsapp-phone")`, keyed with `SESSION_SECRET`. Rotating that secret makes every opt-out and the
+  duplicate and repeat-gap checks stop matching until the opt-outs are re-keyed.
+- **Deletes:** recipients cascade with their batch and with the CV, profile or booking they point at; batches lose a
+  deleted template (`template_id` set null). Salary rows cascade with their CV; `organization_id` is set null. A
+  calendar link cascades with its user, and account erasure (`src/modules/privacy/erasure.ts`) deletes it, since users
+  are anonymised, never deleted. Every user reference is set null.
+- **Retention:** `whatsapp_batches.daily` closes batches left open for 14 days and deletes batches (with their
+  recipients) `whatsapp_batches.keep_days` after creation; opt-outs stay until removed. `salary_checks.daily` closes
+  waiting months after 35 days and deletes rows 24 months after their salary month (open items stay until resolved).
+  WhatsApp recipients and salary rows are not yet in the privacy export (open item 5).

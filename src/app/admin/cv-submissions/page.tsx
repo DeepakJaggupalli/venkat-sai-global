@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DownloadExcelButton } from "@/components/admin/download-excel-button";
+import { WhatsappManyButton } from "@/components/admin/whatsapp-batches/whatsapp-many";
 import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterBar, FilterChips, FilterPendingRegion, FilterScope, FilterSelect, SearchInput } from "@/components/shared/filters";
@@ -62,6 +63,7 @@ export default async function CvSubmissionsPage({ searchParams }: { searchParams
         actions={
           <div className="flex flex-wrap gap-2">
             <DownloadExcelButton href="/admin/cv-submissions/export" searchParams={sp} keys={CV_SUBMISSION_FILTER_KEYS} className="min-h-11 md:min-h-7" />
+            {filtered && canManage ? <WhatsappManyButton from={{ kind: "cv_filter", params: sp }} label="WhatsApp these" /> : null}
             {canManage ? (
               <Button asChild variant="outline" size="sm" className="min-h-11 md:min-h-7">
                 <Link href="/admin/cv-submissions/import" data-testid="cv-import-link">

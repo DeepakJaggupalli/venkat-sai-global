@@ -415,6 +415,26 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Open contract problems",
     sample: { code: "VSG-CV-000123", name: "Worker name", trade: "Sample trade", employer: S.organizationName, countryName: "Sample country", answer: "No, it is different", via: "Check-in, day 7" },
   },
+  // Monthly salary check (src/modules/salary-checks): staff alert and business inbox copy. Never the worker's note or
+  // phone; contact goes through the Command Centre.
+  "salary.problem": {
+    subject: "Salary problem{{#name}}: {{name}}{{/name}}{{#code}} ({{code}}){{/code}}",
+    body: "{{#name}}**{{name}}**{{/name}}{{^name}}A worker{{/name}}{{#trade}} ({{trade}}{{#employer}}, {{employer}}{{/employer}}{{#countryName}}, {{countryName}}{{/countryName}}){{/trade}} answered **{{answer}}** to \"Did you receive your full salary{{#month}} for {{month}}{{/month}} on time?\"{{#via}} ({{via}}){{/via}}.{{#streak}} This is {{streak}} months in a row with a salary problem.{{/streak}}\n\nCall or WhatsApp the worker today, and talk to them before you contact the employer. Anything they wrote is in the Command Centre (sign-in required).",
+    cta: "Open salary checks",
+    sample: { code: "VSG-CV-000123", name: "Worker name", trade: "Sample trade", employer: S.organizationName, countryName: "Sample country", month: "November 2026", answer: "No, not paid yet", via: "Check-in link", streak: 2 },
+  },
+  "salary.check_due": {
+    subject: "Did you receive your salary{{#month}} for {{month}}{{/month}}?",
+    body: `${HELLO}\n\nDid you receive your full salary{{#month}} for **{{month}}**{{/month}} on time? Tell us with one tap on your People Portal home. Only the Venkat Sai team sees your answer, and we never ask for amounts.\n\nIf you need help now, press I need help in your account or message us on WhatsApp. We never charge workers for a job.`,
+    cta: "Answer now",
+    sample: { recipientName: S.recipientName, month: "November 2026" },
+  },
+  "salary.checks_ready": {
+    subject: "Salary checks to send{{#month}} for {{month}}{{/month}}{{#count}}: {{count}}{{/count}}",
+    body: "Workers abroad are asked whether they received their salary{{#month}} for {{month}}{{/month}} in full and on time.{{#count}} **{{count}}** questions are ready to send.{{/count}}{{#withAccount}} {{withAccount}} of these workers also see the question in the People Portal.{{/withAccount}}\n\nOpen Salary checks, To send (sign-in required), and press Send on WhatsApp for each worker.",
+    cta: "Open salary checks",
+    sample: { count: 12, month: "November 2026", withAccount: 3 },
+  },
   "resume.requested": {
     subject: "Resume request {{code}}{{#name}} - {{name}}{{/name}}",
     body: "A candidate asked us to prepare their resume{{#name}}: **{{name}}**{{/name}}.\n\n- Reference: {{code}}{{#post}}\n- Post applied for: {{post}}{{/post}}{{#phone}}\n- Mobile / WhatsApp: {{phone}}{{/phone}}\n- Price: {{price}}\n- Status: {{statusLabel}}\n\nContact the candidate to collect the payment, then mark it paid in the Command Centre (sign-in required).",

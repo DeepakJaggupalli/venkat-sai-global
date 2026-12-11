@@ -43,6 +43,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/book", priority: 0.7, changeFrequency: "weekly" },
   { path: PRACTICE_TESTS_PATH, priority: 0.6, changeFrequency: "monthly" },
   ...PRACTICE_TESTS.map((t) => ({ path: practiceTestPath(t.slug), priority: 0.5, changeFrequency: "monthly" as const })),
+  { path: "/prepare", priority: 0.7, changeFrequency: "monthly" },
   { path: "/refer", priority: 0.5, changeFrequency: "monthly" },
   { path: "/about", priority: 0.7, changeFrequency: "monthly" },
   { path: "/success-stories", priority: 0.6, changeFrequency: "weekly" },

@@ -6,6 +6,7 @@ import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
 import { Callout } from "@/components/shared/callout";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { whatsappManyAction } from "@/components/admin/whatsapp-batches/whatsapp-many";
 import { SectionCard } from "@/components/shared/section-card";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 import { canContactMatches, findMatches, MATCH_LIMIT, type MatchCriteria } from "@/modules/operations/cv-matching";
@@ -37,6 +38,7 @@ export async function MatchesView({ ctx, criteria, breadcrumb, back, editHref, n
   }));
   const total = result.items.length;
   const trades = criteria.trades.length ? criteria.trades.join(", ") : "No trades listed";
+  const whatsappMany = await whatsappManyAction(ctx, { kind: criteria.ref.kind, id: criteria.ref.id }, "WhatsApp many");
 
   return (
     <div className="space-y-6">
@@ -50,6 +52,7 @@ export async function MatchesView({ ctx, criteria, breadcrumb, back, editHref, n
         actions={[
           ...(criteria.publicUrl ? [{ label: "Public page", href: criteria.publicUrl, icon: <ExternalLink />, variant: "outline" as const, external: true }] : []),
           ...(editHref ? [{ label: "Edit", href: editHref, variant: "outline" as const }] : []),
+          ...whatsappMany,
         ]}
       />
       {notice}

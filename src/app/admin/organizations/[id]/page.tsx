@@ -8,6 +8,7 @@ import { ActionForm } from "@/components/admin/action-form";
 import { AssignSelect } from "@/components/admin/assign-select";
 import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
 import { EmployerWatchCard } from "@/components/admin/employer-watch/watch-card";
+import { EmployerScorecardCard } from "@/components/admin/employer-scorecard/employer-scorecard-card";
 import { InternalNotesPanel } from "@/components/admin/internal-notes";
 import { listStaffOptions } from "@/components/admin/queries";
 import { FileLink } from "@/components/files";
@@ -380,6 +381,7 @@ export default async function OrganizationDetailPage({ params }: { params: Param
         </div>
 
         <aside className="space-y-6" aria-label="Organisation actions">
+          {org.type === "employer" ? <EmployerScorecardCard organizationId={org.id} /> : null}
           <SectionCard title="Account manager">
             <AssignSelect action={assignAccountManagerAction} recordId={org.id} options={managers} current={org.accountManagerUserId} label="Relationship owner" disabled={!canManage} />
           </SectionCard>

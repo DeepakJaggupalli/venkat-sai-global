@@ -274,6 +274,67 @@ page) that they are back and want a new job, or when their contract ends. After 
   CV. Other outcomes: not looking, found a job elsewhere, cannot reach, other.
 - Open records nobody touched for a year are closed automatically; closed records are deleted a year after closing.
 
+## 3f. WhatsApp messages to many people (`/admin/whatsapp`)
+
+Send the same message to a group from your own WhatsApp, one chat at a time. Nothing is sent automatically. Needs
+`candidates.manage` and `candidates.view` (switch `ops.whatsapp_batches`); opening chats also needs
+`candidates.view_contact`, and every opened chat is logged. People from a booking slot also need
+`recruitment.assessments`.
+
+- Start a batch with **WhatsApp many** on a requirement's or poster's matches, **WhatsApp these people** on a
+  shortlist, **WhatsApp everyone booked** on a booking slot, **WhatsApp available workers** on Returning workers,
+  **WhatsApp these** on a filtered Applicants list, **Message with a template** on a CV page, or **New batch**.
+- Tick the people (at most `whatsapp_batches.max_recipients`, default 100), choose a template and its language
+  (English, Hindi or Telugu) and fill in the values it asks for. People who opted out, have no usable number, share a
+  number with someone above, got the same template in the last `whatsapp_batches.repeat_gap_days` days (default 3),
+  or are under 18 (job alerts) are left out with the reason.
+- In the queue press **Open WhatsApp**: the chat opens with the message typed in. Send it, then press **Sent**, or
+  **Skip** with a reason. **Replied STOP** and **Wrong number** put the number on the opt-out list. Each staff member
+  can open `whatsapp_batches.daily_opens_per_staff` chats a day (default 150).
+- **Close batch** when you are done. Batches close by themselves after 14 days and are deleted after
+  `whatsapp_batches.keep_days` (default 365).
+- **Templates** (`/admin/whatsapp/templates`): six standard templates (Hindi and Telugu pending native-speaker review)
+  can be reworded per language; staff with `notifications.templates` add, edit and archive templates. Never ask
+  workers for money for a job, and never promise a visa, a salary or a job. **Opt-outs**
+  (`/admin/whatsapp/opt-outs`) lists numbers that asked us to stop; the one-tap WhatsApp button on requirement matches
+  honours it too.
+
+## 3g. Monthly salary checks (`/admin/checkins/salary`)
+
+Each month, workers abroad tell us whether last month's salary came in full and on time. Needs `candidates.manage`
+(switches `ops.worker_checkins` and `ops.salary_checks`); sending on WhatsApp also needs `candidates.view_contact`
+and is logged. No amounts are ever asked for.
+
+- On `salary_checks.day_of_month` (default the 15th) every worker abroad with a check-in link gets one question about
+  the month before, on a private page in English, Hindi or Telugu. Workers with a verified People Portal account also
+  see it on their home page. Asking stops when they are back, their recorded contract has ended, or after
+  `salary_checks.max_months` months (default 24).
+- **To send**: press **Send on WhatsApp**; WhatsApp opens with the question and the private link. Months without an
+  answer close after 35 days.
+- **Late**, **Not paid** or **Paid less** shows under **Problems**, alerts the team and shows on your home screen.
+  Talk to the worker first, then the employer or agency, and resolve the item with what happened (paid, partly paid,
+  still not paid, no real problem, or the worker asked us not to act). An answer given on a call goes in with
+  **Record what the worker said** on the CV page.
+- **By employer** shows each employer's answers for the last 12 months; from there you can add an employer to the
+  watch list (§8). Never tell the employer what a worker answered.
+- Rows are deleted 24 months after their salary month (open items stay until resolved).
+
+## 3h. Office calendar (`/admin/calendar`)
+
+Every dated thing the office already tracks, in one calendar: interviews, test and training days, travel,
+requirement dates, contract ends, passport expiries, help requests, lead follow-ups, your own tasks and public events.
+Switch `ops.office_calendar`; you only see dates from pages your role can open. It sends nothing and changes nothing.
+
+- Choose **Month**, **Week** or **Agenda** and move with **Previous**, **Today** and **Next**; the buttons above the
+  calendar show or hide kinds of dates. **Still open from earlier** counts open help requests, your overdue tasks
+  and overdue lead follow-ups. Press an item to open its
+  page and do the work there. Times are in your time zone from Account security, else India time.
+- **Calendar link** (`/admin/calendar/link`, switch `ops.office_calendar_feed`): a private link that adds the calendar
+  to Google Calendar (Other calendars, From URL), Outlook (Add calendar, Subscribe from web) or an iPhone (Add
+  Subscribed Calendar). It carries reference codes and kinds only, never names or phone numbers, and leaves out help
+  requests. Keep it private. **New link** ends every older copy; **Stop link** ends it. A link works for 365 days and
+  calendar apps refresh it every few hours. Admins with `users.security` see every working link and can stop one.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,
@@ -399,6 +460,19 @@ facts. If one case is safe to go ahead, someone with `orgs.manage` presses **All
 or CV and writes why. When the problem is fixed, **Clear flag** with a reason (Do not send can be kept on Watch).
 Staff with `recruitment.manage` are told when Do not send is set or cleared. Flags are never deleted.
 
+**Employer scorecards** (`/admin/employer-scorecard`, the **Scorecard** card on an employer's page, the
+**Scorecard** link on watch-list rows; `orgs.view` or `candidates.manage`; switch `ops.employer_scorecard`): one
+internal page per employer from our own records (workers placed, feedback, reviews, check-ins, help requests,
+contract and salary checks, returning workers, the watch list, requirements and payments) with a signal and every
+reason behind it. **Concern**: Do not send, a contract check closed as not fixed, `employer_scorecard.concern_workers`
+different workers with a problem (default 3), or an invoice unpaid `employer_scorecard.overdue_concern_days` past due
+(default 90). **Watch**: on the watch list, one worker with a problem, an invoice unpaid
+`employer_scorecard.overdue_watch_days` past due (default 30), or invoices paid that late on average. Otherwise
+**Good** if we placed someone there, else **Not enough history**. Problems count from the last
+`employer_scorecard.lookback_months` (default 24). Only workers whose CV names the employer are counted; switched-off
+sources are not read and the page says so. The signal never blocks, flags or sends anything: use the watch list for
+that. Never show a scorecard to the employer or a partner.
+
 **Training oversight** (`/admin/training`): every course (`/admin/training/courses`), batch
 (`/admin/training/batches`, with an Excel export per batch), enrolment and certificate
 (`/admin/training/certificates` — revoking a certificate marks the linked credential rejected and notifies the
@@ -435,6 +509,11 @@ holder) across institutions (`/admin/training/institutions`), plus Venkat Sai's 
   and language, and the page text sheet. A translation goes live only after a native speaker who knows the trade
   signs its sheet and the developer records the review code; until then visitors see the test in English with a
   short note. Changing an English question takes its translations offline until they are checked again.
+- **Interview and trade test guide** (`/prepare`, switch `site.prep_guide`; Hindi and Telugu
+  `site.prep_guide_languages`; review sheet `/admin/content/prep-guide`, `content.view`): a free printable guide for
+  workers, linked from /book, from interview and trade test booking confirmations and entry passes, from trade pages
+  and from the footer. Hindi or Telugu goes live only after a native speaker signs the review sheet and the developer
+  records its code; any later change to the English or the translation takes it offline until it is checked again.
 - **Search** on the website only finds published content.
 
 Improved default copy shipped with new versions is applied by an engineer with `npm run content:refresh`; it

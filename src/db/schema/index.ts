@@ -40,3 +40,6 @@ export * from "./employer-watch"; // 34 (employer watch list: flags and "allow a
 export * from "./staff-verifications"; // 35 (verify our staff: who the public check page confirms)
 export * from "./employer-shortlists"; // 36 (shortlist links for employers)
 export * from "./worker-returns"; // 37 (returning workers: back from abroad, looking for the next job)
+export * from "./whatsapp-messages"; // 38 (WhatsApp templates, send-to-many batches and opt-outs)
+export * from "./salary-checks"; // 39 (monthly salary check for workers abroad)
+export * from "./staff-calendar-feeds"; // 40 (office calendar: private calendar links of staff)

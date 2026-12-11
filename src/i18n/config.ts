@@ -78,6 +78,8 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
  * staff-check and practice-tests namespaces are server-side only (getT / MESSAGES[locale]): they are used on public
  * pages too (/checkin, /family, /verify-staff, /practice-tests), so client components get their labels as props.
  * They exist in LOCALES only (no Odia or Arabic files): public pages fall back to English for or/ar.
+ * worker-whatsapp holds the texts of WhatsApp messages that staff send (message templates with {placeholders}, read
+ * raw, never through translate()).
  */
 export const NAMESPACES = [
   "common",
@@ -97,6 +99,8 @@ export const NAMESPACES = [
   "worker-travel",
   "staff-check",
   "practice-tests",
+  "worker-salary",
+  "worker-whatsapp",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

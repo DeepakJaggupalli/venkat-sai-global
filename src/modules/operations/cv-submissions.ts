@@ -848,6 +848,17 @@ export async function listCvSubmissionsForExport(ctx: StaffContext, filters: CvS
   };
 }
 
+/** CV ids (newest first) for the Applicants list filters, for WhatsApp send to many (candidates.view). Ids only: names and numbers are read by the caller. */
+export async function listCvSubmissionIdsForFilters(ctx: StaffContext, filters: CvSubmissionFilters, limit: number): Promise<{ ids: string[]; total: number }> {
+  assertStaff(ctx, "candidates.view");
+  const condition = whereOf(ctx, filters);
+  const [rows, totals] = await Promise.all([
+    db.select({ id: cvSubmissions.id }).from(cvSubmissions).where(condition).orderBy(desc(cvSubmissions.createdAt), desc(cvSubmissions.id)).limit(limit),
+    db.select({ value: count() }).from(cvSubmissions).where(condition),
+  ]);
+  return { ids: rows.map((r) => r.id), total: totals[0]?.value ?? 0 };
+}
+
 // ---------------------------------------------------------------------------
 // Public status check (/status)
 // ---------------------------------------------------------------------------
