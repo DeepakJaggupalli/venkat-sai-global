@@ -38,6 +38,8 @@ import { StaffForm } from "../../../pipeline/_shared/staff-form";
 import { humanize, statusTone } from "../../../pipeline/_shared/status";
 import { batchFields } from "../../_lib/batch-fields";
 import { providerName } from "../../_lib/queries";
+import { BatchTabs } from "./_components/batch-tabs";
+import { TimetableCard } from "./_components/timetable-card";
 
 export const metadata: Metadata = { title: "Batch · Training" };
 
@@ -120,6 +122,7 @@ export default async function BatchDetailPage({ params }: { params: Promise<{ id
           ) : undefined
         }
       />
+      <BatchTabs staff={staff} batchId={batch.id} venkatSai={isOwn} />
 
       <StatGrid columns={4}>
         <StatCard label="Seats taken" value={batch.enrolledCount} hint={batch.capacity ? `of ${batch.capacity}` : "No fixed limit"} />
@@ -220,6 +223,7 @@ export default async function BatchDetailPage({ params }: { params: Promise<{ id
               ]}
             />
           </SectionCard>
+          <TimetableCard staff={staff} batch={batch} />
           <SectionCard title="Instructors">
             {instructors.length ? (
               <ul className="space-y-2">

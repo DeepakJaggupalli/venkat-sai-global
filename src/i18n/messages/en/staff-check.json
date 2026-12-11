@@ -92,5 +92,20 @@
   "callout.title": "Did someone contact you in our name?",
   "callout.body": "Check their phone number, email address or staff ID card number to see if they really work for us. You can also report a fake job or agent.",
   "callout.check": "Verify our staff",
-  "callout.report": "Report a fake job or agent"
+  "callout.report": "Report a fake job or agent",
+  "check.partnerHint": "You can also check a sourcing partner's phone number, email or partner ID card number.",
+  "result.partner.title": "{name} is a sourcing partner of Venkat Sai Global",
+  "result.partner.area": "Works in: {area}",
+  "result.partner.body": "This contact belongs to an agency that finds candidates for our jobs. The agency sends your profile to us; Venkat Sai Global and the employer make every selection.",
+  "result.partner.caution": "Our sourcing partners must never ask you or your family for money, keep your passport or promise you a job. We pay them, not you. If a partner asks you for money, report it below.",
+  "result.partner.report": "Report: this partner asked me for money",
+  "kind.partner_asked_money": "A Venkat Sai sourcing partner or agent asked me for money",
+  "report.partner": "Which partner?",
+  "report.partnerHint": "These agencies sent your profile to us. Choose one if the demand came from them.",
+  "report.partnerNone": "I am not sure, or it was someone else",
+  "error.partner": "Choose a partner from the list.",
+  "partner.card.title": "Our partners must never ask you for money",
+  "partner.card.body": "{partners} sent your profile to Venkat Sai Global. Our sourcing partners must never ask you or your family for money for a job, an interview, a trade test, a visa or a medical.",
+  "partner.card.report": "A partner asked me for money",
+  "partner.card.check": "Check an agent's number"
 }

@@ -4,29 +4,11 @@ import { Check, CheckCircle2, Copy, ListChecks } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { WhatsAppIcon } from "@/components/public/contact-links";
+import { copyText } from "@/components/referrals/copy-text";
 import { cn } from "@/lib/utils";
 import { referralWhatsAppShareHref, type ReferrerLinkResult } from "@/modules/referrals/schemas";
 
 import { PILL_LIGHT, TEXT_BUTTON } from "./styles";
-
-async function copyText(text: string, fallback: HTMLInputElement | null): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Insecure context or permission denied: fall back to selecting the field.
-  }
-  if (!fallback) return false;
-  fallback.focus();
-  fallback.select();
-  try {
-    return document.execCommand("copy");
-  } catch {
-    return false;
-  }
-}
 
 /**
  * The personal link after "Get my link": Share on WhatsApp (the person picks the chat or group), Copy link, the code

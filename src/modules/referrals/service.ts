@@ -2,10 +2,10 @@ import "server-only";
 
 import { createHash, timingSafeEqual } from "node:crypto";
 
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 
 import { db } from "@/db";
-import { currencies, cvSubmissions, referralPayouts, referrers } from "@/db/schema";
+import { currencies, cvSubmissions, referralAttributions, referralPayouts, referrers } from "@/db/schema";
 import { ActionError } from "@/lib/actions";
 import { absoluteUrl } from "@/lib/env";
 import { toMinorUnits } from "@/lib/format";
@@ -14,6 +14,7 @@ import { audit, logSecurityEvent } from "@/modules/audit";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 import { getSetting } from "@/modules/settings";
 
+import { referralPhoneHash } from "./attribute";
 import { generateReferralCode } from "./codes";
 import {
   deriveRewardStatus,
@@ -330,10 +331,13 @@ export async function undoReferralPayout(ctx: StaffContext, input: { cvSubmissio
 }
 
 /**
- * Attach a CV that arrived without the link (walk-in, WhatsApp, Excel import) to the referrer who sent the person
- * (candidates.manage, audited). Re-linking to another referrer is allowed until a payment is recorded; the result
- * names the referrer the CV was taken from (`previousReferrerName`) so staff see the move. The CV's updatedAt is
- * kept: this is staff bookkeeping, not a change the candidate made or sees.
+ * Attach a CV that arrived without the link (walk-in, WhatsApp, Excel import), or one listed under Not counted, to the
+ * referrer who sent the person (candidates.manage, audited). Re-linking to another referrer is allowed until a payment
+ * is recorded; the result names the referrer the CV was taken from (`previousReferrerName`) so staff see the move.
+ * Refused for the referrer's own number and for a number already counted on another CV (one counted referral per
+ * number). The staff decision is recorded as a counted attribution (byStaff); the monthly limit does not apply to it,
+ * but it counts towards the month. The CV's updatedAt is kept: this is staff bookkeeping, not a change the candidate
+ * made or sees.
  */
 export async function linkCvToReferrer(
   ctx: StaffContext,
@@ -342,22 +346,46 @@ export async function linkCvToReferrer(
   assertCanManage(ctx);
   return db.transaction(async (tx) => {
     const [cv] = await tx
-      .select({ id: cvSubmissions.id, referralCode: cvSubmissions.referralCode, updatedAt: cvSubmissions.updatedAt })
+      .select({ id: cvSubmissions.id, phone: cvSubmissions.phone, referralCode: cvSubmissions.referralCode, updatedAt: cvSubmissions.updatedAt })
       .from(cvSubmissions)
       .where(eq(cvSubmissions.code, input.cvReference))
       .for("update")
       .limit(1);
     if (!cv) invalid({ cvReference: ["No CV has this reference. Copy it from CV submissions."] });
-    const [referrer] = await tx.select({ id: referrers.id, code: referrers.code, name: referrers.name, status: referrers.status }).from(referrers).where(eq(referrers.code, input.referralCode)).limit(1);
+    const [referrer] = await tx
+      .select({ id: referrers.id, code: referrers.code, name: referrers.name, phone: referrers.phone, status: referrers.status })
+      .from(referrers)
+      .where(eq(referrers.code, input.referralCode))
+      .for("update")
+      .limit(1);
     if (!referrer) invalid({ referralCode: ["No referrer has this code"] });
     if (referrer.status !== "active") invalid({ referralCode: ["This referrer is blocked. Unblock them first."] });
     if (cv.referralCode === referrer.code) return { cvSubmissionId: cv.id, referrerName: referrer.name, changed: false, previousReferrerName: null };
+    if (cv.phone === referrer.phone) invalid({ referralCode: ["This CV has the referrer's own mobile number, so it cannot count as a referral."] });
+    // Only counted CVs keep a code, so another CV with this number and a code is a referral already counted.
+    const [countedElsewhere] = await tx
+      .select({ code: cvSubmissions.code })
+      .from(cvSubmissions)
+      .where(and(eq(cvSubmissions.phone, cv.phone), ne(cvSubmissions.id, cv.id), isNotNull(cvSubmissions.referralCode)))
+      .limit(1);
+    if (countedElsewhere) invalid({ cvReference: [`This mobile number already counts as a referral on ${countedElsewhere.code}.`] });
     const [payout] = await tx.select({ id: referralPayouts.id }).from(referralPayouts).where(eq(referralPayouts.cvSubmissionId, cv.id)).limit(1);
     if (payout) throw new ActionError("A reward is already recorded as paid for this CV. Undo that payment first if the referrer was wrong.");
     const [previous] = cv.referralCode
       ? await tx.select({ id: referrers.id, name: referrers.name }).from(referrers).where(eq(referrers.code, cv.referralCode)).limit(1)
       : [];
     await tx.update(cvSubmissions).set({ referralCode: referrer.code, updatedAt: cv.updatedAt }).where(eq(cvSubmissions.id, cv.id));
+    const decision = { referrerId: referrer.id, phoneHash: referralPhoneHash(cv.phone), outcome: "counted" as const, byStaff: true, decidedByUserId: ctx.user.id };
+    try {
+      await tx
+        .insert(referralAttributions)
+        .values({ cvSubmissionId: cv.id, ...decision })
+        .onConflictDoUpdate({ target: referralAttributions.cvSubmissionId, set: decision });
+    } catch (error) {
+      // The same number was counted on another CV at this moment.
+      if (failedConstraint(error) === "referral_attributions_counted_phone_uq") invalid({ cvReference: ["This mobile number already counts as a referral on another CV."] });
+      throw error;
+    }
     await audit({
       action: "cv_submission.referral_linked",
       entityType: "cv_submission",
@@ -370,7 +398,7 @@ export async function linkCvToReferrer(
   });
 }
 
-/** Take a CV off its referrer (candidates.manage, audited). Refused once a payment is recorded. */
+/** Take a CV off its referrer and drop its attribution (candidates.manage, audited). Refused once a payment is recorded. */
 export async function unlinkCvReferral(ctx: StaffContext, input: { cvSubmissionId: string }): Promise<void> {
   assertCanManage(ctx);
   await db.transaction(async (tx) => {
@@ -385,6 +413,7 @@ export async function unlinkCvReferral(ctx: StaffContext, input: { cvSubmissionI
     const [payout] = await tx.select({ id: referralPayouts.id }).from(referralPayouts).where(eq(referralPayouts.cvSubmissionId, cv.id)).limit(1);
     if (payout) throw new ActionError("A reward is already recorded as paid for this CV. Undo that payment first.");
     await tx.update(cvSubmissions).set({ referralCode: null, updatedAt: cv.updatedAt }).where(eq(cvSubmissions.id, cv.id));
+    await tx.delete(referralAttributions).where(eq(referralAttributions.cvSubmissionId, cv.id));
     await audit({ action: "cv_submission.referral_unlinked", entityType: "cv_submission", entityId: cv.id, actorUserId: ctx.user.id, metadata: { previousCode: cv.referralCode }, tx });
   });
 }

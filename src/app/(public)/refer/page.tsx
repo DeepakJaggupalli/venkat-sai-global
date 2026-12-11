@@ -94,7 +94,7 @@ export default async function ReferPage() {
               <li className="flex gap-3">
                 <ShieldCheck className="mt-0.5 size-5 shrink-0 text-teal-strong" aria-hidden="true" />
                 <span>
-                  <strong className="font-semibold">Your friend never pays anything.</strong> Venkat Sai Global never charges candidates to apply.{" "}
+                  <strong className="font-semibold">Your friend never pays to apply or to get a job.</strong> Venkat Sai Global never charges candidates for a job.{" "}
                   <Link href="/safe-recruitment" className="font-medium text-teal-strong underline underline-offset-4">
                     How to stay safe
                   </Link>

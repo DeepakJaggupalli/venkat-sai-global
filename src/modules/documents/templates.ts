@@ -31,6 +31,7 @@ export const TEMPLATE_PLACEHOLDERS = [
   { key: "employer", label: "Employer (selection letters)" },
   { key: "country", label: "Country of the job (selection letters)" },
   { key: "interview_date", label: "Interview date (selection letters)" },
+  { key: "attendance", label: "Attendance, e.g. 18 of 20 class days (90%) (certificates of attendance)" },
 ] as const;
 
 export type TemplateKey = (typeof TEMPLATE_PLACEHOLDERS)[number]["key"];
@@ -41,6 +42,9 @@ const PLACEHOLDER = /\{([a-z_]+)\}/g;
 
 /** Trade test certificates always say this (Venkat Sai tests are not externally accredited). */
 export const TRADE_TEST_DISCLAIMER = "This records a Venkat Sai practical test result; it is not an externally accredited qualification.";
+
+/** Certificates of attendance always carry this line, printed from code so edited wording can never drop it. */
+export const ATTENDANCE_DISCLAIMER = "This certificate records attendance only. It is not a trade test result, a licence or an accredited qualification.";
 
 /** The standard wording written as templates: the starting point in the editor. Certificates continue after the name. */
 export const DEFAULT_TEMPLATES: Record<IssuedDocumentKind, string> = {
@@ -76,6 +80,7 @@ export const DEFAULT_TEMPLATES: Record<IssuedDocumentKind, string> = {
     "This letter confirms that you were selected at the interview. It is not a job offer, a visa or an employment contract; the terms of the job are in the employer's offer letter.",
     "Venkat Sai never charges candidates a placement fee.",
   ].join("\n\n"),
+  attendance_certificate: "attended the[ {online}] training “{programme}”[ for the trade of {role}] conducted by {organisation}[ {dates}][, attending {attendance}].",
 };
 
 /** Fills a template: optional [parts] first, then placeholders, then tidies spaces and empty paragraphs. */

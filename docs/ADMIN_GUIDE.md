@@ -222,6 +222,16 @@ numbers also need `candidates.view_contact`).
    paying.
 6. **Download Excel** exports the tab you are on, with its filters (same masking and logging as other exports).
 
+**Not counted** (tab and tile): a CV that came with a code but does not count, for one of three reasons: the
+friend used the referrer's own number, we already had a CV for that number, or the referrer already has
+`referrals.monthly_limit` counted friends this month (Settings → Referrals, "Friends counted per referral link each
+month", default 10). Only counted CVs keep the code, so a not-counted CV cannot be marked paid until you check it and
+**Add a referral** by hand (refused for the referrer's own number or a number already counted). Unknown or paused
+codes are dropped. The **Referral** card on a CV page shows the outcome. The **Source** filter and column say where a
+link was made: the `/refer` page, the People Portal (`/talent/refer`, verified phone, switch `talent.refer_friend`) or
+a placed worker's check-in link; Referrers shows "This month n / limit". Worker pages show no reward wording; the
+referrer's People Portal account gets an in-app note when a counted friend applies (no friend's name or number).
+
 Referrers check their own list at `/refer` with their mobile number and code. They see only each friend's first
 name and last initial, trade, a simple stage (CV received, In progress, Placed abroad, Closed) and the reward status;
 never phone numbers, documents or staff notes. The referred person never pays anything.
@@ -335,6 +345,27 @@ Switch `ops.office_calendar`; you only see dates from pages your role can open. 
   requests. Keep it private. **New link** ends every older copy; **Stop link** ends it. A link works for 365 days and
   calendar apps refresh it every few hours. Admins with `users.security` see every working link and can stop one.
 
+## 3i. Token queue for interview and test days (`/admin/queue`)
+
+Token numbers for people waiting at the centre. Needs `recruitment.assessments` (switch `ops.walkin_queue`; the door QR
+also needs `ops.walkin_queue_self_service`). Nothing is sent by SMS, email or WhatsApp.
+
+1. **Open a queue:** **Start a queue** (or **Start token queue** on a test or interview date's page, which fills in the
+   date and place): date, place, an optional heading for the TV (never an employer's name) and the counters or rooms (1 to 12).
+   One queue per date and place.
+2. **Give tokens** on the day: from a booking (also the token card on a booking's check-in page), or type a walk-in
+   (this also makes a booking). **Door QR**: print the poster and open the door; people scan it, type a first name and
+   mobile number with consent, and get a token page on their phone. Link a door walk-in to a booking from the desk.
+   Their full number needs `candidates.view_contact` and the view is logged.
+3. **Call next** at a counter once its current token is **Served**, **Did not come** or **Skip**. **Back to waiting**
+   puts a token at the end of the queue.
+4. **TV:** open the display link on the waiting-room screen and press **Start display**. It shows token numbers and
+   counters only, never names or phone numbers. **New link** stops every older copy of the display or door link (for
+   example a photo of the poster); links also end at midnight of the queue's date.
+5. **Close the day:** waiting and called tokens become "not seen" and the page shows the day's counts. Queues left open
+   are closed by the daily task. First names, phone numbers and network hashes are cleared after
+   `walkin_queue.keep_days` (default 30); numbers and statuses stay for the counts.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,
@@ -359,7 +390,19 @@ rate it afterwards.
 public page `/verify-staff`. Reports where the worker already paid money are **urgent**, the others high priority. A
 staff-only note says when the reported number or email belongs to someone on the Verify our staff list. The
 reporter's contact details and screenshot are cleared from resolved or closed reports after `staff_check.report_keep_days` (default 365); keep a report open or on hold while the police or
-a court still need the screenshot.
+a court still need the screenshot. With `ops.partner_trust` on, the form also has "A Venkat Sai sourcing partner or
+agent asked me for money": such reports are linked to the partner (a staff-only note says how) and staff with
+`partners.manage` are told. Call the candidate back from an office number before you contact the partner, and never
+say who reported.
+
+**Offer letter checks** (`/admin/support?category=offer_check`; switch `site.offer_check`) come from the public
+`/check-my-offer` page when a worker presses **Send to our office**: the answers, red flags (high priority when
+serious) and an optional employer name and note. Reply before they sign. The worker's contact details and text are
+cleared `offer_check.keep_days` (default 180) after the ticket is resolved or closed. **Offer checker**
+(`/admin/offer-check`, `settings.view`; saving needs `settings.manage`) holds the rupee rates for the take-home
+calculator: one rate per Gulf currency, each with the date you set it; an **Old** badge shows after 30 days and a
+blank rate removes that currency. With no rate the calculator is hidden. The page works while the switch is off, so
+rates can be set before launch.
 
 **Verify our staff** (`/admin/staff-check`; viewing needs `users.view`, changes need `users.manage`): the team
 members the public check may confirm. Add a person only with their agreement: public name, role, and their official
@@ -477,6 +520,26 @@ that. Never show a scorecard to the employer or a partner.
 (`/admin/training/batches`, with an Excel export per batch), enrolment and certificate
 (`/admin/training/certificates` — revoking a certificate marks the linked credential rejected and notifies the
 holder) across institutions (`/admin/training/institutions`), plus Venkat Sai's own training.
+
+**Training batches and attendance** (Venkat Sai batches only; switch `training.batch_attendance`): on a batch page set
+the trade and timetable (class days and times; no days ticked = no fixed timetable); **Add learners** enrols people
+from training bookings or CVs (`training.manage`). **Today's attendance** (`/admin/training/attendance`) lists today's
+registers; the batch's **Attendance** tab takes any day: mark every trainee who had joined by that day (on leave is
+left out of the percentage); a date in the future or outside the batch dates is refused. The same tab prints the A4
+attendance sheet of names and marks (or a blank sheet for a paper register). **Trade test** schedules the final Venkat Sai trade test for the batch and records results
+(`recruitment.assessments`); trainees see published results only, and it is never an accredited qualification.
+**Certificates of attendance** (Attendance tab, `training.certificates`) are made for finished trainees at or above
+`training.attendance_certificate_min_percent` (Settings → Training, default 0) and print the real figure with a note
+that they record attendance only. Staff get a daily in-app note for class days without a saved register.
+
+**Sourcing partner trust** (`/admin/partners/trust`, the **Trust** tab under Partners and a card on a partner's page;
+`partners.view` to read, `partners.manage` to change; switch `ops.partner_trust`): each partner's public check state,
+code of conduct acceptances, referred and departed candidates, money reports and complaints. Add a partner to the
+public check on `/verify-staff` only with its agreement: public name, area, and the partner's own phone numbers,
+emails and ID card numbers (start partner IDs with `VSP`; never office contacts). It confirms only while the partner is
+listed and its verification is current; **Hide** it while a report is looked into. Partner members accept the code of
+conduct (candidates never pay) at `/recruiter/conduct` before they can submit candidates; a new version of the code
+means everyone accepts again.
 
 ## 9. Website content (CMS)
 

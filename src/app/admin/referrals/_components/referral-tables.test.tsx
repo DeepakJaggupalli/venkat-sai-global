@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ReferredCvItem, ReferrerItem } from "@/modules/referrals/queries";
+import type { NotCountedItem } from "@/modules/referrals/worker-queries";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
@@ -19,6 +20,7 @@ vi.mock("../actions", () => ({
   linkCvToReferrerAction: vi.fn(),
 }));
 
+import { NotCountedTable } from "./not-counted-table";
 import { ReferredTable } from "./referred-table";
 import { ReferrersTable } from "./referrers-table";
 
@@ -88,10 +90,12 @@ function referrer(overrides: Partial<ReferrerItem> = {}): ReferrerItem {
     code: "7KQ2MX",
     url: URL,
     status: "active",
+    source: "refer_page",
     phone: "+919876543210",
     phoneMasked: "+91 ******3210",
     createdAt: new Date("2026-09-01T05:00:00Z"),
     referredCount: 4,
+    countedThisMonth: 2,
     placedCount: 3,
     dueCount: 1,
     paidCount: 2,
@@ -105,7 +109,7 @@ function referrer(overrides: Partial<ReferrerItem> = {}): ReferrerItem {
 
 describe("Referrers table", () => {
   it("shows counts, paid totals per currency, WhatsApp with the link, and Block", () => {
-    const html = render(<ReferrersTable items={[referrer()]} empty={<p>empty</p>} footer={null} />);
+    const html = render(<ReferrersTable items={[referrer()]} monthlyLimit={10} empty={<p>empty</p>} footer={null} />);
     expect(html).toMatch(/AED\s*150\.50/);
     expect(html).toMatch(/2,000\.00/);
     expect(html).toContain(encodeURIComponent(URL));
@@ -114,10 +118,62 @@ describe("Referrers table", () => {
   });
 
   it("shows Unblock for a blocked referrer and an honest empty paid cell", () => {
-    const html = render(<ReferrersTable items={[referrer({ status: "blocked", paidTotals: [], paidCount: 0, phone: null })]} empty={<p>empty</p>} footer={null} />);
+    const html = render(<ReferrersTable items={[referrer({ status: "blocked", paidTotals: [], paidCount: 0, phone: null })]} monthlyLimit={10} empty={<p>empty</p>} footer={null} />);
     expect(html).toContain('data-testid="referrer-unblock"');
     expect(html).toContain("Nothing yet");
     expect(html).toContain("+91 ******3210");
     expect(html).not.toContain("https://wa.me/");
+  });
+});
+
+describe("Referrers table: source and the monthly limit", () => {
+  it("names where the link was made and shows this month against the limit", () => {
+    const html = render(<ReferrersTable items={[referrer({ source: "people_portal", countedThisMonth: 3 })]} monthlyLimit={10} empty={<p>empty</p>} footer={null} />);
+    expect(html).toContain("People Portal");
+    expect(html).toContain("This month 3 / 10");
+    expect(html).not.toContain("limit reached");
+  });
+
+  it("flags a referrer who reached the limit", () => {
+    const html = render(<ReferrersTable items={[referrer({ source: "checkin_link", countedThisMonth: 10 })]} monthlyLimit={10} empty={<p>empty</p>} footer={null} />);
+    expect(html).toContain("Check-in link");
+    expect(html).toContain("(limit reached)");
+  });
+});
+
+function notCounted(overrides: Partial<NotCountedItem> = {}): NotCountedItem {
+  return {
+    id: "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+    cvSubmissionId: "6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f",
+    cvCode: "VSG-CV-000456",
+    name: "Mohan Rao",
+    tradeLabel: "Welder",
+    cvStatus: "received",
+    outcome: "monthly_limit",
+    createdAt: new Date("2026-12-01T05:00:00Z"),
+    referrer: { id: "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", name: "Ravi Kumar", code: "7KQ2MX", status: "active" },
+    ...overrides,
+  };
+}
+
+describe("Not counted table", () => {
+  it("links the CV and the referrer, names the reason and the next step, and shows no phone number", () => {
+    const html = render(<NotCountedTable items={[notCounted()]} empty={<p>empty</p>} footer={null} />);
+    expect(html).toContain("/admin/cv-submissions/6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f");
+    expect(html).toContain("/admin/referrals?referrer=0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d");
+    expect(html).toContain("VSG-CV-000456");
+    expect(html).toContain("Over the monthly limit");
+    expect(html).toContain("Add a referral");
+    expect(html).not.toMatch(/\+91|tel:/);
+  });
+
+  it("labels self-referrals and people who applied before", () => {
+    const html = render(<NotCountedTable items={[notCounted({ outcome: "self_referral" }), notCounted({ id: "2b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e", outcome: "already_known" })]} empty={<p>empty</p>} footer={null} />);
+    expect(html).toContain("Own number (self-referral)");
+    expect(html).toContain("Already applied before");
+  });
+
+  it("shows the empty state", () => {
+    expect(render(<NotCountedTable items={[]} empty={<p>Every referred CV counted</p>} footer={null} />)).toContain("Every referred CV counted");
   });
 });

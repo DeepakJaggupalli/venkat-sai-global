@@ -14,6 +14,7 @@ import { FeePaymentNote } from "@/components/training/fee-payment-note";
 import { attendanceValue, canWithdrawEnrolment, enrolmentTone, intlLocale, isFinalResult, joinPlace, regionName, resultTone } from "@/components/training/training-rules";
 import { getLocale, getT } from "@/i18n/server";
 import { sp, type SearchParams } from "@/lib/http";
+import { getTraineeBatchView } from "@/modules/training/batch-days";
 import { listPublishedScoresForEnrolment } from "@/modules/training/grading";
 import { listCandidateEnrolments } from "@/modules/training/queries";
 import { listTestsForCandidate } from "@/modules/online-tests/service";
@@ -21,6 +22,7 @@ import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { getUpiSettings, isValidVpa } from "@/modules/upi/service";
 
 import { batchOrganizationId, feePaymentInfo } from "../../_lib/queries";
+import { BatchDaysPanel } from "./batch-days-panel";
 import { payFeeByUpiAction } from "./pay-actions";
 import { WithdrawButton } from "./withdraw-button";
 import { requireOnboardedCandidate } from "../../../_lib/guard";
@@ -49,6 +51,7 @@ export default async function EnrolmentPage({ params, searchParams }: PageProps)
   const [scores, organizationId, payment] = await Promise.all([listPublishedScoresForEnrolment(item.id), item.feeStatus === "pending" ? batchOrganizationId(item.batchId) : Promise.resolve(null), item.feeStatus === "pending" ? feePaymentInfo() : Promise.resolve(null)]);
   const on = await enabledFeatures();
   const tests = on.has("training.online_tests") ? await listTestsForCandidate(candidate.id).catch(() => []) : [];
+  const batchDays = on.has("training.batch_attendance") ? await getTraineeBatchView(candidate.id, item.id) : null;
   const upiReady = on.has("payments.upi") && item.feeStatus === "pending" ? isValidVpa((await getUpiSettings()).vpa) : false;
   const attendance = attendanceValue(item.attendancePercent);
   const providerIsVenkatSai = item.feeStatus === "pending" && organizationId === null;
@@ -102,6 +105,8 @@ export default async function EnrolmentPage({ params, searchParams }: PageProps)
               ]}
             />
           </SectionCard>
+
+          {batchDays ? <BatchDaysPanel view={batchDays} timeZone={user.timezone ?? null} /> : null}
 
           <SectionCard title={t("enrolment.results")} description={t("enrolment.resultsDescription")} flush={scores.length > 0}>
             {scores.length ? (

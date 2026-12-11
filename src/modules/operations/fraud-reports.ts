@@ -37,6 +37,11 @@ export type FraudReportTicketInput = {
   /** Staff-only note (never shown to the reporter). */
   staffNote: string | null;
   ipHash: string | null;
+  /**
+   * The organisation the report is about (a sourcing partner, ops.partner_trust), as relatedType / relatedId: never
+   * organizationId, which would put the report in that organisation's own ticket list.
+   */
+  related?: { type: "organization"; id: string } | null;
 };
 
 /**
@@ -63,6 +68,8 @@ export async function createFraudReportTicket(input: FraudReportTicketInput, tx:
       attachmentFileIds: input.attachmentFileIds,
       locale: input.locale,
       ipHash: input.ipHash,
+      relatedType: input.related?.type ?? null,
+      relatedId: input.related?.id ?? null,
     },
     sla,
   );
@@ -74,7 +81,7 @@ export async function createFraudReportTicket(input: FraudReportTicketInput, tx:
     action: "ticket.created",
     entityType: "support_ticket",
     entityId: ticket.id,
-    metadata: { code: ticket.code, category: ticket.category, fraudReport: true, guest: !r.userId, attachments: input.attachmentFileIds.length, staffNote: Boolean(input.staffNote) },
+    metadata: { code: ticket.code, category: ticket.category, fraudReport: true, guest: !r.userId, attachments: input.attachmentFileIds.length, staffNote: Boolean(input.staffNote), partnerLinked: Boolean(input.related) },
     actorUserId: r.userId,
     actorType: r.userId ? "user" : "anonymous",
     tx,

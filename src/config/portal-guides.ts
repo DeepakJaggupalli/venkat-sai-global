@@ -319,6 +319,26 @@ const ADMIN: PortalGuide = {
       ],
     },
     {
+      id: "token-queue",
+      topic: "Token queue on interview and test days",
+      summary: "Give each person a token number, call them to a counter or room and show the numbers on the waiting-room screen.",
+      icon: CalendarCheck2,
+      permission: "recruitment.assessments",
+      feature: "ops.walkin_queue",
+      steps: [
+        "On the day, open Token queue and tap Start a queue (or Start token queue on the booking date's page). Type the counters and rooms, one per line.",
+        "Give a token from a booking (the booking is marked Attended) or type a walk-in: a booking is made for them too. Scanning someone's entry pass also offers Give a token.",
+        "Open the screen link on the TV and press Start display. It shows numbers and counters only, never names. New link stops an old copy at once.",
+        "Want people to take a token themselves? Turn the door QR on and print the poster. Door walk-ins appear with a Make booking button.",
+        "Each counter presses Call next, then Served, Did not come or Skip. Back to waiting puts the person at the end of the queue.",
+        "When the last person is done, press Close the day. People still waiting are counted as not seen. First names and numbers on tokens are cleared after the days set in Settings, Recruitment.",
+      ],
+      links: [
+        { label: "Token queue", href: "/admin/queue" },
+        { label: "Start a queue", href: "/admin/queue/new" },
+      ],
+    },
+    {
       id: "mobilisation",
       topic: "Mobilisation",
       summary: "After selection: documents, visa, medical, emigration clearance, travel and arrival.",
@@ -365,6 +385,21 @@ const ADMIN: PortalGuide = {
       ],
     },
     {
+      id: "partner-trust",
+      topic: "Sourcing partner trust",
+      summary: "Let candidates check a partner, follow money reports and see each partner's outcomes.",
+      icon: ShieldCheck,
+      permission: ["partners.view", "partners.manage"],
+      feature: "ops.partner_trust",
+      steps: [
+        "Open Partners, then Trust. Each verified partner shows its public check, code of conduct acceptances, referrals and reports.",
+        "Add a partner to the public check with the phone numbers, emails and partner IDs it really uses. Only add contacts the partner agreed to publish.",
+        "A candidate who says a partner asked for money creates a high-priority fraud report (urgent if money was already paid). It is linked to the partner when the candidate picks it or the number, email or ID they give is on the partner's check list; otherwise find it on the support desk. Call the candidate back on an office number before you contact the partner, and never say who reported.",
+        "Hide a partner from the public check while you look into a report. Candidates then see “not found” for its contacts.",
+      ],
+      links: [{ label: "Partner trust", href: "/admin/partners/trust" }],
+    },
+    {
       id: "training",
       topic: "Training",
       summary: "Courses, batches and certificates across all institutions and our own centre.",
@@ -380,6 +415,25 @@ const ADMIN: PortalGuide = {
         { label: "Courses", href: "/admin/training/courses" },
         { label: "Batches", href: "/admin/training/batches" },
         { label: "Certificates", href: "/admin/training/certificates" },
+      ],
+    },
+    {
+      id: "batch-attendance",
+      topic: "Training batches and attendance",
+      summary: "Class days, the daily register, the final trade test for the whole batch, attendance sheets and certificates of attendance.",
+      icon: ClipboardCheck,
+      permission: "training.view",
+      feature: "training.batch_attendance",
+      steps: [
+        "Open a Venkat Sai batch and fill in Trade and timetable: the trade, the class days and the class time.",
+        "Each class day, open the batch's Attendance tab (or Today's attendance), mark Present, Late, Absent or On leave, and save. You can correct an earlier day by choosing its date.",
+        "Add learners from the training bookings of the course or by searching names. People need their own People Portal account first.",
+        "On the Trade test tab, schedule the final trade test for every trainee at once and record the results in one grid. It is a Venkat Sai assessment, not an accredited certification. Trainees never pay for a trade test linked to a job.",
+        "Print the attendance sheet for a week, the whole batch or blank for marking by hand. When the batch ends, make certificates of attendance; they say they record attendance only.",
+      ],
+      links: [
+        { label: "Today's attendance", href: "/admin/training/attendance" },
+        { label: "Batches", href: "/admin/training/batches" },
       ],
     },
     {
@@ -499,6 +553,7 @@ const ADMIN: PortalGuide = {
       permission: "candidates.manage",
       steps: [
         "Referrals: when a referred person departs, the reward becomes due. Mark it paid when you pay it.",
+        "Not counted: CVs that came through a link but used the referrer's own number, came from someone who applied before, or went over the monthly limit (Settings, Referrals). Use Add a referral if you decide one counts.",
         "Worker reviews: ask a departed worker on WhatsApp, then approve or reject what they write. Never write or edit a review.",
         "Resume requests: collect the fee, record the payment or waive it, then send the download link on WhatsApp.",
       ],
@@ -587,6 +642,25 @@ const ADMIN: PortalGuide = {
       links: [
         { label: "Verify our staff", href: "/admin/staff-check" },
         { label: "Fake job reports", href: "/admin/support?category=fraud_report", permission: "support.view" },
+      ],
+    },
+    {
+      id: "offer-check",
+      topic: "Offer letter checker",
+      summary: "Workers check a job offer before signing; you set the exchange rates and answer the checks they send.",
+      icon: Coins,
+      permission: "settings.view",
+      feature: "site.offer_check",
+      steps: [
+        "Type the exchange rates (rupees for one AED, SAR, QAR, OMR, KWD or BHD) from a source you trust. The take-home calculator shows each rate with the date you set it, and only currencies with a rate. Leave a box empty to stop offering that currency.",
+        "A rate more than 30 days old gets an Old badge here and a note on the public page. Update it, or empty it.",
+        "Checks that workers send arrive on the support desk with the category Offer letter check. Call or WhatsApp the worker; their answers, any take-home amount and note are in the first message.",
+        "Checks with a serious red flag (money asked, costs on the worker, passport kept, visit visa) come in as high priority.",
+        "After the keep period, closed checks lose the worker's name, phone, email and their own text every day. Staff replies and notes stay.",
+      ],
+      links: [
+        { label: "Offer checker", href: "/admin/offer-check" },
+        { label: "Offer letter checks", href: "/admin/support?category=offer_check", permission: "support.view" },
       ],
     },
     {
@@ -1323,6 +1397,20 @@ const RECRUITER: PortalGuide = {
       faqs: [
         { question: "Can I ask a candidate for a fee?", answer: "Never. Your commission is paid by Venkat Sai after the conditions are met. Candidates are never charged." },
       ],
+    },
+    {
+      id: "code-of-conduct",
+      topic: "Code of conduct",
+      summary: "The rules every sourcing partner member accepts before submitting candidates.",
+      icon: ShieldCheck,
+      permission: "partner.candidates.submit",
+      feature: "ops.partner_trust",
+      steps: [
+        "Open Code of conduct and read every point.",
+        "Type your full name, tick the box and accept. Each member of your agency accepts for themselves.",
+        "When Venkat Sai publishes a new version, you accept it again before your next submission.",
+      ],
+      links: [{ label: "Code of conduct", href: "/recruiter/conduct" }],
     },
     {
       id: "documents",

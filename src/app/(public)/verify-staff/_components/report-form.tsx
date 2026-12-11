@@ -14,6 +14,8 @@ import { Textarea } from "@/components/ui/textarea";
 import type { Locale } from "@/i18n/config";
 import type { ActionResult, ActionState } from "@/lib/actions";
 import { cn } from "@/lib/utils";
+import { MONEY_REPORT_KIND } from "@/modules/partner-trust/rules";
+import type { ReporterPartnerOption } from "@/modules/partner-trust/types";
 import { VERIFY_STAFF_REPORT_PATH } from "@/modules/staff-check/links";
 import { isEvidenceType, REPORT_EVIDENCE_ACCEPT, REPORT_EVIDENCE_MAX_BYTES, type FraudReportKind } from "@/modules/staff-check/rules";
 import type { FraudReportResult } from "@/modules/staff-check/types";
@@ -28,6 +30,10 @@ export type ReportFormLabels = {
   paidNo: string;
   suspect: string;
   suspectHint: string;
+  /** "Which partner?" select (signed-in reporters with partners that submitted them, partner kind chosen). */
+  partner: string;
+  partnerHint: string;
+  partnerNone: string;
   details: string;
   detailsHint: string;
   evidence: string;
@@ -55,6 +61,7 @@ export type ReportFormLabels = {
     email: string;
     consent: string;
     evidence: string;
+    partner: string;
     tooMany: string;
     invalid: string;
     off: string;
@@ -65,6 +72,9 @@ export type ReportFormLabels = {
 
 /** Official Government of India portal (help.cyberLink on /safe-recruitment). */
 const CYBERCRIME_URL = "https://cybercrime.gov.in/";
+
+const SELECT_CLASS =
+  "h-12 w-full rounded-md border border-input bg-white px-3 text-base shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none aria-invalid:border-destructive";
 
 const CHOICE =
   "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-base font-medium text-foreground has-checked:border-foreground has-checked:bg-surface-subtle has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring";
@@ -85,6 +95,7 @@ function localize(state: ActionState<FraudReportResult>, e: ReportFormLabels["er
     email: e.email,
     consentToContact: e.consent,
     evidence: e.evidence,
+    partnerOrganizationId: e.partner,
   };
   const fieldErrors: Record<string, string[]> = {};
   for (const [name, message] of Object.entries(byField)) if (fe[name]?.length) fieldErrors[name] = [message];
@@ -98,16 +109,24 @@ function localize(state: ActionState<FraudReportResult>, e: ReportFormLabels["er
  * /verify-staff/report (a route handler, so the file is not limited by the Server Action body size); images over
  * 4 MB are shrunk in the browser first. Without JavaScript the same form posts normally and the handler redirects
  * back with the reference. Signed-in visitors are answered in their account, so the contact fields are left out.
+ * Signed-in visitors whose profile a sourcing partner submitted can name that partner when they report a partner's
+ * money demand (the server checks the choice again).
  */
 export function FraudReportForm({
   labels,
   locale,
   signedIn,
   initial,
+  partnerOptions = [],
+  initialKind = null,
 }: {
   labels: ReportFormLabels;
   locale: Locale;
   signedIn: boolean;
+  /** Partners that submitted the signed-in reporter (ops.partner_trust), for the "Which partner?" select. */
+  partnerOptions?: ReporterPartnerOption[];
+  /** Kind chosen when the page opens (?about=partner). */
+  initialKind?: FraudReportKind | null;
   /** Outcome of a post without JavaScript (?reported= [&paid=1] / ?report_error=). */
   initial: { code: string | null; paid: boolean } | "invalid" | "rate_limited" | null;
 }) {
@@ -116,6 +135,10 @@ export function FraudReportForm({
   const [state, setState] = useState<ActionState<FraudReportResult>>(() => (initial === "invalid" || initial === "rate_limited" ? { ok: false, error: "", code: initial } : null));
   const [done, setDone] = useState<Done | null>(() => (initial && typeof initial === "object" ? { result: { code: initial.code }, paid: initial.paid, nonce: 0 } : null));
   const [pending, startTransition] = useTransition();
+  // The kind the visitor picked, or the one a check result handed over (a newer hand-over wins until they pick again).
+  const [picked, setPicked] = useState<{ kind: FraudReportKind | null; nonce: number }>({ kind: initialKind, nonce: 0 });
+  const kind = picked.nonce === prefill.nonce ? picked.kind : (prefill.kind ?? picked.kind);
+  const showPartner = kind === MONEY_REPORT_KIND && partnerOptions.length > 0;
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -241,6 +264,7 @@ export function FraudReportForm({
     phone: labels.phone,
     email: labels.email,
     consentToContact: labels.consent,
+    partnerOrganizationId: labels.partner,
   };
 
   return (
@@ -259,13 +283,34 @@ export function FraudReportForm({
         <div className="grid gap-3 sm:grid-cols-2">
           {labels.kinds.map((k) => (
             <label key={k.value} className={CHOICE}>
-              <input type="radio" name="kind" value={k.value} required className="size-4 shrink-0 accent-foreground" />
+              <input
+                type="radio"
+                name="kind"
+                value={k.value}
+                required
+                checked={kind === k.value}
+                onChange={() => setPicked({ kind: k.value, nonce: prefill.nonce })}
+                className="size-4 shrink-0 accent-foreground"
+              />
               {k.label}
             </label>
           ))}
         </div>
         {errorText("kind")}
       </fieldset>
+
+      {showPartner ? (
+        <FormField label={labels.partner} name="partnerOrganizationId" optional labels={{ optional: labels.optional }} hint={labels.partnerHint} state={shown}>
+          <select defaultValue="" className={SELECT_CLASS} data-testid="report-partner-select">
+            <option value="">{labels.partnerNone}</option>
+            {partnerOptions.map((o) => (
+              <option key={o.organizationId} value={o.organizationId}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+        </FormField>
+      ) : null}
 
       <fieldset role="radiogroup" aria-required="true" aria-invalid={err("paidMoney") ? true : undefined} aria-describedby={err("paidMoney") ? `${id}-paidMoney-error` : undefined} data-field-name="paidMoney">
         <legend className="mb-3 text-base font-semibold text-foreground">

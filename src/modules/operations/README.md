@@ -165,6 +165,24 @@ FRAUD_REPORT_FILE_SOURCE = "fraud_report"                                       
   its code and the account link stay. Each ticket is locked and checked again first, so a report reopened while
   the purge runs is kept. Idempotent; audited as `fraud_report.purged`.
 
+### Offer letter checks (`offer-check-tickets.ts`, server-only)
+
+```ts
+createOfferCheckTicket(input: OfferCheckTicketInput, tx): Promise<{ id; code }>   // called by offer-check's sendOfferCheckToOffice
+purgeOldOfferCheckTickets(before: Date): Promise<{ tickets }>                     // called by the offer_check.purge task
+OFFER_CHECK_REMOVED_TEXT = "Removed after the keep period."                       // replaces the worker's own message text
+```
+
+- A check sent from `/check-my-offer` is an `offer_check` ticket (portal public, channel web; not a guest or portal
+  category) created with `insertTicket`, audit `ticket.created` (`offerCheck: true`, no answers, no phone),
+  `acknowledge`, `announceNewTicket` and the business inbox (`support.ticket_created`). Priority is set by the caller
+  (high for a serious red flag, otherwise normal). No attachments.
+- Purge: resolved or closed checks older than `offer_check.keep_days` lose the requester's name, email, phone and IP
+  hash, the author name of their messages, and the text of their messages (replaced by `OFFER_CHECK_REMOVED_TEXT`).
+  Staff replies, internal notes, the subject (counts only) and the code stay. Each ticket is locked and checked again
+  first, so a check reopened while the purge runs is kept. At most 500 per run; idempotent; audited as
+  `offer_check.purged`.
+
 ### Internal tasks and notes
 
 ```ts

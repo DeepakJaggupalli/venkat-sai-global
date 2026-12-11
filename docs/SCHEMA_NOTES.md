@@ -589,6 +589,7 @@ Items 1–4 of the integration list are resolved (see §8). Remaining:
 4. `employer_shortlist_items` and `worker_returns` are not yet listed in the privacy export and erasure flows (§10).
 5. `worker_salary_checks` and `whatsapp_batch_recipients` are not yet in the privacy export or listed in account
    erasure; today they go only when their CV, profile or booking is deleted (cascade) or by retention (§11).
+6. `referral_attributions` and `partner_conduct_acceptances` are not yet in the privacy export (§12).
 
 ## 8. Stage 1 service-layer changes (migration `0001_stage1_domain_services`)
 
@@ -728,3 +729,57 @@ keys between them or to the wave-2 and wave-3 tables:
   recipients) `whatsapp_batches.keep_days` after creation; opt-outs stay until removed. `salary_checks.daily` closes
   waiting months after 35 days and deletes rows 24 months after their salary month (open items stay until resolved).
   WhatsApp recipients and salary rows are not yet in the privacy export (open item 5).
+
+## 12. Token queue, partner trust, worker referrals and batch timetables (migration `0018_queue_partners_training`)
+
+Generated with `drizzle-kit generate`. Additive only: 6 new tables, 16 foreign keys (all on the new tables), 27
+indexes (26 on the new tables, of which 9 are unique: 3 partial and 1 an expression index; 2 other partial indexes;
+plus `referrers_source_idx`) and 28 CHECK constraints (23 on the new tables, 5 on `batches`). No DROP, RENAME, ALTER
+COLUMN or data change. Two foreign keys are named explicitly (`partner_check_identifiers_entry_fk`,
+`partner_conduct_acceptances_org_fk`); the longest generated name is 59 bytes. Three schema files, layers 41–43, with
+no foreign keys between them:
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 41 | walkin-queue.ts | walkin_queue_days, walkin_queue_tokens | `ops.walkin_queue` (door QR also `ops.walkin_queue_self_service`) |
+| 42 | partner-trust.ts | partner_check_entries, partner_check_identifiers, partner_conduct_acceptances | `ops.partner_trust` (public parts also `site.staff_check`) |
+| 43 | referral-attributions.ts | referral_attributions | runs whenever `site.referrals` is on; worker pages `talent.refer_friend` |
+
+- **Existing tables, ADD only:** `referrers.source` (text NOT NULL DEFAULT `'refer_page'`; existing rows correctly
+  become `refer_page`) with `referrers_source_idx (source, created_at)`; `batches` gets five nullable columns
+  (`trade`, `trade_slug`, `class_days`, `class_start_time`, `class_end_time`) and five CHECKs (trade at most 80,
+  kebab-case slug, `HH:MM` times, an end time needs a start time and is later than it, 1 to 7 ISO weekdays).
+- **No DDL for the rest of the wave.** The `offer_check` support ticket category (`site.offer_check`) and the
+  `attendance_certificate` issued-document kind are text-enum values only (no database check, no SQL).
+- **Array columns, no database default (rule 1):** `walkin_queue_days.counters` is `text[] not null` (the service
+  always writes 1 to 12 entries); `batches.class_days` is `smallint[]` and nullable: null means "no fixed
+  timetable", never `[]`.
+- **Unique indexes services rely on:** `walkin_queue_days_date_venue_uq` is an expression index
+  (`date, lower(btrim(venue))`): no conflict target, catch 23505. `walkin_queue_tokens_booking_uq` and
+  `walkin_queue_tokens_phone_uq` are partial (not null and not cancelled): catch 23505.
+  `referral_attributions_counted_phone_uq (phone_hash) where outcome = 'counted'` is partial: one counted referral
+  per number, race-safe; on 23505 the row is recorded as `already_known`. Full ones, where a target works:
+  `walkin_queue_tokens_number_uq`, `partner_check_entries_org_uq`, `partner_check_identifiers_value_uq`,
+  `partner_conduct_acceptances_org_user_version_uq` and `referral_attributions_cv_submission_uq`.
+- **Token numbers and locks:** numbers come from `last_number + 1 … returning` under the day row lock. Lock order is
+  the day row first (`FOR NO KEY UPDATE`), then its tokens; "call next" takes the first waiting token `FOR UPDATE
+  SKIP LOCKED`.
+- **CHECKs worth knowing:** door tokens need `consent_to_contact = true`; `called` needs a counter and `called_at`;
+  every token status except waiting and called needs `finished_at`; phones are E.164. Partner identifiers have a
+  format check per kind; conduct versions match `^[0-9]{4}[.][0-9]{1,2}$` and `text_sha256` is 64 lower-case hex
+  characters. `referral_attributions.decided_by_user_id` is set only with `by_staff`, and `phone_hash` is 16 to 128
+  characters. A partner identifier may not also confirm a staff member: checked in code, not SQL.
+- **Phone hashes:** `referral_attributions.phone_hash` is `hmacToken(E.164, "referral-phone")`, keyed with
+  `SESSION_SECRET`. There is no backfill: CVs referred before 0018 have no row and stay counted through
+  `cv_submissions.referral_code`. Rotating the secret makes the one-counted-referral-per-number check stop matching
+  older rows.
+- **Deletes:** queue tokens cascade with their day; a deleted booking or slot sets the token link to null.
+  Partner check entries cascade with the organisation and identifiers with the entry; conduct acceptances are a
+  legal record: the organisation FK has no cascade (organisations are soft-deleted) and the user is set null only if
+  a user row is ever removed (users are anonymised). Referral attributions cascade with the CV and the referrer.
+  Every user reference is set null.
+- **Retention:** `walkin_queue.daily` closes queues left open after their day and clears first names, phone numbers
+  and IP hashes of tokens older than `walkin_queue.keep_days` (default 30); numbers and statuses stay for the counts.
+  `offer_check.purge` clears the contact details and the worker's text of closed `offer_check` tickets
+  `offer_check.keep_days` (default 180) after close. Referral attributions live as long as their CV.
+  `referral_attributions` and `partner_conduct_acceptances` are not yet in the privacy export (open item 6).

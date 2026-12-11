@@ -455,7 +455,7 @@ export async function createDocumentByStaff(
   ctx: StaffContext,
   input:
     | { source: "intern"; participantId: string; kind: IssuedDocumentKind }
-    | { source: "enrolment"; enrolmentId: string; kind: IssuedDocumentKind }
+    | { source: "enrolment"; enrolmentId: string; kind: IssuedDocumentKind; attendance?: string; role?: string }
     | { source: "worker"; workerId: string; kind: IssuedDocumentKind }
     | { source: "other"; kind: IssuedDocumentKind; holderName: string; programme: string; role?: string; holderEmail?: string; holderPhone?: string; startDate?: string; endDate?: string },
 ): Promise<IssuedDocumentRow> {
@@ -486,6 +486,11 @@ export async function createDocumentByStaff(
   } else if (input.source === "enrolment") {
     const [r] = await enrolmentFactsQuery(db).where(eq(enrolments.id, input.enrolmentId)).limit(1);
     if (!r) throw new ActionError("Enrolment not found.", { code: "not_found" });
+    // A certificate of attendance never prints a result ("Result: Passed"); it states the attendance instead.
+    const facts: DocumentFacts =
+      input.kind === "attendance_certificate"
+        ? { ...enrolmentFacts(r), result: null, role: input.role ?? null, attendance: input.attendance ?? null }
+        : { ...enrolmentFacts(r), aboutCourse: true };
     doc = {
       kind: input.kind,
       origin: "staff",
@@ -493,7 +498,7 @@ export async function createDocumentByStaff(
       enrolmentId: r.enrolmentId,
       holderEmail: r.email,
       holderPhone: r.phone,
-      content: defaultDocumentContent(input.kind, { ...enrolmentFacts(r), aboutCourse: true }, signatory, templates),
+      content: defaultDocumentContent(input.kind, facts, signatory, templates),
     };
   } else {
     doc = {
@@ -601,7 +606,8 @@ export async function saveDocumentContent(
     await tx
       .update(issuedDocuments)
       .set({
-        content: input.content,
+        // A certificate of attendance never carries a result, whatever is typed on the edit page.
+        content: row.kind === "attendance_certificate" ? { ...input.content, result: undefined } : input.content,
         holderName: input.content.holderName,
         holderEmail: input.holderEmail === undefined ? row.holderEmail : input.holderEmail || null,
         holderPhone: input.holderPhone === undefined ? row.holderPhone : input.holderPhone || null,
@@ -712,7 +718,7 @@ export async function renderDocument(row: IssuedDocumentRow, now: Date = new Dat
     address,
   });
   const safeName = content.holderName.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "document";
-  const kindSlug = { course_certificate: "Certificate", internship_offer_letter: "Offer-Letter", internship_certificate: "Internship-Certificate", recommendation_letter: "LOR", experience_certificate: "Experience-Certificate", trade_test_certificate: "Trade-Test-Certificate", selection_letter: "Selection-Letter" }[row.kind];
+  const kindSlug = { course_certificate: "Certificate", internship_offer_letter: "Offer-Letter", internship_certificate: "Internship-Certificate", recommendation_letter: "LOR", experience_certificate: "Experience-Certificate", trade_test_certificate: "Trade-Test-Certificate", selection_letter: "Selection-Letter", attendance_certificate: "Attendance-Certificate" }[row.kind];
   return { bytes, filename: `${kindSlug}-${safeName}-${row.code}.pdf` };
 }
 

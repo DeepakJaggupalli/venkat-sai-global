@@ -30,6 +30,7 @@ import { CvContractCheckCard } from "@/components/admin/contract-checks/cv-contr
 import { CvSalaryChecksCard } from "@/components/admin/salary-checks/cv-salary-card";
 import { ReturningWorkerCvCard } from "@/components/admin/returning-workers/cv-returning-card";
 import { WhatsappCvCard } from "@/components/admin/whatsapp-batches/cv-whatsapp-card";
+import { CvReferralCard } from "@/components/referrals/cv-referral-card";
 import { featureOn } from "@/modules/settings/feature-gate";
 import { SKILL_VIDEO_STATUS_LABELS, SKILL_VIDEO_STATUS_TONE } from "@/modules/skill-videos/links";
 import { listVideosFor } from "@/modules/skill-videos/service";
@@ -189,11 +190,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
           The CV is a Word file, which cannot be merged into the PDF packs (they include a note page instead). Download the Word CV separately and attach it next to the pack.
         </p>
       ) : null}
-      {s.referralCode ? (
-        <p className="rounded-lg border border-teal/30 bg-teal-soft p-3 text-sm text-foreground" data-testid="referral-code">
-          Referred with code <strong className="font-mono font-semibold">{s.referralCode}</strong>
-        </p>
-      ) : null}
+      <CvReferralCard cvSubmissionId={s.id} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
         <SectionCard title="Details">
           <KeyValueList

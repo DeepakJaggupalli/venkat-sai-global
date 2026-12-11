@@ -31,6 +31,7 @@ import { checkEntitlement, consumeEntitlement, EntitlementError } from "@/module
 import type { OrgContext, StaffContext } from "@/modules/identity/authz";
 import { requireUploadedFile } from "@/modules/files";
 import { notify, notifyOrganization, notifyStaff, type NotificationRecipient } from "@/modules/notifications";
+import { assertPartnerConductAccepted } from "@/modules/partner-trust/conduct-gate";
 import { getSetting } from "@/modules/settings";
 
 import { assertOrg, assertOrgActive, assertStaff, assertUuid } from "./access";
@@ -245,6 +246,7 @@ export async function submitCandidateByPartner(ctx: OrgContext<"recruitment_part
   assertOrg(ctx, "partner.candidates.submit");
   assertOrgActive(ctx);
   if (ctx.organization.status !== "verified") throw new ActionError("Your organisation must be verified before you can submit candidates.", { code: "org_not_verified" });
+  await assertPartnerConductAccepted(ctx);
   const data = partnerSubmissionSchema.parse({ ...input, assignmentId });
   const dateErrors = partnerSubmissionDateErrors(data);
   if (Object.keys(dateErrors).length) throw new ActionError("Check the dates.", { fieldErrors: dateErrors });

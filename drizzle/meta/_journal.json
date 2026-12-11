@@ -127,6 +127,13 @@
       "when": 1796955637313,
       "tag": "0017_messages_salary_calendar",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796977746855,
+      "tag": "0018_queue_partners_training",
+      "breakpoints": true
     }
   ]
 }

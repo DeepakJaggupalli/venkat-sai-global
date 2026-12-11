@@ -464,7 +464,7 @@ export type PartnerPerformance = {
   /** Conversion relative to profilesSubmitted (null when nothing was submitted). */
   rates: { acceptance: number | null; shortlist: number | null; interview: number | null; placement: number | null };
   timeliness: { submissionsWithDueDate: number; onTime: number; onTimeRate: number | null; medianHoursToFirstSubmission: number | null };
-  /** Complaint / grievance tickets linked to the partner in the period. Staff only (null for partners). */
+  /** Complaint, grievance and fraud report (money demand) tickets linked to the partner in the period. Staff only (null for partners). */
   complaints: number | null;
 };
 
@@ -563,7 +563,7 @@ export async function getPartnerPerformance(viewer: PerformanceViewer, period: {
   let complaints: number | null = null;
   if (viewer.kind === "staff") {
     const ticketWhere: SQL[] = [
-      or(inArray(supportTickets.category, ["complaint", "grievance"]), eq(supportTickets.isGrievance, true))!,
+      or(inArray(supportTickets.category, ["complaint", "grievance", "fraud_report"]), eq(supportTickets.isGrievance, true))!,
       inArray(supportTickets.relatedType, ["organization", "partner", "recruitment_partner"]),
       eq(supportTickets.relatedId, partnerOrganizationId),
     ];

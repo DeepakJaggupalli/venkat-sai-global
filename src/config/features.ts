@@ -22,6 +22,7 @@ export const FEATURES = {
   "talent.training": { default: true, name: "Training discovery and enrolment", category: "People Portal" },
   "talent.career_services": { default: true, name: "Career services (resume, counselling, interview prep)", category: "People Portal" },
   "talent.overseas": { default: true, name: "Overseas opportunities", category: "People Portal" },
+  "talent.refer_friend": { default: true, name: "Refer a friend for workers (personal link in the People Portal and on check-in links, list of friends who applied; no rewards shown; needs Refer a friend on)", category: "People Portal" },
   "services.resume_writing": { default: true, name: "Paid “Prepare my resume” service (/resume-service)", category: "People Portal" },
   "services.resume_online_payments": { default: false, name: "Online payment for the resume service (also needs Razorpay keys and online payments on)", category: "Commercial" },
 
@@ -66,6 +67,7 @@ export const FEATURES = {
   "site.job_widget": { default: true, name: "Job openings widget for partner websites (/embed/openings)", category: "Website" },
   "site.certificate_check": { default: true, name: "Public certificate and letter check (/verify-certificate)", category: "Website" },
   "site.staff_check": { default: true, name: "Verify our staff and report a fake job or agent (/verify-staff)", category: "Website" },
+  "site.offer_check": { default: true, name: "Offer letter checker and take-home converter for workers (/check-my-offer)", category: "Website" },
   "site.whatsapp_button": { default: true, name: "Floating WhatsApp button", category: "Website" },
   "site.install_app": { default: true, name: "Install-the-app button", category: "Website" },
   "site.google_review_prompts": { default: true, name: "Ask for Google reviews (after every worker review and on the certificates page; needs the review link)", category: "Website" },
@@ -75,11 +77,14 @@ export const FEATURES = {
   "ops.interview_days": { default: true, name: "Employer interview days (booking, results, selection letters)", category: "Recruitment" },
   "ops.interview_packs": { default: true, name: "Candidate pack PDF for interview and test days (all booked candidates in one file)", category: "Recruitment" },
   "ops.qr_checkin": { default: true, name: "Entry passes with a QR code and QR check-in (trade tests, training seats, interview days)", category: "Recruitment" },
+  "ops.walkin_queue": { default: true, name: "Token queue for interview and trade test days (desk tokens, call next, waiting-room TV display with numbers only, end-of-day counts)", category: "Recruitment" },
+  "ops.walkin_queue_self_service": { default: true, name: "Tokens by scanning a QR code at the door (phone page in English, Hindi and Telugu; needs the token queue on)", category: "Recruitment" },
   "ops.skill_videos": { default: true, name: "Skill videos (links from workers and staff, shared with employers after review)", category: "Recruitment" },
   "ops.employer_feedback": { default: true, name: "Employer feedback on placed workers (verified work history)", category: "Recruitment" },
   "ops.employer_shortlists": { default: true, name: "Shortlist links for employers (private page with candidates, CV packs and Interview / Maybe / Not suitable answers)", category: "Recruitment" },
   "ops.employer_watch": { default: true, name: "Employer watch list (warnings, and do-not-send blocks for your team)", category: "Recruitment" },
   "ops.employer_scorecard": { default: true, name: "Employer scorecards (one internal page per employer from our own records, with a Good, Watch or Concern signal)", category: "Recruitment" },
+  "ops.partner_trust": { default: true, name: "Sourcing partner trust (partners on the Verify our staff check, reports of partners asking for money, code of conduct before submitting candidates, candidates and complaints per partner)", category: "Recruitment" },
   "ops.worker_checkins": { default: true, name: "Safety check-ins after travel (days set in Settings, Recruitment)", category: "Recruitment" },
   "ops.help_requests": { default: true, name: "Urgent help button for workers abroad (check-in links and People Portal)", category: "Recruitment" },
   "ops.family_contacts": { default: true, name: "Family contacts for workers abroad: safe check-in messages and the private family page (needs safety check-ins on)", category: "Recruitment" },
@@ -105,6 +110,7 @@ export const FEATURES = {
   "documents.trade_test_certificates": { default: true, name: "Trade test certificates and wallet ID cards", category: "Certificates and training" },
   "training.intern_tasks": { default: true, name: "Weekly tasks for interns (private task pages)", category: "Certificates and training" },
   "training.online_tests": { default: true, name: "Online multiple-choice tests for courses", category: "Certificates and training" },
+  "training.batch_attendance": { default: true, name: "Training batches: timetable, daily attendance, final trade test for the whole batch, attendance sheet PDF and certificates of attendance (People Portal shows trainees their timetable and attendance)", category: "Certificates and training" },
 
   // Payments
   "payments.upi": { default: true, name: "UPI QR payments (needs your UPI ID on the UPI payments page)", category: "Commercial" },

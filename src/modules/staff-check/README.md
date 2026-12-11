@@ -81,6 +81,14 @@ and Telugu copy needs a native speaker's review before launch.
 The footer link is in the code fallback and the navigation seed. Sites whose footer was already saved in Content
 show the link only after staff add "Verify our staff" (`/verify-staff`) there.
 
+## Sourcing partners (ops.partner_trust)
+
+While `ops.partner_trust` is on, the check also answers for listed, verified sourcing partners (staff matches
+win, then partners, then office contacts), the report form offers "A Venkat Sai sourcing partner or agent asked
+for money" (`partner_asked_money`) and a signed-in candidate can pick a partner that submitted them. Such reports
+stay `fraud_report` tickets, linked to the partner organisation. Staff entries cannot use a listed partner's
+contact and the other way round. See `src/modules/partner-trust/README.md`.
+
 ## Docs to add
 
 - Staff guide: how to add, hide and remove team members, and why office numbers are not added to one person.

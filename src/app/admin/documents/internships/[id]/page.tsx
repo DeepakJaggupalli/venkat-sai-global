@@ -22,7 +22,7 @@ import { addInternAction, addInternsBulkAction, addTaskAction, approveProgrammeD
 
 export const metadata: Metadata = { title: "Internship programme" };
 
-const SHORT_KIND = { internship_offer_letter: "Offer letter", internship_certificate: "Certificate", recommendation_letter: "LOR", course_certificate: "Course certificate", experience_certificate: "Experience certificate", trade_test_certificate: "Trade test certificate", selection_letter: "Selection letter" } as const;
+const SHORT_KIND = { internship_offer_letter: "Offer letter", internship_certificate: "Certificate", recommendation_letter: "LOR", course_certificate: "Course certificate", experience_certificate: "Experience certificate", trade_test_certificate: "Trade test certificate", selection_letter: "Selection letter", attendance_certificate: "Certificate of attendance" } as const;
 const STATUS_TONE = { applied: "info", active: "warning", completed: "success", dropped: "neutral", rejected: "neutral" } as const;
 
 /** One programme: the interns (tick many and mark them finished), their documents, and adding interns one by one or many at once. */

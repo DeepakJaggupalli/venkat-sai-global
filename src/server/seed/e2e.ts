@@ -9,6 +9,8 @@ import { personalSchema, professionalSchema } from "@/modules/candidates/schemas
 import type { CandidateProfileRow } from "@/modules/candidates/types";
 import { getConsentState, recordConsent } from "@/modules/identity/consent";
 import type { StaffContext } from "@/modules/identity/authz";
+import { PARTNER_CONDUCT } from "@/modules/partner-trust/conduct";
+import { acceptPartnerConduct } from "@/modules/partner-trust/service";
 import { asCandidate } from "@/modules/recruitment/actors";
 import { createApplication } from "@/modules/recruitment/applications";
 import { createPartnerAssignment } from "@/modules/recruitment/partner-assignments";
@@ -146,6 +148,10 @@ async function ensureAssignment(staff: StaffContext, partnerOrganizationId: stri
 }
 
 async function ensureSubmission(ownerUserId: string, organizationId: string, assignmentId: string, person: { local: string; name: string }): Promise<string> {
+  const ctx = await orgContextFor<"recruitment_partner">(ownerUserId, organizationId);
+  // Code of conduct gate (ops.partner_trust): the seed partner member accepts the current version on every seed run,
+  // also on a database that already holds the submission (idempotent), so the submit page shows its form.
+  await acceptPartnerConduct(ctx, { version: PARTNER_CONDUCT.version, acceptedByName: ctx.user.displayName }, { ipHash: null, userAgent: "e2e seed" });
   const [existing] = await db
     .select({ id: partnerSubmissions.id })
     .from(partnerSubmissions)
@@ -154,7 +160,6 @@ async function ensureSubmission(ownerUserId: string, organizationId: string, ass
     .where(and(eq(partnerSubmissions.assignmentId, assignmentId), eq(users.email, e2eEmail(person.local)), notInArray(partnerSubmissions.status, ["withdrawn"])))
     .limit(1);
   if (existing) return existing.id;
-  const ctx = await orgContextFor<"recruitment_partner">(ownerUserId, organizationId);
   const result = await submitCandidateByPartner(ctx, assignmentId, {
     candidate: { kind: "new", fullName: person.name, email: e2eEmail(person.local), dateOfBirth: dateOfBirthForAge(30), currentCountryCode: "IN", city: "Visakhapatnam", headline: "Test candidate (partner submission)" },
     partnerNotes: "E2E test submission.",

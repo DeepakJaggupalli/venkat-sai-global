@@ -48,6 +48,8 @@ describe.skipIf(!enabled)("Quick apply and requirement applicants (PostgreSQL)",
   beforeAll(async () => {
     await fs.rm(STORAGE_DIR, { recursive: true, force: true });
     await db.insert(s.countries).values({ code: "AE", name: "United Arab Emirates" }).onConflictDoNothing();
+    // Only codes of an active referrer are kept on the CV (referral attribution, migration 0018).
+    await db.insert(s.referrers).values({ code: "REF12AB", name: "Apply Test Referrer", phone: phone() }).onConflictDoNothing();
     const [cat] = await db.insert(s.jobCategories).values({ slug: `rigger-${tag}`, name: "Rigger" }).returning({ id: s.jobCategories.id });
     categoryId = cat!.id;
     const poster = async (slug: string, title: string) => {

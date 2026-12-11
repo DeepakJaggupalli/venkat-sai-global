@@ -21,6 +21,7 @@ import { FileValidationError, fileUrl, softDeleteFile, storeFile } from "@/modul
 import { claimSharedUpload } from "@/modules/files/shared-uploads";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 import { notifyStaff } from "@/modules/notifications";
+import { attributeReferral } from "@/modules/referrals/attribute";
 import { getSetting } from "@/modules/settings";
 
 import { notifyBusinessInbox } from "./business-inbox";
@@ -203,6 +204,7 @@ export async function submitCvSubmission(input: CvSubmissionInput, upload: CvUpl
         })
         .returning({ id: cvSubmissions.id });
       await tx.insert(cvSubmissionStageEvents).values({ submissionId: row!.id, fromStatus: null, toStatus: "received" });
+      const referral = await attributeReferral({ cvSubmissionId: row!.id, phone: input.phone, referralCode }, tx);
 
       await audit({
         action: "cv_submission.received",
@@ -231,7 +233,7 @@ export async function submitCvSubmission(input: CvSubmissionInput, upload: CvUpl
         countryName: country?.name ?? null,
         passport: passportNumber || input.hasPassport ? "Yes" : input.hasPassport === false ? "No" : null,
         requirementTitle: requirement?.title ?? null,
-        referralCode,
+        referralCode: referral.countedCode,
         cvMissing: !file,
       };
       // In-app alert without the phone number or email (privacy by default); the business inbox copy includes them so

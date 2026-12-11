@@ -5,7 +5,9 @@
 import { z } from "zod";
 
 import type { CvSubmissionStatus } from "@/db/schema/cv-submissions";
-import type { ReferrerStatus } from "@/db/schema/referrals";
+import type { ReferralOutcome } from "@/db/schema/referral-attributions";
+import type { ReferrerSource, ReferrerStatus } from "@/db/schema/referrals";
+import { LOCALES } from "@/i18n/config";
 import { currencyMinorUnits } from "@/lib/format";
 import { f } from "@/lib/validation";
 
@@ -188,6 +190,37 @@ export function referrerNamesMatch(stored: string, typed: string): boolean {
 export const REFERRER_STATUS_LABELS = { active: "Active", blocked: "Blocked" } as const satisfies Record<ReferrerStatus, string>;
 export const REFERRER_STATUS_VALUES = Object.keys(REFERRER_STATUS_LABELS) as [ReferrerStatus, ...ReferrerStatus[]];
 
+// ---------------------------------------------------------------------------
+// Attribution outcomes and referrer sources (staff labels, admin English)
+// ---------------------------------------------------------------------------
+
+/** Admin labels of what happened to a referral code that came with a CV (referral_attributions.outcome). */
+export const REFERRAL_OUTCOME_LABELS = {
+  counted: "Counted",
+  self_referral: "Own number (self-referral)",
+  already_known: "Already applied before",
+  monthly_limit: "Over the monthly limit",
+} as const satisfies Record<ReferralOutcome, string>;
+
+/** The outcomes listed under Referrals, Not counted (every outcome except counted). */
+export const NOT_COUNTED_OUTCOMES = ["self_referral", "already_known", "monthly_limit"] as const satisfies readonly ReferralOutcome[];
+export type NotCountedOutcome = (typeof NOT_COUNTED_OUTCOMES)[number];
+
+/** What staff can do about each Not counted reason (Referrals, Not counted and the CV page Referral card). */
+export const REFERRAL_OUTCOME_NEXT_STEP = {
+  self_referral: "Sent with the referrer's own number, so it cannot count.",
+  already_known: "We already had a CV with this number. If this person really came through this referrer, use Add a referral.",
+  monthly_limit: "The referrer had reached the monthly limit. Use Add a referral if you decide it counts.",
+} as const satisfies Record<NotCountedOutcome, string>;
+
+/** Where a referrer's link was made (referrers.source). */
+export const REFERRER_SOURCE_LABELS = {
+  refer_page: "Refer a friend page",
+  people_portal: "People Portal",
+  checkin_link: "Check-in link",
+} as const satisfies Record<ReferrerSource, string>;
+export const REFERRER_SOURCE_VALUES = Object.keys(REFERRER_SOURCE_LABELS) as [ReferrerSource, ...ReferrerSource[]];
+
 /** Currencies staff choose from when recording a payout (no default: staff always pick one). */
 export const REFERRAL_PAYOUT_CURRENCIES = ["INR", "AED", "SAR", "QAR", "OMR", "KWD", "BHD", "SGD", "MYR", "EUR", "USD"] as const;
 export type ReferralPayoutCurrency = (typeof REFERRAL_PAYOUT_CURRENCIES)[number];
@@ -226,6 +259,16 @@ export const referralCheckSchema = z.object({
     }),
 });
 export type ReferralCheckInput = z.output<typeof referralCheckSchema>;
+
+/** Worker check-in page "Get my referral link": the 12-character check-in code (the credential) and the page language. */
+export const checkinReferralLinkSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[0-9A-Z]{12}$/),
+  lang: z.enum(LOCALES).optional().catch(undefined),
+});
 
 /** Result of "Get my link". */
 export type ReferrerLinkResult = {
@@ -326,7 +369,7 @@ export function phoneSearchDigits(q: string): string[] {
   return national !== digits && national.length >= 4 ? [digits, national] : [digits];
 }
 
-export const REFERRAL_VIEWS = ["referred", "referrers"] as const;
+export const REFERRAL_VIEWS = ["referred", "referrers", "not_counted"] as const;
 export type ReferralView = (typeof REFERRAL_VIEWS)[number];
 
 /** List filters from the URL (invalid values are ignored, never an error). */
@@ -335,6 +378,10 @@ export const referralFiltersSchema = z.object({
   reward: z.enum(REWARD_STATUSES).optional().catch(undefined),
   status: z.enum(REFERRER_STATUS_VALUES).optional().catch(undefined),
   referrer: z.uuid().optional().catch(undefined),
+  /** Not counted tab: one reason. */
+  outcome: z.enum(NOT_COUNTED_OUTCOMES).optional().catch(undefined),
+  /** Referrers tab: where the link was made. */
+  source: z.enum(REFERRER_SOURCE_VALUES).optional().catch(undefined),
   q: z.string().trim().max(100).optional().catch(undefined),
 });
 export type ReferralFilters = z.output<typeof referralFiltersSchema>;

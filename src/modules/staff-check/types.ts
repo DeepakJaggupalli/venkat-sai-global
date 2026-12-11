@@ -1,12 +1,16 @@
+import type { PartnerIdentifierKind } from "@/db/schema/partner-trust";
 import type { StaffIdentifierKind } from "@/db/schema/staff-verifications";
 
 /**
  * Answer of the public check (client-safe). Only the admin-entered public name and role of a confirmed team member,
- * or which kind of office contact matched. "not_found" is the same object for every other case: never listed,
- * hidden, former or suspended staff, or a value of another kind.
+ * the public name and area of a confirmed sourcing partner, or which kind of office contact matched. "not_found" is
+ * the same object for every other case: never listed, hidden, former or suspended staff, hidden or unverified
+ * partners, or a value of another kind.
  */
 export type StaffCheckResult =
   | { status: "staff"; name: string; role: string; matchedBy: StaffIdentifierKind }
+  /** A listed, verified sourcing partner (ops.partner_trust): its public name and optional area only. */
+  | { status: "partner"; name: string; area: string | null; matchedBy: PartnerIdentifierKind }
   | { status: "office"; kind: "phone" | "email" }
   | { status: "not_found" };
 

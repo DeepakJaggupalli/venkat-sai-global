@@ -25,6 +25,8 @@ export const fraudReportSchema = z
     kind: f.enumOf(FRAUD_REPORT_KINDS, "Choose what happened"),
     paidMoney: f.enumOf(["yes", "no"], "Tell us whether you already paid money"),
     suspect: f.optionalText(300),
+    /** A sourcing partner that submitted the signed-in reporter (ops.partner_trust; checked again by the service). */
+    partnerOrganizationId: f.optionalUuid(),
     details: f.text({ min: 10, max: 5000, label: "Details" }),
     name: f.optionalText(120),
     phone: f.optionalPhone(),

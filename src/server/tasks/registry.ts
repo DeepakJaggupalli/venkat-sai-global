@@ -15,6 +15,7 @@ import { tasks as helpRequestsTasks } from "@/modules/help-requests/tasks";
 import { tasks as identityTasks } from "@/modules/identity/tasks";
 import { tasks as jobsTasks } from "@/modules/jobs/tasks";
 import { tasks as notificationsTasks } from "@/modules/notifications/tasks";
+import { tasks as offerCheckTasks } from "@/modules/offer-check/tasks";
 import { tasks as operationsTasks } from "@/modules/operations/tasks";
 import { tasks as organizationsTasks } from "@/modules/organizations/tasks";
 import { tasks as privacyTasks } from "@/modules/privacy/tasks";
@@ -25,6 +26,7 @@ import { tasks as salaryChecksTasks } from "@/modules/salary-checks/tasks";
 import { tasks as seoTasks } from "@/modules/seo-landing/tasks";
 import { tasks as staffCheckTasks } from "@/modules/staff-check/tasks";
 import { tasks as trainingTasks } from "@/modules/training/tasks";
+import { tasks as walkinQueueTasks } from "@/modules/walkin-queue/tasks";
 import { tasks as whatsappBatchesTasks } from "@/modules/whatsapp-batches/tasks";
 
 import { tasks as systemTasks } from "./system-tasks";
@@ -49,8 +51,10 @@ export const taskHandlers: TaskHandlers = {
   ...salaryChecksTasks,
   ...seoTasks,
   ...operationsTasks,
+  ...offerCheckTasks,
   ...staffCheckTasks,
   ...whatsappBatchesTasks,
+  ...walkinQueueTasks,
   ...commercialTasks,
   ...notificationsTasks,
   ...contentTasks,

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { TFunction } from "@/i18n/server";
+import { MONEY_REPORT_KIND } from "@/modules/partner-trust/rules";
 import { FRAUD_REPORT_KINDS } from "@/modules/staff-check/rules";
 
 import type { CheckFormLabels } from "../_components/check-form";
@@ -9,11 +10,13 @@ import type { ReportFormLabels } from "../_components/report-form";
 /**
  * Label props for the two client forms of /verify-staff, built on the server from the staff-check namespace (and the
  * public-safety strings it reuses). Placeholders such as {name}, {role} and {code} are filled in the browser.
+ * `partnerTrust` (ops.partner_trust on): the hint about checking sourcing partners and the partner report kind.
  */
-export function checkFormLabels(t: TFunction): CheckFormLabels {
+export function checkFormLabels(t: TFunction, opts: { partnerTrust?: boolean } = {}): CheckFormLabels {
   return {
     label: t("check.label"),
     hint: t("check.hint"),
+    partnerHint: opts.partnerTrust ? t("check.partnerHint") : undefined,
     submit: t("check.submit"),
     checking: t("check.checking"),
     privacy: t("check.privacy"),
@@ -22,6 +25,11 @@ export function checkFormLabels(t: TFunction): CheckFormLabels {
       staffRole: t("result.staff.role"),
       staffBody: t("result.staff.body"),
       staffCaution: t("result.staff.caution"),
+      partnerTitle: t("result.partner.title"),
+      partnerArea: t("result.partner.area"),
+      partnerBody: t("result.partner.body"),
+      partnerCaution: t("result.partner.caution"),
+      partnerReport: t("result.partner.report"),
       officePhone: t("result.office.phone"),
       officeEmail: t("result.office.email"),
       officeBody: t("result.office.body"),
@@ -33,15 +41,18 @@ export function checkFormLabels(t: TFunction): CheckFormLabels {
   };
 }
 
-export function reportFormLabels(t: TFunction, tSafety: TFunction, opts: { keepDays: number }): ReportFormLabels {
+export function reportFormLabels(t: TFunction, tSafety: TFunction, opts: { keepDays: number; partnerTrust?: boolean }): ReportFormLabels {
   return {
     kindLegend: t("report.kind"),
-    kinds: FRAUD_REPORT_KINDS.map((kind) => ({ value: kind, label: t(`kind.${kind}`) })),
+    kinds: FRAUD_REPORT_KINDS.filter((kind) => opts.partnerTrust || kind !== MONEY_REPORT_KIND).map((kind) => ({ value: kind, label: t(`kind.${kind}`) })),
     paidLegend: t("report.paid"),
     paidYes: t("paid.yes"),
     paidNo: t("paid.no"),
     suspect: t("report.suspect"),
     suspectHint: t("report.suspectHint"),
+    partner: t("report.partner"),
+    partnerHint: t("report.partnerHint"),
+    partnerNone: t("report.partnerNone"),
     details: t("report.details"),
     detailsHint: t("report.detailsHint"),
     evidence: t("report.evidence"),
@@ -78,6 +89,7 @@ export function reportFormLabels(t: TFunction, tSafety: TFunction, opts: { keepD
       email: t("error.email"),
       consent: t("error.consent"),
       evidence: t("error.evidence"),
+      partner: t("error.partner"),
       tooMany: t("error.tooManyReports"),
       invalid: t("error.invalid"),
       off: t("error.off"),

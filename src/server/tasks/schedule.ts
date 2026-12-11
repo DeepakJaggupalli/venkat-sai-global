@@ -22,6 +22,7 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "privacy.sla_watch", everyMinutes: 1440, description: "Alert on data-subject requests approaching their deadline" },
   { type: "support.sla_watch", everyMinutes: 60, description: "Flag tickets breaching SLA and escalate grievances" },
   { type: "staff_check.purge_reports", everyMinutes: 1440, description: "Clear the reporter's contact details and screenshots from closed fake job reports past the keep period" },
+  { type: "offer_check.purge", everyMinutes: 1440, description: "Clear the contact details and the worker's text from closed offer letter checks past the keep period" },
   { type: "whatsapp_batches.daily", everyMinutes: 1440, description: "Close WhatsApp batches left open for 14 days and delete old batches with their contact history" },
   { type: "organizations.verification_expiry", everyMinutes: 1440, description: "Expire lapsed verifications/licences and warn before expiry" },
   { type: "documents.expiry_alerts", everyMinutes: 1440, description: "Daily digest of passports and documents expiring soon; remind the candidates" },
@@ -35,5 +36,6 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "employer_papers.expiry_alerts", everyMinutes: 1440, description: "Tell staff about employer papers (demand letters, powers of attorney, contracts) that expire soon or have just expired" },
   { type: "returning_workers.daily", everyMinutes: 1440, description: "Remind workers abroad before their contract ends to tell us about their next job, and close or delete old returning-worker records" },
   { type: "salary_checks.daily", everyMinutes: 1440, description: "Ask workers abroad about last month’s salary on the day set in Settings, close unanswered months and delete old salary checks" },
+  { type: "walkin_queue.daily", everyMinutes: 1440, description: "Close token queues left open after their day and clear first names and phone numbers on old tokens" },
   { type: "seo.indexnow", everyMinutes: 1440, description: "Tell search engines (IndexNow) about new requirements, jobs and the landing pages that list them" },
 ];

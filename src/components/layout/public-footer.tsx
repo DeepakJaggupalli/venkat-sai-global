@@ -184,6 +184,15 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
           </div>
         </div>
       </IfFeature>
+      <IfFeature feature="site.offer_check">
+        <div className="border-t border-border">
+          <div className="container-page py-6 text-sm">
+            <Link href="/check-my-offer" className="font-semibold text-teal-strong hover:underline" data-testid="footer-offer-check">
+              Check your job offer before you sign
+            </Link>
+          </div>
+        </div>
+      </IfFeature>
 
       <div className="border-t border-border">
         {/* Extra bottom padding on phones keeps the legal links clear of the floating WhatsApp button. */}

@@ -2,10 +2,15 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
-/** The value handed from a "not found" check to the report form; `nonce` changes on every hand-over. */
-export type ReportPrefill = { value: string; nonce: number };
+import type { FraudReportKind } from "@/modules/staff-check/rules";
 
-type PrefillContextValue = { prefill: ReportPrefill; requestReport: (value: string) => void };
+/**
+ * The value handed from a check result to the report form, and the report kind to choose when the result says which
+ * (a confirmed sourcing partner); `nonce` changes on every hand-over.
+ */
+export type ReportPrefill = { value: string; nonce: number; kind?: FraudReportKind };
+
+type PrefillContextValue = { prefill: ReportPrefill; requestReport: (value: string, kind?: FraudReportKind) => void };
 
 const PrefillContext = createContext<PrefillContextValue | null>(null);
 
@@ -15,7 +20,7 @@ const PrefillContext = createContext<PrefillContextValue | null>(null);
  */
 export function ReportPrefillProvider({ children }: { children: ReactNode }) {
   const [prefill, setPrefill] = useState<ReportPrefill>({ value: "", nonce: 0 });
-  const requestReport = useCallback((value: string) => setPrefill((p) => ({ value, nonce: p.nonce + 1 })), []);
+  const requestReport = useCallback((value: string, kind?: FraudReportKind) => setPrefill((p) => ({ value, kind, nonce: p.nonce + 1 })), []);
   const value = useMemo(() => ({ prefill, requestReport }), [prefill, requestReport]);
   return <PrefillContext value={value}>{children}</PrefillContext>;
 }

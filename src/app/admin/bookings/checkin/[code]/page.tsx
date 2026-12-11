@@ -7,6 +7,7 @@ import { ActionButton } from "@/components/admin/action-button";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { CheckinTokenCard } from "@/components/admin/walkin-queue/checkin-token-card";
 import { requireStaff } from "@/modules/identity/authz";
 import { checkInBookingAction, setBookingOutcomeAction } from "@/modules/bookings/actions";
 import { getBookingForCheckin } from "@/modules/bookings/queries";
@@ -67,6 +68,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ code: 
         </div>
       </SectionCard>
 
+      {!cancelled && slot.date === today ? <CheckinTokenCard bookingId={booking.id} date={slot.date} /> : null}
       {slot.kind === "interview" && !cancelled ? (
         <SectionCard title="Interview result" description="Selected people can get a selection letter from the day's page.">
           <div className="flex flex-wrap items-center gap-2" data-testid="checkin-outcome">

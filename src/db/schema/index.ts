@@ -43,3 +43,6 @@ export * from "./worker-returns"; // 37 (returning workers: back from abroad, lo
 export * from "./whatsapp-messages"; // 38 (WhatsApp templates, send-to-many batches and opt-outs)
 export * from "./salary-checks"; // 39 (monthly salary check for workers abroad)
 export * from "./staff-calendar-feeds"; // 40 (office calendar: private calendar links of staff)
+export * from "./walkin-queue"; // 41 (token queue for interview and trade test days)
+export * from "./partner-trust"; // 42 (sourcing partner trust: public partner check and code of conduct acceptances)
+export * from "./referral-attributions"; // 43 (refer a friend for workers: counted and not counted referrals)

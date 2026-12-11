@@ -9,11 +9,15 @@ import { featureOff } from "@/modules/settings/feature-gate";
  * SameSite=Lax, Secure in production); /send-cv reads it and stores the code on the CV. Every visitor then lands on
  * the homepage, which shows the open requirements first. Unknown or blocked codes redirect without a cookie.
  * The response is never cached (it may carry a cookie), and the Location is relative so it stays on the host used.
+ * The landing URL carries fixed UTM tags so Analytics, Sources shows referral traffic; never the code (it names a
+ * person).
  */
+
+const REFERRAL_LANDING = "/?utm_source=refer_a_friend&utm_medium=whatsapp";
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ code: string }> }): Promise<Response> {
   if (await featureOff("site.referrals")) return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
   const { code } = await params;
-  const response = new NextResponse(null, { status: 307, headers: { Location: "/", "Cache-Control": "private, no-store" } });
+  const response = new NextResponse(null, { status: 307, headers: { Location: REFERRAL_LANDING, "Cache-Control": "private, no-store" } });
   try {
     const cookie = await resolveReferralLanding(code, { production: process.env.NODE_ENV === "production" });
     if (cookie) response.cookies.set(cookie.name, cookie.value, cookie.options);

@@ -28,11 +28,13 @@ import { JourneyCard } from "../_components/journey-card";
 import { TravelDocumentsHomeCard } from "../_components/travel-documents-card";
 import { FamilyContactsHomeCard } from "../_components/family-contacts-card";
 import { ReturningWorkerHomeCard } from "@/components/returning-workers/home-card";
+import { PartnerSafetyHomeCard } from "@/components/partner-trust/partner-safety-card";
 import { buildTalentChecklist, monthSeries, postersForTrades, talentActionsFor } from "../_lib/dashboard";
 import { countOwnApplicationsByMonth, listCategoryNames, listLinkedCvSubmissions, listOwnBookings, listOwnDocumentReminders, type DocumentReminder } from "../_lib/dashboard-queries";
 import { requireOnboardedCandidate } from "../_lib/guard";
 import { ContractCheckPrompt } from "../_components/contract-check-prompt";
 import { SalaryCheckHomeCard } from "@/components/salary-checks/home-card";
+import { ReferFriendHomeCard } from "@/components/referrals/home-card";
 import { countOwnApplicationsByStatus } from "../applications/_lib/queries";
 import { stageLabel, stageTone } from "../applications/_lib/stage";
 
@@ -380,6 +382,8 @@ export default async function TalentDashboardPage() {
           {howToUse}
           {minor ? null : <FamilyContactsHomeCard submissions={cvs} />}
           {minor ? null : <ReturningWorkerHomeCard user={user} />}
+          {minor ? null : <PartnerSafetyHomeCard user={user} />}
+          {minor ? null : <ReferFriendHomeCard user={user} />}
           {minor ? null : documentsCard}
         </div>
       </div>

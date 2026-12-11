@@ -13,6 +13,8 @@ import { staffCan, type StaffContext } from "@/modules/identity/authz";
 import type { SessionUser } from "@/modules/identity/session";
 import { pgError } from "@/modules/operations/internal";
 import { createFraudReportTicket, FRAUD_REPORT_FILE_SOURCE, purgeOldFraudReports } from "@/modules/operations/fraud-reports";
+import { findConfirmingPartner } from "@/modules/partner-trust/queries";
+import { assertNotPartnerIdentifiers, notifyPartnerMoneyReport, resolvePartnerReportLink } from "@/modules/partner-trust/service";
 import { assertFeature } from "@/modules/settings/feature-gate";
 
 import { findConfirmingStaff, findIdentifierOwner, officeContacts, reportKeepDays } from "./queries";
@@ -53,8 +55,9 @@ async function enforce(limits: Limit[], message: string, form: string, ipHash: s
 
 /**
  * The public check. A value that confirms a listed team member whose account is still active staff returns their
- * public name and role; an office number or email (contact settings) returns which kind it is; everything else
- * returns the same "not found" object.
+ * public name and role; one that confirms a listed, verified sourcing partner (ops.partner_trust) returns its public
+ * name and area; an office number or email (contact settings) returns which kind it is; everything else returns the
+ * same "not found" object. Order: staff, partner, office.
  */
 export async function checkStaffIdentifier(query: string, meta: { ipHash: string | null }): Promise<StaffCheckResult> {
   await assertFeature("site.staff_check");
@@ -75,6 +78,8 @@ export async function checkStaffIdentifier(query: string, meta: { ipHash: string
   }
   const staff = await findConfirmingStaff(candidates);
   if (staff) return { status: "staff", name: staff.publicName, role: staff.publicRole, matchedBy: staff.kind };
+  const partner = await findConfirmingPartner(candidates);
+  if (partner) return { status: "partner", name: partner.publicName, area: partner.publicArea, matchedBy: partner.kind };
   const office = matchOfficeContact(candidates, await officeContacts());
   return office ? { status: "office", kind: office } : NOT_FOUND;
 }
@@ -98,7 +103,9 @@ function evidenceError(message: string): ActionError {
  * A public fake job, agent or message report → a support ticket (category fraud_report, high, urgent once money was
  * paid). Signed-in reporters are linked to their account; guests may give a name, phone and email (with consent) or
  * nothing. The optional screenshot goes through the files pipeline (sniffing, metadata stripping, malware scan,
- * private storage). Honeypot hits are dropped silently.
+ * private storage). Honeypot hits are dropped silently. A report about a sourcing partner (chosen by a signed-in
+ * reporter, or whose check list holds the number used) is linked to the partner organisation (relatedType
+ * "organization") with a staff-only note, and staff who manage partners are told; the partner never is.
  */
 export async function submitFraudReport(input: FraudReportInput, upload: ReportUpload | null, meta: { ipHash: string | null; user: SessionUser | null }): Promise<FraudReportResult> {
   if (input.website?.trim()) {
@@ -140,7 +147,8 @@ export async function submitFraudReport(input: FraudReportInput, upload: ReportU
     hasEvidence: Boolean(evidence),
     contact: user ? "account" : guestContact ? "given" : "none",
   });
-  const staffNote = suspectMatchNote(await suspectMatch(input.suspect));
+  const partnerLink = await resolvePartnerReportLink({ kind: input.kind, suspect: input.suspect, partnerOrganizationId: input.partnerOrganizationId, user });
+  const staffNote = [suspectMatchNote(await suspectMatch(input.suspect)), partnerLink?.note].filter(Boolean).join("\n\n") || null;
   const requester = user
     ? { userId: user.id, name: user.displayName, email: user.email, phone: user.phone }
     : { userId: null, name: input.name?.trim() || null, email: input.email ?? null, phone: input.phone ?? null };
@@ -162,9 +170,22 @@ export async function submitFraudReport(input: FraudReportInput, upload: ReportU
       // The ticket_attachment policy also allows Office files: a report takes images and PDFs only (rolls back).
       if (stored && !isEvidenceType(stored.mimeType)) throw evidenceError("Choose a JPG, PNG or WebP image or a PDF");
       const ticket = await createFraudReportTicket(
-        { requester, subject: report.subject, message: report.message, priority: report.priority, locale: input.locale, attachmentFileIds: stored ? [stored.id] : [], staffNote, ipHash: meta.ipHash },
+        {
+          requester,
+          subject: report.subject,
+          message: report.message,
+          priority: report.priority,
+          locale: input.locale,
+          attachmentFileIds: stored ? [stored.id] : [],
+          staffNote,
+          ipHash: meta.ipHash,
+          related: partnerLink ? { type: "organization", id: partnerLink.organizationId } : null,
+        },
         tx,
       );
+      if (partnerLink) {
+        await notifyPartnerMoneyReport(tx, { ticketId: ticket.id, ticketCode: ticket.code, partnerName: partnerLink.partnerName, paid: input.paidMoney === "yes", linkedBy: partnerLink.linkedBy });
+      }
       return { code: ticket.code };
     });
   } catch (error) {
@@ -235,6 +256,7 @@ export async function saveStaffVerification(ctx: StaffContext, input: StaffVerif
   assertCanManage(ctx);
   await assertNoOfficeContacts(input.identifiers);
   await assertIdentifiersFree(input.identifiers, input.id ?? null);
+  await assertNotPartnerIdentifiers(input.identifiers);
   const counts = Object.fromEntries(STAFF_IDENTIFIER_KINDS.map((k) => [k, input.identifiers[k].length]));
   try {
     return await db.transaction(async (tx) => {

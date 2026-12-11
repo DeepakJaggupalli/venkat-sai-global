@@ -7,6 +7,9 @@
  * The reward status is DERIVED, never stored: departed → due (paid once a payout row exists), not_suitable → not
  * eligible, anything else → in progress (src/modules/referrals/schemas.ts → deriveRewardStatus).
  *
+ * Since migration 0018 a referrer can also be made from the People Portal or a placed worker's check-in link
+ * (`source`, talent.refer_friend), and what happened to each referred CV is in referral_attributions (layer 43).
+ *
  * Personal data supplied voluntarily to receive the reward (consent on the form, privacy notice version kept).
  * `ipHash` only (never the raw IP).
  */
@@ -20,6 +23,10 @@ import { currencies } from "./taxonomy";
 
 export const REFERRER_STATUSES = ["active", "blocked"] as const;
 export type ReferrerStatus = (typeof REFERRER_STATUSES)[number];
+
+/** Where a referrer's link was made: the public /refer page, the People Portal, or a placed worker's private check-in link. */
+export const REFERRER_SOURCES = ["refer_page", "people_portal", "checkin_link"] as const;
+export type ReferrerSource = (typeof REFERRER_SOURCES)[number];
 
 export const referrers = pgTable(
   "referrers",
@@ -35,6 +42,8 @@ export const referrers = pgTable(
     phone: text().notNull(),
     /** Optional email, lower-cased and trimmed. */
     email: text(),
+    /** Where the link was made (rows from before migration 0018: the /refer page). One referrer per number still holds across sources. */
+    source: text({ enum: REFERRER_SOURCES }).notNull().default("refer_page"),
     /** blocked = the link stops working and no payout can be recorded (staff use it against abuse). */
     status: text({ enum: REFERRER_STATUSES }).notNull().default("active"),
     statusChangedAt: tstz(),
@@ -48,6 +57,7 @@ export const referrers = pgTable(
     uniqueIndex("referrers_code_uq").on(t.code),
     uniqueIndex("referrers_phone_uq").on(t.phone),
     index("referrers_status_idx").on(t.status, t.createdAt),
+    index("referrers_source_idx").on(t.source, t.createdAt),
     index("referrers_status_changed_by_idx").on(t.statusChangedByUserId),
     check("referrers_code_chk", sql`${t.code} ~ '^[A-Z0-9]{4,16}$'`),
     check("referrers_name_chk", sql`btrim(${t.name}) <> '' and char_length(${t.name}) <= 120`),

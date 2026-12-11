@@ -102,6 +102,8 @@ export const NOTIFICATION_EVENTS = {
   "requirement.received": e("Workforce requirement received", "recruitment", ["in_app", "email"]),
   // Staff only (recruitment.manage): an employer marked Do not send on the internal watch list, or that flag cleared.
   "employer_watch.changed": e("Employer marked Do not send, or that flag cleared (staff)", "recruitment", ["in_app", "email"]),
+  // Staff only (partners.manage): a public fake job report is linked to a sourcing partner (ops.partner_trust); never sent to the partner.
+  "partner_trust.money_reported": e("A candidate reported that a sourcing partner asked for money (staff)", "recruitment", ["in_app", "email"]),
   "requirement.status_changed": e("Requirement status updated", "recruitment", ["in_app", "email"]),
   // Daily staff digest (requirements.manage, in-app) + business inbox copy: employer papers that expire soon or have just expired.
   "employer_papers.expiry_digest": e("Employer papers expiring soon (staff digest)", "recruitment", ["in_app", "email"]),
@@ -143,6 +145,8 @@ export const NOTIFICATION_EVENTS = {
   "salary.check_due": e("Tell us about your salary for last month", "account", ["in_app", "email"]),
   // Monthly staff digest (in-app) when the month's salary checks are ready to send on WhatsApp.
   "salary.checks_ready": e("Monthly salary checks ready to send (staff digest)", "recruitment", ["in_app"]),
+  // Refer a friend for workers (src/modules/referrals): to the account whose verified phone is the referrer's, when a counted friend applies; no friend name or number.
+  "referral.friend_applied": e("A friend applied through your referral link", "account", ["in_app"]),
 
   // Recruitment partners
   "partner.assignment_created": e("New requirement assigned", "recruitment", ["in_app", "email"]),
@@ -161,6 +165,8 @@ export const NOTIFICATION_EVENTS = {
   "training.certificate_revoked": e("Certificate revoked", "training", ["in_app", "email"], true),
   "training.enrolment_received": e("New enrolment request", "training", ["in_app"]),
   "training.enrolment_updated": e("Enrolment waitlisted, declined or cancelled", "training", ["in_app", "email"]),
+  // Daily digest (training.batch_reminders): Venkat Sai batches with a class day and no attendance saved (batch codes only).
+  "training.attendance_missing": e("Attendance not taken on a class day (staff)", "training", ["in_app"]),
 
   // Billing
   "billing.invoice_issued": e("Invoice issued", "billing", ["in_app", "email"], true),

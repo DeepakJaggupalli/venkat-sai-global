@@ -9,9 +9,11 @@ import type { TaskHandlers } from "@/server/tasks/types";
  *  - confirmed learners of batches starting within 3 days → training.batch_starting
  *  - skill assessments and course assessments within the next 48 hours → assessment.reminder
  *  - active certificates past their printed expiry date → expired
+ *  - (switch training.batch_attendance) Venkat Sai batches whose class day yesterday has no attendance saved →
+ *    one training.attendance_missing digest to staff with training.manage (batch codes and titles only)
  * Reminders are de-duplicated per learner and date (notification dedupe keys).
  */
-export type BatchReminderSummary = { batchesStarted: number; batchReminders: number; assessmentReminders: number; certificatesExpired: number };
+export type BatchReminderSummary = { batchesStarted: number; batchReminders: number; assessmentReminders: number; certificatesExpired: number; attendanceGaps: number };
 
 export async function runBatchReminders(now: Date = new Date()): Promise<BatchReminderSummary> {
   const { and, eq, gt, gte, inArray, isNull, lte } = await import("drizzle-orm");
@@ -26,7 +28,7 @@ export async function runBatchReminders(now: Date = new Date()): Promise<BatchRe
   const { listUpcomingSkillAssessments } = await import("./skill-assessments");
 
   const today = toIsoDate(now);
-  const summary: BatchReminderSummary = { batchesStarted: 0, batchReminders: 0, assessmentReminders: 0, certificatesExpired: 0 };
+  const summary: BatchReminderSummary = { batchesStarted: 0, batchReminders: 0, assessmentReminders: 0, certificatesExpired: 0, attendanceGaps: 0 };
 
   summary.batchesStarted = await startDueBatches(now);
 
@@ -97,7 +99,36 @@ export async function runBatchReminders(now: Date = new Date()): Promise<BatchRe
   }
 
   summary.certificatesExpired = await expireLapsedCertificates(now);
+  summary.attendanceGaps = await notifyAttendanceGaps(now);
   return summary;
+}
+
+/**
+ * One staff digest per day of the Venkat Sai batches whose class day yesterday has no attendance saved (switch
+ * training.batch_attendance). Idempotent: the dedupe key carries the date. Returns the number of batches listed.
+ */
+async function notifyAttendanceGaps(now: Date): Promise<number> {
+  const { isFeatureEnabled } = await import("@/modules/settings");
+  if (!(await isFeatureEnabled("training.batch_attendance"))) return 0;
+  const { notifyStaff } = await import("@/modules/notifications");
+  const { listAttendanceGaps } = await import("./batch-days");
+  const gaps = await listAttendanceGaps(now);
+  const byDate = new Map<string, typeof gaps>();
+  for (const g of gaps) byDate.set(g.date, [...(byDate.get(g.date) ?? []), g]);
+  for (const [date, list] of byDate) {
+    await notifyStaff({
+      event: "training.attendance_missing",
+      permission: "training.manage",
+      data: {
+        date: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`)),
+        count: list.length,
+        items: list.map((g) => `- ${g.code} ${g.title}`).join("\n"),
+      },
+      link: "/admin/training/attendance",
+      dedupeKey: `training.attendance_missing:${date}`,
+    });
+  }
+  return gaps.length;
 }
 
 export const tasks: TaskHandlers = {

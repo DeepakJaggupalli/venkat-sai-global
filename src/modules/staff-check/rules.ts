@@ -37,12 +37,13 @@ export function isEvidenceType(mime: string | null | undefined): boolean {
   return !!mime && (REPORT_EVIDENCE_TYPES as readonly string[]).includes(mime);
 }
 
-export const FRAUD_REPORT_KINDS = ["asked_money", "fake_staff", "fake_job_ad", "fake_website", "other"] as const;
+export const FRAUD_REPORT_KINDS = ["asked_money", "partner_asked_money", "fake_staff", "fake_job_ad", "fake_website", "other"] as const;
 export type FraudReportKind = (typeof FRAUD_REPORT_KINDS)[number];
 
 /** Staff-facing (English) labels; the public form uses the staff-check catalogue (kind.<kind>). */
 export const FRAUD_REPORT_KIND_LABELS: Record<FraudReportKind, string> = {
   asked_money: "Someone asked for money for a job",
+  partner_asked_money: "A Venkat Sai sourcing partner or agent asked for money",
   fake_staff: "Someone said they work for Venkat Sai Global",
   fake_job_ad: "A fake job advert in our name",
   fake_website: "A fake website or social media page",

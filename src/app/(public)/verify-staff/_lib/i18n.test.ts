@@ -16,7 +16,10 @@ const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1
 const enMap: Record<string, string> = en;
 const safetyMap: Record<string, string> = safetyEn;
 
-/** Every literal key passed to t("…") or tSafety("…") in the page, its components and the /safe-recruitment callout. */
+/**
+ * Every literal key passed to t("…") or tSafety("…") in the page, its components, the /safe-recruitment callout and the
+ * People Portal sourcing partner card (src/components/partner-trust).
+ */
 function sourceKeys(): { t: string[]; tSafety: string[] } {
   const root = path.resolve(__dirname, "..");
   const files = [
@@ -24,6 +27,7 @@ function sourceKeys(): { t: string[]; tSafety: string[] } {
       .filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"))
       .map((f) => path.join(root, f)),
     path.resolve(__dirname, "../../../../components/public/staff-check-callout.tsx"),
+    path.resolve(__dirname, "../../../../components/partner-trust/partner-safety-card.tsx"),
   ];
   const t = new Set<string>();
   const tSafety = new Set<string>();
@@ -67,11 +71,23 @@ describe("staff-check catalogue", () => {
       return `<${key}>`;
     };
     checkFormLabels(t);
+    checkFormLabels(t, { partnerTrust: true });
     reportFormLabels(t, tSafety, { keepDays: 365 });
+    reportFormLabels(t, tSafety, { keepDays: 365, partnerTrust: true });
     const source = sourceKeys();
     expect(source.t.length).toBeGreaterThan(10);
     for (const key of [...used, ...source.t]) expect(Object.keys(enMap), key).toContain(key);
     for (const key of [...usedSafety, ...source.tSafety]) expect(Object.keys(safetyMap), key).toContain(key);
+  });
+
+  it("offers the partner report kind only while sourcing partner trust is on", () => {
+    const t = (key: string) => key;
+    const kinds = (partnerTrust: boolean) => reportFormLabels(t, t, { keepDays: 365, partnerTrust }).kinds.map((k) => k.value);
+    expect(kinds(true)).toContain("partner_asked_money");
+    expect(kinds(false)).not.toContain("partner_asked_money");
+    expect(kinds(false)).toHaveLength(FRAUD_REPORT_KINDS.length - 1);
+    expect(checkFormLabels(t).partnerHint).toBeUndefined();
+    expect(checkFormLabels(t, { partnerTrust: true }).partnerHint).toBe("check.partnerHint");
   });
 
   it("translates in the chosen language with English as the fallback", () => {

@@ -8,7 +8,9 @@ import { LOCALE_LABELS } from "@/i18n/config";
 import { env } from "@/lib/env";
 import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/modules/identity/session";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { listReporterPartners } from "@/modules/partner-trust/queries";
+import { MONEY_REPORT_KIND } from "@/modules/partner-trust/rules";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 import { verifyStaffHref } from "@/modules/staff-check/links";
 import { officeContacts, reportKeepDays } from "@/modules/staff-check/queries";
 
@@ -55,13 +57,17 @@ function noScriptOutcome(reported: string | undefined, paid: string | undefined,
 /**
  * Verify our staff (site.staff_check): check whether a phone number, email or staff ID card number belongs to our
  * team or office, read the warning signs, and report a fake job, agent or message. English, Hindi and Telugu
- * (`?lang=`); the check and report go through the staff-check module (rate limited, lookups never stored).
+ * (`?lang=`); the check and report go through the staff-check module (rate limited, lookups never stored). While
+ * ops.partner_trust is on, the check also confirms listed sourcing partners, `?about=partner` opens the report form
+ * on "a sourcing partner asked me for money", and signed-in visitors can name a partner that submitted them.
  */
 export default async function VerifyStaffPage({ searchParams }: { searchParams: PageSearchParams }) {
   await requireFeature("site.staff_check");
   const sp = await searchParams;
   const { t, tSafety, locale } = await getStaffCheckT(sp.lang);
-  const [contact, keepDays, user] = await Promise.all([officeContacts(), reportKeepDays(), getCurrentUser()]);
+  const [contact, keepDays, user, partnerTrust] = await Promise.all([officeContacts(), reportKeepDays(), getCurrentUser(), featureOn("ops.partner_trust")]);
+  const partnerOptions = partnerTrust && user ? await listReporterPartners(user) : [];
+  const initialKind = partnerTrust && firstParam(sp, "about") === "partner" ? MONEY_REPORT_KIND : null;
   const initial = noScriptOutcome(firstParam(sp, "reported"), firstParam(sp, "paid"), firstParam(sp, "report_error"));
 
   return (
@@ -117,7 +123,7 @@ export default async function VerifyStaffPage({ searchParams }: { searchParams: 
                 {t("check.title")}
               </h2>
               <p className="text-base leading-7 text-muted-foreground">{t("check.intro")}</p>
-              <StaffCheckForm labels={checkFormLabels(t)} />
+              <StaffCheckForm labels={checkFormLabels(t, { partnerTrust })} />
             </section>
 
             <section id="report" aria-labelledby="report-title" className="scroll-mt-24 space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-8">
@@ -125,7 +131,14 @@ export default async function VerifyStaffPage({ searchParams }: { searchParams: 
                 {t("report.title")}
               </h2>
               <p className="text-base leading-7 text-muted-foreground">{t("report.intro")}</p>
-              <FraudReportForm labels={reportFormLabels(t, tSafety, { keepDays })} locale={locale} signedIn={Boolean(user)} initial={initial} />
+              <FraudReportForm
+                labels={reportFormLabels(t, tSafety, { keepDays, partnerTrust })}
+                locale={locale}
+                signedIn={Boolean(user)}
+                initial={initial}
+                partnerOptions={partnerOptions}
+                initialKind={initialKind}
+              />
             </section>
           </div>
         </ReportPrefillProvider>

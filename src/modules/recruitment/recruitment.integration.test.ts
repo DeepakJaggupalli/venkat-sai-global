@@ -158,6 +158,12 @@ describe.skipIf(!enabled)("recruitment services (PostgreSQL)", async () => {
   const unverifiedPartnerOrg = await makeOrg("recruitment_partner", "Unverified Partner Test", "pending");
   const partnerCtx = orgContext("recruitment_partner", await makeUser("Partner Recruiter"), partnerOrg);
   const partner2Ctx = orgContext("recruitment_partner", await makeUser("Partner Two Recruiter"), partner2Org);
+  // Sourcing partner trust (ops.partner_trust, on by default): members accept the code of conduct before submitting.
+  const { acceptPartnerConduct } = await import("@/modules/partner-trust/service");
+  const { PARTNER_CONDUCT } = await import("@/modules/partner-trust/conduct");
+  for (const ctx of [partnerCtx, partner2Ctx]) {
+    await acceptPartnerConduct(ctx, { version: PARTNER_CONDUCT.version, acceptedByName: ctx.user.displayName }, { ipHash: null, userAgent: "integration test" });
+  }
 
   const ravi = await makeCandidate("Ravi Kumar", { visibility: "public_to_employers" });
   const resumeId = await makeFile(ravi.userId, "resume");
@@ -525,6 +531,14 @@ describe.skipIf(!enabled)("recruitment services (PostgreSQL)", async () => {
     const assignments = await q.listAssignmentsForPartner(partnerCtx, {}, page);
     expect(assignments.items.map((a) => a.id)).toEqual([domestic.id]);
     expect(JSON.stringify(assignments)).not.toContain("internalNotes");
+  });
+
+  it("refuses a partner member who has not accepted the current code of conduct", async () => {
+    const [assignment] = await db.select().from(s.partnerAssignments).where(and(eq(s.partnerAssignments.partnerOrganizationId, partnerOrg.id), eq(s.partnerAssignments.jobId, job.id)));
+    const newcomerCtx = orgContext("recruitment_partner", await makeUser("Partner Newcomer"), partnerOrg);
+    await expect(
+      svc.submitCandidateByPartner(newcomerCtx, assignment!.id, { candidate: { kind: "existing", candidateId: sita.candidateId }, consent: { attested: true, method: "written" } }),
+    ).rejects.toMatchObject({ code: "conduct_not_accepted" });
   });
 
   it("creates an unclaimed profile for a new person, records consent and wins attribution", async () => {

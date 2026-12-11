@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { publicLocaleProps } from "@/components/public/public-locale";
 import { StaffCheckCallout } from "@/components/public/staff-check-callout";
+import { OfferCheckCallout } from "@/components/public/offer-check/offer-check-callout";
 import { Button } from "@/components/ui/button";
 import { PUBLIC_LOCALE_LABELS } from "@/i18n/config";
 import { env } from "@/lib/env";
@@ -203,6 +204,7 @@ export default async function SafeRecruitmentPage({ searchParams }: { searchPara
         </Section>
 
         <StaffCheckCallout locale={locale} />
+        <OfferCheckCallout locale={locale} />
 
         <Section id="report" icon={<Flag />} title={t("report.title")} className="border-navy/20">
           <p>{t("report.body")}</p>

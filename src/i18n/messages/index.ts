@@ -20,6 +20,9 @@ import en_staff_check from "./en/staff-check.json";
 import en_practice_tests from "./en/practice-tests.json";
 import en_worker_salary from "./en/worker-salary.json";
 import en_worker_whatsapp from "./en/worker-whatsapp.json";
+import en_worker_refer from "./en/worker-refer.json";
+import en_walkin_queue from "./en/walkin-queue.json";
+import en_offer_check from "./en/offer-check.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -39,6 +42,9 @@ import hi_staff_check from "./hi/staff-check.json";
 import hi_practice_tests from "./hi/practice-tests.json";
 import hi_worker_salary from "./hi/worker-salary.json";
 import hi_worker_whatsapp from "./hi/worker-whatsapp.json";
+import hi_worker_refer from "./hi/worker-refer.json";
+import hi_walkin_queue from "./hi/walkin-queue.json";
+import hi_offer_check from "./hi/offer-check.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -58,6 +64,9 @@ import te_staff_check from "./te/staff-check.json";
 import te_practice_tests from "./te/practice-tests.json";
 import te_worker_salary from "./te/worker-salary.json";
 import te_worker_whatsapp from "./te/worker-whatsapp.json";
+import te_worker_refer from "./te/worker-refer.json";
+import te_walkin_queue from "./te/walkin-queue.json";
+import te_offer_check from "./te/offer-check.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -84,6 +93,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "practice-tests": en_practice_tests as Messages,
     "worker-salary": en_worker_salary as Messages,
     "worker-whatsapp": en_worker_whatsapp as Messages,
+    "worker-refer": en_worker_refer as Messages,
+    "walkin-queue": en_walkin_queue as Messages,
+    "offer-check": en_offer_check as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -105,6 +117,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "practice-tests": hi_practice_tests as Messages,
     "worker-salary": hi_worker_salary as Messages,
     "worker-whatsapp": hi_worker_whatsapp as Messages,
+    "worker-refer": hi_worker_refer as Messages,
+    "walkin-queue": hi_walkin_queue as Messages,
+    "offer-check": hi_offer_check as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -126,6 +141,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "practice-tests": te_practice_tests as Messages,
     "worker-salary": te_worker_salary as Messages,
     "worker-whatsapp": te_worker_whatsapp as Messages,
+    "worker-refer": te_worker_refer as Messages,
+    "walkin-queue": te_walkin_queue as Messages,
+    "offer-check": te_offer_check as Messages,
   },
 };
 

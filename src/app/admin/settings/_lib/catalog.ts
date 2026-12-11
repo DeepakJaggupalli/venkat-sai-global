@@ -28,6 +28,7 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   Payments: { href: "/admin/payments", label: "UPI payments" },
   "Search engines": { href: "/admin/seo", label: "Search engines" },
   "Google reviews": { href: "/admin/reviews/google", label: "Google reviews" },
+  "Offer checker": { href: "/admin/offer-check", label: "Offer checker" },
 };
 
 /** Validation bounds and hints. Anything not listed gets the defaults derived from its type. */
@@ -75,6 +76,7 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
     max: 730,
     hint: "An unpaid invoice this many days past its due date makes the signal Concern. Keep it above the Watch days (the scorecard uses Watch days + 1 if it is not).",
   },
+  "walkin_queue.keep_days": { min: 1, max: 365, hint: "After this, tokens keep only their number, status and times, for the day counts. Bookings are not changed." },
   "security.lockout_minutes": { min: 1, max: 1440 },
   "privacy.data_request_sla_days": { min: 1, max: 90, hint: "The DPDP Rules set the outer limit; keep this at or below it." },
   "privacy.grievance_ack_hours": { min: 1, max: 168, hint: "Shown on the grievance page and used for acknowledgement alerts." },
@@ -102,6 +104,12 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
     maxLength: 200,
     hint: "Shown on /refer exactly as written. Include the currency, and say when it is paid. Leave blank and the page shows no amount.",
   },
+  "referrals.monthly_limit": { min: 1, max: 100, hint: "Counted per calendar month. CVs over the limit are still received and listed under Referrals, Not counted; you can link them by hand." },
+  "training.attendance_certificate_min_percent": {
+    min: 0,
+    max: 100,
+    hint: "The batch page offers a certificate of attendance only to trainees at or above this attendance. 0 = everyone. The certificate always prints the real figure.",
+  },
   "platform.home_country": { kind: "country" },
   "backup.daily_email_to": { maxLength: 254, hint: "Leave blank to send it to the business inbox." },
   "support.sla_hours_urgent": { min: 1, max: 720 },
@@ -112,6 +120,11 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
     min: 90,
     max: 1095,
     hint: "Counted from when a fake job report is resolved or closed. Keep a report open or on hold if the police or a court still need the screenshot.",
+  },
+  "offer_check.keep_days": {
+    min: 30,
+    max: 730,
+    hint: "Counted from when an offer check is resolved or closed. Then the worker's name, phone, email and their own text are cleared every day.",
   },
 };
 

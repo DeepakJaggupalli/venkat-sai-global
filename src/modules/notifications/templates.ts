@@ -292,6 +292,13 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Open the watch list",
     sample: { employerName: S.organizationName, cleared: false, reason: "Unpaid wages", byName: "Staff name" },
   },
+  // Staff only (partners.manage, src/modules/partner-trust): never the reporter's name, contacts or words, never sent to the partner.
+  "partner_trust.money_reported": {
+    subject: "Money demand reported{{#partnerName}}: {{partnerName}}{{/partnerName}}",
+    body: "A report from the Verify our staff page{{#code}} ({{code}}){{/code}} is linked to the sourcing partner **{{#partnerName}}{{partnerName}}{{/partnerName}}{{^partnerName}}named in the report{{/partnerName}}**: the reporter chose this partner, or the number, email or ID they gave is on its check list.{{#paid}} The reporter says money was already paid, so the report is urgent.{{/paid}}\n\nNever tell the partner who reported. Call the reporter back on an office number first, then decide with the partnerships team what to do with the partner.",
+    cta: "Open the report",
+    sample: { partnerName: S.organizationName, code: "VSG-TKT-000123", paid: true, linkedBy: "chosen" },
+  },
   "requirement.status_changed": {
     subject: "Update on requirement {{code}}",
     body: `{{#forStaff}}Workforce requirement **{{title}}** ({{code}}){{#organizationName}} from {{organizationName}}{{/organizationName}} is now **{{status}}**.{{/forStaff}}{{^forStaff}}${HELLO}\n\nThe status of your workforce requirement **{{title}}** ({{code}}) is now **{{status}}**.{{/forStaff}}{{#reason}}\n\n{{reason}}{{/reason}}`,
@@ -434,6 +441,13 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     body: "Workers abroad are asked whether they received their salary{{#month}} for {{month}}{{/month}} in full and on time.{{#count}} **{{count}}** questions are ready to send.{{/count}}{{#withAccount}} {{withAccount}} of these workers also see the question in the People Portal.{{/withAccount}}\n\nOpen Salary checks, To send (sign-in required), and press Send on WhatsApp for each worker.",
     cta: "Open salary checks",
     sample: { count: 12, month: "November 2026", withAccount: 3 },
+  },
+  // Refer a friend for workers (src/modules/referrals): no friend name or number.
+  "referral.friend_applied": {
+    subject: "A friend applied through your link",
+    body: `${HELLO}\n\nA friend sent their CV through your referral link. You can follow their progress under Refer a friend in your account.\n\nWe never charge workers for a job.`,
+    cta: "See my referrals",
+    sample: { recipientName: S.recipientName },
   },
   "resume.requested": {
     subject: "Resume request {{code}}{{#name}} - {{name}}{{/name}}",
@@ -719,6 +733,12 @@ Your billing dispute is now **{{statusLabel}}**.{{#resolution}} Resolution: {{re
     body: `${HELLO}\n\nYour enrolment{{#courseTitle}} in **{{courseTitle}}**{{/courseTitle}}{{#batchTitle}} ({{batchTitle}}){{/batchTitle}} is now **{{#statusLabel}}{{statusLabel}}{{/statusLabel}}{{^statusLabel}}updated{{/statusLabel}}**.{{#reason}}\n\n{{reason}}{{/reason}}`,
     cta: "View enrolment",
     sample: { recipientName: S.recipientName, courseTitle: "Sample course", batchTitle: "Sample batch", status: "waitlisted" },
+  },
+  "training.attendance_missing": {
+    subject: "Attendance not taken on {{date}}{{#count}}: {{count}} batch(es){{/count}}",
+    body: "No attendance was saved on {{date}} for these Venkat Sai batches that had class that day:\n\n{{items}}\n\nOpen the batch, choose that date on the Attendance tab and save the register (sign-in required).",
+    cta: "Open today's attendance",
+    sample: { date: "10 Dec 2026", count: 1, items: "- VSG-BAT-000012 6G pipe welding, December batch" },
   },
 
   // -------------------------------------------------------------------------

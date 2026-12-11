@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { whatsappHref } from "@/config/contact";
 import { formatMoney } from "@/lib/format";
 import type { PaidTotal, ReferrerItem } from "@/modules/referrals/queries";
-import { REFERRER_STATUS_LABELS } from "@/modules/referrals/schemas";
+import { REFERRER_SOURCE_LABELS, REFERRER_STATUS_LABELS } from "@/modules/referrals/schemas";
 
 import { setReferrerStatusAction } from "../actions";
 import { ConfirmButton } from "./confirm-button";
@@ -34,8 +34,11 @@ function Count({ value, label, href }: { value: number; label: string; href?: st
   );
 }
 
-/** Referrers: contact, code, how many they referred, rewards due and paid (per currency), block / unblock. */
-export function ReferrersTable({ items, empty, footer }: { items: ReferrerItem[]; empty: ReactNode; footer: ReactNode }) {
+/**
+ * Referrers: contact, code, where the link was made, how many they referred (and this month against the monthly
+ * limit), rewards due and paid (per currency), block / unblock.
+ */
+export function ReferrersTable({ items, monthlyLimit, empty, footer }: { items: ReferrerItem[]; monthlyLimit: number; empty: ReactNode; footer: ReactNode }) {
   return (
     <DataTable
       caption="Referrers"
@@ -75,14 +78,21 @@ export function ReferrersTable({ items, empty, footer }: { items: ReferrerItem[]
               <span className="text-muted-foreground">{r.phoneMasked}</span>
             ),
         },
+        { id: "source", header: "Source", hideOnMobile: true, cell: (r) => <span className="text-sm text-foreground">{REFERRER_SOURCE_LABELS[r.source]}</span> },
         {
           id: "counts",
           header: "Referred",
           cell: (r) => (
-            <div className="flex flex-wrap gap-x-3 text-sm">
-              <Count value={r.referredCount} label="sent a CV" href={`/admin/referrals?referrer=${r.id}`} />
-              <Count value={r.placedCount} label="placed" />
-              <Count value={r.dueCount} label="due" href={`/admin/referrals?referrer=${r.id}&reward=due`} />
+            <div className="text-sm">
+              <div className="flex flex-wrap gap-x-3">
+                <Count value={r.referredCount} label="sent a CV" href={`/admin/referrals?referrer=${r.id}`} />
+                <Count value={r.placedCount} label="placed" />
+                <Count value={r.dueCount} label="due" href={`/admin/referrals?referrer=${r.id}&reward=due`} />
+              </div>
+              <p className={r.countedThisMonth >= monthlyLimit ? "text-xs font-medium text-warning-strong" : "text-xs text-muted-foreground"} data-testid="referrer-month">
+                This month {r.countedThisMonth} / {monthlyLimit}
+                {r.countedThisMonth >= monthlyLimit ? " (limit reached)" : ""}
+              </p>
             </div>
           ),
         },

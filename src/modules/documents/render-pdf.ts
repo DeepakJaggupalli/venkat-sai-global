@@ -12,6 +12,7 @@ import { BRAND } from "@/config/site";
 import { makeWinAnsiSanitizer } from "@/modules/resume-service/render/pdf";
 
 import { isCertificateKind, printDate, type DocumentContent, type IssuedDocumentKind } from "./content";
+import { ATTENDANCE_DISCLAIMER } from "./templates";
 
 const INK = rgb(0.04, 0.04, 0.045);
 const ACCENT = rgb(0.012, 0.412, 0.631); // #0369a1
@@ -177,9 +178,17 @@ async function renderCertificate(doc: PDFDocument, f: Fonts, input: RenderDocume
     centered(page, l, y, f.regular, 13);
     y -= 18;
   }
-  if (c.result) {
+  if (c.result && input.kind !== "attendance_certificate") {
     y -= 4;
     centered(page, clean(`Result: ${c.result}`), y, f.bold, 12);
+  }
+  if (input.kind === "attendance_certificate") {
+    // Printed from code so an edited body can never drop it (certificates of attendance never carry a result).
+    y -= 8;
+    for (const l of wrap(ATTENDANCE_DISCLAIMER, f.sans, 10, W - 260).slice(0, 2)) {
+      centered(page, l, y, f.sans, 10, GREY);
+      y -= 13;
+    }
   }
 
   // Footer: date, place and number (left), QR (centre), signature (right).

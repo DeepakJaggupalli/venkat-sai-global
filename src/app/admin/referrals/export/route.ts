@@ -6,11 +6,11 @@ import { EXPORT_FETCH_LIMIT, staffExport } from "@/modules/exports/http";
 import { exportVisibility, formatPhone } from "@/modules/exports/people";
 import { CV_SUBMISSION_STATUS_LABELS } from "@/modules/operations/cv-submission-schemas";
 import { getReferrerSummary, listReferredCvsForExport, listReferrersForExport, type ReferredExportRow, type ReferrerExportRow } from "@/modules/referrals/queries";
-import { referralFiltersSchema, REFERRER_STATUS_LABELS, REWARD_STATUS_LABELS } from "@/modules/referrals/schemas";
+import { referralFiltersSchema, REFERRER_SOURCE_LABELS, REFERRER_STATUS_LABELS, REWARD_STATUS_LABELS } from "@/modules/referrals/schemas";
 
 /**
- * GET /admin/referrals/export?<list filters> — Excel download of the referred CVs (default) or, with view=referrers,
- * of the referrers (candidates.manage). Mobile numbers are full only with candidates.view_contact; every download is
+ * GET /admin/referrals/export?<list filters> — Excel download of the referred CVs (default; also for view=not_counted,
+ * which has no download of its own) or, with view=referrers, of the referrers (candidates.manage). Mobile numbers are full only with candidates.view_contact; every download is
  * logged with its filters (staffExport).
  */
 export async function GET(request: NextRequest): Promise<Response> {
@@ -20,6 +20,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     reward: p.get("reward") ?? undefined,
     status: p.get("status") ?? undefined,
     referrer: p.get("referrer") ?? undefined,
+    source: p.get("source") ?? undefined,
     q: p.get("q") ?? undefined,
   });
 
@@ -32,11 +33,15 @@ export async function GET(request: NextRequest): Promise<Response> {
       build: async (ctx) => {
         const visibility = exportVisibility(ctx);
         const { rows, total } = await listReferrersForExport(ctx, filters, EXPORT_FETCH_LIMIT);
-        const labels = [filters.status ? `Status: ${REFERRER_STATUS_LABELS[filters.status]}` : null, filters.q ? `Search: "${filters.q}"` : null].filter((v): v is string => Boolean(v));
+        const labels = [
+          filters.status ? `Status: ${REFERRER_STATUS_LABELS[filters.status]}` : null,
+          filters.source ? `Link made on: ${REFERRER_SOURCE_LABELS[filters.source]}` : null,
+          filters.q ? `Search: "${filters.q}"` : null,
+        ].filter((v): v is string => Boolean(v));
         return {
           title: "Referrers",
           filters: labels,
-          filterValues: { view: filters.view, status: filters.status, q: filters.q },
+          filterValues: { view: filters.view, status: filters.status, source: filters.source, q: filters.q },
           rows,
           total,
           columns: [
@@ -45,7 +50,9 @@ export async function GET(request: NextRequest): Promise<Response> {
             { header: "Code", value: (r) => r.code },
             { header: "Link", value: (r) => r.url },
             { header: "Status", value: (r) => REFERRER_STATUS_LABELS[r.status] },
+            { header: "Source", value: (r) => REFERRER_SOURCE_LABELS[r.source] },
             { header: "Sent a CV", value: (r) => r.referredCount },
+            { header: "Counted this month", value: (r) => r.countedThisMonth },
             { header: "Placed abroad", value: (r) => r.placedCount },
             { header: "Rewards due", value: (r) => r.dueCount },
             { header: "Rewards paid", value: (r) => r.paidCount },

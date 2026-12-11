@@ -21,7 +21,7 @@
  * verification where the law allows), instead of losing them silently.
  */
 import { sql, type SQL } from "drizzle-orm";
-import { boolean, check, date, foreignKey, index, integer, jsonb, numeric, pgTable, text, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, foreignKey, index, integer, jsonb, numeric, pgTable, smallint, text, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { EMPLOYMENT_TYPES, SALARY_PERIODS, WORK_MODES } from "./_constants";
 import { countryCode, currencyCode, emptyJsonObject, moneyMinor, pk, timestamps, tstz, tsvector } from "./_shared";
@@ -227,6 +227,9 @@ export type BatchStatus = (typeof BATCH_STATUSES)[number];
  * run for a workforce requirement (e.g. an employer's training request). enrolledCount is maintained by
  * the training service (confirmed + in-progress + completed enrolments). Hard deletes are blocked once
  * enrolments exist — cancel instead (cancellationReason is shown to enrolled learners).
+ * trade / tradeSlug / classDays / classStartTime / classEndTime (migration 0018) are the structured timetable used by
+ * the daily attendance register, the printed attendance sheet, certificates of attendance and the People Portal
+ * (switch training.batch_attendance); `schedule` stays as free text for anything the structure cannot say.
  */
 export const batches = pgTable(
   "batches",
@@ -250,6 +253,19 @@ export const batches = pgTable(
     venue: text(),
     countryCode: countryCode().references(() => countries.code),
     city: text(),
+    /** Trade the batch trains for, as printed on attendance sheets and certificates and prefilled on the final trade test ("Pipe welder 6G"). */
+    trade: text(),
+    /** /trade-jobs trade slug (seo-landing TRADES, validated in code): links trainees to the matching practice tests. */
+    tradeSlug: text(),
+    /**
+     * ISO weekdays with class (1 = Monday ... 7 = Sunday). Null = no fixed timetable (attendance can still be taken on
+     * any day); never an empty array. Nullable without a database default on purpose (SCHEMA_NOTES §2 rule 1).
+     */
+    classDays: smallint().array(),
+    /** "HH:MM" class start at the venue (batch timezone). */
+    classStartTime: text(),
+    /** "HH:MM" class end at the venue; needs classStartTime and is later than it. */
+    classEndTime: text(),
     /** Null = no fixed seat limit. */
     capacity: integer(),
     enrolledCount: integer().notNull().default(0),
@@ -272,6 +288,15 @@ export const batches = pgTable(
     check("batches_capacity_chk", sql`${t.capacity} > 0`),
     check("batches_enrolled_count_chk", sql`${t.enrolledCount} >= 0`),
     check("batches_cancelled_chk", sql`${t.status} <> 'cancelled' or ${t.cancelledAt} is not null`),
+    check("batches_trade_chk", sql`${t.trade} is null or (btrim(${t.trade}) <> '' and char_length(${t.trade}) <= 80)`),
+    check("batches_trade_slug_chk", sql`${t.tradeSlug} is null or ${t.tradeSlug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check("batches_class_days_chk", sql`${t.classDays} is null or (cardinality(${t.classDays}) between 1 and 7 and ${t.classDays} <@ array[1,2,3,4,5,6,7]::smallint[])`),
+    // "HH:MM", 24-hour clock (zero-padded, so text comparison orders times correctly), as booking_slots.
+    check("batches_class_start_time_chk", sql`${t.classStartTime} is null or ${t.classStartTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
+    check(
+      "batches_class_end_time_chk",
+      sql`${t.classEndTime} is null or (${t.classStartTime} is not null and ${t.classEndTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' and ${t.classEndTime} > ${t.classStartTime})`,
+    ),
   ],
 );
 

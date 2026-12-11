@@ -21,6 +21,7 @@ export const ISSUED_DOCUMENT_KINDS = [
   "experience_certificate",
   "trade_test_certificate",
   "selection_letter",
+  "attendance_certificate",
 ] as const satisfies readonly IssuedDocumentKind[];
 export const ISSUED_DOCUMENT_STATUSES = ["pending", "approved", "rejected", "revoked"] as const satisfies readonly IssuedDocumentStatus[];
 export const INTERN_STATUSES = ["applied", "active", "completed", "dropped", "rejected"] as const satisfies readonly InternStatus[];
@@ -59,6 +60,7 @@ export const DOCUMENT_KIND_LABELS: Record<IssuedDocumentKind, string> = {
   experience_certificate: "Experience certificate",
   trade_test_certificate: "Trade test certificate",
   selection_letter: "Selection letter",
+  attendance_certificate: "Certificate of attendance",
 };
 
 export const DOCUMENT_STATUS_LABELS: Record<IssuedDocumentStatus, string> = {
@@ -83,7 +85,7 @@ export const DOCUMENT_ORIGIN_LABELS: Record<IssuedDocumentOrigin, string> = {
 
 /** Certificates print in landscape with a border; letters print in portrait on a letterhead. */
 export function isCertificateKind(kind: IssuedDocumentKind): boolean {
-  return kind === "course_certificate" || kind === "internship_certificate" || kind === "trade_test_certificate";
+  return kind === "course_certificate" || kind === "internship_certificate" || kind === "trade_test_certificate" || kind === "attendance_certificate";
 }
 
 const isoDate = z
@@ -150,6 +152,8 @@ export type DocumentFacts = {
   employer?: string | null;
   country?: string | null;
   interviewDate?: string | null;
+  /** Certificate of attendance: "18 of 20 class days (90%)". */
+  attendance?: string | null;
 };
 
 /** "1 December 2026" (dates are calendar dates, so UTC). */
@@ -185,6 +189,7 @@ const TITLES: Record<IssuedDocumentKind, string> = {
   experience_certificate: "Experience Certificate",
   trade_test_certificate: "Trade Test Certificate",
   selection_letter: "Selection Letter",
+  attendance_certificate: "Certificate of Attendance",
 };
 
 function defaultBody(kind: IssuedDocumentKind, f: DocumentFacts, org: string, duration: string | undefined): string {
@@ -239,6 +244,9 @@ function defaultBody(kind: IssuedDocumentKind, f: DocumentFacts, org: string, du
     }
     case "selection_letter":
       return fillTemplate(DEFAULT_TEMPLATES.selection_letter, templateValues(f, org, duration));
+    case "attendance_certificate":
+      // Never a result: the PDF also prints ATTENDANCE_DISCLAIMER from code, whatever the wording says.
+      return fillTemplate(DEFAULT_TEMPLATES.attendance_certificate, templateValues(f, org, duration));
     case "trade_test_certificate":
       return `has passed the practical trade test for ${f.programme}${f.role ? ` (${f.role})` : ""} conducted by ${org}${f.assessedOn ? ` on ${printDate(f.assessedOn)}` : ""}${f.centre ? ` at ${f.centre}` : ""}. This records a Venkat Sai practical test result; it is not an externally accredited qualification.`;
   }
@@ -288,6 +296,7 @@ export function templateValues(f: DocumentFacts, organisation: string, duration:
     employer: f.employer?.trim() ?? "",
     country: f.country?.trim() ?? "",
     interview_date: f.interviewDate ? printDate(f.interviewDate) : "",
+    attendance: f.attendance?.trim() ?? "",
   };
 }
 

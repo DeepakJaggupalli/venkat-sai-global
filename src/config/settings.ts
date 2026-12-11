@@ -28,6 +28,12 @@ export type SellerDetailsSetting = {
 
 /** Price of the "Prepare my resume" service. amountMinor 0 = price on request (staff quote it on WhatsApp). */
 export type ResumeServicePriceSetting = { amountMinor: number; currency: string };
+/**
+ * Offer checker (/check-my-offer): rupees for one unit of a Gulf currency, typed by the owner on /admin/offer-check
+ * (never fetched or seeded). rateE4 = rupees x 10,000 (22.7512 -> 227512); setAt = ISO time the server saw it change.
+ * A missing currency is not offered by the converter.
+ */
+export type OfferCheckRatesSetting = Partial<Record<"AED" | "SAR" | "QAR" | "OMR" | "KWD" | "BHD", { rateE4: number; setAt: string }>>;
 /** Who signs generated certificates and letters (edited on /admin/documents). Blank name = only the title is printed. */
 export type DocumentSignatorySetting = { name: string; title: string; place: string };
 /** Wording per certificate or letter kind (edited on /admin/documents/wording). A missing kind uses the standard wording. */
@@ -90,6 +96,8 @@ export const SETTINGS = {
   // Referrals ("Refer a friend", /refer and /admin/referrals)
   /** Reward wording shown on /refer, written by the business (e.g. amount and currency). Blank = no amount is shown. */
   "referrals.reward_text": { default: "", label: "Referral reward shown on the Refer a friend page (blank = no amount shown)", group: "Referrals" },
+  /** Friends counted per referral link per calendar month (office time); CVs over it are received but not counted. */
+  "referrals.monthly_limit": { default: 10, label: "Friends counted per referral link each month", group: "Referrals" },
 
   // Platform
   /** ISO country code of Venkat Sai's home market; jobs outside it are flagged as overseas. */
@@ -124,6 +132,10 @@ export const SETTINGS = {
   "documents.templates": { default: {} as DocumentTemplatesSetting, label: "Wording of certificates and letters", group: "Certificates and letters" },
   "documents.signature_file_id": { default: "", label: "Signature image on certificates and letters (file ID)", group: "Certificates and letters" },
 
+  // Training batches (training.batch_attendance). Its own group so the settings page edits it (Certificates and letters is edited on /admin/documents).
+  /** The office's own rule, never a legal threshold: the certificate of attendance always prints the real attendance. */
+  "training.attendance_certificate_min_percent": { default: 0, label: "Certificates of attendance: lowest attendance (%) to offer one (0 = no minimum; the certificate always prints the real attendance)", group: "Training" },
+
   // Support
   "support.sla_hours_urgent": { default: 4, label: "Urgent ticket first-response SLA (hours)", group: "Support" },
   "support.sla_hours_high": { default: 8, label: "High priority SLA (hours)", group: "Support" },
@@ -131,6 +143,9 @@ export const SETTINGS = {
   "support.sla_hours_low": { default: 72, label: "Low priority SLA (hours)", group: "Support" },
   // Fake job reports (support desk category fraud_report, from /verify-staff): contact details and screenshots of closed reports are cleared after this many days.
   "staff_check.report_keep_days": { default: 365, label: "Delete contact details and screenshots of closed fake job reports after (days)", group: "Support" },
+  // Offer letter checker (/check-my-offer; edited on /admin/offer-check): exchange rates typed by the owner, and when the contact details and text of closed offer checks (support desk category offer_check) are cleared.
+  "offer_check.exchange_rates": { default: {} as OfferCheckRatesSetting, label: "Exchange rates for the take-home converter (rupees for one unit)", group: "Offer checker" },
+  "offer_check.keep_days": { default: 180, label: "Delete contact details of closed offer checks after (days)", group: "Offer checker" },
   // Worker safety check-ins after travel (CV status Departed).
   "checkins.first_day": { default: 7, label: "First safety check-in (days after travel)", group: "Recruitment" },
   "employer_feedback.after_days": { default: 90, label: "Ask the employer for feedback (days after travel)", group: "Recruitment" },
@@ -156,6 +171,8 @@ export const SETTINGS = {
   "employer_scorecard.concern_workers": { default: 3, label: "Employer scorecards: workers with a problem that make an employer a Concern", group: "Recruitment" },
   "employer_scorecard.overdue_watch_days": { default: 30, label: "Employer scorecards: days an invoice is unpaid past its due date for Watch", group: "Recruitment" },
   "employer_scorecard.overdue_concern_days": { default: 90, label: "Employer scorecards: days an invoice is unpaid past its due date for Concern", group: "Recruitment" },
+  // Token queue (src/modules/walkin-queue): first names and phone numbers on tokens are cleared after this many days (counts are kept).
+  "walkin_queue.keep_days": { default: 30, label: "Token queue: keep first names and phone numbers on tokens for (days)", group: "Recruitment" },
   // Google review link from the Google Business Profile (edited on /admin/reviews/google).
   "reviews.google_review_url": { default: "", label: "Google review link", group: "Google reviews" },
   // Search engines (edited on /admin/seo): ownership codes from Google Search Console and Bing Webmaster Tools.

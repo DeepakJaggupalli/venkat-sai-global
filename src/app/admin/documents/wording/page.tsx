@@ -25,6 +25,7 @@ const EXAMPLES: Record<IssuedDocumentKind, DocumentFacts> = {
   experience_certificate: { holderName: "Ramesh Babu", programme: "Pipe welder (6G)", startDate: "2022-03-01", endDate: "2025-09-30", workDone: "SMAW pipe welding", passportNumber: "N1234567" },
   trade_test_certificate: { holderName: "Suresh K", programme: "Pipe welder", role: "SMAW, 6G", assessedOn: "2026-11-20", centre: "Autonagar, Visakhapatnam" },
   selection_letter: { holderName: "Imran Shaik", programme: "Pipe fitter", employer: "A Gulf contracting company", country: "Saudi Arabia", interviewDate: "2026-12-10" },
+  attendance_certificate: { holderName: "Ravi Kumar", programme: "6G pipe welding", role: "Pipe welder", startDate: "2026-11-02", endDate: "2026-11-27", attendance: "18 of 20 class days (90%)" },
 };
 
 /**
@@ -57,7 +58,7 @@ export default async function DocumentWordingPage() {
             <strong>Square brackets:</strong> words inside [ ] are left out when a detail inside them is empty. For example <code className="font-mono text-xs">[ as {"{role}"}]</code> prints “as QC intern” only when there is a role.
           </p>
           <p>
-            <strong>Certificates</strong> (course, internship and trade test) print “This is to certify that” and the name in large letters above the text, so their text starts after the name.
+            <strong>Certificates</strong> (course, internship, trade test and attendance) print “This is to certify that” and the name in large letters above the text, so their text starts after the name.
           </p>
           <p>Leave an empty line between paragraphs.</p>
         </div>
@@ -84,7 +85,7 @@ export default async function DocumentWordingPage() {
                 submitLabel="Save wording"
                 fields={[
                   { name: "title", label: "Heading", defaultValue: saved?.title ?? standard.title },
-                  { name: "body", label: "Text", kind: "textarea", rows: kind === "course_certificate" || kind === "trade_test_certificate" ? 4 : 10, defaultValue: saved?.body ?? DEFAULT_TEMPLATES[kind] },
+                  { name: "body", label: "Text", kind: "textarea", rows: isCertificateKind(kind) && kind !== "internship_certificate" ? 4 : 10, defaultValue: saved?.body ?? DEFAULT_TEMPLATES[kind] },
                 ]}
               />
               {saved ? (

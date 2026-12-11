@@ -1,17 +1,18 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/db";
-import { cvSubmissions, referralPayouts, referrers, users } from "@/db/schema";
+import { cvSubmissions, referralAttributions, referralPayouts, referrers, users } from "@/db/schema";
 import type { CvSubmissionStatus } from "@/db/schema/cv-submissions";
-import type { ReferrerStatus } from "@/db/schema/referrals";
+import type { ReferrerSource, ReferrerStatus } from "@/db/schema/referrals";
 import { ActionError } from "@/lib/actions";
 import { maskPhone } from "@/lib/format";
 import { paginated, type PageQuery, type Paginated } from "@/lib/http";
 import { logDataAccess } from "@/modules/audit";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 
+import { officeMonthStartSql } from "./attribute";
 import { deriveRewardStatus, phoneSearchDigits, type ReferralFilters, type RewardStatus } from "./schemas";
 import { referralShareUrl } from "./service";
 
@@ -162,10 +163,14 @@ export type ReferrerItem = {
   code: string;
   url: string;
   status: ReferrerStatus;
+  /** Where the link was made (/refer, the People Portal or a check-in link). */
+  source: ReferrerSource;
   phone: string | null;
   phoneMasked: string;
   createdAt: Date;
   referredCount: number;
+  /** Friends counted in the current office month (against referrals.monthly_limit). */
+  countedThisMonth: number;
   placedCount: number;
   dueCount: number;
   paidCount: number;
@@ -197,9 +202,20 @@ function payoutStats() {
     .as("referral_paid");
 }
 
-function referrerConditions(filters: Pick<ReferralFilters, "status" | "q">): SQL | undefined {
+/** Friends counted per referrer in the current office month. */
+function monthStats() {
+  return db
+    .select({ referrerId: referralAttributions.referrerId, counted: sql<number>`count(*)`.mapWith(Number).as("month_counted") })
+    .from(referralAttributions)
+    .where(and(eq(referralAttributions.outcome, "counted"), gte(referralAttributions.createdAt, officeMonthStartSql())))
+    .groupBy(referralAttributions.referrerId)
+    .as("referral_month");
+}
+
+function referrerConditions(filters: Pick<ReferralFilters, "status" | "source" | "q">): SQL | undefined {
   const where: SQL[] = [];
   if (filters.status) where.push(eq(referrers.status, filters.status));
+  if (filters.source) where.push(eq(referrers.source, filters.source));
   if (filters.q) {
     const p = likePattern(filters.q);
     const any: SQL[] = [ilike(referrers.name, p), ilike(referrers.code, p), ilike(referrers.phone, p)];
@@ -231,6 +247,7 @@ async function paidTotalsByReferrer(referrerIds: string[]): Promise<Map<string, 
 async function selectReferrers(condition: SQL | undefined, limit: number, offset: number) {
   const stats = referralStats();
   const paid = payoutStats();
+  const month = monthStats();
   const due = sql<number>`coalesce(${stats.due}, 0)`.mapWith(Number);
   return db
     .select({
@@ -239,8 +256,10 @@ async function selectReferrers(condition: SQL | undefined, limit: number, offset
       code: referrers.code,
       phone: referrers.phone,
       status: referrers.status,
+      source: referrers.source,
       createdAt: referrers.createdAt,
       referredCount: sql<number>`coalesce(${stats.referred}, 0)`.mapWith(Number),
+      countedThisMonth: sql<number>`coalesce(${month.counted}, 0)`.mapWith(Number),
       placedCount: sql<number>`coalesce(${stats.placed}, 0)`.mapWith(Number),
       dueCount: due,
       paidCount: sql<number>`coalesce(${paid.paid}, 0)`.mapWith(Number),
@@ -248,6 +267,7 @@ async function selectReferrers(condition: SQL | undefined, limit: number, offset
     .from(referrers)
     .leftJoin(stats, eq(stats.code, referrers.code))
     .leftJoin(paid, eq(paid.referrerId, referrers.id))
+    .leftJoin(month, eq(month.referrerId, referrers.id))
     .where(condition)
     .orderBy(desc(due), desc(referrers.createdAt))
     .limit(limit)
@@ -263,10 +283,12 @@ async function toReferrerItems(ctx: StaffContext, rows: Awaited<ReturnType<typeo
     code: r.code,
     url: referralShareUrl(r.code),
     status: r.status,
+    source: r.source,
     phone: canContact ? r.phone : null,
     phoneMasked: maskPhone(r.phone),
     createdAt: r.createdAt,
     referredCount: r.referredCount,
+    countedThisMonth: r.countedThisMonth,
     placedCount: r.placedCount,
     dueCount: r.dueCount,
     paidCount: r.paidCount,
@@ -299,13 +321,15 @@ export type ReferralSummary = {
   paid: number;
   inProgress: number;
   notEligible: number;
+  /** CVs that came with a referral code but did not count (Referrals, Not counted). */
+  notCounted: number;
   paidTotals: PaidTotal[];
 };
 
 /** Counts for the top of /admin/referrals (candidates.manage). */
 export async function referralSummary(ctx: StaffContext): Promise<ReferralSummary> {
   assertCanManage(ctx);
-  const [people, cvs, paidTotals] = await Promise.all([
+  const [people, cvs, paidTotals, notCounted] = await Promise.all([
     db
       .select({ total: count(), blocked: sql<number>`count(*) filter (where ${referrers.status} = 'blocked')`.mapWith(Number) })
       .from(referrers),
@@ -325,6 +349,7 @@ export async function referralSummary(ctx: StaffContext): Promise<ReferralSummar
       .from(referralPayouts)
       .groupBy(referralPayouts.currency)
       .orderBy(referralPayouts.currency),
+    db.select({ value: count() }).from(referralAttributions).where(ne(referralAttributions.outcome, "counted")),
   ]);
   const c = cvs[0];
   return {
@@ -335,6 +360,7 @@ export async function referralSummary(ctx: StaffContext): Promise<ReferralSummar
     paid: c?.paid ?? 0,
     inProgress: c?.inProgress ?? 0,
     notEligible: c?.notEligible ?? 0,
+    notCounted: notCounted[0]?.value ?? 0,
     paidTotals: paidTotals.map((r) => ({ currency: r.currency, amountMinor: Number(r.amountMinor) })),
   };
 }

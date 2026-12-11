@@ -75,8 +75,9 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
 /**
  * One namespace per area so different owners never edit the same file.
  * talent-* namespaces are sent to every People Portal page (src/app/talent/layout.tsx). The worker-*, checkin,
- * staff-check and practice-tests namespaces are server-side only (getT / MESSAGES[locale]): they are used on public
- * pages too (/checkin, /family, /verify-staff, /practice-tests), so client components get their labels as props.
+ * staff-check, practice-tests, walkin-queue and offer-check namespaces are server-side only (getT / MESSAGES[locale]):
+ * they are used on public pages too (/checkin, /family, /verify-staff, /practice-tests, /queue, /queue-display,
+ * /check-my-offer), so client components get their labels as props.
  * They exist in LOCALES only (no Odia or Arabic files): public pages fall back to English for or/ar.
  * worker-whatsapp holds the texts of WhatsApp messages that staff send (message templates with {placeholders}, read
  * raw, never through translate()).
@@ -101,6 +102,9 @@ export const NAMESPACES = [
   "practice-tests",
   "worker-salary",
   "worker-whatsapp",
+  "worker-refer",
+  "walkin-queue",
+  "offer-check",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

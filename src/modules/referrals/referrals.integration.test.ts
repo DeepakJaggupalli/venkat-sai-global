@@ -34,6 +34,8 @@ describe.skipIf(!enabled)("Refer a friend (PostgreSQL)", async () => {
   type CvStatus = (typeof s.cvSubmissions.$inferSelect)["status"];
 
   const page = { page: 1, pageSize: 50, offset: 0 };
+  // Referral traffic shows under Analytics, Sources; the code (it names a person) never goes in the URL.
+  const LANDING = "/?utm_source=refer_a_friend&utm_medium=whatsapp";
   const phone = () => `+9198${String(randomInt(0, 1e8)).padStart(8, "0")}`;
   const ip = () => `ip-${randomUUID()}`;
 
@@ -132,13 +134,13 @@ describe.skipIf(!enabled)("Refer a friend (PostgreSQL)", async () => {
     await expect(db.insert(s.referrers).values({ name: "Dup", phone: phone(), code: taken.link.code })).rejects.toThrow();
   });
 
-  it("sets the referral cookie only for an active code, and always lands on the homepage", async () => {
+  it("sets the referral cookie only for an active code, and always lands on the homepage with fixed UTM tags", async () => {
     const { link, row } = await newReferrer("Cookie Person");
     const call = (code: string) => referralRoute(new NextRequest(`http://localhost:3000/r/${encodeURIComponent(code)}`), { params: Promise.resolve({ code }) });
 
     const ok = await call(link.code.toLowerCase());
     expect(ok.status).toBe(307);
-    expect(ok.headers.get("location")).toBe("/");
+    expect(ok.headers.get("location")).toBe(LANDING);
     expect(ok.headers.get("cache-control")).toMatch(/no-store/);
     const cookie = ok.headers.get("set-cookie") ?? "";
     expect(cookie).toMatch(new RegExp(`^vsg_ref=${link.code};`));
@@ -151,7 +153,7 @@ describe.skipIf(!enabled)("Refer a friend (PostgreSQL)", async () => {
     for (const bad of ["NOPE99", "x", "<script>"]) {
       const res = await call(bad);
       expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toBe("/");
+      expect(res.headers.get("location")).toBe(LANDING);
       expect(res.headers.get("set-cookie")).toBeNull();
     }
 
@@ -323,11 +325,30 @@ describe.skipIf(!enabled)("Refer a friend (PostgreSQL)", async () => {
     await expect(svc.linkCvToReferrer(staff, { cvReference: cv.code, referralCode: first.link.code })).rejects.toThrow(/already recorded as paid/);
     await expect(svc.unlinkCvReferral(staff, { cvSubmissionId: cv.id })).rejects.toThrow(/already recorded as paid/);
 
+    // The staff decision is a counted attribution (by staff, with who decided), moved with the CV.
+    const [attribution] = await db.select().from(s.referralAttributions).where(eq(s.referralAttributions.cvSubmissionId, cv.id));
+    expect(attribution).toMatchObject({ referrerId: second.row.id, outcome: "counted", byStaff: true, decidedByUserId: staff.user.id });
+
     await svc.undoReferralPayout(staff, { cvSubmissionId: cv.id });
     await svc.unlinkCvReferral(staff, { cvSubmissionId: cv.id });
+    expect(await db.select().from(s.referralAttributions).where(eq(s.referralAttributions.cvSubmissionId, cv.id))).toHaveLength(0);
     const [afterUnlink] = await db.select().from(s.cvSubmissions).where(eq(s.cvSubmissions.id, cv.id));
     expect(afterUnlink!.referralCode).toBeNull();
     const actions = (await db.select().from(s.auditLogs).where(eq(s.auditLogs.entityId, cv.id))).map((a) => a.action);
     expect(actions).toEqual(expect.arrayContaining(["cv_submission.referral_linked", "cv_submission.referral_unlinked"]));
+  });
+
+  it("refuses to link a CV with the referrer's own number or a number already counted on another CV", async () => {
+    const staff = await makeStaff(["candidates.manage"]);
+    const ref = await newReferrer("Own Number");
+    const own = await referredCv(null, { phone: ref.row.phone });
+    await expect(svc.linkCvToReferrer(staff, { cvReference: own.code, referralCode: ref.link.code })).rejects.toMatchObject({ fieldErrors: { referralCode: [expect.stringMatching(/own mobile number/)] } });
+
+    const friendPhone = phone();
+    const counted = await referredCv(null, { phone: friendPhone });
+    await svc.linkCvToReferrer(staff, { cvReference: counted.code, referralCode: ref.link.code });
+    const again = await referredCv(null, { phone: friendPhone });
+    const other = await newReferrer("Other Referrer");
+    await expect(svc.linkCvToReferrer(staff, { cvReference: again.code, referralCode: other.link.code })).rejects.toMatchObject({ fieldErrors: { cvReference: [expect.stringContaining(counted.code)] } });
   });
 });

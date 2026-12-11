@@ -7,7 +7,7 @@ import { attendanceRecords, attendanceSessions, courseModules, enrolments } from
 import { audit } from "@/modules/audit";
 import { invalidStateError, notFoundError, validationError, withConstraintMessages } from "@/modules/organizations/errors";
 
-import { loadBatchForActor, trainingActorUserId, type TrainingActor } from "./access";
+import { loadBatchForActor, trainingActorUserId, type BatchRow, type TrainingActor } from "./access";
 import { attendanceSessionDateError, computeAttendancePercent } from "./rules";
 import type { AttendanceRecordInput, AttendanceSessionInput } from "./schemas";
 
@@ -104,39 +104,54 @@ export async function recordAttendance(actor: TrainingActor, sessionId: string, 
     () =>
       db.transaction(async (tx) => {
         const { session, batch } = await loadSession(tx, actor, sessionId);
-        if (attendanceSessionDateError(session.sessionDate, batch.timezone)) {
-          throw validationError("This session is dated in the future. Change its date, or mark attendance on the day of the class.");
-        }
-        const ids = [...new Set(records.map((r) => r.enrolmentId))];
-        if (ids.length !== records.length) throw validationError("Each learner can be marked once per session.");
-        const valid = await tx
-          .select({ id: enrolments.id })
-          .from(enrolments)
-          .where(and(inArray(enrolments.id, ids), eq(enrolments.batchId, batch.id), inArray(enrolments.status, [...ATTENDING_STATUSES])));
-        if (valid.length !== ids.length) throw validationError("Some learners are not confirmed members of this batch. Refresh the page and try again.");
-        for (const r of records) {
-          await tx
-            .insert(attendanceRecords)
-            .values({ sessionId: session.id, enrolmentId: r.enrolmentId, status: r.status, remarks: r.remarks ?? null, recordedByUserId: userId })
-            .onConflictDoUpdate({
-              target: [attendanceRecords.sessionId, attendanceRecords.enrolmentId],
-              set: { status: r.status, remarks: r.remarks ?? null, recordedByUserId: userId },
-            });
-        }
-        await refreshAttendancePercent(tx, ids);
-        await audit({
-          action: "attendance.recorded",
-          entityType: "batch",
-          entityId: batch.id,
-          organizationId: batch.organizationId,
-          actorUserId: userId,
-          metadata: { sessionId, count: records.length },
-          tx,
-        });
-        return { saved: records.length };
+        return recordAttendanceInTx(tx, { session, batch, userId }, records);
       }),
     {},
   );
+}
+
+/**
+ * The body of recordAttendance for callers that already hold the session and its batch inside a transaction (the
+ * caller has authorised the actor; e.g. the Venkat Sai day register in ./batch-days.ts). `keepRemarks` leaves a
+ * stored remark untouched when a record carries none (the day register has no remarks field).
+ */
+export async function recordAttendanceInTx(
+  tx: DbOrTx,
+  { session, batch, userId }: { session: AttendanceSessionRow; batch: BatchRow; userId: string },
+  records: readonly AttendanceRecordInput[],
+  opts: { keepRemarks?: boolean } = {},
+): Promise<{ saved: number }> {
+  if (attendanceSessionDateError(session.sessionDate, batch.timezone)) {
+    throw validationError("This session is dated in the future. Change its date, or mark attendance on the day of the class.");
+  }
+  const ids = [...new Set(records.map((r) => r.enrolmentId))];
+  if (ids.length !== records.length) throw validationError("Each learner can be marked once per session.");
+  const valid = await tx
+    .select({ id: enrolments.id })
+    .from(enrolments)
+    .where(and(inArray(enrolments.id, ids), eq(enrolments.batchId, batch.id), inArray(enrolments.status, [...ATTENDING_STATUSES])));
+  if (valid.length !== ids.length) throw validationError("Some learners are not confirmed members of this batch. Refresh the page and try again.");
+  for (const r of records) {
+    const keep = opts.keepRemarks && r.remarks === undefined;
+    await tx
+      .insert(attendanceRecords)
+      .values({ sessionId: session.id, enrolmentId: r.enrolmentId, status: r.status, remarks: r.remarks ?? null, recordedByUserId: userId })
+      .onConflictDoUpdate({
+        target: [attendanceRecords.sessionId, attendanceRecords.enrolmentId],
+        set: keep ? { status: r.status, recordedByUserId: userId } : { status: r.status, remarks: r.remarks ?? null, recordedByUserId: userId },
+      });
+  }
+  await refreshAttendancePercent(tx, ids);
+  await audit({
+    action: "attendance.recorded",
+    entityType: "batch",
+    entityId: batch.id,
+    organizationId: batch.organizationId,
+    actorUserId: userId,
+    metadata: { sessionId: session.id, count: records.length },
+    tx,
+  });
+  return { saved: records.length };
 }
 
 /** Sessions of a batch with their records (for the attendance register). */

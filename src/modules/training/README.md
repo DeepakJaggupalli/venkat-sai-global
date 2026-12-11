@@ -243,7 +243,52 @@ enrolment, outcome verification, featured courses.
 
 `training.batch_reminders` (daily, `runBatchReminders(now?)`): starts batches whose start date arrived, reminds
 confirmed learners of batches starting within 3 days, reminds candidates of skill / course assessments within 48
-hours (dedupe keys per learner and date) and expires certificates past their printed expiry date.
+hours (dedupe keys per learner and date) and expires certificates past their printed expiry date. With the
+`training.batch_attendance` switch on it also tells staff with `training.manage` about running Venkat Sai batches
+whose fixed class day yesterday (batch time zone) has no register (`training.attendance_missing`, in-app, one per
+date).
+
+## Training batches and attendance (switch `training.batch_attendance`)
+
+Venkat Sai batches only; institution batches stay as they were (their own portal takes attendance).
+
+| File | What |
+| --- | --- |
+| `timetable.ts` | Client-safe: ISO weekdays, `isClassDay` (no class days = any day in the batch dates), `plannedClassDates` (capped at 62), `sheetPeriods` (a long batch as 62-day sheets), weekday / time labels in the reader's locale. |
+| `batch-days-rules.ts` | Client-safe: day statuses, `attendanceSummary` / `attendanceSentence` ("18 of 20 class days (90%)"), `attendanceCertificateCheck`, `clampMinPercent`, `joinedBy` / `dayRegisterProblem` (complete registers, nobody before they joined), `tradeTestPlan` (schedule / chained retest / skip), `enrolmentResultFromTradeTest`. |
+| `batch-days-schemas.ts` | Client-safe zod: timetable (no ticked day = `null`, never `[]`), day register, enrol learners, batch trade test schedule and results, certificates, sheet query (at most 62 days). |
+| `batch-days.ts` | `saveBatchTimetable`, `getDayRegister`, `recordDayAttendance` (one session per date under the batch row lock; reuses `recordAttendanceInTx`, keeps stored remarks), `getRegisterSummary`, `listTodayAttendance`, `listAttendanceGaps`, `getTraineeBatchView` (People Portal; published results only, never remarks). |
+| `batch-learners.ts` | `listEnrolSuggestions` (training bookings of the course ±60 days, name / CV search; profiles matched by verified phone and the same name, phones never returned), `enrolCandidatesByStaff`. |
+| `batch-trade-tests.ts` | `listBatchTradeTests`, `scheduleBatchTradeTests` (one skill assessment per trainee, retests chained), `recordBatchTradeTestResults` (scheduled tests get a result; recorded ones are only published; the enrolment result follows once published and only with `training.manage`; `courseResultDue` lets a training manager apply a result someone else published). |
+| `attendance-sheet-pdf.ts` / `attendance-sheet.ts` | A4 landscape attendance sheet (14 dates × 22 trainees a page, blank version for paper registers); names and marks only; the header and file name give the dates covered. |
+| `attendance-certificates.ts` | Certificates of attendance (`attendance_certificate` document kind) for finished trainees at or above `training.attendance_certificate_min_percent` (default 0); one live document per enrolment; merged print of approved ones. |
+| `batch-days-actions.ts` | Server actions: timetable, day register, enrol learners (`training.manage`), trade test schedule / results (`recruitment.assessments`), certificates (`training.certificates`, also needs `documents.enabled`). |
+
+Rules: a register is saved only for a date inside the batch dates, never after today (batch time zone), and not for
+planned or cancelled batches. Every trainee who had joined by that date (place confirmed, batch time zone) must be
+marked, and nobody who joined later, so an attendance figure never skips or adds a day. Leave ("On leave") is left
+out of the percentage. The trade test is a Venkat Sai
+assessment, never an accredited qualification; trainees never pay for placement. Certificates of attendance print the
+real figure and a note that they record attendance only.
+
+Routes: `/admin/training/attendance` (today's registers), `/admin/training/batches/[id]/attendance` (?date=),
+`/admin/training/batches/[id]/attendance-sheet` (PDF; ?from=&to=&blank=1), `/admin/training/batches/[id]/attendance-certificates`
+(PDF), `/admin/training/batches/[id]/trade-test`, `/admin/training/batches/[id]/learners` (?q=). The People Portal
+enrolment page shows the timetable, days, final trade test and certificate of attendance (`batchDays.*` keys in the
+`talent-training` namespace; the Hindi and Telugu wording is pending native-speaker review).
+
+Tests: `batch-days-rules.test.ts`, `attendance-sheet-pdf.test.ts`, `batch-days-i18n.test.ts`,
+`../documents/attendance-certificate.test.ts`; integration `batch-days.integration.test.ts` (database
+`vsg_test_batch_attendance`).
+
+### Docs to add
+
+- Staff guide: setting a batch timetable and trade, taking the daily register, printing the attendance sheet (blank
+  sheet for paper registers), scheduling the final trade test for the batch and recording results, making
+  certificates of attendance and the minimum-percent setting.
+- Features list: the `training.batch_attendance` switch and what turning it off hides.
+- Notifications list: `training.attendance_missing` (staff, in-app, daily task).
+- Privacy notes: attendance sheets and certificates carry names and marks only; trainees see published results only.
 
 ## Tests
 

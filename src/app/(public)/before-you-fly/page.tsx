@@ -12,6 +12,7 @@ import { stockPhoto } from "@/content/stock-photos";
 import { absoluteUrl } from "@/lib/env";
 import { ARABIC_FOR_WORK_PATH } from "@/modules/seo-landing/content/arabic-phrases";
 import { BEFORE_YOU_FLY, BEFORE_YOU_FLY_COUNTRY_SECTIONS, BEFORE_YOU_FLY_PATH } from "@/modules/seo-landing/content/before-you-fly";
+import { OFFER_CHECK_PATH } from "@/modules/offer-check/rules";
 import { COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
 import { requireFeature } from "@/modules/settings/feature-gate";
@@ -127,6 +128,9 @@ export default async function BeforeYouFlyPage() {
             <OfficialLinks links={[...new Map(GULF.flatMap((c) => c.officialLinks).map((l) => [l.url, l])).values()].slice(0, 12)} />
             <IfFeature feature="site.arabic_phrasebook">
               <LinkChips title="Learn a few Arabic words" links={[{ href: ARABIC_FOR_WORK_PATH, label: "Arabic for work: phrasebook" }]} testId="before-you-fly-arabic" />
+            </IfFeature>
+            <IfFeature feature="site.offer_check">
+              <LinkChips title="Got a job offer?" links={[{ href: OFFER_CHECK_PATH, label: "Check your offer letter" }]} testId="before-you-fly-offer-check" />
             </IfFeature>
             <LinkChips title="Jobs by country" links={GULF.map((c) => ({ href: countryPath(c.slug), label: `Jobs in ${c.name}` }))} />
           </aside>

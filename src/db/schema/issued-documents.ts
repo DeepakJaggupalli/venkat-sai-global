@@ -105,6 +105,7 @@ export const ISSUED_DOCUMENT_KINDS = [
   "experience_certificate",
   "trade_test_certificate",
   "selection_letter",
+  "attendance_certificate",
 ] as const;
 export type IssuedDocumentKind = (typeof ISSUED_DOCUMENT_KINDS)[number];
 

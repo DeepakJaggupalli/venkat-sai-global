@@ -16,6 +16,8 @@ import { CheckResult, type CheckResultLabels } from "./check-result";
 export type CheckFormLabels = {
   label: string;
   hint: string;
+  /** Shown after the hint while sourcing partners can be checked too (ops.partner_trust). */
+  partnerHint?: string;
   submit: string;
   checking: string;
   privacy: string;
@@ -53,7 +55,7 @@ export function StaffCheckForm({ labels }: { labels: CheckFormLabels }) {
         data-testid="staff-check-form"
       >
         <FormErrorAlert state={state} title={labels.errors.title} />
-        <FormField label={labels.label} name="query" required state={state} hint={labels.hint}>
+        <FormField label={labels.label} name="query" required state={state} hint={labels.partnerHint ? `${labels.hint} ${labels.partnerHint}` : labels.hint}>
           <Input autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={STAFF_CHECK_QUERY_MAX} className="h-12 text-base" />
         </FormField>
         <SubmitButton pendingLabel={labels.checking} className={SUBMIT_PILL}>
