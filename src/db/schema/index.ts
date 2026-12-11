@@ -46,3 +46,6 @@ export * from "./staff-calendar-feeds"; // 40 (office calendar: private calendar
 export * from "./walkin-queue"; // 41 (token queue for interview and trade test days)
 export * from "./partner-trust"; // 42 (sourcing partner trust: public partner check and code of conduct acceptances)
 export * from "./referral-attributions"; // 43 (refer a friend for workers: counted and not counted referrals)
+export * from "./document-requests"; // 44 (document request links: per-item document requests for CVs and profiles)
+export * from "./interview-scores"; // 45 (employer interviewer score sheets for interview days)
+export * from "./worker-stories"; // 46 (worker stories with consent: /stories, trade and country pages)

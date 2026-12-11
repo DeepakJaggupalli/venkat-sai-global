@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { createAction, createFormAction, ok } from "@/lib/actions";
+import { formatDateTime } from "@/lib/format";
 import { f } from "@/lib/validation";
 import { requireStaff } from "@/modules/identity/authz";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 import { assignEnquiry, convertEnquiryToTicket, linkEnquiryToLead, markEnquirySpam, respondToEnquiry, setEnquiryStatus } from "./enquiries";
 import { assignLead, changeLeadStatus, convertLead, createLead, recordLeadFollowUp, updateLead } from "./leads";
@@ -30,6 +32,7 @@ import {
   leadFollowUpSchema,
   leadStatusSchema,
   leadUpdateSchema,
+  quickFollowUpSchema,
   requirementDetailsSchema,
   requirementInternalNotesSchema,
   requirementLineFilledSchema,
@@ -38,6 +41,8 @@ import {
   requirementQuoteSchema,
   requirementStatusSchema,
   staffTaskSchema,
+  staffTaskSnoozePresetSchema,
+  staffTaskSnoozeSchema,
   staffTaskStatusSchema,
   staffTaskUpdateSchema,
   staffTicketReplySchema,
@@ -60,8 +65,10 @@ import {
   setTicketPriority,
   setTicketTags,
 } from "./support";
+import { staffRelatedHref, STAFF_TASKS_HREF } from "./links";
+import { staffZone } from "./task-access";
 import { addThreadParticipant, hideThreadMessage, removeThreadParticipant } from "./threads";
-import { assignStaffTask, createStaffTask, setStaffTaskStatus, updateStaffTask } from "./work";
+import { assignStaffTask, createQuickFollowUp, createStaffTask, setStaffTaskStatus, snoozeStaffTask, updateStaffTask, type StaffTaskRef } from "./work";
 
 /**
  * Command Centre Server Actions for operations. Each re-checks the staff permission through requireStaff
@@ -316,32 +323,61 @@ export const setTicketTagsAction = createAction(ticketTagsSchema, async ({ ticke
 // Internal tasks
 // ---------------------------------------------------------------------------
 
+/** The task list and the page of the record the task is linked to (its "Tasks and follow-ups" card). */
+function revalidateTask(ref: StaffTaskRef) {
+  revalidatePath(STAFF_TASKS_HREF);
+  const related = staffRelatedHref(ref.relatedType, ref.relatedId);
+  if (related !== STAFF_TASKS_HREF) revalidatePath(related);
+}
+
 export const createStaffTaskAction = createFormAction(staffTaskSchema, async (input) => {
   const ctx = await requireStaff();
   const result = await createStaffTask(ctx, input);
-  revalidatePath("/admin/tasks");
+  revalidateTask(result);
   return ok(result, "Task created");
 });
 
 export const updateStaffTaskAction = createFormAction(staffTaskUpdateSchema, async (input) => {
   const ctx = await requireStaff();
-  await updateStaffTask(ctx, input);
-  revalidatePath("/admin/tasks");
+  revalidateTask(await updateStaffTask(ctx, input));
   return ok(undefined, "Task updated");
 });
 
 export const assignStaffTaskAction = createAction(assignSchema, async ({ id, assigneeUserId }) => {
   const ctx = await requireStaff();
-  await assignStaffTask(ctx, id, assigneeUserId);
-  revalidatePath("/admin/tasks");
+  revalidateTask(await assignStaffTask(ctx, id, assigneeUserId));
   return ok(undefined, assigneeUserId ? "Task assigned" : "Task unassigned");
 });
 
 export const setStaffTaskStatusAction = createAction(staffTaskStatusSchema, async ({ id, status }) => {
   const ctx = await requireStaff();
-  await setStaffTaskStatus(ctx, id, status);
-  revalidatePath("/admin/tasks");
+  const result = await setStaffTaskStatus(ctx, id, status);
+  revalidateTask(result);
+  if (result.nextDueAt) return ok(undefined, `Task completed. The next one is due ${formatDateTime(result.nextDueAt, { timeZone: staffZone(ctx) })}`);
   return ok(undefined, status === "done" ? "Task completed" : "Task updated");
+});
+
+async function snooze(input: Parameters<typeof snoozeStaffTask>[1]) {
+  const ctx = await requireStaff();
+  await assertFeature("ops.staff_tasks");
+  const result = await snoozeStaffTask(ctx, input);
+  revalidateTask(result);
+  return ok(undefined, `Task snoozed until ${formatDateTime(result.until, { timeZone: staffZone(ctx) })}`);
+}
+
+/** Snooze to a preset (menu items): `{ id, preset }`, the time is worked out on the server when the click arrives. */
+export const snoozeStaffTaskAction = createAction(staffTaskSnoozePresetSchema, snooze);
+
+/** Snooze to a time the staff member picks (the "Pick a time" form). */
+export const snoozeStaffTaskFormAction = createFormAction(staffTaskSnoozeSchema, snooze);
+
+/** One-click follow-up from a record page: a task for me, due tomorrow, in 3 days or next week. */
+export const quickFollowUpAction = createAction(quickFollowUpSchema, async (input) => {
+  const ctx = await requireStaff();
+  await assertFeature("ops.staff_tasks");
+  const result = await createQuickFollowUp(ctx, input);
+  revalidateTask(result);
+  return ok({ id: result.id }, `Follow-up added for ${formatDateTime(result.dueAt, { timeZone: staffZone(ctx) })}`);
 });
 
 // ---------------------------------------------------------------------------

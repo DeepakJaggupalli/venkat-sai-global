@@ -25,6 +25,8 @@ import {
   Coins,
   CreditCard,
   DatabaseBackup,
+  FileBarChart,
+  FileCheck2,
   FileText,
   FileUser,
   FolderKanban,
@@ -47,6 +49,7 @@ import {
   Megaphone,
   MessageCircle,
   MessageSquare,
+  MessageSquareQuote,
   MousePointerClick,
   Newspaper,
   Plane,
@@ -128,6 +131,7 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
         { title: "Applications", href: "/talent/applications", icon: ClipboardList, i18nKey: "nav.applications" },
         { title: "Interviews", href: "/talent/interviews", icon: CalendarClock, i18nKey: "nav.interviews" },
         { title: "Refer a friend", href: "/talent/refer", icon: Gift, i18nKey: "nav.referFriend", feature: "talent.refer_friend" },
+        { title: "My story", href: "/talent/story", icon: MessageSquareQuote, i18nKey: "nav.myStory", feature: "site.worker_stories" },
       ],
     },
     {
@@ -274,6 +278,7 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
     {
       items: [
         { title: "Owner overview", href: "/admin/overview", icon: BarChart3, permission: "dashboard.view" },
+        { title: "Weekly report", href: "/admin/reports/weekly", icon: FileBarChart, permission: "dashboard.view", feature: "reports.owner_weekly" },
         { title: "Executive dashboard", href: "/admin", icon: LayoutDashboard, permission: "dashboard.view", matchNested: false },
         { title: "Approval centre", href: "/admin/approvals", icon: ListChecks, permission: "approvals.view" },
         { title: "My tasks", href: "/admin/tasks", icon: ClipboardCheck },
@@ -287,6 +292,7 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
       items: [
         { title: "Requirements", href: "/admin/requirements", icon: HardHat, permission: "requirements.view" },
         { title: "Applicants and CVs", href: "/admin/cv-submissions", icon: FileUser, permission: "candidates.view" },
+        { title: "Document requests", href: "/admin/document-requests", icon: FileCheck2, permission: "candidates.manage", feature: "ops.document_requests" },
         { title: "Referrals", href: "/admin/referrals", icon: Gift, permission: "candidates.manage" },
         { title: "Resume requests", href: "/admin/resume-requests", icon: FileText, permission: "candidates.manage" },
         { title: "UPI payments", href: "/admin/payments", icon: Wallet, permission: "commercial.payments" },

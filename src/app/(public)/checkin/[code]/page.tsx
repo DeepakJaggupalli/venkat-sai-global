@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CheckinHelpSection } from "@/components/help-requests/checkin-help-section";
 import { SalaryCheckLinkCard } from "@/components/salary-checks/checkin-link-card";
 import { ReferFriendCheckinCard } from "@/components/referrals/checkin-link-card";
+import { StoryCheckinCard } from "@/components/worker-stories/checkin-card";
 import { LOCALES, LOCALE_LABELS } from "@/i18n/config";
 import type { SearchParams } from "@/lib/http";
 import { cn } from "@/lib/utils";
@@ -57,6 +58,7 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
       <CheckinHelpSection code={c.code} locale={locale} />
       <SalaryCheckLinkCard code={c.code} locale={locale} />
       <ReferFriendCheckinCard code={c.code} locale={locale} />
+      <StoryCheckinCard code={c.code} locale={locale} dayMark={c.dayMark} />
       <CheckinForm code={c.code} askContract={askContract} labels={checkinFormLabels(t)} />
       <CheckinFamilySection code={c.code} locale={locale} />
     </div>

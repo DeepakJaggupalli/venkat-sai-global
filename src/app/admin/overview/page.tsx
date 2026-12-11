@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { CV_SUBMISSION_STATUS_LABELS } from "@/modules/operations/cv-submission-schemas";
 import { getOwnerOverview, OVERVIEW_PERIODS, parseOverviewPeriod, type CurrencyTotal } from "@/modules/operations/owner-overview";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Owner overview" };
 
@@ -159,7 +160,10 @@ export default async function OwnerOverviewPage({ searchParams }: { searchParams
       <PageHeader
         title="Owner overview"
         description={`How the business did over the ${period}. Live figures from the database; money is shown per currency.`}
-        actions={[{ label: "Back to dashboard", href: "/admin", variant: "outline" }]}
+        actions={[
+          ...((await featureOn("reports.owner_weekly")) ? [{ label: "Weekly report", href: "/admin/reports/weekly", variant: "outline" as const }] : []),
+          { label: "Back to dashboard", href: "/admin", variant: "outline" },
+        ]}
       />
       <LinkTabs
         label="Period"

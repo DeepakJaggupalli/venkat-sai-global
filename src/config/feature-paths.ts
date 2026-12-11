@@ -15,6 +15,7 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/refer", "site.referrals"],
   ["/r/", "site.referrals"],
   ["/review/", "site.worker_reviews"],
+  ["/stories", "site.worker_stories"],
   ["/internships", "site.internships"],
   ["/careers", "site.careers"],
   ["/jobs-abroad", "site.landing_pages"],
@@ -28,6 +29,7 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/feedback/", "ops.employer_feedback"],
   ["/v/", "ops.skill_videos"],
   ["/shortlist/", "ops.employer_shortlists"],
+  ["/interview-scores/", "ops.interview_scores"],
   ["/verify-certificate", "site.certificate_check"],
   ["/verify-staff", "site.staff_check"],
   ["/check-my-offer", "site.offer_check"],
@@ -39,6 +41,7 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/pay/", "payments.upi"],
   ["/checkin/", "ops.worker_checkins"],
   ["/family/", "ops.family_contacts"],
+  ["/documents/", "ops.document_requests"],
   ["/intern/", "training.intern_tasks"],
 ];
 

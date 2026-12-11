@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/action-button";
 import { CopyLinkButton } from "@/components/admin/copy-link-button";
 import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
+import { RecordTasksCard } from "@/components/admin/staff-tasks/record-tasks-card";
 import { Callout } from "@/components/shared/callout";
 import { CopyButton } from "@/components/shared/copy-button";
 import { DataTable } from "@/components/shared/data-table";
@@ -14,6 +15,7 @@ import { KeyValueList } from "@/components/shared/key-value-list";
 import { PageHeader } from "@/components/shared/page-header";
 import { WhatsappManyButton } from "@/components/admin/whatsapp-batches/whatsapp-many";
 import { SlotQueueLink } from "@/components/admin/walkin-queue/slot-queue-link";
+import { SlotScoresCard } from "@/components/admin/interview-scores/slot-scores-card";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -134,6 +136,7 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
   const isInterview = slot.kind === "interview";
   const on = await enabledFeatures();
   const passOn = on.has("ops.qr_checkin");
+  const scoresOn = on.has("ops.interview_scores");
   const canLetters = isInterview && on.has("documents.enabled") && on.has("documents.selection_letters") && staffCan(ctx, "training.certificates");
   // Everyone's CVs in one PDF for the panel (it also needs the CV pack permissions).
   const canPack = on.has("ops.interview_packs") && !cancelled && active.length > 0 && staffCan(ctx, CANDIDATE_PACK_PERMISSIONS);
@@ -180,6 +183,7 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
         }
       />
       {isInterview ? <EmployerWatchBanner target={{ employerName: slot.employerName }} /> : null}
+      {isInterview && scoresOn ? <SlotScoresCard ctx={ctx} slotId={slot.id} cancelled={cancelled} /> : null}
 
       {created ? (
         <Callout tone="success" title="The date is open for booking" action={{ label: "Share on WhatsApp", href: shareHref, external: true }}>
@@ -219,6 +223,8 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
           {!detail.canContact && toInform.length ? <p className="mt-3 text-sm text-muted-foreground">Phone numbers are hidden: they need the permission to view candidate contact details.</p> : null}
         </SectionCard>
       ) : null}
+
+      <RecordTasksCard relatedType="booking_slot" relatedId={slot.id} />
 
       <SectionCard title="Seats" headingLevel="h2">
         <div className="grid gap-4 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:items-center">

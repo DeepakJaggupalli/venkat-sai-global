@@ -30,6 +30,7 @@ import {
   TICKET_PRIORITY_VALUES,
   TICKET_STATUS_VALUES,
 } from "./constants";
+import { QUICK_FOLLOW_UP_VALUES, RECORD_TASK_TYPES, SNOOZE_MAX_DAYS, SNOOZE_PRESET_VALUES, snoozeAllowed, STAFF_TASK_RECURRENCE_VALUES, TASK_VIEWS } from "./task-rules";
 
 const PORTAL_VALUES = ["public", "talent", "employer", "recruiter", "institution", "admin"] as const;
 
@@ -311,7 +312,7 @@ export const ticketCreateSchema = z.object({
   message: f.text({ label: "Description", min: 10, max: 10_000 }),
   attachmentFileIds: attachmentIds,
   portal: f.enumOf(PORTAL_VALUES).default("talent"),
-  relatedType: z.enum(RELATED_ENTITY_TYPES).optional(),
+  relatedType: z.enum(NOTE_ENTITY_TYPES).optional(),
   relatedId: f.optionalUuid(),
   grievanceType: f.enumOf(GRIEVANCE_TYPE_VALUES).optional(),
 });
@@ -383,21 +384,78 @@ export const ticketIdSchema = z.object({ ticketId: f.uuid() });
 // Internal tasks and notes
 // ---------------------------------------------------------------------------
 
-export const staffTaskSchema = z.object({
+const staffTaskFields = {
   title: f.text({ label: "Task", max: 200 }),
   description: f.longText(5000),
   priority: f.enumOf(STAFF_TASK_PRIORITY_VALUES).default("normal"),
   dueAt: optionalDateTime,
   assignedToUserId: f.optionalUuid(),
+  /** Used only for a task linked to nothing: a linked task takes its organisation from the record. */
   organizationId: f.optionalUuid(),
   relatedType: z.enum(RELATED_ENTITY_TYPES).optional(),
   relatedId: f.optionalUuid(),
-});
+};
+
+const REPEAT_NEEDS_DUE = { path: ["dueAt"], message: "A repeating task needs a due date and time" };
+
+export const staffTaskSchema = z
+  .object({ ...staffTaskFields, recurrence: f.enumOf(STAFF_TASK_RECURRENCE_VALUES).default("none") })
+  .refine((v) => v.recurrence === "none" || v.dueAt !== undefined, REPEAT_NEEDS_DUE);
 export type StaffTaskInput = z.output<typeof staffTaskSchema>;
 
-export const staffTaskUpdateSchema = staffTaskSchema.partial().extend({ id: f.uuid() });
+/** Every field optional (a field that is not sent is not changed); the service checks repeat + due time on the result. */
+export const staffTaskUpdateSchema = z
+  .object(staffTaskFields)
+  .partial()
+  .extend({ id: f.uuid(), recurrence: f.enumOf(STAFF_TASK_RECURRENCE_VALUES).optional() });
 export type StaffTaskUpdateInput = z.output<typeof staffTaskUpdateSchema>;
 export const staffTaskStatusSchema = z.object({ id: f.uuid(), status: f.enumOf(STAFF_TASK_STATUS_VALUES) });
+
+/** Snooze to a time in the future, at most SNOOZE_MAX_DAYS ahead (the service checks again with its own clock). */
+export const staffTaskSnoozeSchema = z.object({
+  id: f.uuid(),
+  until: z
+    .union([z.date(), z.string().trim().min(1, "Choose a date and time")])
+    .transform((v, ctx) => {
+      const d = v instanceof Date ? v : new Date(v);
+      if (Number.isNaN(d.getTime())) {
+        ctx.addIssue({ code: "custom", message: "Enter a valid date and time" });
+        return z.NEVER;
+      }
+      return d;
+    })
+    .refine((d) => snoozeAllowed(d, new Date()), `Choose a time in the future, at most ${SNOOZE_MAX_DAYS} days ahead`),
+});
+export type StaffTaskSnoozeInput = z.output<typeof staffTaskSnoozeSchema>;
+
+/** Snooze to a preset (Snooze menu items): only the key is sent; the server works out the time when it arrives. */
+export const staffTaskSnoozePresetSchema = z.object({ id: f.uuid(), preset: z.enum(SNOOZE_PRESET_VALUES) });
+export type StaffTaskSnoozePresetInput = z.output<typeof staffTaskSnoozePresetSchema>;
+
+/** One-click follow-up from a record card. */
+export const quickFollowUpSchema = z.object({
+  relatedType: z.enum(RECORD_TASK_TYPES),
+  relatedId: f.uuid(),
+  when: z.enum(QUICK_FOLLOW_UP_VALUES),
+});
+export type QuickFollowUpInput = z.output<typeof quickFollowUpSchema>;
+
+/**
+ * Search params of /admin/tasks (whitelisted; anything unknown falls back). The old view "mine" is now "today".
+ * "team" and "record" are checked against the viewer's permissions by the page.
+ */
+export const taskListFiltersSchema = z.object({
+  view: z
+    .preprocess((v) => (v === "mine" ? "today" : v), z.enum(TASK_VIEWS))
+    .catch("today")
+    .default("today"),
+  priority: f.enumOf(STAFF_TASK_PRIORITY_VALUES).optional().catch(undefined),
+  assignee: z.uuid().optional().catch(undefined),
+  type: z.enum(RELATED_ENTITY_TYPES).optional().catch(undefined),
+  id: z.uuid().optional().catch(undefined),
+  task: z.uuid().optional().catch(undefined),
+});
+export type TaskListFilters = z.output<typeof taskListFiltersSchema>;
 
 export const internalNoteSchema = z.object({
   entityType: z.enum(NOTE_ENTITY_TYPES),

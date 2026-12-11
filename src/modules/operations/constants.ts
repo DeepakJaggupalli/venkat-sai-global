@@ -374,8 +374,12 @@ export const THREAD_CONTEXT_VALUES = keysOf(THREAD_CONTEXT_LABELS);
 
 export const THREAD_STATUS_LABELS = { open: "Open", closed: "Closed" } as const satisfies Record<MessageThreadStatus, string>;
 
-/** Related-entity types tasks and tickets may point at. */
-export const RELATED_ENTITY_TYPES = NOTE_ENTITY_TYPES;
+/**
+ * Records a staff task may be linked to: every note type plus CVs, booking days (tests, training, interview days)
+ * and help requests. Notes and tickets stay on NOTE_ENTITY_TYPES, so this list switches nothing on for them.
+ */
+export const RELATED_ENTITY_TYPES = [...NOTE_ENTITY_TYPES, "cv_submission", "booking_slot", "help_request"] as const;
+export type RelatedEntityType = (typeof RELATED_ENTITY_TYPES)[number];
 
 export function canTransition<S extends string>(map: Record<S, readonly S[]>, from: S, to: S): boolean {
   return from !== to && (map[from] ?? []).includes(to);

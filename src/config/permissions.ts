@@ -70,6 +70,7 @@ export const PLATFORM_PERMISSIONS = [
     ["approvals.decide", "Approve, reject or request changes"],
     ["approvals.escalate", "Escalate and reassign approvals"],
   ]),
+  ...def("Tasks", [["tasks.team", "See, reassign and close everyone's tasks (team view)"]]),
   ...def("Content (CMS)", [
     ["content.view", "View CMS content"],
     ["content.edit", "Create and edit drafts"],
@@ -233,7 +234,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       "candidates.view", "candidates.manage", "candidates.view_contact", "candidates.view_documents", "candidates.verify",
       "recruitment.view", "recruitment.manage", "recruitment.assessments", "recruitment.mobilisation",
       "requirements.view", "requirements.manage", "leads.view", "leads.manage", "partners.view", "partners.manage", "partners.assign",
-      "training.view", "approvals.view", "approvals.decide", "approvals.escalate", "support.view", "analytics.view",
+      "training.view", "approvals.view", "approvals.decide", "approvals.escalate", "support.view", "analytics.view", "tasks.team",
     ],
   },
   {

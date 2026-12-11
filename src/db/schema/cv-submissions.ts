@@ -209,14 +209,19 @@ export const documentExpiryAlerts = pgTable(
  * Extra documents attached to a CV submission, one file per upload (certificates, licences, passport pages, photo).
  * Uploaded by the candidate through a signed, short-lived link (uploadedByUserId null) or by staff on their behalf.
  * Files use purpose `cv_submission_document` (private, sensitive, same staff read permissions as the CV).
+ * medical_report and police_clearance are only asked through document requests or added by staff: the generic upload
+ * link never offers them and the CV and visa packs leave them out (text enum without a CHECK: no SQL for new kinds).
  */
 export const CV_SUBMISSION_DOCUMENT_KINDS = [
   "certificate",
   "licence",
+  "experience_letter",
   "passport_cover",
   "passport_first_page",
   "passport_last_page",
   "photo",
+  "medical_report",
+  "police_clearance",
   "other",
 ] as const;
 export type CvSubmissionDocumentKind = (typeof CV_SUBMISSION_DOCUMENT_KINDS)[number];

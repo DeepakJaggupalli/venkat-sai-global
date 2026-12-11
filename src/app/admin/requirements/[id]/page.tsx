@@ -8,9 +8,12 @@ import { ActionDialog } from "@/components/admin/action-dialog";
 import { ActionForm, type AdminFieldSpec } from "@/components/admin/action-form";
 import { AssignSelect } from "@/components/admin/assign-select";
 import { InternalNotesPanel } from "@/components/admin/internal-notes";
+import { RecordTasksCard } from "@/components/admin/staff-tasks/record-tasks-card";
 import { listStaffOptions } from "@/components/admin/queries";
 import { RequirementMoneySection } from "@/components/admin/requirement-costs/requirement-money-section";
+import { RequirementDocumentRequestsCard } from "@/components/admin/document-requests/requirement-requests-card";
 import { RequirementShortlistsCard } from "@/components/admin/employer-shortlists/requirement-shortlists-card";
+import { RequirementScoresCard } from "@/components/admin/interview-scores/requirement-scores-card";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
 import { Callout } from "@/components/shared/callout";
 import { DataTable } from "@/components/shared/data-table";
@@ -267,6 +270,8 @@ export default async function RequirementDetailPage({ params }: { params: Params
 
           <EmployerPapersCard ctx={ctx} requirement={r} />
           <RequirementShortlistsCard ctx={ctx} requirement={r} />
+          <RequirementScoresCard ctx={ctx} requirement={r} />
+          <RequirementDocumentRequestsCard ctx={ctx} requirementId={r.id} />
 
           <SectionCard title="Details">
             <KeyValueList
@@ -374,6 +379,7 @@ export default async function RequirementDetailPage({ params }: { params: Params
           </SectionCard>
 
           <RequirementMoneySection ctx={ctx} requirementId={r.id} />
+          <RecordTasksCard relatedType="requirement" relatedId={r.id} />
           <InternalNotesPanel ctx={ctx} entityType="requirement" entityId={r.id} organizationId={r.organizationId} />
         </div>
 

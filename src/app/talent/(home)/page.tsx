@@ -26,6 +26,7 @@ import { DocumentsCard } from "../_components/documents-card";
 import { UrgentHelpCard } from "@/components/help-requests/urgent-help-card";
 import { JourneyCard } from "../_components/journey-card";
 import { TravelDocumentsHomeCard } from "../_components/travel-documents-card";
+import { DocumentRequestsHomeCard } from "@/components/document-requests/portal-home-card";
 import { FamilyContactsHomeCard } from "../_components/family-contacts-card";
 import { ReturningWorkerHomeCard } from "@/components/returning-workers/home-card";
 import { PartnerSafetyHomeCard } from "@/components/partner-trust/partner-safety-card";
@@ -35,6 +36,7 @@ import { requireOnboardedCandidate } from "../_lib/guard";
 import { ContractCheckPrompt } from "../_components/contract-check-prompt";
 import { SalaryCheckHomeCard } from "@/components/salary-checks/home-card";
 import { ReferFriendHomeCard } from "@/components/referrals/home-card";
+import { StoryHomeCard } from "@/components/worker-stories/home-card";
 import { countOwnApplicationsByStatus } from "../applications/_lib/queries";
 import { stageLabel, stageTone } from "../applications/_lib/stage";
 
@@ -349,6 +351,7 @@ export default async function TalentDashboardPage() {
             />
           ) : null}
           {minor ? null : <TravelDocumentsHomeCard user={user} candidate={candidate} />}
+          {minor ? null : <DocumentRequestsHomeCard user={user} candidate={candidate} />}
           {minor ? (
             documentsCard
           ) : (
@@ -384,6 +387,7 @@ export default async function TalentDashboardPage() {
           {minor ? null : <ReturningWorkerHomeCard user={user} />}
           {minor ? null : <PartnerSafetyHomeCard user={user} />}
           {minor ? null : <ReferFriendHomeCard user={user} />}
+          {minor ? null : <StoryHomeCard user={user} />}
           {minor ? null : documentsCard}
         </div>
       </div>

@@ -9,9 +9,9 @@ import { formatFileSize } from "@/lib/format";
 import type { CvSubmissionDocumentItem } from "@/modules/operations/cv-submission-documents";
 import {
   CV_DOCUMENT_ACCEPT,
+  CV_DOCUMENT_ALL_KIND_VALUES,
   CV_DOCUMENT_KIND_HINTS,
   CV_DOCUMENT_KIND_LABELS,
-  CV_DOCUMENT_KIND_VALUES,
   CV_DOCUMENT_MAX_BYTES,
   CV_DOCUMENT_SINGLE_KINDS,
   CV_DOCUMENT_TYPES_LABEL,
@@ -19,7 +19,7 @@ import {
 
 import { deleteCvDocumentAction, issueCvUploadLinkAction, moveCvDocumentAction } from "../../actions";
 
-const kinds = CV_DOCUMENT_KIND_VALUES.map((value) => ({ value, label: CV_DOCUMENT_KIND_LABELS[value], hint: CV_DOCUMENT_KIND_HINTS[value] }));
+const kinds = CV_DOCUMENT_ALL_KIND_VALUES.map((value) => ({ value, label: CV_DOCUMENT_KIND_LABELS[value], hint: CV_DOCUMENT_KIND_HINTS[value] }));
 
 /** Documents attached to a CV submission: thumbnails, order within each kind, delete, staff upload and the candidate link. */
 export function DocumentsCard({

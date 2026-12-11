@@ -11,6 +11,7 @@ import { EmployerWatchCard } from "@/components/admin/employer-watch/watch-card"
 import { EmployerScorecardCard } from "@/components/admin/employer-scorecard/employer-scorecard-card";
 import { PartnerTrustCard } from "@/components/admin/partner-trust/partner-trust-card";
 import { InternalNotesPanel } from "@/components/admin/internal-notes";
+import { RecordTasksCard } from "@/components/admin/staff-tasks/record-tasks-card";
 import { listStaffOptions } from "@/components/admin/queries";
 import { FileLink } from "@/components/files";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
@@ -378,6 +379,7 @@ export default async function OrganizationDetailPage({ params }: { params: Param
             ) : null}
           </SectionCard>
 
+          <RecordTasksCard relatedType="organization" relatedId={org.id} />
           <InternalNotesPanel ctx={staff} entityType="organization" entityId={org.id} organizationId={org.id} />
         </div>
 

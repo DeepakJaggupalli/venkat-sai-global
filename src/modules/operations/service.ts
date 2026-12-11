@@ -66,17 +66,22 @@ export {
   addInternalNote,
   assignStaffTask,
   completeStaffTask,
+  createQuickFollowUp,
   createStaffTask,
   deleteInternalNote,
   listInternalNotes,
   runOperationsReminders,
   setStaffTaskStatus,
+  snoozeStaffTask,
   updateInternalNote,
   updateStaffTask,
   type InternalNoteView,
   type NoteActor,
+  type StaffTaskCreateInput,
+  type StaffTaskRef,
   type StaffTaskRow,
 } from "./work";
+export { runTaskCleanup, runTaskMorningSummary } from "./task-summary";
 export {
   addThreadParticipant,
   createThread,

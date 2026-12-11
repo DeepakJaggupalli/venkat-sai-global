@@ -16,6 +16,7 @@ import { featureOn } from "@/modules/settings/feature-gate";
 import { RequestPanel } from "../_components/request-panel";
 import { RequestTimeline } from "../_components/request-timeline";
 import { RequestWork } from "../_components/request-work";
+import { RecordTasksCard } from "@/components/admin/staff-tasks/record-tasks-card";
 
 export const metadata: Metadata = { title: "Help request" };
 
@@ -58,6 +59,7 @@ export default async function HelpRequestPage({ params }: { params: Promise<{ id
         </div>
         <aside className="space-y-6" aria-label="Work on this request">
           <RequestWork detail={detail} staff={staff} viewerId={ctx.user.id} />
+          <RecordTasksCard relatedType="help_request" relatedId={r.id} />
           {showWatch && watchHref ? (
             <SectionCard title="Employer watch list" description="If the employer is the problem, record it so the team is careful with new placements.">
               <Link href={watchHref} className="font-medium text-teal-strong underline underline-offset-4">

@@ -2,6 +2,7 @@ import { Award, Building2, MapPin, MessageSquareQuote } from "lucide-react";
 import type { Metadata } from "next";
 
 import { WorkerReviewsSection } from "@/components/public/worker-reviews";
+import { StoriesLinkBand } from "@/components/worker-stories/stories-section";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
 import { Pagination } from "@/components/shared/pagination";
@@ -54,6 +55,7 @@ export default async function SuccessStoriesPage({ searchParams }: { searchParam
         breadcrumbs={[{ label: "Success stories" }]}
       />
       {showReviews ? <WorkerReviewsSection tone="subtle" limit={24} className="py-12 sm:py-16 lg:py-20" /> : null}
+      {page === 1 && !type ? <StoriesLinkBand /> : null}
       <div className="container-page">
         {nothing ? (
           <PublicSection>

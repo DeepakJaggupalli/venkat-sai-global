@@ -55,6 +55,7 @@ export const FEATURES = {
   "site.bookings": { default: true, name: "Trade test and training seat booking (/book)", category: "Website" },
   "site.referrals": { default: true, name: "Refer a friend (/refer)", category: "Website" },
   "site.worker_reviews": { default: true, name: "Worker reviews (homepage section and review links)", category: "Website" },
+  "site.worker_stories": { default: true, name: "Worker stories (placed workers share their own story from the People Portal and check-in links; staff approve; /stories, trade and country pages)", category: "Website" },
   "site.internships": { default: true, name: "Public internships page and online applications (/internships)", category: "Website" },
   "site.careers": { default: true, name: "Careers page (/careers)", category: "Website" },
   "site.landing_pages": { default: true, name: "Jobs abroad, trade and Visakhapatnam landing pages", category: "Website" },
@@ -76,6 +77,7 @@ export const FEATURES = {
   // Recruitment operations
   "ops.interview_days": { default: true, name: "Employer interview days (booking, results, selection letters)", category: "Recruitment" },
   "ops.interview_packs": { default: true, name: "Candidate pack PDF for interview and test days (all booked candidates in one file)", category: "Recruitment" },
+  "ops.interview_scores": { default: true, name: "Employer interviewer score sheets for interview days (private link or Employer Portal: 1 to 5 scores, Selected / Hold / Not selected, printable sheets; staff apply results; needs interview days on)", category: "Recruitment" },
   "ops.qr_checkin": { default: true, name: "Entry passes with a QR code and QR check-in (trade tests, training seats, interview days)", category: "Recruitment" },
   "ops.walkin_queue": { default: true, name: "Token queue for interview and trade test days (desk tokens, call next, waiting-room TV display with numbers only, end-of-day counts)", category: "Recruitment" },
   "ops.walkin_queue_self_service": { default: true, name: "Tokens by scanning a QR code at the door (phone page in English, Hindi and Telugu; needs the token queue on)", category: "Recruitment" },
@@ -92,13 +94,19 @@ export const FEATURES = {
   "ops.returning_workers": { default: true, name: "Returning workers (workers back from abroad ask for a new job; staff list with their history; first in CV matching; contract-end reminders)", category: "Recruitment" },
   "ops.salary_checks": { default: true, name: "Monthly salary check for workers abroad (asks each month whether last month’s salary came in full and on time; needs safety check-ins on)", category: "Recruitment" },
   "ops.travel_documents": { default: true, name: "Travel documents checklist for selected workers (People Portal page and home card; travel file summary on CV pages)", category: "Recruitment" },
+  "ops.document_requests": { default: true, name: "Document request links (ask a worker for specific documents with one private link in English, Hindi or Telugu; upload on a phone without an account; staff accept or ask again; reminders)", category: "Recruitment" },
   "ops.whatsapp_batches": { default: true, name: "WhatsApp templates and send to many (a queue of prefilled WhatsApp chats for staff; nothing is sent automatically)", category: "Recruitment" },
   "ops.office_calendar": { default: true, name: "Office calendar for staff (interviews, test and training days, travel, requirement dates, contract ends, passport expiries, help requests, follow-ups and events in one calendar)", category: "Recruitment" },
   "ops.office_calendar_feed": { default: true, name: "Private calendar links for staff (add the office calendar to Google Calendar, Outlook or an iPhone; codes only, never names; needs the office calendar on)", category: "Recruitment" },
+  "ops.staff_tasks": { default: true, name: "Staff tasks and follow-ups (task cards with one-click follow-ups on CV, employer, requirement, booking and help request pages; snooze; repeating tasks)", category: "Recruitment" },
+  "ops.staff_tasks_summary": { default: true, name: "Morning task summary for staff (one in-app and email message a day with the number of tasks due today and overdue, never task titles; needs staff tasks on)", category: "Recruitment" },
   "ops.cv_matching": { default: true, name: "CV matching for requirements", category: "Recruitment" },
   "ops.employer_papers": { default: true, name: "Employer papers on requirements (demand letter, power of attorney, contract, expiry alerts)", category: "Recruitment" },
   "ops.cv_import": { default: true, name: "Excel CV import", category: "Recruitment" },
   "ops.worker_invoices": { default: true, name: "Per-worker invoices to employers", category: "Recruitment" },
+
+  // Reports
+  "reports.owner_weekly": { default: true, name: "Weekly owner report (week or month compared with the one before, from our own records only; print and PDF; optional Monday email chosen on the report's email page)", category: "Reports" },
 
   // Training and certificates
   "documents.enabled": { default: true, name: "Certificates and letters (whole module)", category: "Certificates and training" },

@@ -25,6 +25,7 @@ import {
   REQUIREMENT_URGENCY_LABELS,
 } from "@/modules/operations/constants";
 import { getOrgRequirement } from "@/modules/operations/queries";
+import { InterviewScoresCard } from "@/components/employer/interview-scores-card";
 import { employerKindOf } from "@/modules/organizations/employer-kind";
 
 import { loadEntityTimeline } from "../../jobs/_lib/timeline";
@@ -205,6 +206,8 @@ export default async function EmployerRequirementDetailPage({ params }: { params
               ]}
             />
           </SectionCard>
+
+          <InterviewScoresCard ctx={ctx} requirementId={r.id} timeZone={timeZone} />
 
           {attachments.length ? (
             <SectionCard title="Attachments">

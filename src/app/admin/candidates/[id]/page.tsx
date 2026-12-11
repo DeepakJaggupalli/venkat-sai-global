@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { InternalNotesPanel } from "@/components/admin/internal-notes";
+import { PersonDocumentRequestsCard } from "@/components/admin/document-requests/person-requests-card";
 import { listStaffOptions } from "@/components/admin/queries";
 import { Callout } from "@/components/shared/callout";
 import { DateText } from "@/components/shared/date-text";
@@ -205,6 +206,7 @@ export default async function CandidateRecordPage({ params }: { params: Promise<
           <ExperienceSection view={view} perms={perms} />
           <EducationSection view={view} perms={perms} />
           <DocumentsSection view={view} perms={perms} />
+          {can.manage ? <PersonDocumentRequestsCard subject={{ kind: "candidate", id }} /> : null}
           <CredentialsSection view={view} perms={perms} />
 
           <SectionCard title="Skill assessment history" description="Venkat Sai assessments, labelled with their procedure reference; never presented as accredited certifications." action={can.schedule ? { label: "Schedule", href: `/admin/assessments/new?candidate=${id}` } : undefined}>

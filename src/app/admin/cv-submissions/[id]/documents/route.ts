@@ -7,7 +7,7 @@ import { isSameOrigin } from "@/lib/request";
 import { getStaffContext, staffCan } from "@/modules/identity/authz";
 import { STAFF_TWO_FACTOR_MESSAGE, staffTwoFactorMissing } from "@/modules/identity/staff-route";
 import { addCvSubmissionDocument } from "@/modules/operations/cv-submission-documents";
-import { CV_DOCUMENT_MAX_BYTES, cvDocumentKindSchema } from "@/modules/operations/cv-submission-schemas";
+import { CV_DOCUMENT_MAX_BYTES, cvStaffDocumentKindSchema } from "@/modules/operations/cv-submission-schemas";
 import { CV_SUBMISSIONS_ADMIN_PATH } from "@/modules/operations/cv-submissions";
 
 /**
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   } catch {
     return json(400, { ok: false, error: "The upload could not be read. Please try again.", code: "bad_request" });
   }
-  const kind = cvDocumentKindSchema.safeParse(form.get("kind"));
+  const kind = cvStaffDocumentKindSchema.safeParse(form.get("kind"));
   if (!kind.success) return json(400, { ok: false, error: "Choose the type of document.", code: "invalid" });
   const file = form.get("file");
 

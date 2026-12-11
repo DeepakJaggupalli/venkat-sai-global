@@ -16,9 +16,10 @@
 /**
  * Never tracked by the first-party tracker (staff tools, development pages, API routes, and the private pages of
  * workers abroad and their families: check-in codes and family links identify a person, and a visit to the People
- * Portal's urgent help page says that a worker is asking for help).
+ * Portal's urgent help page says that a worker is asking for help). Private link pages for one person or one employer
+ * (shortlists, document requests, interview score sheets) are not tracked either.
  */
-export const EXCLUDED_PATH_PREFIXES = ["/admin", "/dev", "/api", "/_next", "/family", "/checkin", "/talent/need-help", "/shortlist"] as const;
+export const EXCLUDED_PATH_PREFIXES = ["/admin", "/dev", "/api", "/_next", "/family", "/checkin", "/talent/need-help", "/shortlist", "/documents", "/interview-scores"] as const;
 
 /** Signed-in areas: session-insight tools (Clarity) are masked completely here. */
 export const PRIVATE_AREA_PREFIXES = ["/talent", "/employer", "/recruiter", "/institution", "/admin", "/account", "/notifications"] as const;

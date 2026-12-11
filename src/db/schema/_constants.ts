@@ -108,6 +108,8 @@ export const FILE_PURPOSES = [
   "employer_paper",
   /** CV copy for an employer shortlist link (phone, email, address and passport number removed by staff); staff only, sensitive. */
   "shortlist_cv",
+  /** Worker stories: the worker's own photo (private; served only through /stories/photo/<story id>, never /media). */
+  "worker_story_photo",
   "invoice",
   /** Bill or receipt for money the office spent on a client requirement (costs and profit); staff-only, sensitive. */
   "cost_receipt",

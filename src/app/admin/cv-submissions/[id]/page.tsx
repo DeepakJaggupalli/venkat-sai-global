@@ -24,13 +24,16 @@ import {
 } from "@/modules/operations/cv-submission-schemas";
 import { listCvSubmissionDocuments } from "@/modules/operations/cv-submission-documents";
 import { CvTravelFileSummary } from "@/components/admin/travel-documents/cv-travel-file-summary";
+import { RecordTasksCard } from "@/components/admin/staff-tasks/record-tasks-card";
 import { getCvSubmission } from "@/modules/operations/cv-submissions";
 import { feedbackForCv } from "@/modules/employer-feedback/service";
 import { CvContractCheckCard } from "@/components/admin/contract-checks/cv-contract-card";
 import { CvSalaryChecksCard } from "@/components/admin/salary-checks/cv-salary-card";
 import { ReturningWorkerCvCard } from "@/components/admin/returning-workers/cv-returning-card";
 import { WhatsappCvCard } from "@/components/admin/whatsapp-batches/cv-whatsapp-card";
+import { PersonDocumentRequestsCard } from "@/components/admin/document-requests/person-requests-card";
 import { CvReferralCard } from "@/components/referrals/cv-referral-card";
+import { CvStoryCard } from "@/components/admin/worker-stories/cv-story-card";
 import { featureOn } from "@/modules/settings/feature-gate";
 import { SKILL_VIDEO_STATUS_LABELS, SKILL_VIDEO_STATUS_TONE } from "@/modules/skill-videos/links";
 import { listVideosFor } from "@/modules/skill-videos/service";
@@ -303,6 +306,8 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
           {canManage ? <CvSalaryChecksCard cvSubmissionId={s.id} /> : null}
           {canManage ? <ReturningWorkerCvCard cvSubmissionId={s.id} /> : null}
           {canManage ? <WhatsappCvCard cvSubmissionId={s.id} /> : null}
+          {canManage ? <PersonDocumentRequestsCard subject={{ kind: "cv", id: s.id }} /> : null}
+          {canManage ? <CvStoryCard cvSubmissionId={s.id} /> : null}
           {feedback ? (
             <SectionCard title="Employer feedback" description="Verified work history: answered by the employer through the private feedback link." >
               <div className="space-y-2 text-sm" data-testid="cv-employer-feedback">
@@ -363,6 +368,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
               ) : null}
             </SectionCard>
           ) : null}
+          <RecordTasksCard relatedType="cv_submission" relatedId={s.id} />
           <FamilyContactsCard cvSubmissionId={s.id} />
           <SectionCard title="Remarks (staff only)" description="Never shown to the candidate. Changes are recorded in the audit log.">
             {canManage ? (

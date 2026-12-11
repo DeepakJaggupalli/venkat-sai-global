@@ -124,6 +124,7 @@ export const ERASABLE_FILE_PURPOSES = [
   "application_attachment",
   "ticket_attachment",
   "message_attachment",
+  "worker_story_photo",
   "data_export",
 ] as const;
 

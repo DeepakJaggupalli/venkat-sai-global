@@ -165,7 +165,7 @@ describe("labels", () => {
 
   it("put the kinds still needed first in the uploader, each kind once, with hints where the public page has them", () => {
     const options = cvKindOptions(tIn("hi"), { first: ["passport_last_page", "photo"] });
-    expect(options.map((o) => o.value)).toEqual(["passport_last_page", "photo", "certificate", "licence", "passport_cover", "passport_first_page", "other"]);
+    expect(options.map((o) => o.value)).toEqual(["passport_last_page", "photo", "certificate", "licence", "experience_letter", "passport_cover", "passport_first_page", "other"]);
     expect(options[0]).toEqual({ value: "passport_last_page", label: MESSAGES.hi["worker-travel"]["cvDoc.passport_last_page.name"], hint: MESSAGES.hi["worker-travel"]["cvDoc.passport_last_page.hint"] });
     expect(options.find((o) => o.value === "other")?.hint).toBeUndefined();
   });

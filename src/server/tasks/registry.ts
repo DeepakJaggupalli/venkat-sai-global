@@ -8,16 +8,19 @@ import { tasks as employerFeedbackTasks } from "@/modules/employer-feedback/task
 import { tasks as employerPapersTasks } from "@/modules/employer-papers/tasks";
 import { tasks as commercialTasks } from "@/modules/commercial/tasks";
 import { tasks as contentTasks } from "@/modules/content/tasks";
+import { tasks as documentRequestsTasks } from "@/modules/document-requests/tasks";
 import { tasks as documentsTasks } from "@/modules/documents/tasks";
 import { tasks as familyContactsTasks } from "@/modules/family-contacts/tasks";
 import { tasks as filesTasks } from "@/modules/files/tasks";
 import { tasks as helpRequestsTasks } from "@/modules/help-requests/tasks";
 import { tasks as identityTasks } from "@/modules/identity/tasks";
+import { tasks as interviewScoresTasks } from "@/modules/interview-scores/tasks";
 import { tasks as jobsTasks } from "@/modules/jobs/tasks";
 import { tasks as notificationsTasks } from "@/modules/notifications/tasks";
 import { tasks as offerCheckTasks } from "@/modules/offer-check/tasks";
 import { tasks as operationsTasks } from "@/modules/operations/tasks";
 import { tasks as organizationsTasks } from "@/modules/organizations/tasks";
+import { tasks as ownerReportTasks } from "@/modules/owner-report/tasks";
 import { tasks as privacyTasks } from "@/modules/privacy/tasks";
 import { tasks as pushTasks } from "@/modules/push/tasks";
 import { tasks as recruitmentTasks } from "@/modules/recruitment/tasks";
@@ -28,6 +31,7 @@ import { tasks as staffCheckTasks } from "@/modules/staff-check/tasks";
 import { tasks as trainingTasks } from "@/modules/training/tasks";
 import { tasks as walkinQueueTasks } from "@/modules/walkin-queue/tasks";
 import { tasks as whatsappBatchesTasks } from "@/modules/whatsapp-batches/tasks";
+import { tasks as workerStoriesTasks } from "@/modules/worker-stories/tasks";
 
 import { tasks as systemTasks } from "./system-tasks";
 import type { TaskHandlers } from "./types";
@@ -40,8 +44,10 @@ export const taskHandlers: TaskHandlers = {
   ...candidatesTasks,
   ...jobsTasks,
   ...recruitmentTasks,
+  ...interviewScoresTasks,
   ...trainingTasks,
   ...documentsTasks,
+  ...documentRequestsTasks,
   ...familyContactsTasks,
   ...checkinsTasks,
   ...helpRequestsTasks,
@@ -55,8 +61,10 @@ export const taskHandlers: TaskHandlers = {
   ...staffCheckTasks,
   ...whatsappBatchesTasks,
   ...walkinQueueTasks,
+  ...workerStoriesTasks,
   ...commercialTasks,
   ...notificationsTasks,
+  ...ownerReportTasks,
   ...contentTasks,
   ...analyticsTasks,
   ...privacyTasks,

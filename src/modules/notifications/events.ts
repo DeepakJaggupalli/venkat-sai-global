@@ -97,6 +97,11 @@ export const NOTIFICATION_EVENTS = {
   "placement.mobilisation_update": e("Mobilisation update", "applications", ["in_app", "email"]),
   "placement.joined": e("Joining confirmed", "recruitment", ["in_app"]),
   "mobilisation.document_submitted": e("Worker or partner sent a travel document to check (staff)", "recruitment", ["in_app"]),
+  // Document request links (src/modules/document-requests): codes and counts only, never names, numbers, file names or links to files.
+  "document_request.created": e("Our team asked you for documents", "applications", ["in_app", "email"]),
+  "document_request.uploaded": e("A person sent a document you asked for (staff)", "recruitment", ["in_app"]),
+  "document_request.ask_again": e("Please send a document again", "applications", ["in_app", "email"]),
+  "document_request.reminder": e("Reminder: documents we asked for", "applications", ["in_app", "email"]),
 
   // Requirements (employer-facing + staff)
   "requirement.received": e("Workforce requirement received", "recruitment", ["in_app", "email"]),
@@ -111,6 +116,8 @@ export const NOTIFICATION_EVENTS = {
   "employer_shortlist.answered": e("Employer answered a shortlist (staff)", "recruitment", ["in_app", "email"]),
   // The requirement's contact email, only when staff press "Email the link": the private shortlist page for the employer.
   "employer_shortlist.shared": e("Shortlist link sent to the employer contact (email)", "recruitment", ["email"]),
+  // Staff (requirement owner, interview day creator and sharer): the employer saved interview scores (src/modules/interview-scores; counts only, never names, scores or notes).
+  "interview_scores.submitted": e("Employer saved interview scores (staff)", "recruitment", ["in_app", "email"]),
 
   // Enquiries from the public contact forms (staff alert; the sender's acknowledgement passes `forStaff: false`)
   "enquiry.received": e("Enquiry received", "support", ["in_app", "email"]),
@@ -145,8 +152,17 @@ export const NOTIFICATION_EVENTS = {
   "salary.check_due": e("Tell us about your salary for last month", "account", ["in_app", "email"]),
   // Monthly staff digest (in-app) when the month's salary checks are ready to send on WhatsApp.
   "salary.checks_ready": e("Monthly salary checks ready to send (staff digest)", "recruitment", ["in_app"]),
+  // Weekly owner report (src/modules/owner-report): Monday copy to the staff chosen on /admin/reports/weekly/email; counts only, no money amounts, no names.
+  "owner_report.weekly": e("Weekly owner report (staff chosen in the report settings)", "recruitment", ["email", "in_app"]),
   // Refer a friend for workers (src/modules/referrals): to the account whose verified phone is the referrer's, when a counted friend applies; no friend name or number.
   "referral.friend_applied": e("A friend applied through your referral link", "account", ["in_app"]),
+  // Worker stories with consent (src/modules/worker-stories). Staff (candidates.manage, in-app): a story arrived, or a
+  // story that had been on the website was removed by its worker; never the text or the name.
+  "story.received": e("A worker shared their story (staff)", "recruitment", ["in_app"]),
+  "story.withdrawn": e("A worker removed their story from the website (staff)", "recruitment", ["in_app"]),
+  // To the worker's own account. Category "account" on purpose (as referral.friend_applied).
+  "story.confirm_wording": e("Please check a small change to your story", "account", ["in_app", "email"]),
+  "story.published": e("Your story is on our website", "account", ["in_app"]),
 
   // Recruitment partners
   "partner.assignment_created": e("New requirement assigned", "recruitment", ["in_app", "email"]),
@@ -203,6 +219,8 @@ export const NOTIFICATION_EVENTS = {
   // Internal work (staff): leads, enquiries, requirements, tickets and tasks assigned / due
   "work.assigned": e("Work assigned to you", "approvals", ["in_app", "email"]),
   "work.reminder": e("Task or follow-up due", "approvals", ["in_app", "email"]),
+  // Staff tasks morning summary (src/modules/operations/task-summary.ts): counts only, never task titles or records.
+  "work.daily_summary": e("Morning summary of your tasks", "approvals", ["in_app", "email"]),
 
   // Messages & announcements
   "message.received": e("New message", "messages", ["in_app", "email"]),

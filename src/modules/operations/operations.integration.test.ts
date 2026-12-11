@@ -591,7 +591,8 @@ describe.skipIf(!enabled)("operations services (PostgreSQL)", async () => {
       const lead = await makeStaff(["leads.view"]);
       const assignee = await makeStaff(["support.view"]);
       const task = await workSvc.createStaffTask(lead, { title: `Call back the employer ${run}`, priority: "high", dueAt: new Date(Date.now() + 30 * 60_000), assignedToUserId: assignee.user.id } as never);
-      await expectActionError(workSvc.setStaffTaskStatus(await makeStaff([]), task.id, "done"), /Only the person/);
+      // Someone who neither created, owns nor can open the task's record does not see it at all.
+      await expectActionError(workSvc.setStaffTaskStatus(await makeStaff([]), task.id, "done"), /Task not found/);
       await workSvc.runOperationsReminders(new Date());
       await workSvc.runOperationsReminders(new Date());
       const reminders = await enqueued("notifications.dispatch", "work.reminder", { path: "title", value: `Call back the employer ${run}` });

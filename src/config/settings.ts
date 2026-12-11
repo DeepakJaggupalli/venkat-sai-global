@@ -117,6 +117,11 @@ export const SETTINGS = {
   /** Address for the daily backup. Blank = the business inbox above. */
   "backup.daily_email_to": { default: "", label: "Send the daily backup to (blank = the business inbox)", group: "Backup" },
 
+  // Weekly owner report (reports.owner_weekly; edited on /admin/reports/weekly/email; the owner_report.weekly_email task reads them). Off by default.
+  "owner_report.email_enabled": { default: false, label: "Email the weekly report every Monday", group: "Owner report" },
+  /** Staff user ids (at most 20); people who later lose dashboard.view are skipped at send time. */
+  "owner_report.email_user_ids": { default: [] as string[], label: "Staff who get the weekly report by email", group: "Owner report" },
+
   // Resume service ("Prepare my resume", edited on /admin/resume-requests)
   /** Price of the paid resume-writing service: amount in minor units + ISO currency. 0 = "Price on request". */
   "resume_service.price": { default: { amountMinor: 0, currency: "" } as ResumeServicePriceSetting, label: "Resume service price", group: "Resume service" },
@@ -173,6 +178,21 @@ export const SETTINGS = {
   "employer_scorecard.overdue_concern_days": { default: 90, label: "Employer scorecards: days an invoice is unpaid past its due date for Concern", group: "Recruitment" },
   // Token queue (src/modules/walkin-queue): first names and phone numbers on tokens are cleared after this many days (counts are kept).
   "walkin_queue.keep_days": { default: 30, label: "Token queue: keep first names and phone numbers on tokens for (days)", group: "Recruitment" },
+  // Document request links (src/modules/document-requests): link lifetime, reminders to people with an account, and how long closed requests are kept.
+  "document_requests.link_days": { default: 14, label: "Document requests: the link works for (days)", group: "Recruitment" },
+  "document_requests.reminder_days": { default: 3, label: "Document requests: remind after (days without an upload)", group: "Recruitment" },
+  "document_requests.max_reminders": { default: 2, label: "Document requests: reminders per request (0 = none)", group: "Recruitment" },
+  "document_requests.keep_days": { default: 180, label: "Document requests: keep closed requests for (days)", group: "Recruitment" },
+  // Employer interviewer score sheets (src/modules/interview-scores): link lifetime after the interview date, and how long scores and notes are kept.
+  "interview_scores.link_days_after": { default: 3, label: "Interview score sheet links work for (days after the interview date)", group: "Recruitment" },
+  "interview_scores.keep_months": { default: 24, label: "Interview score sheets: keep scores and notes for (months after the interview date)", group: "Recruitment" },
+  // Staff tasks and follow-ups (/admin/tasks): morning summary hour (each person's time zone), reminder lead time, and how long finished tasks are kept.
+  "staff_tasks.summary_hour": { default: 9, label: "Morning task summary: send at this hour (24-hour clock, each person's own time zone)", group: "Recruitment" },
+  "staff_tasks.remind_minutes_before": { default: 60, label: "Remind the assignee this many minutes before a task is due", group: "Recruitment" },
+  "staff_tasks.keep_done_days": { default: 365, label: "Keep finished and cancelled tasks for (days)", group: "Recruitment" },
+  // Worker stories (src/modules/worker-stories): time a worker has to answer a suggested wording change, and when closed stories are deleted.
+  "stories.confirm_days": { default: 21, label: "Days a worker has to agree to a suggested wording change", group: "Worker stories" },
+  "stories.closed_keep_days": { default: 90, label: "Delete rejected and withdrawn stories after (days)", group: "Worker stories" },
   // Google review link from the Google Business Profile (edited on /admin/reviews/google).
   "reviews.google_review_url": { default: "", label: "Google review link", group: "Google reviews" },
   // Search engines (edited on /admin/seo): ownership codes from Google Search Console and Bing Webmaster Tools.

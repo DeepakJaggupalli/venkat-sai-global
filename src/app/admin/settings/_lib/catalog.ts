@@ -29,6 +29,7 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   "Search engines": { href: "/admin/seo", label: "Search engines" },
   "Google reviews": { href: "/admin/reviews/google", label: "Google reviews" },
   "Offer checker": { href: "/admin/offer-check", label: "Offer checker" },
+  "Owner report": { href: "/admin/reports/weekly/email", label: "Weekly report email" },
 };
 
 /** Validation bounds and hints. Anything not listed gets the defaults derived from its type. */
@@ -77,6 +78,21 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
     hint: "An unpaid invoice this many days past its due date makes the signal Concern. Keep it above the Watch days (the scorecard uses Watch days + 1 if it is not).",
   },
   "walkin_queue.keep_days": { min: 1, max: 365, hint: "After this, tokens keep only their number, status and times, for the day counts. Bookings are not changed." },
+  "document_requests.link_days": { min: 1, max: 60, hint: "Counted from when the request is made; adding items or making a new link starts it again." },
+  "document_requests.reminder_days": { min: 1, max: 14, hint: "People with an account get an in-app and email reminder; others show under Reminder due for a WhatsApp reminder." },
+  "document_requests.max_reminders": { min: 0, max: 5 },
+  "document_requests.keep_days": { min: 30, max: 730, hint: "Accepted documents stay with the CV or profile. Uploads that were never accepted are deleted with the request." },
+  "interview_scores.link_days_after": { min: 0, max: 14, hint: "0 = the link stops at the end of the interview day. The link never works more than 30 days after it was shared." },
+  "interview_scores.keep_months": { min: 3, max: 120, hint: "After this, the scores, notes and interviewer names are deleted. The result you applied stays on the booking." },
+  "staff_tasks.summary_hour": {
+    min: 5,
+    max: 12,
+    hint: "Sent once a day to staff who have tasks due today or overdue. It is also the time used for Tomorrow and Next week follow-ups and snoozes.",
+  },
+  "staff_tasks.remind_minutes_before": { min: 0, max: 1440, hint: "Reminders are checked every 30 minutes, so they can arrive up to 30 minutes early. 0 = at the due time." },
+  "staff_tasks.keep_done_days": { min: 30, max: 1825, hint: "Older finished tasks and their notes are deleted every day. Open tasks are never deleted." },
+  "stories.confirm_days": { min: 7, max: 60, hint: "After this, the suggestion closes and the story goes back to To approve with the worker's own words." },
+  "stories.closed_keep_days": { min: 30, max: 730, hint: "Rejected stories (text and photo) and withdrawn stories are deleted after this many days." },
   "security.lockout_minutes": { min: 1, max: 1440 },
   "privacy.data_request_sla_days": { min: 1, max: 90, hint: "The DPDP Rules set the outer limit; keep this at or below it." },
   "privacy.grievance_ack_hours": { min: 1, max: 168, hint: "Shown on the grievance page and used for acknowledgement alerts." },

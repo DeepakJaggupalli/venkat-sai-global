@@ -509,6 +509,23 @@ export const FILE_POLICIES: Record<FilePurpose, FilePolicy> = {
     upload: [{ kind: "staff", permissions: ["recruitment.manage"] }],
     staffView: ["recruitment.manage", "candidates.view_documents"],
   },
+  // Worker stories (src/modules/worker-stories): the worker's own photo, uploaded through that module's route handler
+  // (People Portal session or check-in code), never POST /api/v1/uploads. Re-encoded without EXIF/GPS. Never public:
+  // the website shows it only through /stories/photo/<story id>, which checks the story on every request, so a
+  // withdrawn photo disappears at once. 4 MB keeps the request under the Vercel limit.
+  worker_story_photo: {
+    ...base,
+    purpose: "worker_story_photo",
+    visitorUpload: true,
+    label: "Worker story photo",
+    allowedMimeTypes: RASTER_IMAGES,
+    maxBytes: 4 * MB,
+    imageVariants: ["thumb", "md"],
+    sensitive: true,
+    dataCategory: "profile",
+    upload: [{ kind: "system" }],
+    staffView: ["candidates.manage"],
+  },
   invoice: {
     ...base,
     purpose: "invoice",

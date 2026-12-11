@@ -587,9 +587,15 @@ export type StaffTaskStatus = (typeof STAFF_TASK_STATUSES)[number];
 export const STAFF_TASK_PRIORITIES = ["low", "normal", "high", "urgent"] as const;
 export type StaffTaskPriority = (typeof STAFF_TASK_PRIORITIES)[number];
 
+/** Simple repeats: the next task is made when one is marked done ("mon_sat" = every working day, Monday to Saturday). */
+export const STAFF_TASK_RECURRENCES = ["none", "daily", "mon_sat", "weekly", "monthly"] as const;
+export type StaffTaskRecurrence = (typeof STAFF_TASK_RECURRENCES)[number];
+
 /**
  * Internal to-dos for Venkat Sai staff (follow up a lead, verify documents, call an employer...),
  * optionally linked to any entity. Command Centre only.
+ * Repeats and snoozes (migration 0019, ops.staff_tasks): a repeating task needs a due time; the next task is made when
+ * one is done (one next task each, by the unique index on repeatedFromTaskId); a snooze moves dueAt and counts.
  */
 export const tasks = pgTable(
   "tasks",
@@ -602,9 +608,9 @@ export const tasks = pgTable(
     dueAt: tstz(),
     assignedToUserId: uuid().references(() => users.id, { onDelete: "set null" }),
     createdByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
-    /** Organisation the task concerns (for org timelines). */
+    /** Organisation the task concerns (for org timelines). Derived by the service from the linked record. */
     organizationId: uuid().references(() => organizations.id, { onDelete: "set null" }),
-    /** lead, enquiry, requirement, application, candidate, ticket, placement... */
+    /** lead, enquiry, requirement, application, candidate, ticket, placement, cv_submission, booking_slot, help_request... */
     relatedType: text(),
     /** Soft reference to the related entity (may live in a later layer). */
     relatedId: uuid(),
@@ -612,6 +618,14 @@ export const tasks = pgTable(
     completedByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
     /** Due-date reminder sent (keeps the reminder task idempotent). */
     reminderSentAt: tstz(),
+    /** Repeat rule; a repeating task needs a due time. */
+    recurrence: text({ enum: STAFF_TASK_RECURRENCES }).notNull().default("none"),
+    /** The task this one repeats (set on the next task made when a repeating task is done). Unique: one next task each. */
+    repeatedFromTaskId: uuid(),
+    /** How often the task was snoozed (shown to the team, never reset by a snooze). */
+    snoozeCount: smallint().notNull().default(0),
+    /** The due time before the first snooze: repeats keep their rhythm from it. Cleared when someone edits the due time. */
+    firstDueAt: tstz(),
     ...timestamps,
   },
   (t) => [
@@ -621,7 +635,12 @@ export const tasks = pgTable(
     index("tasks_completed_by_idx").on(t.completedByUserId),
     index("tasks_org_idx").on(t.organizationId),
     index("tasks_related_idx").on(t.relatedType, t.relatedId),
+    // Also serves the self-referencing foreign key (many NULLs are allowed).
+    uniqueIndex("tasks_repeated_from_uq").on(t.repeatedFromTaskId),
+    foreignKey({ name: "tasks_repeated_from_fk", columns: [t.repeatedFromTaskId], foreignColumns: [t.id] }).onDelete("set null"),
     check("tasks_completed_chk", sql`${t.status} <> 'done' or ${t.completedAt} is not null`),
+    check("tasks_recurrence_due_chk", sql`${t.recurrence} = 'none' or ${t.dueAt} is not null`),
+    check("tasks_snooze_count_chk", sql`${t.snoozeCount} >= 0`),
   ],
 );
 

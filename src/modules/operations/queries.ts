@@ -33,6 +33,19 @@ export {
   type TicketMessageView,
 } from "./support-queries";
 export { countOpenTicketsPastDue } from "./support";
-export { getStaffTask, listStaffTasks, myTaskCounts, type StaffTaskListFilters, type StaffTaskListItem } from "./work-queries";
+export {
+  getStaffTask,
+  listRecordTasks,
+  listStaffTasks,
+  myTaskCounts,
+  recordViewLabel,
+  staffTaskStats,
+  taskViewCounts,
+  teamTaskLoad,
+  type StaffTaskListFilters,
+  type StaffTaskListItem,
+  type StaffTaskStats,
+  type TeamLoadRow,
+} from "./work-queries";
 export { listInternalNotes, type InternalNoteView } from "./work";
 export { getThread, listThreads, listThreadsForContext, unreadThreadCount, type ThreadDetail, type ThreadListFilters, type ThreadListItem, type ThreadMessageView } from "./threads-queries";

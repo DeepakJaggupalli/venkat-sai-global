@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import type { WorkerReviewStatus } from "@/db/schema/worker-reviews";
 import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
+import { IfFeature } from "@/components/shared/if-feature";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
 import { PageHeader } from "@/components/shared/page-header";
@@ -124,6 +125,16 @@ export default async function WorkerReviewsPage({ searchParams }: { searchParams
               <Star className="size-4" aria-hidden="true" />
               Google reviews
             </Link>
+            <IfFeature feature="site.worker_stories">
+              <Link
+                href="/admin/reviews/stories"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-5 text-sm font-semibold text-foreground hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                data-testid="worker-stories-link"
+              >
+                <MessageSquareQuote className="size-4" aria-hidden="true" />
+                Worker stories
+              </Link>
+            </IfFeature>
             {counts.published > 0 ? (
               <Link
                 href="/success-stories#worker-reviews"

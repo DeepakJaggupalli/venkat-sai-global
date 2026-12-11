@@ -47,6 +47,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/refer", priority: 0.5, changeFrequency: "monthly" },
   { path: "/about", priority: 0.7, changeFrequency: "monthly" },
   { path: "/success-stories", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/stories", priority: 0.5, changeFrequency: "weekly" },
   { path: "/news", priority: 0.6, changeFrequency: "daily" },
   { path: "/blog", priority: 0.5, changeFrequency: "weekly" },
   { path: "/events", priority: 0.6, changeFrequency: "daily" },

@@ -304,29 +304,51 @@ export type CvStatusView = {
 // Further documents (one file per upload)
 // ---------------------------------------------------------------------------
 
+/** Every kind, in display order (the documents list on the CV page sorts by this order). */
 export const CV_DOCUMENT_KIND_LABELS = {
   certificate: "Certificate",
   licence: "Licence",
+  experience_letter: "Experience letter",
   passport_cover: "Passport cover (outside, with punched number)",
   passport_first_page: "Passport first page",
   passport_last_page: "Passport last page",
   photo: "Photo on white background",
+  medical_report: "Medical report",
+  police_clearance: "Police clearance certificate (PCC)",
   other: "Other document",
 } as const satisfies Record<CvSubmissionDocumentKind, string>;
 
-/** Shown in this order (also the CV pack order after the resume). */
-export const CV_DOCUMENT_KIND_VALUES = Object.keys(CV_DOCUMENT_KIND_LABELS) as [CvSubmissionDocumentKind, ...CvSubmissionDocumentKind[]];
+/**
+ * The kinds offered on general uploaders (the public "Add your documents" link, the travel documents uploader).
+ * Medical reports and police clearance are never collected there: only through a document request or by staff.
+ */
+export const CV_DOCUMENT_KIND_VALUES = [
+  "certificate",
+  "licence",
+  "experience_letter",
+  "passport_cover",
+  "passport_first_page",
+  "passport_last_page",
+  "photo",
+  "other",
+] as const satisfies readonly CvSubmissionDocumentKind[];
 
-/** Kinds that hold one file: a new upload replaces the previous one. Certificates, licences and "other" hold many. */
-export const CV_DOCUMENT_SINGLE_KINDS: readonly CvSubmissionDocumentKind[] = ["passport_cover", "passport_first_page", "passport_last_page", "photo"];
+/** Every kind (staff uploads on the CV page and accepted document requests). */
+export const CV_DOCUMENT_ALL_KIND_VALUES = Object.keys(CV_DOCUMENT_KIND_LABELS) as [CvSubmissionDocumentKind, ...CvSubmissionDocumentKind[]];
+
+/** Kinds that hold one file: a new upload replaces the previous one. Certificates, licences, experience letters and "other" hold many. */
+export const CV_DOCUMENT_SINGLE_KINDS: readonly CvSubmissionDocumentKind[] = ["passport_cover", "passport_first_page", "passport_last_page", "photo", "medical_report", "police_clearance"];
 
 export const CV_DOCUMENT_KIND_HINTS: Partial<Record<CvSubmissionDocumentKind, string>> = {
   certificate: "Trade, training or education certificates. Add each one separately.",
   licence: "Driving or trade licences. Add each one separately.",
+  experience_letter: "A letter from a past employer that shows your job and the dates you worked there.",
   passport_cover: "The outside cover, showing the punched passport number.",
   passport_first_page: "The page with your photo and details.",
   passport_last_page: "The page with your address and family details.",
   photo: "A recent passport-size photo on a plain white background.",
+  medical_report: "The medical test report, only when our team asks for it.",
+  police_clearance: "Your police clearance certificate, only when our team asks for it.",
 };
 
 /** One file per request, well under the 4.5 MB request limit. Larger photos are shrunk in the browser first. */
@@ -338,6 +360,8 @@ export const CV_DOCUMENT_CANDIDATE_LINK_HOURS = 2;
 export const CV_DOCUMENT_STAFF_LINK_DAYS = 7;
 
 export const cvDocumentKindSchema = z.enum(CV_DOCUMENT_KIND_VALUES, { error: "Choose the type of document" });
+/** Staff may add every kind (CV page Documents card and its upload route). */
+export const cvStaffDocumentKindSchema = z.enum(CV_DOCUMENT_ALL_KIND_VALUES, { error: "Choose the type of document" });
 
 export const cvDocumentMoveSchema = z.object({
   id: f.uuid(),

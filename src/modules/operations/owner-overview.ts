@@ -49,7 +49,7 @@ export type OwnerOverview = {
 };
 
 /** Requirement statuses that still need delivery (same set as the executive dashboard). */
-const OPEN_REQUIREMENT = sql`('submitted', 'under_review', 'approved', 'sourcing', 'in_progress', 'partially_filled', 'on_hold')`;
+export const OPEN_REQUIREMENT = sql`('submitted', 'under_review', 'approved', 'sourcing', 'in_progress', 'partially_filled', 'on_hold')`;
 
 const n = (v: unknown): number => (v == null ? 0 : Number(v));
 

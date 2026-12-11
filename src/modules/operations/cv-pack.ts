@@ -26,7 +26,7 @@ import { assertStaff } from "./internal";
 
 export type PackType = "cv" | "visa";
 
-const PACK_ORDER: readonly CvSubmissionDocumentKind[] = ["certificate", "licence", "other", "passport_cover", "passport_first_page", "passport_last_page", "photo"];
+const PACK_ORDER: readonly CvSubmissionDocumentKind[] = ["certificate", "licence", "experience_letter", "other", "passport_cover", "passport_first_page", "passport_last_page", "photo"];
 const WORD_TYPES = new Set(["application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]);
 
 export function packTitle(type: PackType): string {

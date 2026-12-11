@@ -10,6 +10,7 @@ import { PrepGuideLink } from "@/components/public/prep-guide/prep-guide-link";
 import { FaqBlock, GuideSections, KeyFactsBlock, LandingActions, LinkChips, OpeningsBlock, ReviewNote } from "@/components/public/seo-landing/blocks";
 import { buildPageMetadata } from "@/components/public/server";
 import { IfFeature } from "@/components/shared/if-feature";
+import { WorkerStoriesSection } from "@/components/worker-stories/stories-section";
 import { stockPhoto } from "@/content/stock-photos";
 import { absoluteUrl } from "@/lib/env";
 import { loadOpenings } from "@/modules/seo-landing/openings";
@@ -73,6 +74,7 @@ export default async function TradePage({ params }: Props) {
         emptyTitle={`No ${trade.plural} openings listed right now`}
         emptyText={`Send your CV once with your trade as ${trade.name.toLowerCase()} and we will contact you on WhatsApp when a matching job comes in.`}
       />
+      <WorkerStoriesSection placement={{ kind: "trade", slug: trade.slug }} heading={`${trade.name} workers in their own words`} />
       <section className="bg-surface-subtle py-12 sm:py-16">
         <div className="container-page grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="space-y-12">

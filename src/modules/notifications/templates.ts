@@ -275,6 +275,32 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Open the mobilisation record",
     sample: { mobilisationCode: "VSG-MOB-000123", item: "Passport valid for travel", jobTitle: S.jobTitle, by: "worker" },
   },
+  // Document request links (src/modules/document-requests): reference codes and counts only. The person's page
+  // shows the items and any reason; links to the People Portal need sign-in. No fee wording: candidates never pay.
+  "document_request.created": {
+    subject: "Documents we need from you ({{code}})",
+    body: `${HELLO}\n\nOur recruitment team asked you for **{{itemCount}}** document(s) for reference **{{code}}**. Open the page to see the list and upload one file for each item. Photos from your phone are fine.\n\nWe never charge candidates for a job, a visa or a trade test.`,
+    cta: "See the documents",
+    sample: { recipientName: S.recipientName, code: "VSG-DRQ-000123", itemCount: 3 },
+  },
+  "document_request.uploaded": {
+    subject: "Document to review ({{code}})",
+    body: "A person sent a document for request **{{code}}**. Documents waiting for review on this request: **{{itemsWaiting}}**. Open the request to accept it, ask again with a reason the person will see, or mark it as not needed.",
+    cta: "Open the request",
+    sample: { code: "VSG-DRQ-000123", itemsWaiting: 2 },
+  },
+  "document_request.ask_again": {
+    subject: "Please send a document again ({{code}})",
+    body: `${HELLO}\n\nOur team checked a document you sent for reference **{{code}}** and needs it again. The reason is shown on the page next to the document.\n\nWe never charge candidates for a job, a visa or a trade test.`,
+    cta: "See what to send",
+    sample: { recipientName: S.recipientName, code: "VSG-DRQ-000123" },
+  },
+  "document_request.reminder": {
+    subject: "Reminder: documents for {{code}}",
+    body: `${HELLO}\n\nWe are still waiting for **{{itemsNeeded}}** document(s) for reference **{{code}}**. Open the page to upload them before the link stops working.\n\nWe never charge candidates for a job, a visa or a trade test.`,
+    cta: "Send the documents",
+    sample: { recipientName: S.recipientName, code: "VSG-DRQ-000123", itemsNeeded: 2 },
+  },
 
   // -------------------------------------------------------------------------
   // Workforce requirements
@@ -332,6 +358,13 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
       respondentName: "Respondent name",
       respondentRole: "Site manager",
     },
+  },
+  // Employer interviewer score sheets (src/modules/interview-scores): counts only, never names, scores or notes.
+  "interview_scores.submitted": {
+    subject: "{{#employerName}}{{employerName}}{{/employerName}}{{^employerName}}The employer{{/employerName}} scored people on {{slotCode}}",
+    body: "{{#employerName}}{{employerName}}{{/employerName}}{{^employerName}}The employer{{/employerName}} saved interview scores for **{{slotTitle}}** ({{slotCode}}){{#date}} on {{date}}{{/date}}{{#requirementCode}}, requirement {{requirementCode}}{{/requirementCode}}.\n\n- Scored: {{scored}}\n- Selected: {{selected}}\n- Hold: {{hold}}\n- Not selected: {{notSelected}}\n- Not scored yet: {{notScored}}\n\nOpen the interview day in the Command Centre to apply the results (sign-in required).",
+    cta: "Open the score sheets",
+    sample: { slotCode: "VSG-SLT-000123", slotTitle: "Sample interview day", date: "Friday, 11 December 2026", employerName: S.organizationName, requirementCode: "VSG-REQ-000123", scored: 4, selected: 2, hold: 1, notSelected: 1, notScored: 2 },
   },
   "employer_shortlist.shared": {
     subject: "Candidates{{#requirementTitle}} for {{requirementTitle}}{{/requirementTitle}} from Venkat Sai Global",
@@ -442,11 +475,43 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Open salary checks",
     sample: { count: 12, month: "November 2026", withAccount: 3 },
   },
+  // Weekly owner report (src/modules/owner-report): counts only, no money amounts, no names.
+  "owner_report.weekly": {
+    subject: "Weekly report: {{period}}",
+    body: "The main numbers for **{{period}}**, each compared with the week before. They come from our own records only.\n\n{{lines}}\n\nOpen the report for every section, the money figures per currency, and the PDF (sign-in required). Sections you cannot open and switched-off features are not included.",
+    cta: "Open the weekly report",
+    sample: { period: "30 Nov to 6 Dec 2026", count: 3, lines: "New CVs: 14 (week before: 9)\nTrade tests passed: 6 (week before: 4)\nHelp requests opened: 1 (week before: 0)" },
+  },
   // Refer a friend for workers (src/modules/referrals): no friend name or number.
   "referral.friend_applied": {
     subject: "A friend applied through your link",
     body: `${HELLO}\n\nA friend sent their CV through your referral link. You can follow their progress under Refer a friend in your account.\n\nWe never charge workers for a job.`,
     cta: "See my referrals",
+    sample: { recipientName: S.recipientName },
+  },
+  // Worker stories with consent (src/modules/worker-stories): never the story text, the worker's name or number.
+  "story.received": {
+    subject: "A worker shared their story",
+    body: "A worker we placed sent their story{{#trade}} ({{trade}}{{#country}}, {{country}}{{/country}}){{/trade}}{{#via}} through their {{via}}{{/via}}.\n\nRead it before it goes on the website: approve it and choose the pages, fix typing mistakes, suggest a change or reject it (sign-in required).",
+    cta: "Open worker stories",
+    sample: { trade: "Sample trade", country: "Sample country", via: "People Portal account" },
+  },
+  "story.withdrawn": {
+    subject: "A worker removed their story",
+    body: "A worker removed their story{{#trade}} ({{trade}}){{/trade}}. It is off the website, and its text and photo are deleted.\n\nIf you used it anywhere else (posters, social media), remove it there too (sign-in required).",
+    cta: "Open worker stories",
+    sample: { trade: "Sample trade" },
+  },
+  "story.confirm_wording": {
+    subject: "Please check a small change to your story",
+    body: `${HELLO}\n\nOur office suggests a small change to the wording of your story. It goes on our website only if you agree. If you do not agree, we keep your own words.\n\nWe never charge workers for a job.`,
+    cta: "Check the change",
+    sample: { recipientName: S.recipientName },
+  },
+  "story.published": {
+    subject: "Your story is on our website",
+    body: `${HELLO}\n\nThank you for sharing your story. It is now on our website with the name and photo you chose. You can change those choices or remove your story at any time in your account.\n\nWe never charge workers for a job.`,
+    cta: "See my story",
     sample: { recipientName: S.recipientName },
   },
   "resume.requested": {
@@ -658,6 +723,13 @@ Your billing dispute is now **{{statusLabel}}**.{{#resolution}} Resolution: {{re
     body: "{{#kindLabel}}This {{kindLabel}}{{/kindLabel}}{{^kindLabel}}This item{{/kindLabel}} {{#overdue}}was due{{/overdue}}{{^overdue}}is due{{/overdue}}{{#dueAt}} on {{dueAt}}{{/dueAt}}: **{{title}}**{{#code}} ({{code}}){{/code}}.",
     cta: "Open",
     sample: { kindLabel: "task", title: S.title, dueAt: S.time, overdue: false },
+  },
+  // Staff tasks morning summary: counts only (a count of 0 is sent as null, so its line is left out). No titles or records.
+  "work.daily_summary": {
+    subject: "Your tasks today: {{total}} to look at",
+    body: "{{#overdue}}**{{overdue}}** overdue. {{/overdue}}{{#dueToday}}**{{dueToday}}** due today. {{/dueToday}}{{#followUps}}Lead follow-ups due today or overdue: **{{followUps}}** (in Leads & enquiries). {{/followUps}}\n\nOpen My tasks to see them.",
+    cta: "Open My tasks",
+    sample: { total: 6, dueToday: 3, overdue: 1, followUps: 2 },
   },
 
   "org.status_changed": {

@@ -14,6 +14,7 @@ import {
   candidatePrivacySettings,
   candidateProfiles,
   candidateSkills,
+  documentRequests,
   files,
   jobAlerts,
   messageThreadParticipants,
@@ -37,6 +38,7 @@ import type { StaffContext } from "@/modules/identity/authz";
 import { invalidateUserSessions } from "@/modules/identity/session";
 import { createStaffTask } from "@/modules/operations/service";
 import { handOverSoleOwnerships, type OwnerHandover } from "@/modules/organizations/erasure";
+import { withdrawStoriesOfUser } from "@/modules/worker-stories/worker";
 
 import { ERASABLE_FILE_PURPOSES, RETENTION_EXCEPTIONS } from "./constants";
 
@@ -93,6 +95,7 @@ export async function eraseAccount(ctx: StaffContext, input: { userId: string; r
         ["candidate_preferred_locations", candidatePreferredLocations],
         ["candidate_documents", candidateDocuments],
         ["candidate_credentials", candidateCredentials],
+        ["document_requests", documentRequests],
         ["candidate_privacy_settings", candidatePrivacySettings],
       ] as const;
       for (const [label, table] of simple) {
@@ -143,6 +146,7 @@ export async function eraseAccount(ctx: StaffContext, input: { userId: string; r
     await tx.delete(verificationTokens).where(eq(verificationTokens.userId, userId));
     await tx.delete(staffVerifications).where(eq(staffVerifications.userId, userId));
     await tx.delete(staffCalendarFeeds).where(eq(staffCalendarFeeds.userId, userId));
+    await withdrawStoriesOfUser(userId, { tx, actor: "privacy" });
     // Before the memberships go: an organisation this person solely owns gets a new owner or is flagged to staff.
     const handovers = await handOverSoleOwnerships(tx, userId, { requestCode: input.requestCode, actorUserId: ctx.user.id });
     const memberships = await tx
