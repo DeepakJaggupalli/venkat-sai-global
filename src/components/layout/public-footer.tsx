@@ -85,6 +85,7 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
   const safeLegal = sanitizeFooterLinks(legalLinks);
   const legal = safeLegal.some((l) => l.href === IMAGE_CREDITS_LINK.href) ? safeLegal : [...safeLegal, IMAGE_CREDITS_LINK];
   const channelUrl = contact.whatsappGroupUrl ?? CONTACT.whatsappChannelUrl;
+  const hasStaffCheckLink = safeColumns.some((column) => column.links.some((link) => link.href === "/verify-staff"));
 
   return (
     <footer className="border-t border-border bg-surface-subtle" aria-labelledby="site-footer-title">
@@ -183,6 +184,17 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
               © {currentYear()} {legalEntity}. All rights reserved.
             </p>
             <p>Candidates never pay to apply or to be placed through Venkat Sai.</p>
+            {/* Always shown while the switch is on, even when a footer saved in Content has no Verify our staff link. */}
+            {hasStaffCheckLink ? null : (
+              <IfFeature feature="site.staff_check">
+                <p>
+                  Contacted by someone who says they are from Venkat Sai?{" "}
+                  <Link href="/verify-staff" className="font-semibold text-teal-strong hover:underline" data-testid="footer-verify-staff">
+                    Verify our staff
+                  </Link>
+                </p>
+              </IfFeature>
+            )}
           </div>
           {legal.length > 0 && (
             <nav aria-label="Legal" className="lg:pr-20">
