@@ -8,6 +8,7 @@ import { degrees, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } 
 
 import { TRADE_TEST_DISCLAIMER } from "@/modules/documents/templates";
 import { makeWinAnsiSanitizer } from "@/modules/resume-service/render/pdf";
+import { drawLetterhead, drawLetterheadFooter, letterheadFooterHeight, type LetterheadInput } from "@/server/pdf/letterhead";
 
 const A4: [number, number] = [595.28, 841.89];
 const MARGIN = 56;
@@ -18,6 +19,8 @@ const RULE = rgb(0.85, 0.85, 0.87);
 /** Space kept free above the footer stamp on generated pages. */
 const BOTTOM = 72;
 const MAX_VIDEO_TITLES = 8;
+/** The letterhead footer's lowest line, clear of the stamp box (at most three lines) at the foot of every page. */
+const LETTERHEAD_FOOTER_BOTTOM = 52;
 
 export type ProfileSheet = {
   /** "Candidate 3 · R. K. N." or with the full name. */
@@ -68,8 +71,10 @@ class Sheet {
   constructor(
     readonly page: PDFPage,
     readonly fonts: Fonts,
+    top: number = A4[1] - MARGIN,
+    readonly bottom: number = BOTTOM,
   ) {
-    this.y = A4[1] - MARGIN;
+    this.y = top;
   }
 
   text(value: string, opts: { size?: number; bold?: boolean; color?: ReturnType<typeof rgb>; maxLines?: number; gap?: number } = {}): void {
@@ -78,7 +83,7 @@ class Sheet {
     let lines = wrap(this.fonts.clean(value), font, size, WIDTH);
     if (opts.maxLines && lines.length > opts.maxLines) lines = [...lines.slice(0, opts.maxLines - 1), `${lines[opts.maxLines - 1]} ...`];
     for (const line of lines) {
-      if (this.y - size < BOTTOM) return;
+      if (this.y - size < this.bottom) return;
       this.page.drawText(line, { x: MARGIN, y: this.y - size, size, font, color: opts.color ?? BLACK });
       this.y -= size * 1.4;
     }
@@ -93,11 +98,19 @@ class Sheet {
   }
 }
 
+/** A new A4 page; with a letterhead (brand.letterhead_packs) its footer, and its header when `header` is set. */
+function letterheadSheet(doc: PDFDocument, f: Fonts, letterhead: LetterheadInput, header: boolean): Sheet {
+  const page = doc.addPage(A4);
+  drawLetterheadFooter(page, f, letterhead, { x: MARGIN, width: WIDTH, orientation: "portrait", bottom: LETTERHEAD_FOOTER_BOTTOM });
+  const top = header ? drawLetterhead(page, f, letterhead, { x: MARGIN, top: A4[1] - 40, width: WIDTH, orientation: "portrait" }) : A4[1] - MARGIN;
+  return new Sheet(page, f, top, LETTERHEAD_FOOTER_BOTTOM + letterheadFooterHeight(letterhead, "portrait") + 8);
+}
+
 /** One A4 page: the candidate's card as the employer sees it (never contact details, codes or a photo). */
-export async function drawProfileSheet(doc: PDFDocument, card: ProfileSheet, fonts?: Fonts): Promise<void> {
+export async function drawProfileSheet(doc: PDFDocument, card: ProfileSheet, fonts?: Fonts, letterhead: LetterheadInput | null = null): Promise<void> {
   const f = fonts ?? (await embedFonts(doc));
-  const s = new Sheet(doc.addPage(A4), f);
-  s.text("VENKAT SAI GLOBAL", { size: 9, bold: true, color: MUTED, gap: 0 });
+  const s = letterhead ? letterheadSheet(doc, f, letterhead, true) : new Sheet(doc.addPage(A4), f);
+  if (!letterhead) s.text("VENKAT SAI GLOBAL", { size: 9, bold: true, color: MUTED, gap: 0 });
   s.text(card.level === "full" ? "Candidate profile and CV pack" : "Candidate profile", { size: 9, color: MUTED, gap: 10 });
   s.text(card.title, { size: 20, bold: true, maxLines: 2, gap: 6 });
   s.text(`Trade: ${card.trade}`, { size: 12, maxLines: 2 });
@@ -125,9 +138,9 @@ export async function drawProfileSheet(doc: PDFDocument, card: ProfileSheet, fon
 }
 
 /** A plain A4 page with a title and a short text (for example "The full CV is available on request"). */
-export async function drawNotePage(doc: PDFDocument, title: string, body: string, fonts?: Fonts): Promise<void> {
+export async function drawNotePage(doc: PDFDocument, title: string, body: string, fonts?: Fonts, letterhead: LetterheadInput | null = null): Promise<void> {
   const f = fonts ?? (await embedFonts(doc));
-  const s = new Sheet(doc.addPage(A4), f);
+  const s = letterhead ? letterheadSheet(doc, f, letterhead, false) : new Sheet(doc.addPage(A4), f);
   s.text(title, { size: 18, bold: true, maxLines: 3, gap: 10 });
   s.text(body, { size: 12, maxLines: 20 });
 }
@@ -168,14 +181,18 @@ export async function stampPages(doc: PDFDocument, stamp: PdfStamp, fonts?: Font
   doc.setKeywords(["confidential", stamp.shortlistCode, stamp.requirementCode]);
 }
 
-/** Profile sheet, then the parts in order, every page stamped. */
-export async function finishShortlistPdf(input: { sheet: ProfileSheet; parts: readonly PdfPart[]; stamp: PdfStamp }): Promise<{ bytes: Uint8Array; pageCount: number }> {
+/**
+ * Profile sheet, then the parts in order, every page stamped. With a letterhead the profile sheet carries it and our
+ * own pages (sheet and notes) its footer above the stamp; merged CV and certificate pages keep only the stamp.
+ */
+export async function finishShortlistPdf(input: { sheet: ProfileSheet; parts: readonly PdfPart[]; stamp: PdfStamp; letterhead?: LetterheadInput | null }): Promise<{ bytes: Uint8Array; pageCount: number }> {
   const doc = await PDFDocument.create();
   const fonts = await embedFonts(doc);
-  await drawProfileSheet(doc, input.sheet, fonts);
+  const letterhead = input.letterhead ?? null;
+  await drawProfileSheet(doc, input.sheet, fonts, letterhead);
   for (const part of input.parts) {
     if (part.kind === "note") {
-      await drawNotePage(doc, part.title, part.body, fonts);
+      await drawNotePage(doc, part.title, part.body, fonts, letterhead);
       continue;
     }
     const source = await PDFDocument.load(part.bytes, { ignoreEncryption: true, updateMetadata: false });

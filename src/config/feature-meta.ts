@@ -96,6 +96,14 @@ const WAVE_B = {
   rules: "/admin/notifications/rules",
 } as const;
 
+/** Wave 9 (worker guides and branding) pages where these switches' texts, numbers and dates are edited. */
+const WAVE_9 = {
+  officeHours: "/admin/settings/office-hours",
+  branding: "/admin/settings/branding",
+  timeConverter: "/admin/settings#group-time-converter",
+  workEnglish: "/admin/settings#group-english-for-work",
+} as const;
+
 const TALENT = ["portal.talent"] as const;
 const EMPLOYER = ["portal.employer"] as const;
 const PARTNER = ["portal.recruiter"] as const;
@@ -369,6 +377,21 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "notifications.quiet_hours": { area: "notifications", description: "SMS, WhatsApp and phone push of non-urgent messages wait until quiet hours end. Off: they are sent at any time.", settingsHref: WAVE_B.rules },
   "notifications.staff_push": { area: "notifications", description: "Staff turn on push alerts on their own phones and pick the events they want. Off: no staff phone alerts and the page is hidden.", settingsHref: WAVE_B.rules },
   "site.share_documents_staff": { area: "website", description: "Staff who may post requirement posters and share a PDF or Word file land on Post requirement with the file kept for staff. Off: documents go to the visitor choice page.", parents: ["site.share_target", "site.requirements"] },
+  // Wave 9: worker guides and branding.
+  "site.work_english": { area: "website", description: "Trade English words and phrases with Hindi and Telugu meanings for workers, printable, on the worker tools page. Off: the page and its card are hidden.", settingsHref: WAVE_9.workEnglish },
+  "site.work_english_flashcards": { area: "website", description: "Flashcard practice of the English for work words in the browser. Nothing is stored. Off: the word lists and print only.", parents: ["site.work_english"], settingsHref: WAVE_9.workEnglish, controls: ["Flashcards on English for work"] },
+  "site.country_guides": { area: "website", description: "A practical guide on each Gulf country page: weekend days, currency, heat safety, the Indian embassy and consulate, MADAD and eMigrate, with official sources. Off: the section is hidden.", parents: ["site.landing_pages"], controls: ["Practical guide on Gulf country pages"] },
+  "site.country_guides_languages": { area: "website", description: "The practical country guide in Hindi and Telugu. Off: English only, with no language switch.", parents: ["site.country_guides"] },
+  "site.time_converter": { area: "website", description: "The time in India and each Gulf country, and good times to call family. Nothing is stored. Off: the page and its card are hidden.", settingsHref: WAVE_9.timeConverter },
+  "site.office_hours": { area: "website", description: "Weekly office hours, closed days and special hours set by the owner, shown on the contact page. Off: the contact page shows the business hours text from Content as before and the page is hidden.", settingsHref: WAVE_9.officeHours, controls: ["Office hours card on the contact page"] },
+  "site.open_now": { area: "website", description: "Open now or Closed now on the contact page, worked out from the office hours and holidays in office time. Off: no badge.", parents: ["site.office_hours"], settingsHref: WAVE_9.officeHours, controls: ["Open now badge on the contact page"] },
+  "site.trade_icons": { area: "website", description: "Our own drawn icon for each trade on the /trade-jobs cards and the trade and country-trade pages. Off: the previous general icons.", parents: ["site.landing_pages"], controls: ["Trade icons on trade pages"] },
+  "site.trade_icons_home": { area: "website", description: "The trade icons in the homepage trade rows. Off: the hard hat icon on every trade.", parents: ["site.trade_icons", "site.home_destinations"], controls: ["Trade icons in the homepage trade rows"] },
+  "brand.look": { area: "command_centre", description: "The Letterhead and email look page and the shared letterhead and email template. Off: every PDF and email looks as before and the page is hidden.", settingsHref: WAVE_9.branding },
+  "brand.letterhead_documents": { area: "training", description: "Certificates and letters use the one office letterhead. Off: their previous header.", parents: ["brand.look", "documents.enabled"], settingsHref: WAVE_9.branding },
+  "brand.letterhead_packs": { area: "recruitment", description: "Test and training day packs and employer shortlist PDFs use the one office letterhead. Off: their previous header.", parents: ["brand.look"], settingsHref: WAVE_9.branding },
+  "brand.letterhead_reports": { area: "command_centre", description: "The weekly owner report PDF and training attendance sheets use the one office letterhead. Off: their previous header.", parents: ["brand.look"], settingsHref: WAVE_9.branding },
+  "brand.email_refresh": { area: "notifications", description: "Notification emails use the refreshed template with the logo, the office contact line and the footer line. Off: the previous email layout.", parents: ["brand.look"], settingsHref: WAVE_9.branding },
 };
 
 /** Pages that never sit behind a switch (core, legal and identity). */

@@ -258,6 +258,27 @@ export const FEATURES = {
   "notifications.staff_push": { default: true, name: "Phone alerts for staff (each staff member turns on push alerts on their own phone and picks events: new CV, call-back, help request, requirement from the website, document uploaded; needs the push keys)", category: "Notifications" },
   // p6 Share documents to Post requirement (src/app/(public)/share).
   "site.share_documents_staff": { default: true, name: "Staff who share a PDF or Word file (a demand letter) from WhatsApp or Files go straight to Post requirement with the file kept for staff (off = documents go to the visitor choice page)", category: "Website" },
+
+  // Wave 9: worker guides and branding.
+  // m1 English for work (src/modules/work-english; /tools/english-for-work).
+  "site.work_english": { default: true, name: "English for work for workers (/tools/english-for-work: trade English words and phrases with Hindi and Telugu meanings, printable; nothing stored)", category: "Website" },
+  "site.work_english_flashcards": { default: true, name: "English for work: flashcard practice in the browser (nothing stored; off = the word lists and print only)", category: "Website" },
+  // m2 Gulf country guides (src/modules/country-guides; a section of /jobs-abroad/<country>).
+  "site.country_guides": { default: true, name: "Practical guide on each Gulf country page (weekend days, currency, heat safety, Indian embassy and consulate, MADAD and eMigrate; official sources only)", category: "Website" },
+  "site.country_guides_languages": { default: true, name: "Practical country guides in Hindi and Telugu (off = English only, no language switch)", category: "Website" },
+  // m3 Small tools (src/modules/time-converter, src/modules/office-hours).
+  "site.time_converter": { default: true, name: "India and Gulf time converter for workers and families (/tools/time-converter: the time in India and each Gulf country, and good times to call family; nothing stored)", category: "Website" },
+  "site.office_hours": { default: true, name: "Office hours and holidays set by the owner (weekly hours, closed days and special hours on the contact page; off = the contact page shows the business hours text from Content as before and the admin page is hidden)", category: "Website" },
+  "site.open_now": { default: true, name: "Open now or Closed now on the contact page (from the office hours and holidays, office time zone; off = no badge)", category: "Website" },
+  // m4 Trade icon set (src/components/brand/trade-icons).
+  "site.trade_icons": { default: true, name: "Our own trade icons on the trade pages (/trade-jobs cards and the heading of each trade and country-trade page; off = the previous general icons)", category: "Website" },
+  "site.trade_icons_home": { default: true, name: "Trade icons in the homepage trade rows (off = the hard hat icon on every trade)", category: "Website" },
+  // m5 Branded emails and PDFs (src/modules/branding, src/server/pdf/letterhead.ts).
+  "brand.look": { default: true, name: "Letterhead and email look (/admin/settings/branding; off = every PDF and email looks as before and the page is hidden)", category: "Command Centre" },
+  "brand.letterhead_documents": { default: true, name: "One letterhead on certificates and letters (off = their previous header)", category: "Certificates and training" },
+  "brand.letterhead_packs": { default: true, name: "One letterhead on test and training day packs and employer shortlist PDFs (off = their previous header)", category: "Recruitment" },
+  "brand.letterhead_reports": { default: true, name: "One letterhead on the weekly owner report PDF and training attendance sheets (off = their previous header)", category: "Reports" },
+  "brand.email_refresh": { default: true, name: "Refreshed notification email template (logo, office contact line, footer line; off = the previous email layout)", category: "Notifications" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

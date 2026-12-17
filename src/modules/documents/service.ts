@@ -29,6 +29,7 @@ import { logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/rate-limit";
 import { signToken, verifyToken } from "@/lib/signed-token";
 import { audit } from "@/modules/audit";
+import { loadLetterhead } from "@/modules/branding/letterhead";
 import { getFile, openFileContent } from "@/modules/files";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 import { notify } from "@/modules/notifications";
@@ -706,7 +707,7 @@ export async function documentRenderExtras() {
 export async function renderDocument(row: IssuedDocumentRow, now: Date = new Date(), extras?: Awaited<ReturnType<typeof documentRenderExtras>>): Promise<{ bytes: Uint8Array; filename: string }> {
   const content = parseDocumentContent(row.content, { holderName: row.holderName, kind: row.kind });
   const { signature, address } = extras ?? (await documentRenderExtras());
-  const bytes = await renderDocumentPdf({
+  const bytes = await renderDocumentPdf({ letterhead: await loadLetterhead("documents"),
     kind: row.kind,
     code: row.code,
     content,

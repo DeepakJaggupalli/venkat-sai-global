@@ -162,6 +162,13 @@
       "when": 1797510270958,
       "tag": "0022_admin_power_tools",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797512794842,
+      "tag": "0023_worker_guides_branding",
+      "breakpoints": true
     }
   ]
 }

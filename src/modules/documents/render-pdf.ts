@@ -10,6 +10,7 @@ import { toBuffer } from "qrcode";
 
 import { BRAND } from "@/config/site";
 import { makeWinAnsiSanitizer } from "@/modules/resume-service/render/pdf";
+import { drawLetterhead, drawLetterheadFooter, letterheadFooterHeight, type LetterheadInput } from "@/server/pdf/letterhead";
 
 import { isCertificateKind, printDate, type DocumentContent, type IssuedDocumentKind } from "./content";
 import { ATTENDANCE_DISCLAIMER } from "./templates";
@@ -32,6 +33,8 @@ export type RenderDocumentInput = {
   draft: boolean;
   signature?: { bytes: Uint8Array; type: "image/png" | "image/jpeg" } | null;
   address?: string;
+  /** The one letterhead (brand.letterhead_documents); null or absent = the previous header. */
+  letterhead?: LetterheadInput | null;
 };
 
 type Fonts = { regular: PDFFont; bold: PDFFont; italic: PDFFont; boldItalic: PDFFont; sans: PDFFont; sansBold: PDFFont };
@@ -153,9 +156,17 @@ async function renderCertificate(doc: PDFDocument, f: Fonts, input: RenderDocume
   if (input.draft) drawWatermark(page, f.sansBold);
 
   let y = H - 78;
-  centered(page, spaced(BRAND.name), y, f.sansBold, 12, ACCENT);
-  y -= 16;
-  centered(page, clean(c.organisation === BRAND.legalEntity ? `${BRAND.legalEntity}, ${input.address ?? BRAND.headquarters}` : c.organisation), y, f.sans, 9, GREY);
+  if (input.letterhead) {
+    y = drawLetterhead(page, { regular: f.sans, bold: f.sansBold }, input.letterhead, { x: 80, top: H - 40, width: W - 160, orientation: "landscape", align: "center" });
+    if (c.organisation !== BRAND.legalEntity) {
+      y -= 11;
+      centered(page, clean(c.organisation), y, f.sans, 9, GREY);
+    }
+  } else {
+    centered(page, spaced(BRAND.name), y, f.sansBold, 12, ACCENT);
+    y -= 16;
+    centered(page, clean(c.organisation === BRAND.legalEntity ? `${BRAND.legalEntity}, ${input.address ?? BRAND.headquarters}` : c.organisation), y, f.sans, 9, GREY);
+  }
 
   y -= 52;
   const title = clean(c.title.toUpperCase());
@@ -217,7 +228,11 @@ async function renderLetter(doc: PDFDocument, f: Fonts, input: RenderDocumentInp
   const CW = W - 2 * X;
   const BODY = 11.5;
   const LEAD = 17;
-  const BOTTOM = 120;
+  const letterhead = input.letterhead ?? null;
+  const sansPair = { regular: f.sans, bold: f.sansBold };
+  /** With the letterhead its footer sits at the foot of the page and the QR footer moves up by its height. */
+  const lift = letterhead ? letterheadFooterHeight(letterhead, "portrait") : 0;
+  const BOTTOM = 120 + lift;
   const qr = await embedQr(doc, input.verifyUrl);
   const sig = await embedSignature(doc, input.signature);
   const pages: PDFPage[] = [];
@@ -225,6 +240,10 @@ async function renderLetter(doc: PDFDocument, f: Fonts, input: RenderDocumentInp
   const newPage = (): { page: PDFPage; y: number } => {
     const page = doc.addPage([W, H]);
     pages.push(page);
+    if (letterhead) {
+      if (input.draft) drawWatermark(page, f.sansBold);
+      return { page, y: drawLetterhead(page, sansPair, letterhead, { x: X, top: H - 40, width: CW, orientation: "portrait" }) };
+    }
     page.drawRectangle({ x: 0, y: H - 10, width: W, height: 10, color: ACCENT });
     if (input.draft) drawWatermark(page, f.sansBold);
     page.drawText(spaced(BRAND.name), { x: X, y: H - 52, size: 15, font: f.sansBold, color: INK });
@@ -275,11 +294,12 @@ async function renderLetter(doc: PDFDocument, f: Fonts, input: RenderDocumentInp
 
   // Footer on every page: QR + how to check.
   pages.forEach((p, i) => {
-    p.drawLine({ start: { x: X, y: 84 }, end: { x: W - X, y: 84 }, thickness: 0.5, color: GREY });
-    p.drawImage(qr, { x: X, y: 28, width: 48, height: 48 });
-    p.drawText(clean(`Check this letter: ${input.verifyUrl}`), { x: X + 58, y: 60, size: 8, font: f.sans, color: GREY });
-    p.drawText(clean(`Verification code ${input.verificationCodeDisplay} · Ref ${input.code}`), { x: X + 58, y: 48, size: 8, font: f.sans, color: GREY });
-    if (pages.length > 1) p.drawText(`Page ${i + 1} of ${pages.length}`, { x: W - X - 50, y: 48, size: 8, font: f.sans, color: GREY });
+    p.drawLine({ start: { x: X, y: 84 + lift }, end: { x: W - X, y: 84 + lift }, thickness: 0.5, color: GREY });
+    p.drawImage(qr, { x: X, y: 28 + lift, width: 48, height: 48 });
+    p.drawText(clean(`Check this letter: ${input.verifyUrl}`), { x: X + 58, y: 60 + lift, size: 8, font: f.sans, color: GREY });
+    p.drawText(clean(`Verification code ${input.verificationCodeDisplay} · Ref ${input.code}`), { x: X + 58, y: 48 + lift, size: 8, font: f.sans, color: GREY });
+    if (pages.length > 1) p.drawText(`Page ${i + 1} of ${pages.length}`, { x: W - X - 50, y: 48 + lift, size: 8, font: f.sans, color: GREY });
+    if (letterhead) drawLetterheadFooter(p, sansPair, letterhead, { x: X, width: CW, orientation: "portrait" });
   });
 }
 

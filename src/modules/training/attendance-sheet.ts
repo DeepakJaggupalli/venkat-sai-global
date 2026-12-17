@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { batchInstructors } from "@/db/schema";
 import type { AttendanceStatus } from "@/db/schema/training";
 import { audit } from "@/modules/audit";
+import { loadLetterhead } from "@/modules/branding/letterhead";
 import type { StaffContext } from "@/modules/identity/authz";
 
 import { loadBatchForActor, type BatchRow } from "./access";
@@ -71,7 +72,7 @@ export async function buildAttendanceSheet(staff: StaffContext, batchId: string,
     range,
     blank: query.blank,
   });
-  const bytes = await renderAttendanceSheetPdf(model);
+  const bytes = await renderAttendanceSheetPdf(model, await loadLetterhead("reports"));
   await audit({
     action: "training.attendance_sheet_printed",
     entityType: "batch",

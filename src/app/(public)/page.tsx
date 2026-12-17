@@ -312,6 +312,7 @@ export default async function HomePage({ searchParams }: Props) {
             heading={reachSection?.heading}
             intro={reachSection?.intro}
             guidesHref={reachSection && destinations.items.length ? "/global-reach" : null}
+            tradeIcons={on.has("site.trade_icons_home")}
             newLook={newLook}
             t={t}
           />

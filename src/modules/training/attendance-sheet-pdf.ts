@@ -9,6 +9,7 @@ import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf
 import { BRAND } from "@/config/site";
 import type { AttendanceStatus } from "@/db/schema/training";
 import { makeWinAnsiSanitizer } from "@/modules/resume-service/render/pdf";
+import { drawLetterhead, drawLetterheadFooter, type LetterheadInput } from "@/server/pdf/letterhead";
 
 import { ATTENDANCE_MARK } from "./batch-days-rules";
 
@@ -129,7 +130,11 @@ function cell(page: PDFPage, x: number, y: number, w: number, h: number, shade =
   page.drawRectangle({ x, y, width: w, height: h, borderColor: LINE, borderWidth: 0.6, color: shade ? SHADE : undefined });
 }
 
-export async function renderAttendanceSheetPdf(model: AttendanceSheetModel): Promise<Uint8Array> {
+/**
+ * `letterhead` (brand.letterhead_reports): the one letterhead in a compact landscape header and its footer as one line
+ * at the foot of each page (the sign-off block moves up a little); null = the previous look.
+ */
+export async function renderAttendanceSheetPdf(model: AttendanceSheetModel, letterhead: LetterheadInput | null = null): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(`${model.title} - ${model.batchCode}`);
   doc.setAuthor(model.orgName);
@@ -137,6 +142,7 @@ export async function renderAttendanceSheetPdf(model: AttendanceSheetModel): Pro
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const clean = makeWinAnsiSanitizer(regular);
+  const lift = letterhead ? 8 : 0;
 
   const dateGroups: (string | null)[][] = model.dates.length ? chunk(model.dates, SHEET_DATES_PER_PAGE) : [Array.from({ length: SHEET_EMPTY_DATE_COLUMNS }, () => null)];
   const rowGroups = chunk(model.rows, SHEET_ROWS_PER_PAGE);
@@ -148,10 +154,13 @@ export async function renderAttendanceSheetPdf(model: AttendanceSheetModel): Pro
       pageNo += 1;
       const page = doc.addPage([W, H]);
       let y = H - 40;
-      page.drawText(clean(BRAND.name.toUpperCase()), { x: X, y, size: 9, font: bold, color: GREY });
       const printed = clean(`Printed ${model.printedOn}`);
-      page.drawText(printed, { x: W - X - regular.widthOfTextAtSize(printed, 8), y, size: 8, font: regular, color: GREY });
-      y -= 20;
+      if (letterhead) y = drawLetterhead(page, { regular, bold }, letterhead, { x: X, top: H - 18, width: W - 2 * X, orientation: "landscape", aside: printed });
+      else {
+        page.drawText(clean(BRAND.name.toUpperCase()), { x: X, y, size: 9, font: bold, color: GREY });
+        page.drawText(printed, { x: W - X - regular.widthOfTextAtSize(printed, 8), y, size: 8, font: regular, color: GREY });
+        y -= 20;
+      }
       const title = clean(`${model.title}${model.blank ? " (blank)" : ""}`);
       page.drawText(title, { x: X, y, size: 15, font: bold, color: INK });
       if (model.period) page.drawText(clean(model.period), { x: X + bold.widthOfTextAtSize(title, 15) + 12, y, size: 11, font: regular, color: INK });
@@ -232,14 +241,15 @@ export async function renderAttendanceSheetPdf(model: AttendanceSheetModel): Pro
       }
 
       // Legend, trainer sign-off and footer.
-      page.drawText(SHEET_LEGEND, { x: X, y: 74, size: 8.5, font: regular, color: INK });
-      page.drawText("Trainer's signature", { x: X, y: 46, size: 8.5, font: regular, color: INK });
-      page.drawLine({ start: { x: X + 85, y: 45 }, end: { x: X + 285, y: 45 }, thickness: 0.6, color: INK });
-      page.drawText("Date", { x: X + 310, y: 46, size: 8.5, font: regular, color: INK });
-      page.drawLine({ start: { x: X + 335, y: 45 }, end: { x: X + 455, y: 45 }, thickness: 0.6, color: INK });
-      page.drawText(clean(SHEET_FOOTER), { x: X, y: 22, size: 7.5, font: regular, color: GREY });
+      page.drawText(SHEET_LEGEND, { x: X, y: 74 + lift, size: 8.5, font: regular, color: INK });
+      page.drawText("Trainer's signature", { x: X, y: 46 + lift, size: 8.5, font: regular, color: INK });
+      page.drawLine({ start: { x: X + 85, y: 45 + lift }, end: { x: X + 285, y: 45 + lift }, thickness: 0.6, color: INK });
+      page.drawText("Date", { x: X + 310, y: 46 + lift, size: 8.5, font: regular, color: INK });
+      page.drawLine({ start: { x: X + 335, y: 45 + lift }, end: { x: X + 455, y: 45 + lift }, thickness: 0.6, color: INK });
+      page.drawText(clean(SHEET_FOOTER), { x: X, y: 22 + lift, size: 7.5, font: regular, color: GREY });
       const pageText = `Page ${pageNo} of ${total}`;
-      page.drawText(pageText, { x: W - X - regular.widthOfTextAtSize(pageText, 7.5), y: 22, size: 7.5, font: regular, color: GREY });
+      page.drawText(pageText, { x: W - X - regular.widthOfTextAtSize(pageText, 7.5), y: 22 + lift, size: 7.5, font: regular, color: GREY });
+      if (letterhead) drawLetterheadFooter(page, { regular, bold }, letterhead, { x: X, width: W - 2 * X, orientation: "landscape", bottom: 12 });
     }
   }
   return doc.save();

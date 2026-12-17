@@ -11,7 +11,8 @@ import { loadOpenings } from "@/modules/seo-landing/openings";
 import { cityBySlug, comboPath, COUNTRIES, countryBySlug, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, tradeBySlug, tradePath, tradesOf } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, openingsJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
 import type { CountryContent, TradeContent } from "@/modules/seo-landing/types";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
+import { TradeBadge } from "@/components/brand/trade-icons/trade-badge";
 
 type Props = { params: Promise<{ place: string; trade: string }> };
 
@@ -45,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CountryTradePage({ params }: Props) {
   await requireFeature("site.landing_pages");
   const linkOn = await linkCheck();
+  const icons = await featureOn("site.trade_icons");
   const { place, trade: tradeSlug } = await params;
   // A city with a trade goes to its country's trade page (openings are listed per country).
   const city = cityBySlug(place);
@@ -92,6 +94,7 @@ export default async function CountryTradePage({ params }: Props) {
           { label: country.name, href: countryPath(country.slug) },
           { label: trade.name },
         ]}
+        meta={icons ? <TradeBadge trade={trade} /> : undefined}
         actions={<LandingActions whatsappMessage={`Hello Venkat Sai, I am a ${trade.name.toLowerCase()} looking for a job in ${country.name}.`} />}
         photo={stockPhoto(country.slug === "qatar" ? "doha" : "workshop")}
       />

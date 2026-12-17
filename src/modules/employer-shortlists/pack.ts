@@ -8,6 +8,7 @@ import type { EmployerShortlistDetailLevel } from "@/db/schema/employer-shortlis
 import { env } from "@/lib/env";
 import { formatDate } from "@/lib/format";
 import { logger } from "@/lib/logger";
+import { loadLetterhead } from "@/modules/branding/letterhead";
 import type { FileRow } from "@/modules/files";
 import { renderResumePdf } from "@/modules/resume-service/render/pdf";
 import { resumeDetailsSchema } from "@/modules/resume-service/schemas";
@@ -140,6 +141,6 @@ export async function buildShortlistPack(input: { view: ShortlistView; item: Sho
     }
   }
   const date = formatDate(now, { timeZone: env().DEFAULT_TIMEZONE });
-  const { bytes, pageCount } = await finishShortlistPdf({ sheet, parts, stamp: { employerName: view.requirement.employerName, requirementCode: view.requirement.code, shortlistCode: view.shortlist.code, date } });
+  const { bytes, pageCount } = await finishShortlistPdf({ sheet, parts, stamp: { employerName: view.requirement.employerName, requirementCode: view.requirement.code, shortlistCode: view.shortlist.code, date }, letterhead: await loadLetterhead("packs") });
   return { bytes, filename: packFilename(view.shortlist.code, item.number, level), fileIds, pageCount };
 }

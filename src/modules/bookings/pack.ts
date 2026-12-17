@@ -12,6 +12,7 @@ import { BRAND } from "@/config/site";
 import type { BookingSlotKind, SlotBookingOutcome, SlotBookingStatus } from "@/db/schema/bookings";
 import { slugify } from "@/lib/http";
 import { makeWinAnsiSanitizer } from "@/modules/resume-service/render/pdf";
+import { drawLetterhead, drawLetterheadFooter, letterheadFooterHeight, type LetterheadInput } from "@/server/pdf/letterhead";
 
 import type { BookingPackLink, PackProfileMatch } from "./queries";
 import { formatClock, formatSlotDate, formatTimeRange, sameName, seatsLabel, venueNow } from "./rules";
@@ -294,17 +295,21 @@ function putRight(page: PDFPage, text: string, right: number, top: number, font:
 
 /**
  * The top of a cover or summary page: accent rule, brand line, heading, optional subtitle and label / value details.
- * `page` null only measures. Returns the height used, with the space below it.
+ * `page` null only measures. Returns the height used, with the space below it. With a letterhead (brand.letterhead_packs)
+ * it replaces the accent rule and brand line.
  */
-function drawTop(page: PDFPage | null, f: Fonts, top: { heading: string; title?: string; details: readonly Detail[] }): number {
+function drawTop(page: PDFPage | null, f: Fonts, top: { heading: string; title?: string; details: readonly Detail[] }, letterhead: LetterheadInput | null = null): number {
   const draw = (text: string, x: number, y: number, font: PDFFont, size: number, color: Color = INK) => {
     if (page) put(page, text, x, y, font, size, color);
   };
   let y = PAGE[1] - MARGIN;
-  page?.drawRectangle({ x: MARGIN, y: y - 3, width: 56, height: 3, color: ACCENT });
-  y -= 16;
-  draw(f.clean(BRAND.name.toUpperCase()), MARGIN, y, f.bold, 7.5, MUTED);
-  y -= 14;
+  if (letterhead) y = drawLetterhead(page, f, letterhead, { x: MARGIN, top: y, width: CONTENT_W, orientation: "portrait" });
+  else {
+    page?.drawRectangle({ x: MARGIN, y: y - 3, width: 56, height: 3, color: ACCENT });
+    y -= 16;
+    draw(f.clean(BRAND.name.toUpperCase()), MARGIN, y, f.bold, 7.5, MUTED);
+    y -= 14;
+  }
   for (const line of wrapFor(f, top.heading, f.bold, 20, CONTENT_W)) {
     draw(line, MARGIN, y, f.bold, 20);
     y -= 24;
@@ -328,12 +333,13 @@ function drawTop(page: PDFPage | null, f: Fonts, top: { heading: string; title?:
 }
 
 /** The summary page (packSummary) as a one-page PDF in the cover's style. */
-export async function renderPackSummary(row: PackRow): Promise<Uint8Array> {
+export async function renderPackSummary(row: PackRow, letterhead: LetterheadInput | null = null): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const f = await embedFonts(doc);
   const summary = packSummary(row);
   const page = doc.addPage(PAGE);
-  let y = PAGE[1] - MARGIN - drawTop(page, f, summary);
+  if (letterhead) drawLetterheadFooter(page, f, letterhead, { x: MARGIN, width: CONTENT_W, orientation: "portrait" });
+  let y = PAGE[1] - MARGIN - drawTop(page, f, summary, letterhead);
   for (const line of wrapFor(f, summary.note, f.regular, 10, CONTENT_W)) {
     put(page, line, MARGIN, y, f.regular, 10);
     y -= 13;
@@ -347,8 +353,10 @@ export async function renderPackSummary(row: PackRow): Promise<Uint8Array> {
  * at page index `starts[i]`): the date's details, then the table of people with the page their documents start on;
  * the confidentiality line and generation time on every cover page. Sets the document title. Returns the cover pages.
  */
-export async function addPackCover(doc: PDFDocument, model: PackCoverModel, rows: readonly PackRow[], starts: readonly number[]): Promise<number> {
+export async function addPackCover(doc: PDFDocument, model: PackCoverModel, rows: readonly PackRow[], starts: readonly number[], letterhead: LetterheadInput | null = null): Promise<number> {
   const f = await embedFonts(doc);
+  /** With the letterhead its footer sits at the foot of each cover page and the cover footer moves up by its height. */
+  const lift = letterhead ? letterheadFooterHeight(letterhead, "portrait") : 0;
   const columns = (model.showResult ? COLUMNS : COLUMNS.slice(0, -1)).map((c) => ({ ...c }));
   columns[2]!.width = CONTENT_W - PAGE_COL_W - columns.reduce((sum, c) => sum + c.width + GAP, 0);
   const colX = columns.map((_, i) => MARGIN + columns.slice(0, i).reduce((sum, c) => sum + c.width + GAP, 0));
@@ -357,14 +365,14 @@ export async function addPackCover(doc: PDFDocument, model: PackCoverModel, rows
   const cells = rows.map((row) => packTableCells(row, model.showResult).map((text, i) => wrapFor(f, text, f.regular, BODY, columns[i]!.width)));
   const heights = cells.map((row) => Math.max(...row.map((lines) => lines.length)) * LEADING + ROW_PAD);
   const top = { heading: model.heading, title: model.title, details: model.details };
-  const pages = paginateRows(heights, PAGE[1] - MARGIN - drawTop(null, f, top) - HEADER_ROW_H - TABLE_BOTTOM, PAGE[1] - MARGIN - CONTINUED_H - HEADER_ROW_H - TABLE_BOTTOM);
+  const pages = paginateRows(heights, PAGE[1] - MARGIN - drawTop(null, f, top, letterhead) - HEADER_ROW_H - TABLE_BOTTOM - lift, PAGE[1] - MARGIN - CONTINUED_H - HEADER_ROW_H - TABLE_BOTTOM - lift);
   const footerLeft = f.clean(model.footer.left);
   const footerRight = f.clean(model.footer.right);
 
   pages.forEach((indexes, p) => {
     const page = doc.insertPage(p, PAGE);
     let y = PAGE[1] - MARGIN;
-    if (p === 0) y -= drawTop(page, f, top);
+    if (p === 0) y -= drawTop(page, f, top, letterhead);
     else {
       put(page, f.clean(`${model.heading} (continued)`), MARGIN, y, f.bold, 9, MUTED);
       y -= CONTINUED_H;
@@ -379,9 +387,10 @@ export async function addPackCover(doc: PDFDocument, model: PackCoverModel, rows
       y -= heights[i]!;
       page.drawRectangle({ x: MARGIN, y, width: CONTENT_W, height: 0.5, color: LINE });
     }
-    page.drawRectangle({ x: MARGIN, y: MARGIN + 14, width: CONTENT_W, height: 0.75, color: LINE });
-    put(page, footerLeft, MARGIN, MARGIN + 7.5, f.regular, 7.5, MUTED);
-    putRight(page, footerRight, right, MARGIN + 7.5, f.regular, 7.5, MUTED);
+    page.drawRectangle({ x: MARGIN, y: MARGIN + 14 + lift, width: CONTENT_W, height: 0.75, color: LINE });
+    put(page, footerLeft, MARGIN, MARGIN + 7.5 + lift, f.regular, 7.5, MUTED);
+    putRight(page, footerRight, right, MARGIN + 7.5 + lift, f.regular, 7.5, MUTED);
+    if (letterhead) drawLetterheadFooter(page, f, letterhead, { x: MARGIN, width: CONTENT_W, orientation: "portrait" });
   });
 
   setInfo(doc, `${model.heading} - ${model.title}`);

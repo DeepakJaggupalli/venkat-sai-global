@@ -9,6 +9,7 @@ import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf
 import { BRAND } from "@/config/site";
 import { pdfMoney } from "@/modules/commercial/worker-invoices-pdf";
 import { makeWinAnsiSanitizer } from "@/modules/resume-service/render/pdf";
+import { drawLetterhead, drawLetterheadFooter, letterheadFooterHeight, type LetterheadInput } from "@/server/pdf/letterhead";
 
 import { reportFilename } from "./periods";
 import { changeText, moneyChangeText } from "./sections";
@@ -97,7 +98,8 @@ function wrap(text: string, font: PDFFont, size: number, width: number): string[
   return lines;
 }
 
-export async function renderOwnerReportPdf(model: OwnerReportPdfModel): Promise<Uint8Array> {
+/** `letterhead` (brand.letterhead_reports): the one letterhead on the first page and its footer on every page; null = the previous look. */
+export async function renderOwnerReportPdf(model: OwnerReportPdfModel, letterhead: LetterheadInput | null = null): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(`${model.title} - ${model.period}`);
   doc.setAuthor(BRAND.name);
@@ -105,6 +107,8 @@ export async function renderOwnerReportPdf(model: OwnerReportPdfModel): Promise<
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const clean = makeWinAnsiSanitizer(regular);
+  const lift = letterhead ? letterheadFooterHeight(letterhead, "portrait") : 0;
+  const bottom = BOTTOM + lift;
 
   let page: PDFPage = doc.addPage([W, H]);
   let y = TOP;
@@ -115,11 +119,14 @@ export async function renderOwnerReportPdf(model: OwnerReportPdfModel): Promise<
     y = TOP;
   };
 
-  // Title block (first page only).
-  text(clean(BRAND.name.toUpperCase()), X, 9, bold, GREY);
+  // Title block (first page only): the letterhead with the printed date, or the brand line.
   const printed = clean(`Printed ${model.printedOn}`);
-  text(printed, W - X - regular.widthOfTextAtSize(printed, 8), 8, regular, GREY);
-  y -= 24;
+  if (letterhead) y = drawLetterhead(page, { regular, bold }, letterhead, { x: X, top: H - 40, width: CONTENT_W, orientation: "portrait", aside: printed });
+  else {
+    text(clean(BRAND.name.toUpperCase()), X, 9, bold, GREY);
+    text(printed, W - X - regular.widthOfTextAtSize(printed, 8), 8, regular, GREY);
+    y -= 24;
+  }
   text(clean(model.title), X, 18, bold);
   y -= 20;
   text(clean(model.period), X, 12, bold);
@@ -167,13 +174,13 @@ export async function renderOwnerReportPdf(model: OwnerReportPdfModel): Promise<
 
   for (const section of model.sections) {
     const firstH = section.rows.length ? rowHeight(cells(section.rows[0]!)) : 0;
-    if (y - titleH - headerH - firstH < BOTTOM) newPage();
+    if (y - titleH - headerH - firstH < bottom) newPage();
     y -= 6;
     text(clean(section.title), X, 12, bold);
     y -= titleH - 6;
     drawRow(header, true);
     for (const row of section.rows) {
-      if (y - rowHeight(cells(row)) < BOTTOM) {
+      if (y - rowHeight(cells(row)) < bottom) {
         newPage();
         text(clean(`${section.title} (continued)`), X, 12, bold);
         y -= titleH - 6;
@@ -186,9 +193,10 @@ export async function renderOwnerReportPdf(model: OwnerReportPdfModel): Promise<
 
   const pages = doc.getPages();
   pages.forEach((p, i) => {
-    p.drawText(clean(PDF_FOOTER), { x: X, y: 28, size: 7.5, font: regular, color: GREY });
+    p.drawText(clean(PDF_FOOTER), { x: X, y: 28 + lift, size: 7.5, font: regular, color: GREY });
     const pageText = `Page ${i + 1} of ${pages.length}`;
-    p.drawText(pageText, { x: W - X - regular.widthOfTextAtSize(pageText, 7.5), y: 28, size: 7.5, font: regular, color: GREY });
+    p.drawText(pageText, { x: W - X - regular.widthOfTextAtSize(pageText, 7.5), y: 28 + lift, size: 7.5, font: regular, color: GREY });
+    if (letterhead) drawLetterheadFooter(p, { regular, bold }, letterhead, { x: X, width: CONTENT_W, orientation: "portrait" });
   });
   return doc.save();
 }

@@ -14,6 +14,7 @@ import { CATEGORY_LABELS } from "./catalog";
 import { categoryChannelDefault, getEventMeta } from "./channels";
 import { buildTemplateValues } from "./dispatch";
 import { buildEmail } from "./email-layout";
+import { loadEmailLook } from "@/modules/branding/email-look";
 import type { NotificationCategory, NotificationChannel, NotificationEvent } from "./events";
 import { extractPlaceholders, renderPlainText, renderTemplate } from "./render";
 import type { TemplateFormInput, TemplatePreviewInput } from "./schemas";
@@ -350,7 +351,7 @@ export async function previewNotificationTemplate(ctx: StaffContext, input: Temp
     bodyHtml: rendered.html,
     bodyText: rendered.text,
     cta: { label: fallback.cta ?? DEFAULT_CTA_LABEL, url: `${appUrl}/` },
-    brand: { name: BRAND.name, legalEntity: BRAND.legalEntity, address: BRAND.headquarters, homeUrl: `${appUrl}/` },
+    brand: { name: BRAND.name, legalEntity: BRAND.legalEntity, address: BRAND.headquarters, homeUrl: `${appUrl}/` }, look: await loadEmailLook(),
     footer: {
       reason: `You are receiving this email because you have a ${BRAND.name} account.`,
       preferencesUrl: `${appUrl}/account/notifications/preferences`,

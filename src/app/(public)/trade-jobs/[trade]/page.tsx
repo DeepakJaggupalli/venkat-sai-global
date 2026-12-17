@@ -16,7 +16,8 @@ import { absoluteUrl } from "@/lib/env";
 import { loadOpenings } from "@/modules/seo-landing/openings";
 import { comboPath, COUNTRIES, tradeBySlug, tradePath, TRADE_JOBS_PATH, TRADES } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, faqJsonLd, openingsJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
+import { TradeBadge } from "@/components/brand/trade-icons/trade-badge";
 
 type Props = { params: Promise<{ trade: string }> };
 
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TradePage({ params }: Props) {
   await requireFeature("site.landing_pages");
   const linkOn = await linkCheck();
+  const icons = await featureOn("site.trade_icons");
   const { trade: slug } = await params;
   const trade = tradeBySlug(slug);
   if (!trade) notFound();
@@ -65,6 +67,7 @@ export default async function TradePage({ params }: Props) {
           </>
         }
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Trade jobs abroad", href: TRADE_JOBS_PATH }, { label: trade.name }]}
+        meta={icons ? <TradeBadge trade={trade} /> : undefined}
         actions={<LandingActions whatsappMessage={`Hello Venkat Sai, I am a ${trade.name.toLowerCase()} looking for a job abroad.`} />}
         photo={stockPhoto("workshop")}
       />

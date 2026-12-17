@@ -5,6 +5,7 @@ import { ActionError } from "@/lib/actions";
 import { logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/rate-limit";
 import { logDataAccess } from "@/modules/audit";
+import { loadLetterhead } from "@/modules/branding/letterhead";
 import { addPackCover, buildPackRows, CANDIDATE_PACK_PERMISSIONS, packCoverModel, packFilename, renderPackSummary, type PackRow } from "@/modules/bookings/pack";
 import { getSlotForStaff, listBookingPackLinks } from "@/modules/bookings/queries";
 import { buildCandidatePack } from "@/modules/candidates/cv-pack";
@@ -34,7 +35,7 @@ async function personPdf(ctx: StaffContext, row: PackRow): Promise<Uint8Array> {
       : source.kind === "cv_submission"
         ? await buildCvSubmissionPack(ctx, source.cvSubmissionId, "cv")
         : null;
-  return pack ? pack.bytes : renderPackSummary(row);
+  return pack ? pack.bytes : renderPackSummary(row, await loadLetterhead("packs"));
 }
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
@@ -63,7 +64,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         for (const page of await out.copyPages(part, part.getPageIndices())) out.addPage(page);
       }
     }
-    await addPackCover(out, packCoverModel({ slot: detail.slot, courseTitle: detail.courseTitle, rows, total, now: new Date() }), rows, starts);
+    await addPackCover(out, packCoverModel({ slot: detail.slot, courseTitle: detail.courseTitle, rows, total, now: new Date() }), rows, starts, await loadLetterhead("packs"));
     const bytes = await out.save();
     await logDataAccess({
       actorUserId: ctx.user.id,

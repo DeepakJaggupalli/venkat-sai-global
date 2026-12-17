@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarCheck, HardHat, Plane } from "lucide-react";
 import Link from "next/link";
+import { TradeIcon } from "@/components/brand/trade-icons/trade-icon";
 
 import { cn } from "@/lib/utils";
 import { countryByCode, countryPath } from "@/modules/seo-landing/registry";
@@ -165,7 +166,7 @@ export function DestinationMarquees({
   guidesHref,
   t = EN_MARKETING,
   landingLinks = true,
-  newLook = true,
+  newLook = true, tradeIcons = false,
 }: {
   countries: readonly MarqueeCountry[];
   /** Country chips link to the jobs landing pages (off while those pages are switched off). */
@@ -177,6 +178,8 @@ export function DestinationMarquees({
   t?: MarketingT;
   /** Public website new look (switch site.new_look); off = the previous heading sizes. */
   newLook?: boolean;
+  /** Our own trade icons in the trade rows (switch site.trade_icons_home); off = the hard hat on every trade. */
+  tradeIcons?: boolean;
 }) {
   const guides = new Map(countries.filter((c) => c.href).map((c) => [c.code.toUpperCase(), c.href]));
   // Countries with a jobs landing page link there first (live openings + guide); otherwise to a published CMS guide.
@@ -213,7 +216,7 @@ export function DestinationMarquees({
                 render={(trade) => (
                   <span className="mx-2 inline-flex">
                     <span className={CHIP} lang="en">
-                      <HardHat aria-hidden="true" className="size-4 text-teal-strong" />
+                      {tradeIcons ? <TradeIcon text={trade} className="size-4 text-teal-strong" /> : <HardHat aria-hidden="true" className="size-4 text-teal-strong" />}
                       {trade}
                     </span>
                   </span>

@@ -11,9 +11,11 @@ import { absoluteUrl } from "@/lib/env";
 import { loadOpenings } from "@/modules/seo-landing/openings";
 import { citiesOf, comboPath, COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, placeBySlug, tradesOf } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd, faqJsonLd, openingsJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
-import { filterLinks, requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, filterLinks, requireFeature } from "@/modules/settings/feature-gate";
+import { CountryPracticalGuide } from "@/components/public/country-guide/practical-guide";
+import type { SearchParams } from "@/lib/http";
 
-type Props = { params: Promise<{ place: string }> };
+type Props = { params: Promise<{ place: string }>; searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { place } = await params;
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * country), then the sourced guide (how hiring works, documents, rights, help), key facts, official links, the same
  * country by trade, other cities and countries.
  */
-export default async function PlacePage({ params }: Props) {
+export default async function PlacePage({ params, searchParams }: Props) {
   await requireFeature("site.landing_pages");
   const linkOn = await linkCheck();
   const { place } = await params;
@@ -86,6 +88,7 @@ export default async function PlacePage({ params }: Props) {
         emptyText={`New requirements come in often. Send your CV once and we will contact you on WhatsApp when a job in ${country.name} matches your trade.`}
       />
       {city ? null : <WorkerStoriesSection placement={{ kind: "country", code: country.countryCode }} heading={`Workers in ${country.name}, in their own words`} />}
+      {!city && GULF_SLUGS.has(country.slug) && (await featureOn("site.country_guides")) ? <CountryPracticalGuide country={country} lang={(await searchParams).lang} /> : null}
       <section className="bg-surface-subtle py-12 sm:py-16">
         <div className="container-page grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="space-y-12">
@@ -96,6 +99,7 @@ export default async function PlacePage({ params }: Props) {
           <aside className="space-y-6" aria-label={`More about jobs in ${placeName}`}>
             {city ? null : <KeyFactsBlock facts={country.keyFacts} title={`${country.name}: key facts`} />}
             <OfficialLinks links={city ? city.officialLinks : country.officialLinks} />
+            {city && GULF_SLUGS.has(country.slug) && (await featureOn("site.country_guides")) ? <LinkChips title="Practical guide" links={[{ href: `${countryPath(country.slug)}#practical-guide`, label: `Practical guide for ${country.name}` }]} testId="landing-country-guide" /> : null}
             {GULF_SLUGS.has(country.slug) ? (
               <LinkChips title="Before you travel" links={await filterLinks([{ href: "/before-you-fly", label: "Before you fly: checklist" }, { href: "/arabic-for-work", label: "Arabic for work: phrasebook" }])} testId="landing-before-you-fly" />
             ) : null}

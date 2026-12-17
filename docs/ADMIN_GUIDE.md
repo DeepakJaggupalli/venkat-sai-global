@@ -682,6 +682,48 @@ saved is deleted.
   (`requirements.manage`, `ops.employer_papers`) saves it as an employer paper (PDF or scans only; save Word files as
   PDF first). Off: documents go to the visitor choice page as before.
 
+## 3x. Worker guides, office hours and branding
+
+Each part has its own switch in Modules; switched off, the page, card, PDF or email is exactly as before and nothing
+saved is deleted.
+
+- **English for work** (`/tools/english-for-work`, switch `site.work_english`; card on `/tools`): English words and
+  short phrases for safety, every day at work and twelve trades, with the Hindi and Telugu meaning and how to say it.
+  Printable (whole page or one trade). **Flashcards** (`site.work_english_flashcards`) practise in the browser;
+  `work_english.flashcards_per_round` (Settings, default 10, 5 to 50) cards per round. The page words can be edited in
+  Website text ("English for work"); the word lists are code content. Nothing is stored.
+- **Practical guide on Gulf country pages** (`site.country_guides`, inside `/jobs-abroad/<country>` for UAE, Saudi
+  Arabia, Qatar, Kuwait, Oman and Bahrain; city pages link to it): weekend, money, heat safety and help from India
+  (Indian embassy and consulates, MADAD, eMigrate). A country rule (weekend, summer midday break) is shown only with
+  the official government page it was checked on; otherwise the guide says "ask your employer, it is written in your
+  contract". Hindi and Telugu and the language switch follow `site.country_guides_languages`. Words: Website text
+  "Practical guide on Gulf country pages". The currency converter link shows only while a rate is set for that
+  currency.
+- **India and Gulf time converter** (`/tools/time-converter`, switch `site.time_converter`; card on `/tools`): the
+  time now in India and the Gulf country, and good times to call home. `time_tool.call_from_hour` (7) and
+  `time_tool.call_until_hour` (22) are the family's usual waking hours in India time, the planner's starting values.
+  Nothing is stored.
+- **Office hours and holidays** (`/admin/settings/office-hours`, view `settings.view`, changes `settings.manage`;
+  switch `site.office_hours`): type the weekly opening hours (a day is open only with both times), then add closed days
+  (festivals, public holidays) or days with special hours; one row per date, past rows are kept. While on and the weekly
+  hours are set, `/contact` shows an hours card instead of the hours text from Content, and an **Open now / Closes
+  soon / Closed now** badge (`site.open_now`; "closes soon" `office.closing_soon_minutes` before closing, default 30).
+  Upcoming dates listed: `office.holidays_ahead_days` (default 30). Holiday names and notes are public: never personal
+  data. The footer and the homepage keep the Content hours text.
+- **Trade icons** (`site.trade_icons`): our own icon per trade on the `/trade-jobs` cards and in the hero of trade and
+  country-trade pages; off, the wrench and no badge. **On the homepage** (`site.trade_icons_home`): the trade rows of
+  "Where our people work"; off, the hard hat on every trade.
+- **Letterhead and emails** (`/admin/settings/branding`, view `settings.view`, changes `settings.manage`; master switch
+  `brand.look`): one letterhead (logo, office address and contact line from Content, Site settings) on
+  **certificates and letters** (`brand.letterhead_documents`), **day packs and employer shortlist PDFs**
+  (`brand.letterhead_packs`) and **the owner report and attendance sheets** (`brand.letterhead_reports`), and the
+  refreshed **notification email** (`brand.email_refresh`: logo, contact line, your footer line; the reason, preferences
+  and unsubscribe links are always kept). Settings: `letterhead.tagline`, `letterhead.registration_line`,
+  `letterhead.footer_line`, `letterhead.show_contact`, `email_look.footer_line`, `email_look.show_contact`. Blank lines
+  are not printed. Type a registration or licence line only for one we hold and have checked. **Download a sample
+  letter** shows the letterhead as set now; the page also previews a sample email. Sign-in emails, the backup email,
+  invoices, ID cards and merged CV or visa packs keep their own layout.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,

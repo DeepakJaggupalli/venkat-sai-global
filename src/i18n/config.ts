@@ -87,6 +87,9 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
  * question wording itself is typed by staff per language (form_custom_fields). Same rule: server-side, LOCALES only.
  * worker-whatsapp holds the texts of WhatsApp messages that staff send (message templates with {placeholders}, read
  * raw, never through translate()).
+ * Wave 9: worker-english (/tools/english-for-work page words around the word lists), country-guides (the practical
+ * guide section of /jobs-abroad/<country>) and worker-time (/tools/time-converter) follow the worker-tools rule:
+ * server-side, LOCALES only (Odia and Arabic visitors see English), client labels as props.
  */
 export const NAMESPACES = [
   "common",
@@ -120,6 +123,9 @@ export const NAMESPACES = [
   "worker-home",
   "worker-calendar",
   "form-fields",
+  "worker-english",
+  "country-guides",
+  "worker-time",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

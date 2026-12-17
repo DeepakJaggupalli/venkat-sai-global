@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ActionError } from "@/lib/actions";
 import { rateLimit } from "@/lib/rate-limit";
 import { audit } from "@/modules/audit";
+import { loadLetterhead } from "@/modules/branding/letterhead";
 import { venueNow } from "@/modules/bookings/rules";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 import { notify } from "@/modules/notifications";
@@ -152,7 +153,7 @@ export async function runOwnerReportEmail(now: Date = new Date()): Promise<Owner
 export async function ownerReportPdf(ctx: StaffContext, params: ReportParams, now: Date = new Date()): Promise<{ bytes: Uint8Array; filename: string }> {
   const report = await getOwnerReport(ctx, reportRange(params.period, params.start, now), now);
   const model = buildOwnerReportPdfModel(report, longDay(venueNow(now).date));
-  const bytes = await renderOwnerReportPdf(model);
+  const bytes = await renderOwnerReportPdf(model, await loadLetterhead("reports"));
   await audit({
     action: OWNER_REPORT_AUDIT.pdfDownloaded,
     entityType: "owner_report",

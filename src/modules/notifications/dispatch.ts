@@ -41,6 +41,7 @@ import {
   type RecipientFacts,
 } from "./channels";
 import { buildEmail } from "./email-layout";
+import { loadEmailLook, type EmailLook } from "@/modules/branding/email-look";
 import { featureForEvent } from "./event-features";
 import { afterRuleChunk, applyRule, holdChannel, keepRuleRoles, loadEventRule, ruleChannels, ruleEvent, type DispatchRule } from "./rules";
 import type { NotificationChannel, NotificationEvent } from "./events";
@@ -351,6 +352,8 @@ type RenderInput = {
   data: Record<string, unknown>;
   link: string | null;
   templates: TemplateMap;
+  /** Refreshed email look (brand.email_refresh), loaded once per dispatch; null = the previous layout. */
+  emailLook?: EmailLook | null;
 };
 
 function renderContext(r: LoadedRecipient): RenderContext {
@@ -398,7 +401,7 @@ export function renderChannelContent(channel: NotificationChannel, input: Render
         bodyHtml: rendered.html,
         bodyText: rendered.text,
         cta: absLink ? { label: fallback.cta ?? DEFAULT_CTA_LABEL, url: absLink } : null,
-        brand: { name: BRAND.name, legalEntity: BRAND.legalEntity, address: BRAND.headquarters, homeUrl: absolute("/") },
+        brand: { name: BRAND.name, legalEntity: BRAND.legalEntity, address: BRAND.headquarters, homeUrl: absolute("/") }, look: input.emailLook ?? null,
         footer: isUser
           ? {
               reason: `You are receiving this email because you have a ${BRAND.name} account.`,
@@ -556,6 +559,7 @@ export async function dispatchNotification(raw: unknown, opts: DispatchOptions):
   const templates = await loadTemplates(event.key);
   // Notification controls (rules.ts): the office's channel choices and quiet hours, read once for this dispatch.
   const rule = await loadEventRule(event.key, opts.dispatchKey);
+  const emailLook = await loadEmailLook();
   const base: BasePayload = { event: payload.event, data, link, channels: payload.channels ?? null, organizationId: payload.organizationId ?? null, dedupeKey: payload.dedupeKey ?? null };
 
   for (let i = 0; i < recipients.length; i += RECIPIENT_CHUNK) {
@@ -563,7 +567,7 @@ export async function dispatchNotification(raw: unknown, opts: DispatchOptions):
     const needConsent = flags.whatsapp && chunk.some((r) => r.kind === "user");
     const loaded = await loadRecipients(chunk, event, needConsent);
     summary.recipients += loaded.length;
-    await dispatchChunk(loaded, { event: ruleEvent(event, rule), data, link, templates, flags, base: { ...base, channels: ruleChannels(base.channels, rule) }, dispatchKey: opts.dispatchKey, rule }, summary);
+    await dispatchChunk(loaded, { event: ruleEvent(event, rule), data, link, templates, flags, base: { ...base, channels: ruleChannels(base.channels, rule) }, dispatchKey: opts.dispatchKey, rule, emailLook }, summary);
     await afterRuleChunk(loaded.map((r) => r.userId), { event, data, link, base, dispatchKey: opts.dispatchKey, rule, chunk: i });
   }
   return summary;
@@ -572,6 +576,8 @@ export async function dispatchNotification(raw: unknown, opts: DispatchOptions):
 type ChunkContext = {
   /** Notification controls for this dispatch (rules.ts). */
   rule: DispatchRule;
+  /** Refreshed email look for this dispatch (null = the previous layout). */
+  emailLook: EmailLook | null;
   event: EventMeta;
   data: Record<string, unknown>;
   link: string | null;
@@ -608,7 +614,7 @@ function planRecipient(r: LoadedRecipient, c: ChunkContext): Planned[] {
     const address = decision.action === "send" ? decision.address : null;
     const hash = addressHash(channel, address, r.userId);
     if (decision.action === "send") {
-      const { content, template } = renderChannelContent(channel, { event: c.event, recipient: r, data: c.data, link: c.link, templates: c.templates });
+      const { content, template } = renderChannelContent(channel, { event: c.event, recipient: r, data: c.data, link: c.link, templates: c.templates, emailLook: c.emailLook });
       plans.push({ recipient: r, channel, decision, hash, content, template });
     } else {
       plans.push({ recipient: r, channel, decision, hash, content: null, template: null });
@@ -838,7 +844,7 @@ export async function retryDelivery(raw: unknown, opts: { flags?: ChannelFlags }
   if (!decision.address) return markSkipped("no_address");
 
   const link = safeRelativeLink(payload.link);
-  const { content } = renderChannelContent(channel, { event, recipient: loaded, data: payload.data ?? {}, link, templates });
+  const { content } = renderChannelContent(channel, { event, recipient: loaded, data: payload.data ?? {}, link, templates, emailLook: channel === "email" ? await loadEmailLook() : null });
   const outcome = await attemptDelivery({ id: row.id, attempts: row.attempts }, content, decision.address, event, {
     payload: { ...payload, link },
     recipient,

@@ -10,7 +10,8 @@ import { stockPhoto } from "@/content/stock-photos";
 import { absoluteUrl } from "@/lib/env";
 import { COUNTRIES, countryPath, JOBS_ABROAD_PATH, tradePath, TRADE_JOBS_PATH, TRADES } from "@/modules/seo-landing/registry";
 import { breadcrumbJsonLd } from "@/modules/seo-landing/structured-data";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
+import { TradeIcon } from "@/components/brand/trade-icons/trade-icon";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Trade jobs abroad for Indian workers",
@@ -21,6 +22,7 @@ export const metadata: Metadata = buildPageMetadata({
 /** Every trade with a landing page, then the countries. */
 export default async function TradeJobsHub() {
   await requireFeature("site.landing_pages");
+  const icons = await featureOn("site.trade_icons");
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", url: absoluteUrl("/") }, { name: "Trade jobs abroad", url: absoluteUrl(TRADE_JOBS_PATH) }])} />
@@ -38,7 +40,7 @@ export default async function TradeJobsHub() {
             <li key={t.slug}>
               <Link href={tradePath(t.slug)} className="flex h-full items-start gap-3 rounded-3xl border border-border bg-white p-5 transition-colors hover:border-teal/50 hover:bg-teal-soft/40">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-teal-soft text-teal-strong" aria-hidden="true">
-                  <Wrench className="size-5" />
+                  {icons ? <TradeIcon slug={t.slug} className="size-5" /> : <Wrench className="size-5" />}
                 </span>
                 <span className="min-w-0">
                   <span className="block font-heading font-semibold text-navy">{t.name} jobs abroad</span>

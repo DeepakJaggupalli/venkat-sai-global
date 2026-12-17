@@ -913,3 +913,23 @@ dropped or altered.
   `site.theme_preset`, `site.logo_media_id`, `site.logo_alt`, `site.home_layout`, `custom_fields.max_per_form`,
   `background_tasks.history_days`, `background_tasks.max_pause_days`, `background_tasks.paused`,
   `notifications.quiet_hours_start` / `_end`, `staff_push.max_devices`.
+
+## 17. Worker guides and branding (migration `0023_worker_guides_branding`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 1 new table, 2 foreign keys (to `users`, set null), 3 indexes (1 unique) and 5 CHECK constraints.
+Nothing dropped or altered.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 56 | office-hours.ts | office_holidays | `site.office_hours` (badge `site.open_now`) |
+
+- **office_holidays:** `office_holidays_day_uq` (one row per date); `_name_len_chk` (trimmed 1–80), `_note_len_chk`
+  (≤ 200), `_opens_fmt_chk` / `_closes_fmt_chk` (`OFFICE_TIME_RE`, "HH:MM" 24-hour), `_kind_hours_chk` (closed = no
+  times; special_hours = both times, opening before closing). Text enum `OFFICE_HOLIDAY_KINDS` (TS only). Indexes on
+  both staff FKs.
+- **TypeScript only (no SQL):** settings `office.weekly_hours` (object, saved only by the office-hours action),
+  `office.closing_soon_minutes`, `office.holidays_ahead_days`, `work_english.flashcards_per_round`,
+  `time_tool.call_from_hour` / `_until_hour`, `letterhead.tagline`, `letterhead.registration_line`,
+  `letterhead.footer_line`, `letterhead.show_contact`, `email_look.footer_line`, `email_look.show_contact`. English
+  for work, the country guides, the time converter, the trade icons and the branded emails and PDFs store nothing.

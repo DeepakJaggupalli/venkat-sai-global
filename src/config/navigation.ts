@@ -379,6 +379,8 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
       items: [
         { title: "Settings", href: "/admin/settings", icon: Settings, permission: "settings.view" },
         { title: "Form fields", href: "/admin/settings/forms", icon: ClipboardList, permission: "settings.view", feature: "forms.custom_fields" },
+        { title: "Office hours", href: "/admin/settings/office-hours", icon: CalendarClock, permission: "settings.view", feature: "site.office_hours" },
+        { title: "Letterhead and emails", href: "/admin/settings/branding", icon: FileText, permission: "settings.view", feature: "brand.look" },
         { title: "Search engines", href: "/admin/seo", icon: Search, permission: "settings.view" },
         { title: "Audit logs", href: "/admin/audit", icon: ScrollText, permission: "audit.view" },
         { title: "System", href: "/admin/system", icon: Gauge, permission: "system.jobs" },

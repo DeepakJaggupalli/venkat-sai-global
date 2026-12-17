@@ -62,6 +62,12 @@ export type HomeLayoutSetting = { order: string[]; hidden: string[] };
  * pause ends by itself (always set for tasks that delete old personal data), null = until resumed.
  */
 export type BackgroundTaskPausesSetting = Record<string, { until: string | null; byUserId: string; at: string }>;
+/**
+ * Weekly office hours (site.office_hours; edited on /admin/settings/office-hours), by weekday. `open`/`close` are
+ * "HH:MM" office time (open earlier than close). null = closed that day. No day with hours ({} by default) = not set
+ * yet: the contact page shows no Open now badge and no hours card, never invented hours.
+ */
+export type OfficeWeeklyHoursSetting = Partial<Record<"mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", { open: string; close: string } | null>>;
 
 export const SETTINGS = {
   // Security
@@ -289,6 +295,23 @@ export const SETTINGS = {
   "notifications.quiet_hours_start": { default: 21, label: "Quiet hours start (hour, 24-hour clock, office time)", group: "Quiet hours" },
   "notifications.quiet_hours_end": { default: 8, label: "Quiet hours end (hour, 24-hour clock, office time)", group: "Quiet hours" },
   "staff_push.max_devices": { default: 5, label: "Phones per staff member for phone alerts", group: "Phone alerts" },
+  // Wave 9: worker guides and branding.
+  // English for work (m1; settings home).
+  "work_english.flashcards_per_round": { default: 10, label: "English for work: flashcards in one practice round", group: "English for work" },
+  // Time converter (m3; settings home). India time hours, 0 to 23.
+  "time_tool.call_from_hour": { default: 7, label: "Time converter: family usually awake from (hour, India time)", group: "Time converter" },
+  "time_tool.call_until_hour": { default: 22, label: "Time converter: family usually awake until (hour, India time)", group: "Time converter" },
+  // Office hours and holidays (m3; edited on /admin/settings/office-hours).
+  "office.weekly_hours": { default: {} as OfficeWeeklyHoursSetting, label: "Weekly office hours", group: "Office weekly hours" },
+  "office.closing_soon_minutes": { default: 30, label: "Show Closes soon this many minutes before closing", group: "Office hours" },
+  "office.holidays_ahead_days": { default: 30, label: "Show closed days and special hours this many days ahead on the contact page", group: "Office hours" },
+  // Letterhead and email look (m5; edited on /admin/settings/branding).
+  "letterhead.tagline": { default: "", label: "Letterhead: line under the name", group: "Letterhead" },
+  "letterhead.registration_line": { default: "", label: "Letterhead: our registration line", group: "Letterhead" },
+  "letterhead.footer_line": { default: "", label: "Letterhead: footer line", group: "Letterhead" },
+  "letterhead.show_contact": { default: true, label: "Letterhead: show the office phone, email and website", group: "Letterhead" },
+  "email_look.footer_line": { default: "", label: "Emails: extra footer line", group: "Email look" },
+  "email_look.show_contact": { default: true, label: "Emails: show the office phone and WhatsApp in the footer", group: "Email look" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

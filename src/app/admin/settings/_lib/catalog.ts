@@ -48,6 +48,11 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   "Background task pauses": { href: "/admin/system/schedule", label: "Scheduled tasks" },
   "Quiet hours": { href: "/admin/notifications/rules", label: "Notification rules" },
   "Phone alerts": { href: "/admin/notifications/rules", label: "Notification rules" },
+  // Wave 9: worker guides and branding.
+  "Office weekly hours": { href: "/admin/settings/office-hours", label: "Office hours" },
+  "Office hours": { href: "/admin/settings/office-hours", label: "Office hours" },
+  Letterhead: { href: "/admin/settings/branding", label: "Letterhead and emails" },
+  "Email look": { href: "/admin/settings/branding", label: "Letterhead and emails" },
 };
 
 /** Groups holding encrypted secrets: written only by their own page's service (never by the settings group form, never audited with values). */
@@ -197,6 +202,19 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "notifications.quiet_hours_start": { min: 0, max: 23, hint: "From this hour SMS, WhatsApp and phone push of non-urgent messages wait. In-app messages and emails are not held back." },
   "notifications.quiet_hours_end": { min: 0, max: 23, hint: "Held messages go out from this hour. Set the same hour as the start for no quiet hours." },
   "staff_push.max_devices": { min: 1, max: 10, hint: "The oldest phone stops getting alerts when a staff member turns them on on one more phone." },
+  // Wave 9: worker guides and branding.
+  "work_english.flashcards_per_round": { min: 5, max: 50, hint: "Cards shown in one practice round on English for work. Nothing a worker answers is stored." },
+  "time_tool.call_from_hour": { min: 0, max: 23, hint: "Used by the time converter to suggest good times to call family in India." },
+  "time_tool.call_until_hour": { min: 0, max: 23, hint: "Later than the start hour. Calls are suggested only between these hours, India time." },
+  "office.closing_soon_minutes": { min: 0, max: 180, hint: "The contact page says Closes soon this long before closing time. 0 = never." },
+  "office.holidays_ahead_days": { min: 0, max: 120, hint: "Closed days and special hours within this many days are listed on the contact page. 0 = none listed." },
+  "letterhead.tagline": { maxLength: 120, hint: "For example what the office does. Blank = no line. No claims we cannot prove." },
+  "letterhead.registration_line": {
+    maxLength: 200,
+    hint: "For example our recruiting agent registration as shown on eMigrate. Only a registration we hold and have checked. Blank = no line.",
+  },
+  "letterhead.footer_line": { maxLength: 200, hint: "Printed at the foot of every page with the letterhead. Blank = the office address only." },
+  "email_look.footer_line": { maxLength: 200, hint: "Added to the footer of every notification email. Blank = none." },
 };
 
 function baseKind(value: unknown): SettingInputKind {

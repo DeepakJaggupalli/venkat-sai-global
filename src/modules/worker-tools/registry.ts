@@ -1,7 +1,9 @@
 import {
   BookOpenCheck,
+  BookA,
   CalendarCheck,
   ClipboardCheck,
+  Clock,
   Coins,
   FileSearch,
   FileUp,
@@ -23,7 +25,9 @@ import {
 
 export const WORKER_TOOLS_PATH = "/tools";
 export const ECR_CHECKER_PATH = "/tools/emigration-clearance";
+export const TIME_CONVERTER_PATH = "/tools/time-converter";
 export const CURRENCY_CONVERTER_PATH = "/tools/currency-converter";
+export const ENGLISH_FOR_WORK_PATH = "/tools/english-for-work";
 
 export const WORKER_TOOL_GROUPS = ["check", "prepare", "apply"] as const;
 export type WorkerToolGroup = (typeof WORKER_TOOL_GROUPS)[number];
@@ -43,10 +47,12 @@ export const WORKER_TOOLS = [
   { id: "offer_check", href: "/check-my-offer", icon: FileSearch, group: "check", lang: true },
   { id: "verify_staff", href: "/verify-staff", icon: ShieldCheck, group: "check", lang: true },
   { id: "currency", href: CURRENCY_CONVERTER_PATH, icon: Coins, group: "check", lang: true },
+  { id: "time", href: TIME_CONVERTER_PATH, icon: Clock, group: "check", lang: true },
   { id: "before_you_fly", href: "/before-you-fly", icon: Plane, group: "check", lang: false },
   { id: "practice_tests", href: "/practice-tests", icon: ClipboardCheck, group: "prepare", lang: true },
   { id: "prepare", href: "/prepare", icon: BookOpenCheck, group: "prepare", lang: true },
   { id: "arabic", href: "/arabic-for-work", icon: Languages, group: "prepare", lang: false },
+  { id: "work_english", href: ENGLISH_FOR_WORK_PATH, icon: BookA, group: "prepare", lang: true },
   { id: "stories", href: "/stories", icon: MessageSquareQuote, group: "prepare", lang: true },
   { id: "send_cv", href: "/send-cv", icon: FileUp, group: "apply", lang: false },
   { id: "book", href: "/book", icon: CalendarCheck, group: "apply", lang: false },

@@ -17,7 +17,7 @@ import { PUBLIC_TEXT_LOCALES, PUBLIC_TEXT_SCOPE_RE, type PublicTextLocale } from
 
 export const PUBLIC_TEXT_ADMIN_PATH = "/admin/content/text";
 
-export const EDITABLE_NAMESPACES = ["public-marketing", "public-safety", "staff-check", "worker-callback", "worker-tools", "offer-check", "talent-jobs", "talent-training"] as const;
+export const EDITABLE_NAMESPACES = ["public-marketing", "public-safety", "staff-check", "worker-callback", "worker-tools", "offer-check", "talent-jobs", "talent-training", "worker-english", "country-guides", "worker-time"] as const;
 export type EditableNamespace = (typeof EDITABLE_NAMESPACES)[number];
 
 export const HERO_KEYS = ["hero.eyebrow", "hero.title", "hero.intro"] as const;
@@ -48,6 +48,10 @@ export const NAMESPACE_SCOPES: readonly NamespaceScope[] = [
   { kind: "namespace", scope: "offer-check", label: "Check my offer", path: "/check-my-offer", paths: ["/check-my-offer"] },
   { kind: "namespace", scope: "talent-jobs", label: "Jobs", path: "/jobs", paths: ["/jobs"], note: "The public job list and job pages. The same text shows on the job pages of the People Portal." },
   { kind: "namespace", scope: "talent-training", label: "Training and certificate check", path: "/training", paths: ["/training", "/verify-certificate"], note: "The same text shows on the training pages of the People Portal." },
+  // Wave 9: worker guides (each page's translator wraps its code text with overrideT).
+  { kind: "namespace", scope: "worker-english", label: "English for work", path: "/tools/english-for-work", paths: ["/tools/english-for-work"], note: "The page text around the word lists. The words and their meanings are checked content and are not edited here." },
+  { kind: "namespace", scope: "country-guides", label: "Practical guide on Gulf country pages", path: "/jobs-abroad/uae", paths: ["/jobs-abroad/uae", "/jobs-abroad/saudi-arabia", "/jobs-abroad/qatar", "/jobs-abroad/kuwait", "/jobs-abroad/oman", "/jobs-abroad/bahrain"], note: "Shared by every Gulf country page. Facts about a country (weekend days, rules, official links) come with their sources and are not edited here." },
+  { kind: "namespace", scope: "worker-time", label: "India and Gulf time converter", path: "/tools/time-converter", paths: ["/tools/time-converter"] },
 ];
 
 function hero(path: string, label: string, original: Partial<Record<HeroKey, string>>): HeroScope {

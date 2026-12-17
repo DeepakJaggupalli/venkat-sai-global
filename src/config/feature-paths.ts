@@ -37,6 +37,9 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   // The two tools before /tools: each follows its own switch, not the tools page.
   ["/tools/emigration-clearance", "site.ecr_checker"],
   ["/tools/currency-converter", "site.currency_converter"],
+  // Wave 9: two more worker tools, each with its own switch (before /tools).
+  ["/tools/english-for-work", "site.work_english"],
+  ["/tools/time-converter", "site.time_converter"],
   ["/tools", "site.worker_tools"],
   ["/resume-service", "services.resume_writing"],
   ["/blog", "content.blog"],

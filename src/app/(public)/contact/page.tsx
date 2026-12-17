@@ -17,6 +17,9 @@ import { abs, listingMetadata, type PageSearchParams } from "../news/_lib/cms";
 import { pickParam } from "../news/_lib/text";
 import { ContactForm } from "./_components/contact-form";
 import { CONTACT_TYPE_VALUES } from "./_lib/enquiry-types";
+import { OfficeHoursCard } from "@/components/public/office-hours/office-hours-card";
+import { OpenNowBadge } from "@/components/public/office-hours/open-now-badge";
+import { loadContactOfficeHours } from "@/modules/office-hours/queries";
 
 export const metadata: Metadata = listingMetadata(
   "Contact us",
@@ -41,6 +44,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
   // The page always shows the address, phone numbers and map; the enquiry form and the quick links follow their switches.
   const [formOn, linkOn] = await Promise.all([switchOn("site.contact_form"), linkCheck()]);
   const quickLinks = QUICK_LINKS.filter((link) => linkOn(link.href));
+  // Office hours set by the owner (site.office_hours): null while off or not set, so the page stays as before.
+  const office = await loadContactOfficeHours();
 
   return (
     <>
@@ -70,6 +75,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
         }
         breadcrumbs={[{ label: "Contact" }]}
       >
+        {office?.showBadge ? <OpenNowBadge status={office.status} zone={office.zone} className="mt-6" /> : null}
         <div className="mt-8 flex flex-wrap gap-3" data-testid="contact-quick-actions">
           <a
             href={whatsappHref(DEFAULT_WHATSAPP_MESSAGE, contact.whatsapp.e164)}
@@ -114,8 +120,10 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
               Contact details
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">{name}</p>
-            <ContactList contact={contact} className="mt-5" />
+            <ContactList contact={office ? { ...contact, hours: null } : contact} className="mt-5" />
           </section>
+
+          {office ? <OfficeHoursCard weekly={office.weekly} today={office.today} listed={office.listed} zone={office.zone} /> : null}
 
           <section aria-labelledby="contact-quick-title" className="rounded-3xl border border-border bg-surface-subtle p-6">
             <h2 id="contact-quick-title" className="flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-foreground">
