@@ -11,7 +11,7 @@ import { employerWatchNewHref } from "@/modules/employer-watch/links";
 import { HELP_KIND_LABELS, HELP_KIND_TONE, HELP_SOURCE_LABELS, HELP_STATUS_LABELS, HELP_STATUS_TONE } from "@/modules/help-requests/labels";
 import { getHelpRequestDetail } from "@/modules/help-requests/queries";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 import { RequestPanel } from "../_components/request-panel";
 import { RequestTimeline } from "../_components/request-timeline";
@@ -25,6 +25,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** One urgent help request: contact the worker, work it (take, assign, notes, resolve) and follow the timeline. */
 export default async function HelpRequestPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("ops.help_requests");
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const detail = await getHelpRequestDetail(ctx, id);

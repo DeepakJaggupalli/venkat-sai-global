@@ -1,0 +1,372 @@
+/**
+ * Plain-English metadata for every feature switch (client-safe), shown on Settings, Modules:
+ * the area it belongs to, a short description, parent switches it needs, and a link to its settings.
+ *
+ * `parents`: the switch counts as off while any parent is off (`isFeatureEnabled` applies it everywhere).
+ * `controls`: only what cannot be derived from code (homepage blocks, buttons). Pages, menu links, background
+ * tasks, notifications and guide sections are derived on the Modules page from their registries.
+ *
+ * Typed over every key: a switch added to `FEATURES` without an entry here fails the type check.
+ */
+import { FEATURES, type FeatureKey } from "./features";
+
+export const FEATURE_AREA_IDS = [
+  "website",
+  "talent",
+  "private_links",
+  "employer",
+  "partner",
+  "institution",
+  "command_centre",
+  "recruitment",
+  "training",
+  "commercial",
+  "notifications",
+  "analytics",
+  "sign_in",
+  "portals",
+] as const;
+
+export type FeatureAreaId = (typeof FEATURE_AREA_IDS)[number];
+
+export const FEATURE_AREAS: Record<FeatureAreaId, { label: string; description: string }> = {
+  website: { label: "Public website", description: "Pages, forms, homepage sections and free tools on the public website." },
+  talent: { label: "People Portal", description: "What workers see after they sign in to the People Portal." },
+  private_links: {
+    label: "Private links for workers and employers",
+    description: "Pages opened from a private link without an account: check-ins, document requests, shortlists and score sheets.",
+  },
+  employer: { label: "Employer Portal", description: "Pages for companies and travel agencies in the Employer Portal." },
+  partner: { label: "Partner Portal", description: "Pages for recruitment partners in the Partner Portal." },
+  institution: { label: "Institution Portal", description: "Pages for training institutions in the Institution Portal." },
+  command_centre: { label: "Command Centre", description: "Staff home page blocks, reports, the office calendar and staff tasks." },
+  recruitment: { label: "Recruitment operations", description: "Staff tools for requirements, interview and test days, CVs and workers abroad." },
+  training: { label: "Training and certificates", description: "Certificates, letters, training batches and online tests." },
+  commercial: { label: "Commercial and payments", description: "Plans, payments and costs. Candidates never pay placement fees." },
+  notifications: { label: "Notifications and background work", description: "Email, SMS, WhatsApp and push messages, reminders and daily alerts." },
+  analytics: { label: "Analytics and search engines", description: "Consent-based visitor analytics and search engine updates." },
+  sign_in: { label: "Sign-in", description: "Ways people can sign in. Email and password sign-in always stays on." },
+  portals: {
+    label: "Portals",
+    description: "Whole portals and Messages. While a portal is off, every switch inside it counts as off too.",
+  },
+};
+
+export type FeatureMeta = {
+  area: FeatureAreaId;
+  /** One or two plain sentences: what people see, and what happens when it is off. */
+  description: string;
+  parents?: readonly FeatureKey[];
+  /** Where the feature's numbers, limits and texts are edited. */
+  settingsHref?: string;
+  /** Only what cannot be derived (homepage blocks, buttons). */
+  controls?: readonly string[];
+};
+
+const SET = {
+  recruitment: "/admin/settings#group-recruitment",
+  website: "/admin/settings#group-website",
+  referrals: "/admin/settings#group-referrals",
+  stories: "/admin/settings#group-worker-stories",
+  careers: "/admin/settings#group-careers",
+  training: "/admin/settings#group-training",
+  support: "/admin/settings#group-support",
+  analytics: "/admin/settings#group-analytics",
+  commercial: "/admin/settings#group-commercial",
+  commandCentre: "/admin/settings#group-command-centre",
+  integrations: "/admin/settings/integrations",
+} as const;
+
+const TALENT = ["portal.talent"] as const;
+const EMPLOYER = ["portal.employer"] as const;
+const PARTNER = ["portal.recruiter"] as const;
+const INSTITUTION = ["portal.institution"] as const;
+const DOCUMENTS = ["documents.enabled"] as const;
+const CHECKINS = ["ops.worker_checkins"] as const;
+
+export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
+  // Portals
+  "portal.talent": { area: "portals", description: "The People Portal where workers sign in, apply and follow their journey. Off: the portal is closed for workers; their data is kept." },
+  "portal.employer": { area: "portals", description: "The Employer Portal for companies and travel agencies. Off: the portal is closed for employers; their data is kept." },
+  "portal.recruiter": { area: "portals", description: "The Partner Portal for recruitment partners. Off: the portal is closed for partners; their data is kept." },
+  "portal.institution": { area: "portals", description: "The Institution Portal for training institutions. Off: the portal is closed for institutions; their data is kept." },
+  "messages.portal": { area: "portals", description: "Messages between our staff and workers, employers, partners and institutions. Off: the Messages pages and links are hidden; earlier messages are kept." },
+
+  // Sign-in
+  "auth.google": { area: "sign_in", description: "Sign in with a Google account. Works only once the Google credentials are set.", settingsHref: SET.integrations },
+  "auth.phone_otp": { area: "sign_in", description: "Sign in with a one-time code sent to a phone number. Off: the phone code option is hidden.", settingsHref: SET.integrations },
+  "auth.email_otp": { area: "sign_in", description: "Sign in with a one-time code sent by email. Off: the email code option is hidden.", settingsHref: SET.integrations },
+
+  // People Portal
+  "talent.internships": { area: "talent", description: "Internships for workers and students in the People Portal. Off: internship pages and links are hidden." },
+  "talent.freelance": { area: "talent", description: "Freelance, gig and project work in the People Portal. Off: those pages and links are hidden." },
+  "talent.training": { area: "talent", description: "Training courses workers can find and enrol in, on the website and in the People Portal. Off: the training pages and links are hidden." },
+  "talent.career_services": { area: "talent", description: "Career services such as resume help, counselling and interview preparation. Off: those pages and links are hidden." },
+  "talent.overseas": { area: "talent", description: "Overseas job opportunities in the People Portal. Off: the overseas pages and links are hidden." },
+  "talent.refer_friend": {
+    area: "talent",
+    description: "Workers get a personal link to refer friends and see which friends applied. No rewards are shown. Needs Refer a friend and the People Portal.",
+    parents: ["site.referrals", "portal.talent"],
+    settingsHref: SET.referrals,
+  },
+  "privacy.self_service": {
+    area: "talent",
+    description: "Extra privacy tools: a readable summary of what we hold, a fuller download, correction requests and the grievance officer contact. Off: the legal privacy requests still work.",
+  },
+  "talent.home_next_step": {
+    area: "talent",
+    description: "New look for the People Portal home: one next step card, the journey timeline and bookings with Add to calendar. Off: the previous home layout.",
+    parents: TALENT,
+    controls: ["People Portal home layout"],
+  },
+  "talent.job_alerts": { area: "talent", description: "Workers choose job alerts and get a daily email with new matching jobs. Off: the page and the daily email stop.", parents: TALENT },
+  "talent.saved_jobs": { area: "talent", description: "Workers save jobs to look at later. Off: the Saved jobs page and the save buttons are hidden.", parents: TALENT, controls: ["Save buttons on jobs"] },
+  "talent.interviews": { area: "talent", description: "Workers see their own interview dates and places. Off: the Interviews page is hidden.", parents: TALENT },
+  "talent.assessments": { area: "talent", description: "Workers see their own trade test bookings and results. Off: the Assessments page is hidden.", parents: TALENT },
+  "talent.certificates": { area: "talent", description: "Workers see and download their own certificates and letters. Needs Certificates and letters.", parents: ["portal.talent", "documents.enabled"] },
+  "talent.home_quick_actions": { area: "talent", description: "Quick actions card on the People Portal home. Off: the card is hidden.", parents: TALENT, controls: ["People Portal home: quick actions card"] },
+  "talent.home_checklist": { area: "talent", description: "Profile checklist card on the People Portal home. Off: the card is hidden.", parents: TALENT, controls: ["People Portal home: profile checklist card"] },
+  "talent.home_chart": { area: "talent", description: "Applications chart on the People Portal home. Off: the chart is hidden.", parents: TALENT, controls: ["People Portal home: applications chart"] },
+  "talent.home_jobs": { area: "talent", description: "Jobs for you list on the People Portal home. Off: the list is hidden.", parents: TALENT, controls: ["People Portal home: jobs for you list"] },
+  "talent.home_requirements": {
+    area: "talent",
+    description: "Requirement posters for the worker's trade on the People Portal home. Needs Requirement posters.",
+    parents: ["portal.talent", "site.requirements"],
+    controls: ["People Portal home: requirement posters"],
+  },
+  "talent.home_tools": { area: "talent", description: "Free worker tools card on the People Portal home. Each tool still follows its own switch.", parents: TALENT, controls: ["People Portal home: free tools card"] },
+
+  // Public website
+  "services.resume_writing": { area: "website", description: "The paid Prepare my resume service for workers who ask for it. It is never needed to apply for a job.", settingsHref: "/admin/resume-requests" },
+  "site.requirements": { area: "website", description: "Requirement posters on the homepage band and the requirements pages. Off: the posters and pages are hidden.", settingsHref: SET.website, controls: ["Homepage requirement posters band"] },
+  "site.hero_slideshow": { area: "website", description: "Homepage hero slideshow of the latest requirement posters. Needs Requirement posters.", parents: ["site.requirements"], controls: ["Homepage hero slideshow"] },
+  "site.quick_apply": { area: "website", description: "Quick apply and the Send your CV form. Off: the form and its buttons are hidden." },
+  "site.cv_status": { area: "website", description: "Workers check the status of a CV they sent. Off: the status page is hidden." },
+  "site.bookings": { area: "website", description: "Booking a trade test or a training seat online. Off: the booking pages are hidden." },
+  "site.referrals": { area: "website", description: "Refer a friend page and referral links. Off: the page and links are hidden.", settingsHref: SET.referrals },
+  "site.worker_reviews": { area: "website", description: "Worker reviews on the homepage and review links for workers. Off: the section and links are hidden.", settingsHref: SET.website, controls: ["Homepage worker reviews section"] },
+  "site.worker_stories": { area: "website", description: "Placed workers share their own story; staff approve it before it shows on the website. Off: the story pages and prompts are hidden.", settingsHref: SET.stories },
+  "site.internships": { area: "website", description: "Public internships page and online applications. Off: the page is hidden." },
+  "site.careers": { area: "website", description: "Careers page for jobs at Venkat Sai. Off: the page is hidden.", settingsHref: SET.careers },
+  "site.landing_pages": { area: "website", description: "Jobs abroad, trade and Visakhapatnam landing pages. Off: these pages are hidden." },
+  "site.before_you_fly": { area: "website", description: "Before you fly checklist for workers. Off: the page is hidden." },
+  "site.arabic_phrasebook": { area: "website", description: "Arabic phrasebook for workers. Off: the page is hidden." },
+  "site.practice_tests": { area: "website", description: "Free practice tests for trades. Off: the practice test pages are hidden." },
+  "site.practice_tests_languages": { area: "website", description: "Practice tests in Hindi and Telugu (checked translations only). Off: English only.", parents: ["site.practice_tests"] },
+  "site.prep_guide": { area: "website", description: "Interview and trade test guide for workers. Off: the guide is hidden." },
+  "site.prep_guide_languages": { area: "website", description: "The interview and trade test guide in Hindi and Telugu (checked translations only). Off: English only.", parents: ["site.prep_guide"] },
+  "site.job_widget": { area: "website", description: "Job openings widget that partner websites can embed. Off: the widget page is hidden." },
+  "site.certificate_check": { area: "website", description: "Anyone can check that a certificate or letter is genuine. Off: the check page is hidden." },
+  "site.staff_check": { area: "website", description: "Verify our staff and report a fake job or agent. Off: the page is hidden.", settingsHref: SET.support },
+  "site.offer_check": { area: "website", description: "Workers check an offer letter and see the take-home pay in rupees. Off: the checker is hidden.", settingsHref: "/admin/offer-check" },
+  "site.callbacks": { area: "website", description: "Request a call back form and the staff call-backs queue. Off: the form, its links and the queue are hidden.", settingsHref: SET.recruitment },
+  "site.worker_tools": { area: "website", description: "The worker tools page with every free tool on one page. Each tool card follows its own switch." },
+  "site.ecr_checker": { area: "website", description: "Checker for whether a worker needs emigration clearance, from official sources only. Nothing is stored." },
+  "site.currency_converter": { area: "website", description: "Gulf currency to rupees converter using the offer checker exchange rates. Hidden while no rates are set.", settingsHref: "/admin/offer-check" },
+  "site.booking_calendar": {
+    area: "website",
+    description: "Add to calendar files for bookings in English, Hindi and Telugu. Off: an English file on the confirmation only.",
+    parents: ["site.bookings"],
+    controls: ["Add to calendar buttons on bookings"],
+  },
+  "site.new_look": { area: "website", description: "New look for the public website. Off: the previous look.", controls: ["Public website look"] },
+  "site.whatsapp_button": { area: "website", description: "Floating WhatsApp button on public pages. Off: the button is hidden.", controls: ["Floating WhatsApp button"] },
+  "site.install_app": { area: "website", description: "Button that lets visitors install the website as an app. Off: the button is hidden.", controls: ["Install the app button"] },
+  "site.google_review_prompts": { area: "website", description: "Asks for a Google review after a worker review and on the certificates page. Needs the review link.", settingsHref: "/admin/reviews/google", controls: ["Google review prompts"] },
+  "site.job_board": { area: "website", description: "Public job listings and each job page. Off: the header link and homepage jobs are hidden; applying in the People Portal stays." },
+  "site.employer_request": { area: "website", description: "Request workers form for employers and its buttons. Off: the form and buttons are hidden." },
+  "site.employers_page": { area: "website", description: "For employers pages and each employer service page. Off: these pages are hidden." },
+  "site.candidates_page": { area: "website", description: "For candidates page. Off: the page is hidden." },
+  "site.partners_page": { area: "website", description: "For recruitment partners page. Off: the page is hidden." },
+  "site.agencies_page": { area: "website", description: "For travel agencies page. Off: the page is hidden." },
+  "site.institutions_page": { area: "website", description: "For institutions page. Off: the page is hidden." },
+  "site.contact_form": { area: "website", description: "Enquiry form on the contact page. Off: the form is hidden; the address, phone numbers and map always stay.", controls: ["Contact page enquiry form"] },
+  "site.support_form": { area: "website", description: "Public help and support form. Off: the form is hidden; grievances still work." },
+  "site.search": { area: "website", description: "Website search. Off: the search page and its links are hidden." },
+  "site.share_target": { area: "website", description: "Send a CV or a job requirement to us from a phone's share menu. Off: the share page is hidden." },
+  "site.public_metrics": { area: "website", description: "Credibility figures on the homepage, from approved public statistics only. Off: the figures are hidden.", settingsHref: "/admin/public-metrics", controls: ["Homepage figures"] },
+  "site.announcements": { area: "website", description: "Announcement bar at the top of every page and homepage banners. Off: both are hidden.", controls: ["Announcement bar", "Homepage banners"] },
+  "site.home_path_finder": { area: "website", description: "Who are you? section on the homepage. Off: the section is hidden.", controls: ["Homepage: Who are you? section"] },
+  "site.home_manpower": { area: "website", description: "Manpower supply section on the homepage. Off: the section is hidden.", controls: ["Homepage: manpower supply section"] },
+  "site.home_training": { area: "website", description: "Training and trade test section on the homepage. Off: the section is hidden.", controls: ["Homepage: training and trade test section"] },
+  "site.home_destinations": { area: "website", description: "Destination country rails on the homepage. Off: the rails are hidden.", controls: ["Homepage: destination country rails"] },
+  "content.blog": { area: "website", description: "Blog and industry insights. Off: the blog pages and links are hidden." },
+  "content.events": { area: "website", description: "Events, hiring drives and job fairs. Off: the event pages and links are hidden." },
+  "content.gallery": { area: "website", description: "Gallery and videos. Off: the gallery and video pages are hidden." },
+  "content.services": { area: "website", description: "Services pages and the homepage services section. Off: both are hidden.", controls: ["Homepage services section"] },
+  "content.industries": { area: "website", description: "Industries pages and the homepage industries section. Off: both are hidden.", controls: ["Homepage industries section"] },
+  "content.destinations": { area: "website", description: "Global reach pages and the homepage global reach section. Off: both are hidden.", controls: ["Homepage global reach section"] },
+  "content.news": { area: "website", description: "News pages and the homepage latest news section. Off: both are hidden.", controls: ["Homepage latest news section"] },
+  "content.success_stories": { area: "website", description: "Success stories pages and the homepage success stories section. Off: both are hidden.", controls: ["Homepage success stories section"] },
+  "content.faqs": { area: "website", description: "Questions and answers pages and the homepage questions section. Off: both are hidden.", controls: ["Homepage questions section"] },
+
+  // Employer Portal
+  "employer.self_serve_jobs": { area: "employer", description: "Employers post jobs themselves. Off: employers cannot post jobs themselves." },
+  "employer.candidate_search": { area: "employer", description: "Employers search the candidate database within the privacy rules. Off: search is hidden." },
+  "employer.bulk_requirements": { area: "employer", description: "Bulk manpower requirements from employers, in the portal and on the website form. Off: bulk requirements are hidden." },
+  "employer.guided_requirement": { area: "employer", description: "The Post a requirement form in steps with save as draft. Off: the one-page form.", parents: EMPLOYER },
+  "employer.new_look": { area: "employer", description: "New look for the Employer Portal with figure strips and spec sheets. Off: the previous cards and tiles.", parents: EMPLOYER, controls: ["Employer Portal look"] },
+  "employer.talent_lists": { area: "employer", description: "Talent lists employers keep of candidates they like. Off: the page and links are hidden.", parents: EMPLOYER },
+  "employer.pipeline": { area: "employer", description: "Candidate pipeline for employers and agencies. Off: the page and links are hidden.", parents: EMPLOYER },
+  "employer.interviews": { area: "employer", description: "Interviews for employers and agencies. Off: the page and links are hidden.", parents: EMPLOYER },
+  "employer.offers": { area: "employer", description: "Offers, placements and deployment for employers and agencies. Off: the pages and links are hidden.", parents: EMPLOYER },
+  "employer.reports": { area: "employer", description: "Reports for employers. Off: the page and links are hidden.", parents: EMPLOYER },
+  "employer.announcements": { area: "employer", description: "Company announcements in the Employer Portal. Off: the page and links are hidden.", parents: EMPLOYER },
+
+  // Partner Portal
+  "partner.interviews": { area: "partner", description: "Interviews for recruitment partners. Off: the page and links are hidden.", parents: PARTNER },
+  "partner.documents": { area: "partner", description: "Documents for recruitment partners. Off: the page and links are hidden.", parents: PARTNER },
+  "partner.performance": { area: "partner", description: "Performance page for recruitment partners. Off: the page and links are hidden.", parents: PARTNER },
+  "partner.settlements": { area: "partner", description: "Settlements for recruitment partners. Off: the page and links are hidden.", parents: PARTNER },
+  "partner.announcements": { area: "partner", description: "Agency announcements in the Partner Portal. Off: the page and links are hidden.", parents: PARTNER },
+
+  // Institution Portal
+  "institution.assessments": { area: "institution", description: "Assessments for institutions. Off: the page and links are hidden.", parents: INSTITUTION },
+  "institution.certificates": { area: "institution", description: "Certificates for institutions. Off: the page and links are hidden.", parents: INSTITUTION },
+  "institution.placements": { area: "institution", description: "Placements for institutions. Off: the page and links are hidden.", parents: INSTITUTION },
+  "institution.reports": { area: "institution", description: "Reports for institutions. Off: the page and links are hidden.", parents: INSTITUTION },
+  "institution.announcements": { area: "institution", description: "Institution announcements in the Institution Portal. Off: the page and links are hidden.", parents: INSTITUTION },
+
+  // Commercial and payments
+  "services.resume_online_payments": {
+    area: "commercial",
+    description: "Online payment for the resume service. Needs the resume service, online payments and the payment gateway keys.",
+    parents: ["services.resume_writing", "commercial.online_payments"],
+  },
+  "commercial.subscriptions": { area: "commercial", description: "Plans and subscriptions. Off: plan pages and links are hidden.", settingsHref: SET.commercial },
+  "commercial.online_payments": { area: "commercial", description: "Online card and UPI payments through the payment gateway. Works only once the gateway keys are set.", settingsHref: SET.integrations },
+  "commercial.requirement_costs": { area: "commercial", description: "Costs on requirement pages and the profit report for staff. Off: both are hidden." },
+  "payments.upi": { area: "commercial", description: "UPI QR payments. Needs your UPI ID on the UPI payments page.", settingsHref: "/admin/payments" },
+
+  // Notifications and background work
+  "notifications.email": { area: "notifications", description: "Email notifications. Off: no notification emails are sent; in-app notifications stay.", settingsHref: SET.integrations },
+  "notifications.sms": { area: "notifications", description: "SMS notifications. Works only once an SMS provider is set.", settingsHref: SET.integrations },
+  "notifications.whatsapp": { area: "notifications", description: "WhatsApp notifications. Works only once the provider and the message templates are approved.", settingsHref: SET.integrations },
+  "notifications.interview_reminders": { area: "notifications", description: "Reminders to candidates before their interview. Off: no reminders are sent." },
+  "site.push_alerts": { area: "notifications", description: "Browser push alerts to visitors who asked for new requirements. Off: no alerts are sent." },
+  "ops.staff_reminders": { area: "notifications", description: "Reminders to staff about due tasks and lead follow-ups. Off: no reminders are sent." },
+  "ops.document_expiry_alerts": { area: "notifications", description: "Daily staff digest of passports and documents expiring soon, and reminders to the workers. Off: nothing is sent." },
+  "training.batch_reminders": { area: "notifications", description: "Reminders to enrolled people about upcoming training batches and assessments. Off: nothing is sent." },
+
+  // Analytics and search engines
+  "analytics.first_party": { area: "analytics", description: "Our own visitor analytics, only with the visitor's consent. Off: no visits are recorded.", settingsHref: SET.analytics },
+  "analytics.heatmaps": { area: "analytics", description: "Click and scroll heatmaps, only with consent. Needs first-party analytics.", parents: ["analytics.first_party"], settingsHref: SET.analytics },
+  "analytics.clarity": { area: "analytics", description: "Microsoft Clarity session insights, only with explicit consent. Needs the Clarity project ID.", settingsHref: SET.analytics },
+  "analytics.ga4": { area: "analytics", description: "Google Analytics 4 in consent mode. Needs the measurement ID.", settingsHref: SET.analytics },
+  "seo.indexnow": { area: "analytics", description: "Tells Bing and other search engines about new pages at once. Off: they find pages on their own schedule.", settingsHref: "/admin/seo" },
+
+  // Recruitment operations
+  "ops.interview_days": { area: "recruitment", description: "Employer interview days with booking, results and selection letters. Off: the pages and links are hidden." },
+  "ops.interview_packs": { area: "recruitment", description: "One PDF with every booked candidate for an interview or test day. Off: the download is hidden.", controls: ["Candidate pack download"] },
+  "ops.qr_checkin": { area: "recruitment", description: "Entry passes with a QR code and QR check-in at trade tests, training seats and interview days. Off: no QR codes and no QR check-in." },
+  "ops.day_badges": { area: "recruitment", description: "Printable day badges for trade tests, training seats and interview days. Printing is logged. Off: the badge buttons are hidden.", controls: ["Print badges buttons"] },
+  "ops.today_board": { area: "command_centre", description: "Today board on the Command Centre home with today's work in one place. Off: the previous home layout.", settingsHref: SET.commandCentre, controls: ["Command Centre home: Today board"] },
+  "ops.walkin_queue": { area: "recruitment", description: "Token queue for interview and trade test days with a waiting-room display showing numbers only. Off: the queue pages are hidden.", settingsHref: SET.recruitment },
+  "ops.walkin_queue_self_service": { area: "private_links", description: "People take a token by scanning a QR code at the door, on a phone page in English, Hindi and Telugu. Needs the token queue.", parents: ["ops.walkin_queue"] },
+  "ops.skill_videos": { area: "private_links", description: "Skill videos from workers and staff, shared with employers by a private link after review. Off: the pages and links are hidden." },
+  "ops.employer_feedback": { area: "private_links", description: "Employers give feedback on placed workers by a private link. Off: no feedback requests; the pages are hidden.", settingsHref: SET.recruitment },
+  "ops.employer_shortlists": { area: "private_links", description: "Private shortlist pages for employers with candidates, CV packs and their answers. Off: the links stop working.", settingsHref: SET.recruitment },
+  "ops.employer_watch": { area: "recruitment", description: "Internal warnings and do-not-send blocks for employers. Off: the list and warnings are hidden." },
+  "ops.employer_scorecard": { area: "recruitment", description: "One internal page per employer from our own records with a Good, Watch or Concern signal. Off: the pages are hidden.", settingsHref: SET.recruitment },
+  "ops.partner_trust": { area: "recruitment", description: "Sourcing partner checks, reports of partners asking for money and the partner code of conduct. Off: these are hidden." },
+  "ops.worker_checkins": { area: "private_links", description: "Safety check-ins by private link after a worker travels. Off: no check-ins are made and the links stop working.", settingsHref: SET.recruitment },
+  "ops.help_requests": { area: "private_links", description: "Urgent help button for workers abroad on check-in links and in the People Portal. Off: the button is hidden.", settingsHref: SET.recruitment, controls: ["Urgent help button"] },
+  "ops.family_contacts": { area: "private_links", description: "Safe check-in messages for a worker's family and the private family page. Needs safety check-ins.", parents: CHECKINS, settingsHref: SET.recruitment },
+  "ops.contract_checks": { area: "private_links", description: "Check-ins ask if the job and pay match the contract. Needs safety check-ins.", parents: CHECKINS },
+  "ops.returning_workers": { area: "recruitment", description: "Workers back from abroad ask for a new job; staff see them with their history. Off: the list and the ask are hidden.", settingsHref: SET.recruitment },
+  "ops.salary_checks": { area: "private_links", description: "Each month, workers abroad say whether last month's salary came in full and on time. Needs safety check-ins.", parents: CHECKINS, settingsHref: SET.recruitment },
+  "ops.medical_visa_tracker": { area: "recruitment", description: "Medical, visa, stamping, emigration clearance and ticket steps per selected worker, with stuck-step warnings. Off: the tracker is hidden.", settingsHref: SET.recruitment },
+  "ops.travel_documents": { area: "recruitment", description: "Travel documents checklist for selected workers in the People Portal and on CV pages. Off: the checklist is hidden." },
+  "ops.document_requests": { area: "private_links", description: "Ask a worker for specific documents with one private link; they upload on a phone without an account. Off: the links stop working.", settingsHref: SET.recruitment },
+  "ops.whatsapp_batches": { area: "recruitment", description: "WhatsApp templates and a queue of prefilled chats for staff. Nothing is sent automatically. Off: the pages are hidden.", settingsHref: SET.recruitment },
+  "ops.office_calendar": { area: "command_centre", description: "Office calendar for staff with interviews, test days, travel and follow-ups in one place. Off: the calendar is hidden." },
+  "ops.office_calendar_feed": { area: "command_centre", description: "Private calendar links so staff can add the office calendar to their phone. Codes only, never names. Needs the office calendar.", parents: ["ops.office_calendar"] },
+  "ops.staff_tasks": { area: "command_centre", description: "Staff tasks and follow-ups with snooze and repeating tasks. Off: task cards and pages are hidden.", settingsHref: SET.recruitment },
+  "ops.staff_tasks_summary": { area: "command_centre", description: "One morning message a day with the number of tasks due and overdue, never task titles. Needs staff tasks.", parents: ["ops.staff_tasks"], settingsHref: SET.recruitment },
+  "ops.interview_scores": { area: "private_links", description: "Employer interviewers score candidates on a private link or in the Employer Portal; staff apply the results. Needs interview days.", parents: ["ops.interview_days"], settingsHref: SET.recruitment },
+  "ops.cv_matching": { area: "recruitment", description: "Suggests matching CVs for a requirement. Off: the matching lists are hidden." },
+  "ops.employer_papers": { area: "recruitment", description: "Demand letters, powers of attorney and contracts on requirements, with expiry alerts. Off: the papers section is hidden.", settingsHref: SET.recruitment },
+  "ops.cv_import": { area: "recruitment", description: "Import CVs from an Excel file. Off: the import page is hidden." },
+  "ops.worker_invoices": { area: "recruitment", description: "Invoices to employers per placed worker. Off: the invoice pages are hidden." },
+
+  // Command Centre
+  "admin.owner_overview": { area: "command_centre", description: "Owner overview page for the business. Off: the page and link are hidden." },
+  "admin.home_setup_checklist": { area: "command_centre", description: "Set up your Command Centre checklist on the home page. Off: the checklist is hidden.", controls: ["Command Centre home: setup checklist"] },
+  "admin.home_attention": { area: "command_centre", description: "Needs your attention figures on the home page. Each figure also follows its own feature's switch.", controls: ["Command Centre home: Needs your attention"] },
+  "admin.home_glance": { area: "command_centre", description: "Business at a glance figures on the home page. Off: the figures are hidden.", controls: ["Command Centre home: Business at a glance"] },
+  "admin.home_charts": { area: "command_centre", description: "Charts of new CVs per day and CVs by trade on the home page. Off: the charts are hidden.", controls: ["Command Centre home: charts"] },
+  "admin.home_lists": { area: "command_centre", description: "Live requirement posters, next test and training dates and latest activity on the home page. Off: the lists are hidden.", controls: ["Command Centre home: lists"] },
+  "admin.home_shortcuts": { area: "command_centre", description: "Quick actions and All shortcuts buttons on the home page. Off: the buttons are hidden.", controls: ["Command Centre home: shortcuts"] },
+  "reports.owner_weekly": { area: "command_centre", description: "Weekly owner report from our own records, with print, PDF and an optional Monday email. Off: the report and email stop.", settingsHref: "/admin/reports/weekly/email" },
+  "reports.staff_performance": { area: "command_centre", description: "Per-person counts for a week or month from our own records, for managers with the team view. Off: the report is hidden." },
+
+  // Training and certificates
+  "documents.enabled": { area: "training", description: "Certificates and letters, the whole module. Off: every certificate and letter switch counts as off.", settingsHref: "/admin/documents" },
+  "documents.auto_create": { area: "training", description: "Makes certificates and letters automatically for finished courses and interns. They still wait for approval.", parents: DOCUMENTS },
+  "documents.candidate_requests": { area: "training", description: "People ask for a certificate or letter from their account. Off: the request button is hidden.", parents: DOCUMENTS },
+  "documents.experience_certificates": { area: "training", description: "Workshop workers and experience certificates. Off: these pages are hidden.", parents: DOCUMENTS },
+  "documents.selection_letters": { area: "training", description: "Selection letters for people selected at interview days. Off: no selection letters.", parents: DOCUMENTS },
+  "documents.bulk_print": { area: "training", description: "Approved certificates in one PDF and ID cards 10 per A4. Off: bulk printing is hidden.", parents: DOCUMENTS },
+  "documents.trade_test_certificates": { area: "training", description: "Trade test certificates and wallet ID cards, labelled as a Venkat Sai assessment. Off: none are made.", parents: DOCUMENTS },
+  "training.intern_tasks": { area: "private_links", description: "Weekly tasks for interns on private task pages. Off: the task pages are hidden." },
+  "training.online_tests": { area: "training", description: "Online multiple-choice tests for courses. Off: the tests are hidden." },
+  "training.batch_attendance": { area: "training", description: "Training batches with timetable, daily attendance, final trade test and certificates of attendance. Off: these are hidden.", settingsHref: SET.training },
+};
+
+/** Pages that never sit behind a switch (core, legal and identity). */
+export const ALWAYS_ON: readonly { label: string; href: string }[] = [
+  { label: "Home page", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Contact details", href: "/contact" },
+  { label: "We never charge candidates", href: "/safe-recruitment" },
+  { label: "Privacy policy", href: "/legal/privacy-policy" },
+  { label: "Terms", href: "/legal/terms" },
+  { label: "Cookie policy", href: "/legal/cookie-policy" },
+  { label: "Data rights", href: "/legal/data-rights" },
+  { label: "Cookie preferences", href: "/cookie-preferences" },
+  { label: "Grievances", href: "/grievance" },
+  { label: "Sign in, sign up and password reset", href: "/sign-in" },
+  { label: "Account security and privacy requests", href: "/account/privacy" },
+];
+
+/** Name without the bracketed detail, for short references ("Needs People Portal"). */
+export function featureShortName(key: FeatureKey): string {
+  const name: string = FEATURES[key].name;
+  const cut = name.indexOf(" (");
+  return cut > 0 ? name.slice(0, cut) : name;
+}
+
+export function featureParents(key: FeatureKey): readonly FeatureKey[] {
+  return FEATURE_META[key].parents ?? [];
+}
+
+let childIndex: Map<FeatureKey, FeatureKey[]> | null = null;
+
+/** Switches that list `key` as a direct parent. */
+export function featureChildren(key: FeatureKey): FeatureKey[] {
+  if (!childIndex) {
+    const index = new Map<FeatureKey, FeatureKey[]>();
+    for (const child of Object.keys(FEATURE_META) as FeatureKey[]) {
+      for (const parent of featureParents(child)) index.set(parent, [...(index.get(parent) ?? []), child]);
+    }
+    childIndex = index;
+  }
+  return childIndex.get(key) ?? [];
+}
+
+/** Every switch that stops working while `key` is off (children, their children, ...). */
+export function featureDescendants(key: FeatureKey): FeatureKey[] {
+  const out = new Set<FeatureKey>();
+  const stack = [...featureChildren(key)];
+  while (stack.length) {
+    const next = stack.pop()!;
+    if (next === key || out.has(next)) continue;
+    out.add(next);
+    stack.push(...featureChildren(next));
+  }
+  return [...out];
+}
+
+export function featuresInArea(area: FeatureAreaId): FeatureKey[] {
+  return (Object.keys(FEATURE_META) as FeatureKey[]).filter((k) => FEATURE_META[k].area === area);
+}

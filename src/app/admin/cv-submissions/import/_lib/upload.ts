@@ -10,6 +10,7 @@ import { CV_IMPORT_MAX_BYTES } from "@/modules/operations/cv-import-schemas";
 import type { CvImportUpload } from "@/modules/operations/cv-import";
 import { pgError } from "@/modules/operations/internal";
 import { getSetting } from "@/modules/settings";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /** Body limit: the file plus room for the multipart wrapping and the small form fields. */
 const BODY_LIMIT = CV_IMPORT_MAX_BYTES + 128 * 1024;
@@ -19,14 +20,16 @@ export function json<T>(status: number, result: ActionResult<T>): Response {
 }
 
 /**
- * Common start of the import POST handlers: same-origin, staff with candidates.manage, size limit, then the uploaded
- * file read into memory (never stored). Returns a JSON error Response when the request cannot go on.
+ * Common start of the import POST handlers: same-origin, staff with candidates.manage, the ops.cv_import switch (404
+ * while off), size limit, then the uploaded file read into memory (never stored). Returns a JSON error Response when
+ * the request cannot go on.
  */
 export async function readImportRequest(request: NextRequest): Promise<{ ctx: StaffContext; upload: CvImportUpload; form: FormData } | Response> {
   if (!isSameOrigin(request)) return json(403, { ok: false, error: "Cross-site request blocked.", code: "csrf" });
   const ctx = await getStaffContext();
   if (!ctx) return json(401, { ok: false, error: "Sign in as staff to import CVs.", code: "unauthenticated" });
   if (!staffCan(ctx, "candidates.manage")) return json(403, { ok: false, error: "You do not have permission to import CVs.", code: "forbidden" });
+  if (await featureOff("ops.cv_import")) return json(404, { ok: false, error: "Excel CV import is switched off.", code: "feature_off" });
   // Same two-factor rule as the Command Centre pages (requireStaff): a direct POST must not skip it.
   if (!ctx.user.twoFactorEnabled && (await getSetting("security.require_staff_2fa"))) {
     return json(403, { ok: false, error: "Set up two-factor authentication at /account/security first.", code: "two_factor_required" });

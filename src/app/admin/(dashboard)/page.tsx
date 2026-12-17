@@ -65,7 +65,9 @@ import {
 import { ChartCard } from "@/components/dashboard/chart-card";
 import { HelpRequestsAlert } from "@/components/help-requests/help-requests-alert";
 import { Callout } from "@/components/shared/callout";
+import type { FeatureKey } from "@/config/features";
 import { DEFAULT_ROLES } from "@/config/permissions";
+import { guideFor } from "@/config/portal-guides";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getAnalyticsRange } from "@/modules/analytics/access";
@@ -85,6 +87,12 @@ export const metadata: Metadata = { title: "Executive dashboard" };
 
 const ROLE_NAMES: ReadonlyMap<string, string> = new Map(DEFAULT_ROLES.filter((r) => r.scope === "platform").map((r) => [r.key, r.name]));
 
+/** How to use quick steps that open a switchable page (guide quick steps carry no switch): hidden while it is off. */
+const QUICK_STEP_FEATURES: Readonly<Record<string, FeatureKey>> = {
+  "/admin/requirements/posters/new": "site.requirements",
+  "/admin/tasks": "ops.staff_tasks",
+};
+
 type Tile = {
   key: string;
   label: string;
@@ -94,71 +102,90 @@ type Tile = {
   hint?: string;
   tone?: StatTileTone;
   attentionLabel?: string;
+  /** The switch of the page the tile opens: hidden while it is off. */
+  feature?: FeatureKey;
 };
 
 /**
  * Command Centre home (spec 12.1): the whole business at a glance for the owner and every staff member. Role-aware:
  * each figure, list and button shows only when the viewer can open the page behind it (permissions, never role
- * names). Every number is a live database count; money is shown per currency and never added across currencies.
- * With ops.today_board on, the Today board, a quick actions row and the tiles as compact Numbers come first; off, the
- * page is the tiles-first layout.
+ * names) and that page's switch is on. Every number is a live database count; money is shown per currency and never
+ * added across currencies. With ops.today_board on, the Today board, a quick actions row and the tiles as compact
+ * Numbers come first; off, the page is the tiles-first layout. Each section has its own admin.home_* switch.
  */
 export default async function CommandCentreHomePage() {
   const staff = await requireStaff();
   const now = new Date();
-  // Tiles and Today board blocks for features switched off in Settings, Modules stay hidden.
+  // Tiles, buttons and Today board blocks for features switched off in Settings, Modules stay hidden.
   const on = await enabledFeatures();
   const todayOn = on.has("ops.today_board");
+  const show = {
+    setup: on.has("admin.home_setup_checklist"),
+    attention: on.has("admin.home_attention"),
+    glance: on.has("admin.home_glance"),
+    charts: on.has("admin.home_charts"),
+    lists: on.has("admin.home_lists"),
+    shortcuts: on.has("admin.home_shortcuts"),
+  };
   const [s, traffic, board] = await Promise.all([
     getCommandCentreSnapshot(staff, now),
     // Website visits (consent-based first-party analytics); the dashboard still works if analytics is down.
-    staffCan(staff, "analytics.view") ? getAnalyticsOverview(staff, getAnalyticsRange({ range: "30d" }, now)).catch(() => null) : Promise.resolve(null),
+    show.glance && on.has("analytics.first_party") && staffCan(staff, "analytics.view")
+      ? getAnalyticsOverview(staff, getAnalyticsRange({ range: "30d" }, now)).catch(() => null)
+      : Promise.resolve(null),
     // Each block is fail-soft on its own; switched off, the home is exactly the tiles-first page.
     todayOn ? getTodayBoard(staff, on, now) : Promise.resolve(null),
   ]);
 
-  const actions = filterAllowed(COMMAND_CENTRE_ACTIONS, staff.permissions);
+  const tileOn = (t: Tile) => !t.feature || on.has(t.feature);
+  const actions = filterAllowed(COMMAND_CENTRE_ACTIONS, staff.permissions, on);
   const badges = badgeCounts(s);
-  const attention = attentionTiles(s);
-  // Certificates and letters waiting for approval (made automatically when courses and internships finish).
-  if (staffCan(staff, "training.certificates") && on.has("documents.enabled")) {
-    const docsWaiting = await ensureAutoDocumentsQuietly()
-      .then(() => countDocumentsByStatus())
-      .then((c) => c.pending)
-      .catch(() => null);
-    attention.push({ key: "documents", label: "Certificates and letters to approve", value: docsWaiting, href: "/admin/documents", icon: Award, tone: "attention", hint: "For trainees and interns" });
+  const attention = show.attention ? attentionTiles(s).filter(tileOn) : [];
+  if (show.attention) {
+    // Certificates and letters waiting for approval (made automatically when courses and internships finish).
+    if (staffCan(staff, "training.certificates") && on.has("documents.enabled")) {
+      const docsWaiting = await ensureAutoDocumentsQuietly()
+        .then(() => countDocumentsByStatus())
+        .then((c) => c.pending)
+        .catch(() => null);
+      attention.push({ key: "documents", label: "Certificates and letters to approve", value: docsWaiting, href: "/admin/documents", icon: Award, tone: "attention", hint: "For trainees and interns" });
+    }
+    if (staffCan(staff, "training.certificates") && on.has("documents.enabled") && on.has("site.internships")) {
+      const applications = await countInternshipApplications().catch(() => null);
+      attention.push({ key: "internship-applications", label: "Internship applications", value: applications, href: "/admin/documents/internships", icon: GraduationCap, tone: "attention", hint: "From the website’s Internships page" });
+    }
+    if (staffCan(staff, "commercial.payments") && on.has("payments.upi")) {
+      const toConfirm = await countPaymentsByStatus().then((c) => c.submitted).catch(() => null);
+      attention.push({ key: "upi-payments", label: "UPI payments to confirm", value: toConfirm, href: "/admin/payments", icon: Wallet, tone: "attention", hint: "Check your bank app, then confirm" });
+    }
+    if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins") && on.has("ops.contract_checks")) {
+      const openContracts = await countOpenContractChecks(staff).catch(() => null);
+      attention.unshift({ key: "contract-checks", label: "Contract problems from workers", value: openContracts, href: "/admin/checkins/contracts", icon: FileWarning, tone: "attention", hint: "Job or pay not as in the contract" });
+    }
+    if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins") && on.has("ops.salary_checks")) {
+      const salary = await countSalaryChecks(staff).catch(() => null);
+      attention.unshift({ key: "salary-problems", label: "Salary problems from workers", value: salary?.open ?? null, href: "/admin/checkins/salary", icon: Wallet, tone: "attention", hint: "Late, not paid or paid less" });
+      attention.push({ key: "salary-to-send", label: "Salary checks to send", value: salary?.toSend ?? null, href: "/admin/checkins/salary?show=send", icon: MessageCircle, tone: "attention", hint: "Monthly question about last month’s salary" });
+    }
+    if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins")) {
+      const checkins = await ensureCheckinsQuietly().then(() => countCheckins()).catch(() => null);
+      attention.unshift({ key: "checkins-help", label: "Workers abroad who need help", value: checkins?.needs_help ?? null, href: "/admin/checkins?tab=help", icon: HeartHandshake, tone: "attention", hint: "From their safety check-in" });
+      attention.push({ key: "checkins-due", label: "Check-ins to send", value: checkins?.due ?? null, href: "/admin/checkins?tab=due", icon: MessageCircle, tone: "attention", hint: "Safety check-ins after travel" });
+    }
+    if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins") && on.has("ops.family_contacts")) {
+      const toSend = await countFamilyMessagesToSend().catch(() => null);
+      attention.push({ key: "family-messages", label: "Family messages to send", value: toSend, href: "/admin/family-contacts", icon: Users, tone: "attention", hint: "Tell families their worker checked in safely" });
+    }
   }
-  if (staffCan(staff, "training.certificates") && on.has("site.internships")) {
-    const applications = await countInternshipApplications().catch(() => null);
-    attention.push({ key: "internship-applications", label: "Internship applications", value: applications, href: "/admin/documents/internships", icon: GraduationCap, tone: "attention", hint: "From the website’s Internships page" });
-  }
-  if (staffCan(staff, "commercial.payments") && on.has("payments.upi")) {
-    const toConfirm = await countPaymentsByStatus().then((c) => c.submitted).catch(() => null);
-    attention.push({ key: "upi-payments", label: "UPI payments to confirm", value: toConfirm, href: "/admin/payments", icon: Wallet, tone: "attention", hint: "Check your bank app, then confirm" });
-  }
-  if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins") && on.has("ops.contract_checks")) {
-    const openContracts = await countOpenContractChecks(staff).catch(() => null);
-    attention.unshift({ key: "contract-checks", label: "Contract problems from workers", value: openContracts, href: "/admin/checkins/contracts", icon: FileWarning, tone: "attention", hint: "Job or pay not as in the contract" });
-  }
-  if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins") && on.has("ops.salary_checks")) {
-    const salary = await countSalaryChecks(staff).catch(() => null);
-    attention.unshift({ key: "salary-problems", label: "Salary problems from workers", value: salary?.open ?? null, href: "/admin/checkins/salary", icon: Wallet, tone: "attention", hint: "Late, not paid or paid less" });
-    attention.push({ key: "salary-to-send", label: "Salary checks to send", value: salary?.toSend ?? null, href: "/admin/checkins/salary?show=send", icon: MessageCircle, tone: "attention", hint: "Monthly question about last month’s salary" });
-  }
-  if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins")) {
-    const checkins = await ensureCheckinsQuietly().then(() => countCheckins()).catch(() => null);
-    attention.unshift({ key: "checkins-help", label: "Workers abroad who need help", value: checkins?.needs_help ?? null, href: "/admin/checkins?tab=help", icon: HeartHandshake, tone: "attention", hint: "From their safety check-in" });
-    attention.push({ key: "checkins-due", label: "Check-ins to send", value: checkins?.due ?? null, href: "/admin/checkins?tab=due", icon: MessageCircle, tone: "attention", hint: "Safety check-ins after travel" });
-  }
-  if (staffCan(staff, "candidates.manage") && on.has("ops.worker_checkins") && on.has("ops.family_contacts")) {
-    const toSend = await countFamilyMessagesToSend().catch(() => null);
-    attention.push({ key: "family-messages", label: "Family messages to send", value: toSend, href: "/admin/family-contacts", icon: Users, tone: "attention", hint: "Tell families their worker checked in safely" });
-  }
-  const glance = glanceTiles(s, traffic);
+  const glance = show.glance ? glanceTiles(s, traffic).filter(tileOn) : [];
   const waiting = attention.filter((t) => t.tone === "attention" && typeof t.value === "number" && t.value > 0).length;
   const role = roleLabel(staff.roleKeys, ROLE_NAMES);
+  const quickSteps = guideFor("admin", staff.permissions).quickSteps.filter((step) => {
+    const key = QUICK_STEP_FEATURES[step.href];
+    return !key || on.has(key);
+  });
 
-  const quickActions = (
+  const quickActions = show.shortcuts ? (
     <QuickActions
       title={board ? "All shortcuts" : "Quick actions"}
       description={board ? "Every main page of the Command Centre, one tap away." : "Every main job in the Command Centre, one tap away."}
@@ -173,7 +200,7 @@ export default async function CommandCentreHomePage() {
         badgeLabel: a.badgeLabel,
       }))}
     />
-  );
+  ) : null;
 
   return (
     <div className="space-y-8">
@@ -189,7 +216,7 @@ export default async function CommandCentreHomePage() {
       >
         {board ? (
           <TodayLine board={board} />
-        ) : (
+        ) : show.attention ? (
           <span
             className={cn(
               "inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-[13px] font-semibold",
@@ -199,7 +226,7 @@ export default async function CommandCentreHomePage() {
             <span aria-hidden="true" className={cn("size-1.5 rounded-full", waiting > 0 ? "bg-warning" : "bg-success")} />
             {waiting > 0 ? `${plural(waiting, "area")} ${waiting === 1 ? "needs" : "need"} action` : "Nothing waiting right now"}
           </span>
-        )}
+        ) : null}
         <span className="border-border text-muted-foreground inline-flex min-h-8 items-center gap-1.5 rounded-full border bg-white px-3 text-[13px]">
           <Activity aria-hidden="true" className="text-accent-fill size-3.5" />
           Live figures · tap a number to open the list
@@ -217,23 +244,25 @@ export default async function CommandCentreHomePage() {
         </Callout>
       ) : null}
 
-      <HowToUse portal="admin" permissions={staff.permissions} />
+      <HowToUse portal="admin" steps={quickSteps} />
 
-      {s.setup ? <SetupChecklist staff={staff} setup={s.setup} /> : null}
+      {show.setup && s.setup ? <SetupChecklist staff={staff} setup={s.setup} on={on} /> : null}
 
       {board ? (
         <>
           <TodayBoard board={board} />
-          <TodayQuickActions actions={todayQuickActions(staff.permissions, on)} />
+          {show.shortcuts ? <TodayQuickActions actions={todayQuickActions(staff.permissions, on)} /> : null}
           <NumbersSection attention={attention} glance={glance} />
           {quickActions}
         </>
       ) : (
         <>
-          <section aria-labelledby="dash-attention" className="space-y-3">
-            <SectionHeading id="dash-attention" title="Needs your attention" description="Work waiting for the team. Each number opens the list behind it." />
-            <TileGrid tiles={attention} />
-          </section>
+          {attention.length ? (
+            <section aria-labelledby="dash-attention" className="space-y-3">
+              <SectionHeading id="dash-attention" title="Needs your attention" description="Work waiting for the team. Each number opens the list behind it." />
+              <TileGrid tiles={attention} />
+            </section>
+          ) : null}
 
           {quickActions}
 
@@ -246,9 +275,9 @@ export default async function CommandCentreHomePage() {
         </>
       )}
 
-      {s.cvs ? <CvCharts cvs={s.cvs} /> : null}
+      {show.charts && s.cvs ? <CvCharts cvs={s.cvs} /> : null}
 
-      <Lists s={s} canPost={staffCan(staff, ["content.edit", "media.manage"])} now={now} />
+      {show.lists ? <Lists s={s} postersOn={on.has("site.requirements")} canPost={staffCan(staff, ["content.edit", "media.manage"])} now={now} /> : null}
     </div>
   );
 }
@@ -358,6 +387,7 @@ function attentionTiles(s: CommandCentreSnapshot): Tile[] {
           icon: Star,
           tone: "attention",
           hint: "Before they show on the website",
+          feature: "site.worker_reviews",
         }
       : null,
     s.candidateCare
@@ -369,6 +399,7 @@ function attentionTiles(s: CommandCentreSnapshot): Tile[] {
           icon: Gift,
           tone: "attention",
           hint: "Friends who flew out",
+          feature: "site.referrals",
         }
       : null,
     s.cvs
@@ -413,6 +444,7 @@ function attentionTiles(s: CommandCentreSnapshot): Tile[] {
       tone: (s.tasks?.overdue ?? 0) > 0 ? "attention" : "default",
       attentionLabel: "Overdue",
       hint: !s.tasks ? "Could not load" : s.tasks.overdue > 0 ? `${s.tasks.overdue} overdue` : "None overdue",
+      feature: "ops.staff_tasks",
     },
   ];
   return tiles.filter((t): t is Tile => t !== null);
@@ -439,6 +471,7 @@ function glanceTiles(s: CommandCentreSnapshot, traffic: AnalyticsOverview | null
           href: "/admin/requirements/posters?status=published",
           icon: Megaphone,
           hint: "On the website now",
+          feature: "site.requirements",
         }
       : null,
     s.requirements
@@ -531,6 +564,7 @@ function glanceTiles(s: CommandCentreSnapshot, traffic: AnalyticsOverview | null
           value: traffic.current.sessions,
           href: "/admin/analytics",
           icon: MousePointerClick,
+          feature: "analytics.first_party",
           hint: `${plural(traffic.current.visitors, "visitor")} · ${plural(traffic.current.conversions, "key action")}`,
         }
       : null,
@@ -589,9 +623,9 @@ const ACTIVITY_STATUS = {
   enquiry: { label: "Enquiry", tone: "gold" },
 } as const;
 
-function Lists({ s, canPost, now }: { s: CommandCentreSnapshot; canPost: boolean; now: Date }) {
+function Lists({ s, postersOn, canPost, now }: { s: CommandCentreSnapshot; postersOn: boolean; canPost: boolean; now: Date }) {
   const side = [
-    s.posters ? (
+    postersOn && s.posters ? (
       <RecentList
         key="posters"
         title="Live requirement posters"
@@ -688,9 +722,10 @@ function Lists({ s, canPost, now }: { s: CommandCentreSnapshot; canPost: boolean
   );
 }
 
-function SetupChecklist({ staff, setup }: { staff: StaffContext; setup: NonNullable<CommandCentreSnapshot["setup"]> }) {
+function SetupChecklist({ staff, setup, on }: { staff: StaffContext; setup: NonNullable<CommandCentreSnapshot["setup"]>; on: ReadonlySet<FeatureKey> }) {
+  // Each step shows only when its page can be opened (permission and switch).
   const items = [
-    staffCan(staff, ["content.edit", "media.manage"])
+    staffCan(staff, ["content.edit", "media.manage"]) && on.has("site.requirements")
       ? {
           id: "poster",
           label: "Post your first requirement",
@@ -699,7 +734,7 @@ function SetupChecklist({ staff, setup }: { staff: StaffContext; setup: NonNulla
           href: "/admin/requirements/posters/new",
         }
       : null,
-    staffCan(staff, "candidates.manage")
+    staffCan(staff, "candidates.manage") && on.has("ops.cv_import")
       ? {
           id: "cvs",
           label: "Bring in your CVs",

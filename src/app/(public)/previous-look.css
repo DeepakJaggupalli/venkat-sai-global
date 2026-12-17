@@ -1,0 +1,21 @@
+/*
+ * Previous public look (switch site.new_look off, Settings, Modules): the gentle float of the badges on the
+ * landing pages and the "Who are you?" band. The components add .vsg-float only while the new look is off.
+ */
+@keyframes vsg-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.vsg-float {
+  animation: vsg-float 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vsg-float {
+    animation: none;
+  }
+}

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DateText } from "@/components/shared/date-text";
+import { linkCheck } from "@/components/public/server";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { getPublishedEntries } from "@/modules/content/queries";
@@ -33,6 +34,7 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 export default async function BlogPage({ searchParams }: { searchParams: PageSearchParams }) {
   await requireFeature("content.blog");
   const sp = await searchParams;
+  const linkOn = await linkCheck();
   const category = categoryParam(sp.category);
   const page = pageParam(sp.page);
   const result = await safeLoad("blog", () => getPublishedEntries("blog_posts", { category, page, pageSize: 12 }), emptyEntryPage<"blog_posts">());
@@ -91,8 +93,8 @@ export default async function BlogPage({ searchParams }: { searchParams: PageSea
               titleAs="h2"
               title={category ? `No articles in ${category} yet` : "No articles published yet"}
               description="Career guidance articles will appear here once they are published. Our FAQs answer the most common questions in the meantime."
-              primaryAction={{ label: "Read the FAQs", href: "/faqs" }}
-              secondaryAction={category ? { label: "All articles", href: "/blog", variant: "outline" } : { label: "Browse jobs", href: "/jobs", variant: "outline" }}
+              primaryAction={linkOn("/faqs") ? { label: "Read the FAQs", href: "/faqs" } : undefined}
+              secondaryAction={category ? { label: "All articles", href: "/blog", variant: "outline" } : linkOn("/jobs") ? { label: "Browse jobs", href: "/jobs", variant: "outline" } : undefined}
             />
           )}
         </PublicSection>

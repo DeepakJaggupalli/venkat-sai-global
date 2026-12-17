@@ -56,16 +56,19 @@ function SourceLinks({ sources }: { sources?: readonly Source[] }) {
 }
 
 export async function OpeningsBlock({ id = "openings", heading, intro, openings, emptyTitle, emptyText }: { id?: string; heading: string; intro?: string; openings: Openings; emptyTitle: string; emptyText: string }) {
-  const canApply = await featureOn("site.quick_apply");
+  const { linkCheck } = await import("../server");
+  const [canApply, linkOn] = await Promise.all([featureOn("site.quick_apply"), linkCheck()]);
+  const posters = openings.posters.filter((p) => linkOn(p.href));
+  const jobs = linkOn("/jobs") ? openings.jobs : [];
   return (
     <Section id={id} labelledBy={`${id}-heading`} tone="white">
       <SectionHeading id={`${id}-heading`} title={heading} intro={intro} />
-      {openings.total ? (
+      {posters.length || jobs.length ? (
         <div className="mt-8 space-y-10" data-testid="landing-openings">
-          {openings.posters.length ? <PosterGrid posters={openings.posters} label={heading} priorityCount={0} canApply={canApply} /> : null}
-          {openings.jobs.length ? (
+          {posters.length ? <PosterGrid posters={posters} label={heading} priorityCount={0} canApply={canApply} /> : null}
+          {jobs.length ? (
             <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {openings.jobs.map((job) => (
+              {jobs.map((job) => (
                 <li key={job.id} className="flex">
                   <JobMiniCard job={job} />
                 </li>
@@ -79,9 +82,11 @@ export async function OpeningsBlock({ id = "openings", heading, intro, openings,
           <p className="mt-2 max-w-2xl text-muted-foreground">{emptyText}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <SendCvButton />
-            <Link href="/requirements" className="inline-flex min-h-12 items-center rounded-full border border-border bg-white px-6 font-semibold hover:bg-surface-subtle">
-              See all current requirements
-            </Link>
+            {linkOn("/requirements") ? (
+              <Link href="/requirements" className="inline-flex min-h-12 items-center rounded-full border border-border bg-white px-6 font-semibold hover:bg-surface-subtle">
+                See all current requirements
+              </Link>
+            ) : null}
           </div>
         </div>
       )}

@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
 import { ContactIcons, ContactList, MapEmbed, WhatsAppIcon, type ResolvedContact } from "../contact-links";
+import { CARD } from "../look";
 import { EN_MARKETING, type MarketingT } from "../marketing-i18n";
 import { Section, SectionHeading, type SectionTone } from "../section";
 
@@ -31,7 +32,7 @@ export function WhatsAppGroupBand({
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="pub-card lift group flex items-center gap-4 p-5 focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-6"
+        className={`${CARD} lift group flex items-center gap-4 p-5 focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-6`}
       >
         <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#e7f6ec] text-green-strong">
           <WhatsAppIcon className="size-6" />

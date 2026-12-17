@@ -5,6 +5,7 @@ import { getAnalyticsRange } from "@/modules/analytics/access";
 import { EXPORT_DATASETS } from "@/modules/analytics/schemas";
 import { exportAnalyticsCsv } from "@/modules/analytics/service";
 import { requireStaff } from "@/modules/identity/authz";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * GET /admin/analytics/exports/download?dataset=events|sessions|daily_metrics&range=…[&from=&to=]
@@ -13,6 +14,7 @@ import { requireStaff } from "@/modules/identity/authz";
  */
 export async function GET(request: Request): Promise<Response> {
   const staff = await requireStaff("analytics.export");
+  if (await featureOff("analytics.first_party")) return new Response("Not found", { status: 404 });
   const url = new URL(request.url);
   const dataset = z.enum(EXPORT_DATASETS).safeParse(url.searchParams.get("dataset"));
   if (!dataset.success) return new Response("Choose a dataset: events, sessions or daily_metrics.", { status: 400 });

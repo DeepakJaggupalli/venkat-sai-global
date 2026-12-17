@@ -77,11 +77,13 @@ export function SectionHeading({
   as?: "h1" | "h2" | "h3";
   className?: string;
 }) {
+  // The rule above the heading, its padding and the fluid heading size belong to the new look (switch site.new_look:
+  // only inside the `.pub-site` layout root); switched off, the previous sizes apply.
   return (
     <div
       className={cn(
         "flex flex-col gap-6",
-        align === "center" ? "items-center text-center" : "pub-rule pt-6 sm:pt-8 md:flex-row md:items-end md:justify-between",
+        align === "center" ? "items-center text-center" : "pub-rule in-[.pub-site]:pt-6 sm:in-[.pub-site]:pt-8 md:flex-row md:items-end md:justify-between",
         className,
       )}
     >
@@ -91,7 +93,7 @@ export function SectionHeading({
             {eyebrow}
           </Eyebrow>
         ) : null}
-        <Heading id={id} className="pub-h2 mt-4 scroll-mt-24 text-balance font-display text-foreground">
+        <Heading id={id} className="mt-4 scroll-mt-24 text-balance font-display text-[2rem] text-foreground sm:text-[2.75rem] lg:text-[3.25rem] in-[.pub-site]:text-[length:var(--pub-text-h2)]!">
           {title}
         </Heading>
         {intro ? (

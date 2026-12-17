@@ -5,9 +5,11 @@ import { EXPORT_FETCH_LIMIT, staffExport } from "@/modules/exports/http";
 import { exportVisibility } from "@/modules/exports/people";
 import { RESUME_REQUEST_STATUS_LABELS, resumeRequestFiltersSchema } from "@/modules/resume-service/schemas";
 import { listResumeRequestsWithPassport, type ResumeRequestExportRow } from "@/modules/resume-service/service";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /** GET /admin/resume-requests/export?q&status — Excel download of resume requests (candidates.manage). */
 export async function GET(request: NextRequest): Promise<Response> {
+  if (await featureOff("services.resume_writing")) return new Response("Not found", { status: 404 });
   const p = request.nextUrl.searchParams;
   const filters = resumeRequestFiltersSchema.parse({ status: p.get("status") ?? undefined, q: p.get("q") ?? undefined });
   return staffExport<ResumeRequestExportRow>({

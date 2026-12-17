@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { DateText } from "@/components/shared/date-text";
 import { NEWS_CATEGORY_OPTIONS } from "@/modules/content/collections";
 import { getPublishedEntries } from "@/modules/content/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { toGalleryItems } from "../../gallery/_lib/gallery-items";
 import { MediaGallery } from "../../gallery/_components/media-gallery";
@@ -29,6 +30,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function NewsDetailPage({ params, searchParams }: Props) {
+  await requireFeature("content.news");
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const detail = await loadEntry("news", slug, readPreview(sp));
   if (!detail) notFound();

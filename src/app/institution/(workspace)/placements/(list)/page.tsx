@@ -15,6 +15,7 @@ import { VerificationBadge } from "@/components/shared/verification-badge";
 import { fromMinorUnits } from "@/lib/format";
 import { parsePage } from "@/lib/http";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { countryOptions, currencyOptions } from "@/modules/taxonomy/queries";
 import { listCampusDrives } from "@/modules/training/campus";
 import { listInternships } from "@/modules/training/internships";
@@ -29,6 +30,7 @@ const TABS = ["drives", "internships", "outcomes"] as const;
 
 export default async function InstitutionPlacementsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("institution", "institution.placements.manage");
+  await requireFeature("institution.placements");
   const sp = await searchParams;
   const tab = oneOf(param(sp, "tab"), TABS) ?? "drives";
   const page = parsePage(sp);

@@ -10,8 +10,9 @@ import { loadPosterCountries, loadPosterPage, whatsappGroupUrlFrom } from "@/com
 import { getSiteSettings } from "@/components/public/site-data";
 import { PosterGrid } from "@/components/public/requirements/poster-card";
 import { QuickCvCta } from "@/components/public/requirements/quick-cv-cta";
-import { buildPageMetadata } from "@/components/public/server";
+import { buildPageMetadata, linkCheck } from "@/components/public/server";
 import { EmptyState } from "@/components/shared/empty-state";
+import { IfFeature } from "@/components/shared/if-feature";
 import { LinkTabs } from "@/components/shared/link-tabs";
 import { Pagination } from "@/components/shared/pagination";
 import { sp as pick, type SearchParams } from "@/lib/http";
@@ -38,6 +39,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function RequirementsPage({ searchParams }: Props) {
   await requireFeature("site.requirements");
+  const linkOn = await linkCheck();
   const canApply = await featureOn("site.quick_apply");
   const sp = await searchParams;
   const { country, page } = parseFilters(sp);
@@ -87,7 +89,7 @@ export default async function RequirementsPage({ searchParams }: Props) {
             title={countryName ? `No current requirements for ${countryName}` : "No requirements posted right now"}
             description="New requirements are posted here as soon as employers send them. Send your CV and trade now and we will call you when a suitable job comes up."
             primaryAction={canApply ? { label: "Send your CV", href: "/send-cv" } : undefined}
-            secondaryAction={country ? { label: "All countries", href: "/requirements", variant: "outline" } : { label: "Browse jobs", href: "/jobs", variant: "outline" }}
+            secondaryAction={country ? { label: "All countries", href: "/requirements", variant: "outline" } : linkOn("/jobs") ? { label: "Browse jobs", href: "/jobs", variant: "outline" } : undefined}
           />
         )}
       </div>
@@ -96,7 +98,9 @@ export default async function RequirementsPage({ searchParams }: Props) {
         <Link href="/requirements/submit" className={cn(CONTACT_BUTTON_STYLES.outline, "w-full sm:w-auto")} data-testid="post-requirement-link">
           Hiring? Post a requirement
         </Link>
-        <InstallAppButton />
+        <IfFeature feature="site.install_app">
+          <InstallAppButton />
+        </IfFeature>
       </div>
       <QuickCvCta />
     </>

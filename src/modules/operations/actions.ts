@@ -3,11 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { featureForPath } from "@/config/feature-paths";
+import type { FeatureKey } from "@/config/features";
 import { ActionError, createAction, createFormAction, ok } from "@/lib/actions";
 import { getRequestMeta } from "@/lib/request";
 import { f } from "@/lib/validation";
 import { getOrgContext, requireOrgMember } from "@/modules/identity/authz";
 import { getCurrentUser, requireUser } from "@/modules/identity/session";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 import { PORTAL_PREFIX, resolveNoteActor, resolveThreadActor } from "./actor";
 import type { NoteEntityType } from "./constants";
@@ -51,8 +54,19 @@ import { addInternalNote, deleteInternalNote, updateInternalNote } from "./work"
 // Public forms
 // ---------------------------------------------------------------------------
 
+/**
+ * The switch (Settings, Modules) an enquiry form follows: the contact page's form has its own switch, a form on any
+ * other public page follows that page's switch (e.g. /employers, /partners, /services/…). A source page without a
+ * switch of its own (the field is sent by the browser) follows the contact form's switch.
+ */
+function enquiryFormFeature(sourcePage: string | null | undefined): FeatureKey {
+  const path = sourcePage?.split(/[?#]/)[0] ?? "";
+  return (path !== "/contact" && featureForPath(path)) || "site.contact_form";
+}
+
 /** Contact form (`<form action>`; hidden honeypot input named "website"). */
 export const submitEnquiryAction = createFormAction(publicEnquirySchema, async (input) => {
+  await assertFeature(enquiryFormFeature(input.sourcePage));
   const [meta, user] = await Promise.all([getRequestMeta(), getCurrentUser()]);
   const result = await submitPublicEnquiry(input, { ipHash: meta.ipHash, userId: user?.id ?? null });
   return ok(result, "Thank you. We have received your enquiry and will get back to you.");
@@ -60,6 +74,7 @@ export const submitEnquiryAction = createFormAction(publicEnquirySchema, async (
 
 /** "Post a requirement" form; role lines are posted as `lines:json`. */
 export const submitRequirementAction = createFormAction(publicRequirementSchema, async (input) => {
+  await assertFeature("site.employer_request");
   const [meta, user] = await Promise.all([getRequestMeta(), getCurrentUser()]);
   const result = await submitPublicRequirement(input, { ipHash: meta.ipHash, userId: user?.id ?? null });
   return ok(result, "Thank you. We have received your workforce requirement.");
@@ -67,6 +82,7 @@ export const submitRequirementAction = createFormAction(publicRequirementSchema,
 
 /** Help form for visitors without an account. */
 export const createGuestTicketAction = createFormAction(guestTicketSchema, async (input) => {
+  await assertFeature("site.support_form");
   const meta = await getRequestMeta();
   const result = await createSupportTicket({ kind: "guest", name: input.name, email: input.email, phone: input.phone ?? null, locale: input.locale ?? null, ipHash: meta.ipHash }, input);
   return ok(result, "Thank you. We have received your request.");

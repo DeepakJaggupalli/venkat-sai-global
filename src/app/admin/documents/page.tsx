@@ -2,7 +2,6 @@ import { FilePlus2, GraduationCap, HardHat, PenLine, Printer } from "lucide-reac
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { FileUpload } from "@/components/files";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -18,7 +17,7 @@ import { DOCUMENT_KIND_LABELS, DOCUMENT_ORIGIN_LABELS, DOCUMENT_STATUS_LABELS, D
 import { countDocumentsByStatus, ensureAutoDocumentsQuietly, getDocumentSignatory, listDocuments } from "@/modules/documents/service";
 import { requireStaff } from "@/modules/identity/authz";
 import { getSetting } from "@/modules/settings";
-import { enabledFeatures } from "@/modules/settings/feature-gate";
+import { enabledFeatures, requireFeature } from "@/modules/settings/feature-gate";
 
 import { BulkSelect } from "./_components/bulk-select";
 import { approveDocumentsAction, createDocumentAction, saveSignatoryAction, saveSignatureImageAction } from "./actions";
@@ -35,6 +34,7 @@ function pickEnum<T extends readonly string[]>(value: string | undefined, values
  */
 export default async function DocumentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("training.certificates");
+  await requireFeature("documents.enabled");
   await ensureAutoDocumentsQuietly();
   const params = await searchParams;
   const page = parsePage(params);
@@ -93,7 +93,6 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="documents.enabled" />
       <PageHeader
         title="Certificates and letters"
         description="Course certificates, internship offer letters, internship certificates and letters of recommendation (LOR). They are made automatically and wait here for your approval. After approval the person can download theirs, and you can send it on WhatsApp or email."

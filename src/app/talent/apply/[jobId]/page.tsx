@@ -16,6 +16,7 @@ import { isMinor } from "@/modules/candidates/profile-rules";
 import { getCandidateDashboardSummary } from "@/modules/candidates/queries";
 import { getFile, toFileSummary } from "@/modules/files";
 import { getPublicJobBySlug } from "@/modules/jobs/queries";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { countryOptions, currencyOptions } from "@/modules/taxonomy/queries";
 
 import { findOwnApplicationForJob } from "../../applications/_lib/queries";
@@ -44,6 +45,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps) {
   const job = slug ? await getPublicJobBySlug(slug, { userId: user.id, candidateId: candidate.id }) : null;
 
   if (!job) {
+    const savedOn = await featureOn("talent.saved_jobs");
     return (
       <div className="space-y-6">
         <PageHeader title={t("apply.unavailableTitle")} />
@@ -52,7 +54,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps) {
           title={t("apply.unavailableTitle")}
           description={t("apply.unavailableBody")}
           primaryAction={{ label: t("discover.findJobs"), href: "/talent/jobs" }}
-          secondaryAction={{ label: t("saved.title"), href: "/talent/saved" }}
+          secondaryAction={savedOn ? { label: t("saved.title"), href: "/talent/saved" } : undefined}
         />
       </div>
     );

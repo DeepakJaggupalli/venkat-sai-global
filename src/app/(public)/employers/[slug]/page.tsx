@@ -17,6 +17,7 @@ import { MetaItem, PublicSection } from "../../news/_components/public-hero";
 import { abs, breadcrumbJsonLd, safeLoad, siteTimeZone } from "../../news/_lib/cms";
 import { excerptText, telHref } from "../../news/_lib/text";
 import { PageBreadcrumbs } from "@/components/shared/page-header";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 import { CompanyJobs } from "./_components/company-jobs";
 import { listCompanyPublicJobs } from "./_lib/queries";
 
@@ -48,12 +49,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EmployerProfilePage({ params }: Props) {
+  await requireFeature("site.employers_page");
   const { slug } = await params;
   const company = await loadCompany(slug);
   if (!company) notFound();
   const p = company.profile;
   const tz = siteTimeZone();
-  const jobs = await safeLoad("employer.jobs", () => listCompanyPublicJobs(company.id, 20), []);
+  // The open jobs open on the job board, so they are listed only while it is on (Settings, Modules).
+  const jobsOn = await featureOn("site.job_board");
+  const jobs = jobsOn ? await safeLoad("employer.jobs", () => listCompanyPublicJobs(company.id, 20), []) : [];
   const website = safeHttpUrl(company.websiteUrl);
   const place = [company.city, company.countryName].filter(Boolean).join(", ");
   const socials = Object.entries(p.socialLinks ?? {})
@@ -117,19 +121,21 @@ export default async function EmployerProfilePage({ params }: Props) {
 
       <div className="container-page grid gap-10 py-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
-          <PublicSection title={`Open jobs at ${company.name}`} id="jobs" className="pt-0">
-            {jobs.length ? (
-              <CompanyJobs jobs={jobs} timeZone={tz} />
-            ) : (
-              <EmptyState
-                size="sm"
-                icon={<Users />}
-                title="No open jobs right now"
-                description={`${company.name} has no jobs open on ${BRAND.name} at the moment. Browse other opportunities, or create a job alert to hear about new roles.`}
-                primaryAction={{ label: "Browse all jobs", href: "/jobs" }}
-              />
-            )}
-          </PublicSection>
+          {jobsOn ? (
+            <PublicSection title={`Open jobs at ${company.name}`} id="jobs" className="pt-0">
+              {jobs.length ? (
+                <CompanyJobs jobs={jobs} timeZone={tz} />
+              ) : (
+                <EmptyState
+                  size="sm"
+                  icon={<Users />}
+                  title="No open jobs right now"
+                  description={`${company.name} has no jobs open on ${BRAND.name} at the moment. Browse other opportunities, or create a job alert to hear about new roles.`}
+                  primaryAction={{ label: "Browse all jobs", href: "/jobs" }}
+                />
+              )}
+            </PublicSection>
+          ) : null}
 
           {p.aboutHtml || company.description ? (
             <PublicSection title={`About ${company.name}`} id="about">

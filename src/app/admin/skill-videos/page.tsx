@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { ActionButton } from "@/components/admin/action-button";
 import { CopyLinkButton } from "@/components/admin/copy-link-button";
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -12,6 +11,7 @@ import { VideoEmbed } from "@/components/shared/video-embed";
 import type { SkillVideoStatus } from "@/db/schema/skill-videos";
 import { sp, type SearchParams } from "@/lib/http";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { SKILL_VIDEO_STATUS_LABELS, SKILL_VIDEO_STATUS_TONE } from "@/modules/skill-videos/links";
 import { countVideosByStatus, listVideosForReview } from "@/modules/skill-videos/service";
 
@@ -31,6 +31,7 @@ const TABS: { key: SkillVideoStatus; label: string }[] = [
  */
 export default async function SkillVideosPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("ops.skill_videos");
   const params = await searchParams;
   const counts = await countVideosByStatus();
   const tab = TABS.find((t) => t.key === sp(params, "tab")) ?? TABS[0]!;
@@ -38,7 +39,6 @@ export default async function SkillVideosPage({ searchParams }: { searchParams: 
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="ops.skill_videos" />
       <PageHeader
         title="Skill videos"
         description="Short videos of workers at work, kept as YouTube (unlisted), Vimeo or Google Drive links. Workers add them in their account; you add them on the CV page. Approve a video before sending it, then copy the worker's private page link for the employer."

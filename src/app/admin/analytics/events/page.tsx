@@ -17,6 +17,7 @@ import { getEventCounts, listEvents } from "@/modules/analytics/behaviour";
 import { ANALYTICS_EVENT_LABELS, ANALYTICS_EVENTS } from "@/modules/analytics/events";
 import { eventsFilterSchema } from "@/modules/analytics/schemas";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Events explorer" };
 
@@ -24,6 +25,7 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 export default async function EventsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.view");
+  await requireFeature("analytics.first_party");
   const sp = await searchParams;
   const range = getAnalyticsRange(sp);
   const filter = eventsFilterSchema.parse({ name: first(sp.name), path: first(sp.path)?.trim() || undefined, source: first(sp.source) });

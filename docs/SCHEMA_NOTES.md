@@ -146,6 +146,9 @@ silently cascading.
 - **system**: file_access_grants, background_jobs, code_sequences, platform_settings, feature_flags,
   rate_limit_buckets, audit_logs, security_events, data_access_logs, data_requests, approval_requests
   (`approval_requests_open_uq`: one open request per type + entity), approval_events, dev_outbox.
+  Switch history (Modules, Change history) has no table of its own: it reads `audit_logs` rows with
+  `entity_type = 'feature_flag'` (never purged) plus `feature_flags.updated_by_user_id` / `updated_at`. Switch
+  areas, descriptions and parents live in code (`src/config/feature-meta.ts`), not in the database.
 
 ### 4.2 employers.ts (layer 6) — 3 tables
 

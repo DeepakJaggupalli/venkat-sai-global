@@ -13,6 +13,7 @@ import { absoluteUrl } from "@/lib/env";
 import { getCandidateByUserId } from "@/modules/candidates/guard";
 import { getCurrentUser } from "@/modules/identity/session";
 import { getPublicJobBySlug } from "@/modules/jobs/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -34,6 +35,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /** Public job page: full details, JobPosting JSON-LD, save / share, and Apply → People Portal (sign-in first). */
 export default async function PublicJobPage({ params }: PageProps) {
+  await requireFeature("site.job_board");
   const { slug } = await params;
   const [t, locale, user] = await Promise.all([getT("talent-jobs"), getLocale(), getCurrentUser()]);
   const candidate = user ? await getCandidateByUserId(user.id) : null;

@@ -9,11 +9,13 @@ import { SectionCard } from "@/components/shared/section-card";
 import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import { getActiveVisitors } from "@/modules/analytics/queries";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Real-time visitors" };
 
 export default async function RealtimePage() {
   const staff = await requireStaff("analytics.view");
+  await requireFeature("analytics.first_party");
   const active = await getActiveVisitors(staff);
   const pagesWithVisitors = active.pages.length;
 

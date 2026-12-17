@@ -15,7 +15,7 @@ import { ArticleLayout, FactBox, Prose, TableOfContents } from "../news/_compone
 import { MetaItem, PreviewRibbon, PublicHero, PublicSection } from "../news/_components/public-hero";
 import { entryMetadata, listingMetadata, loadEntry, readPreview, safeLoad, type PageSearchParams } from "../news/_lib/cms";
 import { calendarDate, withHeadingAnchors } from "../news/_lib/text";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 const SLUG = "careers";
 const DESCRIPTION = "Work at Venkat Sai Global: open roles and student internships at our office in Autonagar, Gajuwaka, Visakhapatnam.";
@@ -33,14 +33,19 @@ function placeOf(job: JobCard): string {
   return [job.location.city, job.location.stateRegion, job.location.countryName].filter(Boolean).join(", ") || "Visakhapatnam, India";
 }
 
-function OpeningCard({ job }: { job: JobCard }) {
+/** One opening; its title and Details link open the job page only while the job board is on (Settings, Modules). */
+function OpeningCard({ job, jobLinks }: { job: JobCard; jobLinks: boolean }) {
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-border bg-white p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="careers-opening">
       <div className="min-w-0">
         <h3 className="font-heading text-base font-bold text-navy">
-          <Link href={`/jobs/${job.slug}`} className="hover:underline">
-            {job.title}
-          </Link>
+          {jobLinks ? (
+            <Link href={`/jobs/${job.slug}`} className="hover:underline">
+              {job.title}
+            </Link>
+          ) : (
+            job.title
+          )}
         </h3>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
@@ -54,9 +59,11 @@ function OpeningCard({ job }: { job: JobCard }) {
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
-        <Link href={`/jobs/${job.slug}`} className="text-sm font-semibold text-teal-strong hover:underline">
-          Details<span className="sr-only">: {job.title}</span>
-        </Link>
+        {jobLinks ? (
+          <Link href={`/jobs/${job.slug}`} className="text-sm font-semibold text-teal-strong hover:underline">
+            Details<span className="sr-only">: {job.title}</span>
+          </Link>
+        ) : null}
         <Button asChild>
           <Link href={`/talent/apply/${job.id}`}>
             Apply<span className="sr-only">: {job.title}</span>
@@ -77,6 +84,7 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 export default async function CareersPage({ searchParams }: { searchParams: PageSearchParams }) {
   await requireFeature("site.careers");
   const sp = await searchParams;
+  const jobsOn = await featureOn("site.job_board");
   const [detail, openings] = await Promise.all([safeLoad("careers.page", () => loadEntry("pages", SLUG, readPreview(sp)), null), safeLoad("careers.openings", loadOpenings, [])]);
   const internship = openings.find((j) => j.employmentType === "internship");
   const page = detail?.entry;
@@ -111,13 +119,15 @@ export default async function CareersPage({ searchParams }: { searchParams: Page
         aside={
           <>
             <TableOfContents headings={body.headings} />
-            <FactBox title="Looking for a job with an employer?">
-              <p className="text-muted-foreground">This page is about working for Venkat Sai Global itself. Jobs with our employer clients are listed on the job board.</p>
-              <Link href="/jobs" className="mt-3 inline-flex items-center gap-1.5 font-semibold text-teal-strong hover:underline">
-                <Search className="size-4" aria-hidden="true" />
-                Browse jobs
-              </Link>
-            </FactBox>
+            {jobsOn ? (
+              <FactBox title="Looking for a job with an employer?">
+                <p className="text-muted-foreground">This page is about working for Venkat Sai Global itself. Jobs with our employer clients are listed on the job board.</p>
+                <Link href="/jobs" className="mt-3 inline-flex items-center gap-1.5 font-semibold text-teal-strong hover:underline">
+                  <Search className="size-4" aria-hidden="true" />
+                  Browse jobs
+                </Link>
+              </FactBox>
+            ) : null}
           </>
         }
       >
@@ -126,7 +136,7 @@ export default async function CareersPage({ searchParams }: { searchParams: Page
           {openings.length ? (
             <ul className="grid gap-3" data-testid="careers-openings">
               {openings.map((job) => (
-                <OpeningCard key={job.id} job={job} />
+                <OpeningCard key={job.id} job={job} jobLinks={jobsOn} />
               ))}
             </ul>
           ) : (
@@ -165,10 +175,12 @@ export default async function CareersPage({ searchParams }: { searchParams: Page
                   Letter of recommendation for good performance
                 </li>
               </ul>
-              <Link href={`/jobs/${internship.slug}`} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-strong hover:underline">
-                <GraduationCap aria-hidden="true" className="size-4" />
-                See the internship and apply
-              </Link>
+              {jobsOn ? (
+                <Link href={`/jobs/${internship.slug}`} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-strong hover:underline">
+                  <GraduationCap aria-hidden="true" className="size-4" />
+                  See the internship and apply
+                </Link>
+              ) : null}
             </div>
           </PublicSection>
         ) : null}

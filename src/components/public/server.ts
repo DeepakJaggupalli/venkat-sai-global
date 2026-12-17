@@ -3,6 +3,7 @@ import "server-only";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 
+import type { FeatureKey } from "@/config/features";
 import { BRAND, DEFAULT_SEO } from "@/config/site";
 import type { CmsSeo } from "@/db/schema";
 import { absoluteUrl } from "@/lib/env";
@@ -10,6 +11,8 @@ import { sp, type SearchParams } from "@/lib/http";
 import { logger } from "@/lib/logger";
 import { PREVIEW_QUERY_PARAM } from "@/modules/content/links";
 import type { AssetMap } from "@/modules/content/types";
+
+import { linkCheckFor, type LinkCheck } from "./link-check";
 
 /**
  * Server helpers shared by the public marketing pages (src/app/(public)/…).
@@ -93,6 +96,26 @@ export function buildPageMetadata(input: PageMetadataInput): Metadata {
     },
     twitter: { card: "summary_large_image", title, description, ...(imageUrl ? { images: [imageUrl] } : {}) },
   };
+}
+
+/**
+ * Link check for this request: false for links to pages switched off in Settings, Modules. The settings module is
+ * loaded on use, so this file stays importable without a database (unit tests).
+ */
+export async function linkCheck(): Promise<LinkCheck> {
+  const { enabledFeatures } = await import("@/modules/settings/feature-gate");
+  return linkCheckFor(await enabledFeatures());
+}
+
+/** Whether a switch (Settings, Modules) is on for this request; the settings module is loaded on use, as above. */
+export async function switchOn(key: FeatureKey): Promise<boolean> {
+  const { featureOn } = await import("@/modules/settings/feature-gate");
+  return featureOn(key);
+}
+
+/** Whether the public website new look (switch site.new_look) is on for this request. */
+export async function publicNewLook(): Promise<boolean> {
+  return switchOn("site.new_look");
 }
 
 export { htmlToText } from "./text";

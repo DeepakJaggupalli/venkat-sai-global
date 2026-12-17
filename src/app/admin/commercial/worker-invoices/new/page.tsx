@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import type { SearchParams } from "@/lib/http";
 import { listInvoiceableWorkers, WORKER_INVOICES_ADMIN_PATH } from "@/modules/commercial/worker-invoices";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { COMMERCIAL_CRUMB } from "../../_lib/nav";
 import { WorkerInvoiceEditor } from "../_components/editor";
@@ -23,6 +24,7 @@ function uuidParam(value: string | string[] | undefined): string | null {
  */
 export default async function NewWorkerInvoicePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("commercial.invoices");
+  await requireFeature("ops.worker_invoices");
   const sp = await searchParams;
   const organizationId = uuidParam(sp.org);
   const cv = uuidParam(sp.cv);

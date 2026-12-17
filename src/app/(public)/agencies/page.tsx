@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ManpowerSection } from "@/components/public/home/manpower";
 import { LandingPage, type LandingCopy } from "@/components/public/landing";
 import { buildPageMetadata } from "@/components/public/server";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "For travel agencies",
@@ -65,7 +66,8 @@ const COPY: LandingCopy = {
   labels: { tourTitle: "Take a quick tour of the Travel Agency Portal" },
 };
 
-export default function AgenciesPage() {
+export default async function AgenciesPage() {
+  await requireFeature("site.agencies_page");
   return (
     <LandingPage copy={COPY}>
       <ManpowerSection tone="subtle" />

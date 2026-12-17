@@ -1,7 +1,6 @@
 import { Download, Receipt } from "lucide-react";
 import type { Metadata } from "next";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { DataTable } from "@/components/shared/data-table";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -18,6 +17,7 @@ import { listWorkerInvoices, WORKER_INVOICES_ADMIN_PATH } from "@/modules/commer
 import type { WorkerInvoiceListItem } from "@/modules/commercial/worker-invoices-rules";
 import { workerInvoiceListFiltersSchema } from "@/modules/commercial/worker-invoices-schemas";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { COMMERCIAL_CRUMB } from "../_lib/nav";
 
@@ -46,6 +46,7 @@ function workerNames(row: WorkerInvoiceListItem): string {
  */
 export default async function WorkerInvoicesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("commercial.view");
+  await requireFeature("ops.worker_invoices");
   const sp = await searchParams;
   const filters = workerInvoiceListFiltersSchema.parse({ q: str(sp.q), status: str(sp.status), organizationId: str(sp.org) });
   const page = parsePage(sp, { defaultSize: 25 });
@@ -56,7 +57,6 @@ export default async function WorkerInvoicesPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="ops.worker_invoices" />
       <PageHeader
         title="Worker invoices"
         description="Bill travel agencies and companies for the workers we supplied: one line per worker. Workers are never charged."

@@ -13,7 +13,7 @@ import { requireStaff } from "@/modules/identity/authz";
 import { practiceTestBySlug, practiceTestPath } from "@/modules/practice-tests/content";
 import { TRANSLATED_PRACTICE_LOCALES } from "@/modules/practice-tests/locales";
 import { practiceTranslationStatus } from "@/modules/practice-tests/localise";
-import { featureOff } from "@/modules/settings/feature-gate";
+import { featureOff, requireFeature } from "@/modules/settings/feature-gate";
 
 import { ReviewSheet } from "../_components/review-sheet";
 import { LanguageTabs, PRACTICE_TRANSLATIONS_ADMIN_PATH, reviewDate, SHEET_PRINT_CSS, TranslationStateBadge } from "../_components/sheet";
@@ -30,6 +30,7 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchPa
  */
 export default async function PracticeTranslationSheetPage({ params, searchParams }: Props) {
   await requireStaff("content.view");
+  await requireFeature("site.practice_tests");
   const { slug } = await params;
   const test = practiceTestBySlug(slug);
   const lang = langSchema.safeParse(sp(await searchParams, "lang"));
@@ -40,7 +41,7 @@ export default async function PracticeTranslationSheetPage({ params, searchParam
   const path = `${PRACTICE_TRANSLATIONS_ADMIN_PATH}/${test.slug}`;
   const review = status.translation?.review ?? null;
   // The public page shows this translation only while both switches are on, so the link is hidden otherwise.
-  const viewable = status.state === "published" && !(await featureOff("site.practice_tests", "site.practice_tests_languages"));
+  const viewable = status.state === "published" && !(await featureOff("site.practice_tests_languages"));
 
   return (
     <div className="space-y-6">

@@ -6,6 +6,7 @@ import { Callout } from "@/components/shared/callout";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { linkCheck } from "@/components/public/server";
 import type { CmsCollection } from "@/db/schema";
 import { rateLimit } from "@/lib/rate-limit";
 import { getRequestMeta } from "@/lib/request";
@@ -13,6 +14,7 @@ import { searchContent } from "@/modules/content/queries";
 import type { ContentSearchResult } from "@/modules/content/types";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import { searchJobs } from "@/modules/jobs/search";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { CompanyJobs } from "../employers/[slug]/_components/company-jobs";
 import { PublicHero, PublicSection } from "../news/_components/public-hero";
@@ -59,12 +61,15 @@ function Snippet({ text }: { text: string | null }) {
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: PageSearchParams }) {
+  await requireFeature("site.search");
+  const linkOn = await linkCheck();
   const sp = await searchParams;
   const q = normaliseQuery(sp.q, 100);
   const tooShort = q.length > 0 && q.length < 2;
   let limited = false;
   let content: ContentSearchResult[] = [];
   let jobs: Awaited<ReturnType<typeof searchJobs>> | null = null;
+  const jobsOn = linkOn("/jobs");
 
   if (q.length >= 2) {
     const meta = await getRequestMeta();
@@ -72,8 +77,8 @@ export default async function SearchPage({ searchParams }: { searchParams: PageS
     limited = !rl.allowed;
     if (!limited) {
       [content, jobs] = await Promise.all([
-        safeLoad("search.content", () => searchContent(q, { limit: 20 }), []),
-        safeLoad("search.jobs", () => searchJobs(parseJobSearchParams({ q, pageSize: "6", sort: "relevance" }), { kind: "public" }, { facets: false }), null),
+        safeLoad("search.content", () => searchContent(q, { limit: 20 }), []).then((rows) => rows.filter((r) => linkOn(r.path))),
+        !jobsOn ? null : safeLoad("search.jobs", () => searchJobs(parseJobSearchParams({ q, pageSize: "6", sort: "relevance" }), { kind: "public" }, { facets: false }), null),
       ]);
     }
   }
@@ -103,8 +108,8 @@ export default async function SearchPage({ searchParams }: { searchParams: PageS
                 titleAs="h2"
                 title="What are you looking for?"
                 description="Search across jobs, our services, news, events, guidance and help pages."
-                primaryAction={{ label: "Browse jobs", href: "/jobs" }}
-                secondaryAction={{ label: "Read the FAQs", href: "/faqs", variant: "outline" }}
+                primaryAction={jobsOn ? { label: "Browse jobs", href: "/jobs" } : undefined}
+                secondaryAction={linkOn("/faqs") ? { label: "Read the FAQs", href: "/faqs", variant: "outline" } : { label: "Contact us", href: "/contact", variant: "outline" }}
               />
             ) : tooShort ? (
               <Callout tone="info" title="Type a little more">
@@ -120,7 +125,7 @@ export default async function SearchPage({ searchParams }: { searchParams: PageS
                 titleAs="h2"
                 title={`No results for “${q}”`}
                 description="Try different or fewer words, check the spelling, or browse the sections below."
-                primaryAction={{ label: "Browse jobs", href: "/jobs" }}
+                primaryAction={jobsOn ? { label: "Browse jobs", href: "/jobs" } : undefined}
                 secondaryAction={{ label: "Contact us", href: "/contact", variant: "outline" }}
               />
             ) : (

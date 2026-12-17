@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/public/json-ld";
 import { buildLocalBusinessJsonLd } from "@/components/public/local-business";
 import { PageHero } from "@/components/public/page-hero";
 import { FaqBlock, GuideSections, LandingActions, LinkChips, OpeningsBlock } from "@/components/public/seo-landing/blocks";
-import { buildPageMetadata } from "@/components/public/server";
+import { buildPageMetadata, linkCheck } from "@/components/public/server";
 import { CONTACT } from "@/config/contact";
 import { BRAND, DEFAULT_SEO } from "@/config/site";
 import { stockPhoto } from "@/content/stock-photos";
@@ -20,9 +20,10 @@ export const metadata: Metadata = buildPageMetadata({ title: LOCAL.title, descri
 /** Local page for Visakhapatnam and Andhra Pradesh: the Autonagar office, what you can do there, openings, FAQs. */
 export default async function LocalPage() {
   await requireFeature("site.landing_pages");
+  const linkOn = await linkCheck();
   const openings = await loadOpenings({});
   const url = absoluteUrl(LOCAL_PAGE_PATH);
-  const openingUrls = [...openings.posters.map((p) => absoluteUrl(p.href)), ...openings.jobs.map((j) => absoluteUrl(`/jobs/${j.slug}`))];
+  const openingUrls = [...openings.posters.filter((p) => linkOn(p.href)).map((p) => absoluteUrl(p.href)), ...(linkOn("/jobs") ? openings.jobs : []).map((j) => absoluteUrl(`/jobs/${j.slug}`))];
   const business = buildLocalBusinessJsonLd({
     name: CONTACT.businessName,
     alternateName: BRAND.name,

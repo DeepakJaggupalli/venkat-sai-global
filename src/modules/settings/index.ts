@@ -3,6 +3,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { cache } from "react";
 
+import { featureParents } from "@/config/feature-meta";
 import { FEATURES, type FeatureKey } from "@/config/features";
 import { SETTINGS, type SettingKey, type SettingValue } from "@/config/settings";
 import { db } from "@/db";
@@ -43,22 +44,40 @@ const loadFlags = cache(async () => {
 
 export type FlagContext = { portal?: Portal; organizationId?: string; isStaff?: boolean };
 
-/**
- * Is a module/feature enabled? Unknown keys are false.
- * Optional rules on a flag row: { portals?: Portal[], orgIds?: string[], staffOnly?: boolean }.
- */
-export async function isFeatureEnabled(key: FeatureKey, ctx: FlagContext = {}): Promise<boolean> {
-  const map = await loadFlags();
-  const row = map.get(key);
+type FlagRow = typeof featureFlags.$inferSelect;
+type FlagRules = { portals?: string[]; orgIds?: string[]; staffOnly?: boolean };
+
+/** The switch's own stored state (default when no row), with its rules applied when a context is given. */
+function ownState(row: FlagRow | undefined, key: FeatureKey, ctx: FlagContext | null): boolean {
   if (!row) return FEATURES[key]?.default ?? false;
   if (!row.enabled) return false;
-  const rules = (row.rules ?? {}) as { portals?: string[]; orgIds?: string[]; staffOnly?: boolean };
+  if (!ctx) return true;
+  const rules = (row.rules ?? {}) as FlagRules;
   if (rules.staffOnly && !ctx.isStaff) return false;
   if (rules.portals?.length && ctx.portal && !rules.portals.includes(ctx.portal)) return false;
   if (rules.orgIds?.length && ctx.organizationId && !rules.orgIds.includes(ctx.organizationId)) return false;
   return true;
 }
 
+/** On only while the switch and every parent switch (src/config/feature-meta.ts) are on. `visited` guards against cycles. */
+function stateWithParents(map: Map<string, FlagRow>, key: FeatureKey, ctx: FlagContext | null, visited: Set<FeatureKey>): boolean {
+  if (visited.has(key)) return true;
+  visited.add(key);
+  if (!(key in FEATURES) || !ownState(map.get(key), key, ctx)) return false;
+  return featureParents(key).every((parent) => stateWithParents(map, parent, ctx, visited));
+}
+
+/**
+ * Is a module/feature enabled? Unknown keys are false.
+ * Optional rules on a flag row: { portals?: Portal[], orgIds?: string[], staffOnly?: boolean }.
+ * A switch counts as off while any of its parent switches is off (same context).
+ */
+export async function isFeatureEnabled(key: FeatureKey, ctx: FlagContext = {}): Promise<boolean> {
+  const map = await loadFlags();
+  return stateWithParents(map, key, ctx, new Set());
+}
+
+/** Stored state of every switch (`enabled`), plus `effective`: on with every parent on (rules not applied). */
 export async function listFeatureFlags() {
   const map = await loadFlags();
   return (Object.keys(FEATURES) as FeatureKey[]).map((key) => {
@@ -68,9 +87,11 @@ export async function listFeatureFlags() {
       name: FEATURES[key].name,
       category: FEATURES[key].category,
       enabled: row ? row.enabled : FEATURES[key].default,
+      effective: stateWithParents(map, key, null, new Set()),
       rules: row?.rules ?? {},
       isDefault: !row,
       updatedAt: row?.updatedAt ?? null,
+      updatedByUserId: row?.updatedByUserId ?? null,
     };
   });
 }

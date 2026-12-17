@@ -5,6 +5,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { buildXlsx, exportFilename, xlsxResponse } from "@/lib/xlsx-export";
 import { audit } from "@/modules/audit";
 import { getOrgContext, orgCan } from "@/modules/identity/authz";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 import { pickReport, REPORT_TITLES, reportTable } from "../../_lib/export-table";
 import { buildReport } from "../../_lib/model";
@@ -15,6 +16,7 @@ import { loadReportData, parseReportFilters } from "../../_lib/queries";
  * organisation; aggregate figures only (no candidate names, contact details or passport numbers). Audited.
  */
 export async function GET(request: NextRequest) {
+  if (await featureOff("employer.reports")) return new NextResponse("Not found.", { status: 404 });
   const ctx = await getOrgContext("employer");
   if (!ctx) return new NextResponse("Sign in to export reports.", { status: 401 });
   if (!orgCan(ctx, "employer.reports.view")) return new NextResponse("You do not have permission to export reports.", { status: 403 });

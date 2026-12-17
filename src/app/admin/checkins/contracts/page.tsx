@@ -1,7 +1,6 @@
 import { FileWarning } from "lucide-react";
 import type { Metadata } from "next";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ContractProblemRow } from "@/components/admin/contract-checks/contract-problem-row";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
@@ -10,6 +9,7 @@ import { sp, type SearchParams } from "@/lib/http";
 import { CONTRACT_PROBLEMS_PATH } from "@/modules/contract-checks/rules";
 import { countOpenContractChecks, listContractProblems } from "@/modules/contract-checks/service";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Contract problems" };
 
@@ -21,13 +21,12 @@ const RESOLVED_HREF = `${CONTRACT_PROBLEMS_PATH}?show=resolved`;
  */
 export default async function ContractProblemsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("ops.worker_checkins", "ops.contract_checks");
   const show = sp(await searchParams, "show") === "resolved" ? "resolved" : "open";
   const [items, open] = await Promise.all([listContractProblems(ctx, show), countOpenContractChecks(ctx)]);
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="ops.worker_checkins" />
-      <FeatureOffNotice feature="ops.contract_checks" />
       <PageHeader
         title="Contract problems"
         description="Workers who said their job or pay is not the same as their contract, or were not sure. Talk to the worker first, then the employer or agency. Record what you found when you are done."

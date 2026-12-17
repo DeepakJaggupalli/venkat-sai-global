@@ -18,6 +18,7 @@ import { getCampaignPerformance, getReferrers, getTrafficSources, listCampaigns 
 import { CAMPAIGN_CHANNEL_OPTIONS } from "@/modules/analytics/schemas";
 import type { CampaignRow } from "@/modules/analytics/types";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { currencyOptions } from "@/modules/taxonomy/queries";
 
 export const metadata: Metadata = { title: "Sources and campaigns" };
@@ -26,6 +27,7 @@ const eventLabel = (name: string) => (isAnalyticsEvent(name) ? ANALYTICS_EVENT_L
 
 export default async function SourcesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.view");
+  await requireFeature("analytics.first_party");
   const range = getAnalyticsRange(await searchParams);
   const canConfigure = staffCan(staff, "analytics.configure");
 

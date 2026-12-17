@@ -19,6 +19,7 @@ import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { requireOrgMember } from "@/modules/identity/authz";
 import { listMemberOptions } from "@/modules/organizations/members";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { getAttendanceRegister } from "@/modules/training/attendance";
 import { listCourseModules } from "@/modules/training/courses";
 import { getBatchGradebook } from "@/modules/training/grading";
@@ -41,7 +42,8 @@ export default async function InstitutionBatchPage({ params, searchParams }: { p
   const can = {
     manage: ctx.permissions.has("institution.batches.manage"),
     students: ctx.permissions.has("institution.students.manage"),
-    grading: ctx.permissions.has("institution.assessments.manage"),
+    // The assessments tab follows the Assessments switch (institution.assessments).
+    grading: ctx.permissions.has("institution.assessments.manage") && (await featureOn("institution.assessments")),
   };
   const { batch, course, instructors, enrolmentCounts } = await orNotFound(getBatchForActor(ctx, id));
   const enrolments = await listBatchEnrolments(ctx, batch.id);

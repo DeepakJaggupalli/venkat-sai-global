@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarCheck, HardHat, Plane } from "lucide-react";
 import Link from "next/link";
 
+import { cn } from "@/lib/utils";
 import { countryByCode, countryPath } from "@/modules/seo-landing/registry";
 
 import { ProgressiveBlur } from "@/components/motion-primitives/progressive-blur";
@@ -164,6 +165,7 @@ export function DestinationMarquees({
   guidesHref,
   t = EN_MARKETING,
   landingLinks = true,
+  newLook = true,
 }: {
   countries: readonly MarqueeCountry[];
   /** Country chips link to the jobs landing pages (off while those pages are switched off). */
@@ -173,6 +175,8 @@ export function DestinationMarquees({
   /** "Country guides" link (shown when the CMS global reach section is on and guides exist). */
   guidesHref?: string | null;
   t?: MarketingT;
+  /** Public website new look (switch site.new_look); off = the previous heading sizes. */
+  newLook?: boolean;
 }) {
   const guides = new Map(countries.filter((c) => c.href).map((c) => [c.code.toUpperCase(), c.href]));
   // Countries with a jobs landing page link there first (live openings + guide); otherwise to a published CMS guide.
@@ -222,7 +226,10 @@ export function DestinationMarquees({
       </PausableRails>
       <div className="container-page mt-12 text-center sm:mt-14" data-reveal>
         <p className="label-dot pub-eyebrow justify-center">{t("where.eyebrow")}</p>
-        <h2 id="home-where-title" className="pub-h2 mx-auto mt-4 max-w-3xl text-balance font-display text-foreground">
+        <h2
+          id="home-where-title"
+          className={cn("mx-auto mt-4 max-w-3xl text-balance font-display text-foreground", newLook ? "pub-h2" : "text-[2rem] sm:text-[2.75rem] lg:text-[3.25rem]")}
+        >
           {heading || t("where.title")}
         </h2>
         <p className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">

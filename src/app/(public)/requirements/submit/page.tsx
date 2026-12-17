@@ -5,9 +5,11 @@ import Link from "next/link";
 import { InstallAppButton } from "@/components/public/install-app-button";
 import { PageHero } from "@/components/public/page-hero";
 import { CallButton, WhatsAppButton } from "@/components/public/requirements/contact-buttons";
-import { buildPageMetadata, settle } from "@/components/public/server";
+import { buildPageMetadata, linkCheck, settle } from "@/components/public/server";
 import { loadSharedFile } from "@/components/public/shared-file";
+import { IfFeature } from "@/components/shared/if-feature";
 import { sp as pick, type SearchParams } from "@/lib/http";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { listCountries } from "@/modules/taxonomy/queries";
 
 import { RequirementConfirmation } from "./_components/requirement-confirmation";
@@ -26,6 +28,8 @@ const ERRORS: Record<string, string> = {
 
 /** Public "Post a requirement": a short form + poster photo; staff call and approve before anything is published. */
 export default async function SubmitRequirementPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await requireFeature("site.requirements");
+  const linkOn = await linkCheck();
   const sp = await searchParams;
   const sent = pick(sp, "sent");
   const error = pick(sp, "error");
@@ -88,14 +92,18 @@ export default async function SubmitRequirementPage({ searchParams }: { searchPa
               <span>Your phone number and email are never shown on the website. Candidates are never charged to apply.</span>
             </li>
           </ul>
-          <p className="text-sm text-foreground">
-            No poster, or a larger requirement?{" "}
-            <Link href="/employers/request" className="font-medium text-teal-strong underline underline-offset-4">
-              Use the detailed workforce requirement form
-            </Link>
-            .
-          </p>
-          <InstallAppButton />
+          {linkOn("/employers/request") ? (
+            <p className="text-sm text-foreground">
+              No poster, or a larger requirement?{" "}
+              <Link href="/employers/request" className="font-medium text-teal-strong underline underline-offset-4">
+                Use the detailed workforce requirement form
+              </Link>
+              .
+            </p>
+          ) : null}
+          <IfFeature feature="site.install_app">
+            <InstallAppButton />
+          </IfFeature>
         </aside>
       </div>
     </>

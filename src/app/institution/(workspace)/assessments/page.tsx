@@ -12,6 +12,7 @@ import { Pagination } from "@/components/shared/pagination";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { parsePage } from "@/lib/http";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { oneOf, param, type SearchParams } from "../_lib/params";
 import { listInstitutionAssessments } from "../_lib/queries";
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: "Assessments" };
 
 export default async function InstitutionAssessmentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("institution", "institution.assessments.manage");
+  await requireFeature("institution.assessments");
   const sp = await searchParams;
   const view = oneOf(param(sp, "view"), ["unpublished", "published"] as const);
   const result = await listInstitutionAssessments(ctx, { published: view === undefined ? undefined : view === "published" }, parsePage(sp));

@@ -7,6 +7,7 @@ import type { AssetMap, PublishedEntry } from "@/modules/content/types";
 import { CmsImage, pickAsset } from "../cms-media";
 import { CtaLink } from "../cta-link";
 import { EN_MARKETING, type MarketingT } from "../marketing-i18n";
+import { CARD_LARGE } from "../look";
 import { Section, SectionHeading, type SectionTone } from "../section";
 import { StockImage } from "../stock-image";
 
@@ -87,7 +88,7 @@ export function FeaturedServicesSection({
           const image = entry ? pickAsset(assets, entry.heroAssetId) : null;
           return (
             <li key={service.key} data-reveal={String(i + 2)}>
-              <article className="pub-card lift group relative flex h-full flex-col overflow-hidden">
+              <article className={`${CARD_LARGE} lift group relative flex h-full flex-col overflow-hidden`}>
                 <div className="relative aspect-[16/10] overflow-hidden bg-surface-subtle">
                   {image && image.kind === "image" ? (
                     <CmsImage asset={image} size="md" sizes="(min-width: 768px) 33vw, 100vw" className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />

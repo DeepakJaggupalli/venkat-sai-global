@@ -202,6 +202,13 @@ export const SETTINGS = {
   // Search engines (edited on /admin/seo): ownership codes from Google Search Console and Bing Webmaster Tools.
   "seo.google_verification": { default: "", label: "Google Search Console code", group: "Search engines" },
   "seo.bing_verification": { default: "", label: "Bing Webmaster Tools code", group: "Search engines" },
+  // Wave A (admin control audit). Modules (edited on /admin/settings/modules): the message a form shows while its switch is off.
+  "features.off_message": { default: "This service is switched off at the moment. Please contact us on WhatsApp.", label: "Message shown when someone uses a switched-off service", group: "Modules" },
+  // Public website homepage (src/app/(public)/page.tsx): how many requirement posters and worker reviews it shows.
+  "site.home_requirements_count": { default: 6, label: "Homepage: requirement posters to show", group: "Website" },
+  "site.home_reviews_count": { default: 6, label: "Homepage: worker reviews to show", group: "Website" },
+  // Command Centre Today board (src/modules/today-board): items per block before "See all".
+  "today_board.item_limit": { default: 5, label: "Today board: items per block before See all", group: "Command Centre" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

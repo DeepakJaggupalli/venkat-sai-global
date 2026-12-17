@@ -4,6 +4,7 @@ import { EnquiryForm } from "@/components/public/forms/enquiry-form";
 import { LandingPage, type LandingCopy } from "@/components/public/landing";
 import { Section, SectionHeading } from "@/components/public/section";
 import { buildPageMetadata } from "@/components/public/server";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "For institutions",
@@ -62,7 +63,8 @@ const COPY: LandingCopy = {
   labels: { tourTitle: "Take a quick tour of the Institution Portal", fitHint: "Tap everything that describes your institution" },
 };
 
-export default function InstitutionsPage() {
+export default async function InstitutionsPage() {
+  await requireFeature("site.institutions_page");
   return (
     <LandingPage copy={COPY}>
       <Section tone="subtle" labelledBy="institutions-enquiry-title">

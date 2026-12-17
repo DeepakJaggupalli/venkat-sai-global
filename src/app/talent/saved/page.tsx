@@ -9,6 +9,7 @@ import { Pagination } from "@/components/shared/pagination";
 import { getLocale, getT } from "@/i18n/server";
 import { parsePage, type SearchParams } from "@/lib/http";
 import { listSavedJobs } from "@/modules/jobs/saved-alerts-service";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 import { ClearUnavailableButton } from "./clear-unavailable-button";
 import { requireOnboardedCandidate } from "../_lib/guard";
@@ -22,9 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Saved jobs that are still open, newest saved first; closed ones are counted and can be cleared. */
 export default async function SavedJobsPage({ searchParams }: PageProps) {
+  await requireFeature("talent.saved_jobs");
   const { user, candidate } = await requireOnboardedCandidate();
   const sp = await searchParams;
-  const [t, locale] = await Promise.all([getT("talent-jobs"), getLocale()]);
+  const [t, locale, alertsOn] = await Promise.all([getT("talent-jobs"), getLocale(), featureOn("talent.job_alerts")]);
   const result = await listSavedJobs(user, parsePage(sp, { defaultSize: 20, maxSize: 50 }), { candidateId: candidate.id });
 
   return (
@@ -62,7 +64,7 @@ export default async function SavedJobsPage({ searchParams }: PageProps) {
           title={t("saved.emptyTitle")}
           description={t("saved.emptyDescription")}
           primaryAction={{ label: t("discover.findJobs"), href: "/talent/jobs" }}
-          secondaryAction={{ label: t("alerts.create"), href: "/talent/alerts?new=1" }}
+          secondaryAction={alertsOn ? { label: t("alerts.create"), href: "/talent/alerts?new=1" } : undefined}
         />
       )}
     </div>

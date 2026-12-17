@@ -10,6 +10,7 @@ import { SectionCard } from "@/components/shared/section-card";
 import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import { requireOrgMember } from "@/modules/identity/authz";
 import { getPartnerPerformance } from "@/modules/recruitment/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { sp } from "../_lib/page-utils";
 
@@ -25,6 +26,7 @@ function parseDay(value: string | undefined, endOfDay = false): Date | undefined
 
 export default async function RecruiterPerformancePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireOrgMember("recruitment_partner", "partner.performance.view");
+  await requireFeature("partner.performance");
   const params = await searchParams;
   const from = parseDay(sp(params, "from"));
   const to = parseDay(sp(params, "to"), true);

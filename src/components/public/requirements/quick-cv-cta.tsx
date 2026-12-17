@@ -4,6 +4,7 @@ import Link from "next/link";
 import { IfFeature } from "@/components/shared/if-feature";
 import { cn } from "@/lib/utils";
 
+import { CARD_LARGE } from "../look";
 import { CONTACT_BUTTON_STYLES, CallButton, WhatsAppButton } from "./contact-buttons";
 
 /**
@@ -17,7 +18,7 @@ export function QuickCvCta({ className, trade, requirementTitle }: { className?:
   return (
     <section aria-labelledby="quick-cv-heading" className={cn("bg-surface-subtle py-12 sm:py-16", className)} data-testid="quick-cv-cta">
       <div className="container-page">
-        <div className="pub-card flex flex-col gap-8 rounded-[var(--pub-radius-block)]! p-6 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+        <div className={`${CARD_LARGE} flex flex-col gap-8 p-6 sm:p-10 in-[.pub-site]:rounded-[var(--pub-radius-block)]! lg:flex-row lg:items-center lg:justify-between`}>
           <div className="max-w-2xl">
             <h2 id="quick-cv-heading" className="font-display text-[1.75rem] text-foreground sm:text-4xl">
               Looking for a job abroad? Send your CV and trade.

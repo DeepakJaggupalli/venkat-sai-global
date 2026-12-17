@@ -17,7 +17,7 @@ import { prepGuidePath } from "@/modules/prep-guide/content";
 import { PREP_GUIDE_TEXT } from "@/modules/prep-guide/english";
 import { prepTranslationStatus } from "@/modules/prep-guide/localise";
 import { prepGuideSheetRows } from "@/modules/prep-guide/sheet";
-import { featureOff } from "@/modules/settings/feature-gate";
+import { featureOff, requireFeature } from "@/modules/settings/feature-gate";
 
 import { PREP_TRANSLATIONS_ADMIN_PATH, PrepReviewSheet, PrepStateBadge } from "./_components/review-sheet";
 
@@ -39,19 +39,19 @@ const HOW_TO_CHECK = [
  */
 export default async function PrepGuideTranslationsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireStaff("content.view");
+  await requireFeature("site.prep_guide");
   const lang = langSchema.safeParse(sp(await searchParams, "lang"));
   if (!lang.success) notFound();
   const locale = lang.data;
   const language = PUBLIC_LOCALE_LABELS[locale].english;
   const status = prepTranslationStatus(locale);
   // The public page shows a translation only while both switches are on, so the link is hidden otherwise.
-  const viewable = status.state === "published" && !(await featureOff("site.prep_guide", "site.prep_guide_languages"));
+  const viewable = status.state === "published" && !(await featureOff("site.prep_guide_languages"));
 
   return (
     <div className="space-y-6">
       <style>{SHEET_PRINT_CSS}</style>
       <div className="space-y-3 print:hidden">
-        <FeatureOffNotice feature="site.prep_guide" />
         <FeatureOffNotice feature="site.prep_guide_languages" />
       </div>
       <PageHeader

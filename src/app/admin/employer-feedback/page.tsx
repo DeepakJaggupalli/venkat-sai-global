@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionButton } from "@/components/admin/action-button";
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { CopyButton } from "@/components/shared/copy-button";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -13,6 +12,7 @@ import type { EmployerFeedbackStatus } from "@/db/schema/employer-feedback";
 import { sp, type SearchParams } from "@/lib/http";
 import { countFeedback, ensureFeedbackQuietly, feedbackAfterDays, feedbackMessage, listFeedback, type FeedbackListItem } from "@/modules/employer-feedback/service";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { markFeedbackSentAction } from "./actions";
 
@@ -39,6 +39,7 @@ function Score({ label, value }: { label: string; value: number | null }) {
  */
 export default async function EmployerFeedbackPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("ops.employer_feedback");
   await ensureFeedbackQuietly();
   const params = await searchParams;
   const [counts, days] = await Promise.all([countFeedback(), feedbackAfterDays()]);
@@ -89,7 +90,6 @@ export default async function EmployerFeedbackPage({ searchParams }: { searchPar
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="ops.employer_feedback" />
       <PageHeader
         title="Employer feedback"
         description={`${days} days after a worker travels (CV status Departed), a feedback request is ready. Copy the message with the private link and send it to the employer on WhatsApp or email. The employer rates work and conduct and says whether they would hire the worker again. Change the days in Settings, Recruitment.`}

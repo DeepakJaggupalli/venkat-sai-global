@@ -2,7 +2,6 @@ import { HeartHandshake, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { ContractBadge } from "@/components/admin/contract-checks/contract-badge";
 import { ContractChecksTab } from "@/components/admin/contract-checks/contract-checks-tab";
@@ -17,6 +16,7 @@ import { sp, type SearchParams } from "@/lib/http";
 import { checkinDays, checkinDaysText, countCheckins, ensureCheckinsQuietly, listCheckins, type CheckinListItem } from "@/modules/checkins/service";
 import { contractChecksOn, contractSummariesForCvs } from "@/modules/contract-checks/service";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { handleCheckinAction } from "./actions";
 
@@ -45,6 +45,7 @@ function Answer({ label, value }: { label: string; value: boolean | null }) {
  */
 export default async function CheckinsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("ops.worker_checkins");
   await ensureCheckinsQuietly();
   const params = await searchParams;
   const [counts, days, askContract] = await Promise.all([countCheckins(), checkinDays(), contractChecksOn()]);
@@ -113,7 +114,6 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="ops.worker_checkins" />
       <PageHeader
         title="Worker check-ins"
         description={`${when} after a worker travels (CV status Departed), a short check-in is ready: send it on WhatsApp with one click. The worker answers 3 questions${askContract ? " and, until they have answered it, whether the job and pay are the same as the contract" : ""}. Anyone who needs help shows here and on your home screen until you handle it. Change the days in Settings, Recruitment.`}

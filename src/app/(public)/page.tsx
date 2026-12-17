@@ -10,7 +10,7 @@ import { ContactBand } from "@/components/public/home/bands";
 import { AboutTeaser, IndustriesSection, NewsSection, SuccessStoriesSection } from "@/components/public/home/content-sections";
 import { HomeFaqSection } from "@/components/public/home/faq";
 import { FeaturedServicesSection } from "@/components/public/home/featured-services";
-import { HomeHero, usableHeroCta, withoutSendCv, type HeroCta } from "@/components/public/home/hero";
+import { HomeHero, usableHeroCta, withoutSendCv, withoutSwitchedOff, type HeroCta } from "@/components/public/home/hero";
 import { EmployerBand, HowItWorksSection, TrainingTeaser } from "@/components/public/home/journey";
 import { ManpowerSection } from "@/components/public/home/manpower";
 import { DestinationMarquees } from "@/components/public/home/marquees";
@@ -19,6 +19,7 @@ import { OpportunitiesSection } from "@/components/public/home/opportunities";
 import { PathFinderSection } from "@/components/public/home/path-finder-section";
 import { resolveHomepageSections, type ResolvedSection } from "@/components/public/home/sections";
 import { JsonLd } from "@/components/public/json-ld";
+import { linkCheckFor } from "@/components/public/link-check";
 import { buildLocalBusinessJsonLd } from "@/components/public/local-business";
 import { getMarketingT } from "@/components/public/marketing-locale";
 import { PreviewRibbon } from "@/components/public/preview-ribbon";
@@ -36,6 +37,7 @@ import { absoluteUrl } from "@/lib/env";
 import type { SearchParams } from "@/lib/http";
 import type { CmsCollection } from "@/db/schema";
 import { CONTACT } from "@/config/contact";
+import type { FeatureKey } from "@/config/features";
 import { getPublicMetrics, getPublishedEntries, getSingleton, getSingletonData } from "@/modules/content/queries";
 import type { AssetMap, PublishedEntry, ReferenceMap } from "@/modules/content/types";
 import { listFeaturedJobs, searchJobs } from "@/modules/jobs/queries";
@@ -43,6 +45,7 @@ import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import { siteVerificationMetadata } from "@/modules/seo-landing/verification";
 import { listCountries } from "@/modules/taxonomy/queries";
 import { listPublicCourses } from "@/modules/training/queries";
+import { getSetting } from "@/modules/settings";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { countPublicWorkerReviews } from "@/modules/worker-reviews/queries";
 
@@ -79,8 +82,25 @@ function referenced<K extends CmsCollection>(references: ReferenceMap | undefine
 
 const EMPTY_PAGE = { items: [], assets: {} as AssetMap, references: {} as ReferenceMap, total: 0, page: 1, pageSize: 0, pageCount: 0 };
 
-/** Newest requirements listed right below the hero (two rows of three on a laptop). */
-const HOME_REQUIREMENTS = 6;
+/**
+ * CMS homepage sections that also follow a switch (Settings, Modules): the section's content pages, or the public
+ * figures. Content > Homepage still decides the order and visibility of everything that is on.
+ */
+const SECTION_SWITCHES: Partial<Record<ResolvedSection["key"], FeatureKey>> = {
+  metrics: "site.public_metrics",
+  services: "content.services",
+  industries: "content.industries",
+  global_reach: "content.destinations",
+  news: "content.news",
+  success_stories: "content.success_stories",
+  partners: "site.partners_page",
+  institutions: "site.institutions_page",
+};
+
+/** How many requirement posters and worker reviews the homepage lists (Settings, Website: 3 to 12, default 6). */
+function clampCount(value: number): number {
+  return Math.min(12, Math.max(3, Math.round(Number.isFinite(value) ? value : 6)));
+}
 
 export default async function HomePage({ searchParams }: Props) {
   const sp = await searchParams;
@@ -89,33 +109,41 @@ export default async function HomePage({ searchParams }: Props) {
   const t = await getMarketingT(sp.lang);
   const detail = await settle("homepage", () => getSingleton("homepage", { preview }), null);
   const home = detail?.entry.data ?? null;
-  const sections = resolveHomepageSections(home?.sections);
+  // Sections of switched-off features (Settings, Modules) are not shown or loaded, and no link leads to a switched-off page.
+  const [on, requirementsCount, reviewsCount] = await Promise.all([enabledFeatures(), getSetting("site.home_requirements_count"), getSetting("site.home_reviews_count")]);
+  const linkOn = linkCheckFor(on);
+  const newLook = on.has("site.new_look");
+  const sections = resolveHomepageSections(home?.sections).filter((s) => {
+    const key = SECTION_SWITCHES[s.key];
+    return !key || on.has(key);
+  });
   const has = (key: ResolvedSection["key"]) => sections.some((s) => s.key === key);
 
   const featuredServices = referenced(detail?.references, home?.featuredServiceIds, "services");
   const featuredIndustries = referenced(detail?.references, home?.featuredIndustryIds, "industries");
   const featuredStories = referenced(detail?.references, home?.featuredCaseStudyIds, "case_studies");
 
-  // Sections of switched-off features (Settings, Modules) are not shown or loaded.
-  const on = await enabledFeatures();
   const postersOn = on.has("site.requirements");
+  const jobsOn = on.has("site.job_board");
+  const coursesOn = on.has("talent.training");
   const [banners, settings, metrics, about, services, industries, destinations, stories, news, homepageJobs, latestJobs, internships, courses, countries, faqs, posters, reviewCount] = await Promise.all([
-    getHomepageBanners(),
+    on.has("site.announcements") ? getHomepageBanners() : Promise.resolve([]),
     getSiteSettings(),
     has("metrics") ? settle("metrics", () => getPublicMetrics(), []) : Promise.resolve([]),
     has("about") ? settle("about", () => getSingletonData("about"), null) : Promise.resolve(null),
     has("services") && !featuredServices.length ? settle("services", () => getPublishedEntries("services", { limit: 24 }), EMPTY_PAGE) : Promise.resolve(EMPTY_PAGE),
     has("industries") && !featuredIndustries.length ? settle("industries", () => getPublishedEntries("industries", { limit: 12 }), EMPTY_PAGE) : Promise.resolve(EMPTY_PAGE),
-    settle("destinations", () => getPublishedEntries("destinations", { limit: 60 }), EMPTY_PAGE),
+    on.has("content.destinations") ? settle("destinations", () => getPublishedEntries("destinations", { limit: 60 }), EMPTY_PAGE) : Promise.resolve(EMPTY_PAGE),
     has("success_stories") && !featuredStories.length ? settle("case_studies", () => getPublishedEntries("case_studies", { limit: 3 }), EMPTY_PAGE) : Promise.resolve(EMPTY_PAGE),
     has("news") ? settle("news", () => getPublishedEntries("news", { limit: 3 }), EMPTY_PAGE) : Promise.resolve(EMPTY_PAGE),
-    has("opportunities") ? settle("jobs.homepage", () => listFeaturedJobs({ placement: "homepage", limit: 3 }), []) : Promise.resolve([]),
-    has("opportunities") ? settle("jobs.latest", () => searchJobs(parseJobSearchParams({ sort: "relevance", pageSize: "3" }), { kind: "public" }), null) : Promise.resolve(null),
-    has("opportunities") ? settle("jobs.internships", () => searchJobs(parseJobSearchParams({ type: "internship", sort: "newest", pageSize: "3" }), { kind: "public" }), null) : Promise.resolve(null),
-    has("opportunities") ? settle("courses", () => listPublicCourses({}, { page: 1, pageSize: 3, offset: 0 }), null) : Promise.resolve(null),
+    // Jobs and internships open on the job board (/jobs/…), courses in the course catalogue (/training/…).
+    has("opportunities") && jobsOn ? settle("jobs.homepage", () => listFeaturedJobs({ placement: "homepage", limit: 3 }), []) : Promise.resolve([]),
+    has("opportunities") && jobsOn ? settle("jobs.latest", () => searchJobs(parseJobSearchParams({ sort: "relevance", pageSize: "3" }), { kind: "public" }), null) : Promise.resolve(null),
+    has("opportunities") && jobsOn ? settle("jobs.internships", () => searchJobs(parseJobSearchParams({ type: "internship", sort: "newest", pageSize: "3" }), { kind: "public" }), null) : Promise.resolve(null),
+    has("opportunities") && coursesOn ? settle("courses", () => listPublicCourses({}, { page: 1, pageSize: 3, offset: 0 }), null) : Promise.resolve(null),
     settle("countries", () => listCountries(), []),
-    settle("faqs.home", () => getPublishedEntries("faqs", { limit: 6 }), EMPTY_PAGE),
-    postersOn ? loadPosterPage({ pageSize: HOME_REQUIREMENTS }) : Promise.resolve({ items: [], total: 0, page: 1, pageSize: 0, pageCount: 0 }),
+    on.has("content.faqs") ? settle("faqs.home", () => getPublishedEntries("faqs", { limit: 6 }), EMPTY_PAGE) : Promise.resolve(EMPTY_PAGE),
+    postersOn ? loadPosterPage({ pageSize: clampCount(requirementsCount) }) : Promise.resolve({ items: [], total: 0, page: 1, pageSize: 0, pageCount: 0 }),
     on.has("site.worker_reviews") ? settle("worker_reviews", () => countPublicWorkerReviews(), 0) : Promise.resolve(0),
   ]);
 
@@ -147,7 +175,7 @@ export default async function HomePage({ searchParams }: Props) {
     usableHeroCta(ctaCustomised ? ctaBand?.primaryCta : null, { label: t("common.sendCv"), href: "/send-cv" }),
     usableHeroCta(ctaCustomised ? ctaBand?.secondaryCta : null, { label: t("common.exploreJobs"), href: "/jobs" }),
   ];
-  const [ctaPrimary, ctaSecondary] = on.has("site.quick_apply") ? ctaPair : withoutSendCv(ctaPair, t);
+  const [ctaPrimary, ctaSecondary] = withoutSwitchedOff(on.has("site.quick_apply") ? ctaPair : withoutSendCv(ctaPair, t), t, linkOn);
   const servicesSection = section("services");
   const candidatesSection = section("candidates");
   const metricsSection = section("metrics");
@@ -161,11 +189,12 @@ export default async function HomePage({ searchParams }: Props) {
   type Block = { key: string; render: (tone: SectionTone) => ReactNode };
   const blocks: Block[] = [];
   // "Who are you?" comes first so every visitor sees, in plain words, where to start.
-  blocks.push({ key: "path_finder", render: (tone) => <PathFinderSection key="path_finder" tone={tone} t={t} canApply={on.has("site.quick_apply")} /> });
+  if (on.has("site.home_path_finder"))
+    blocks.push({ key: "path_finder", render: (tone) => <PathFinderSection key="path_finder" tone={tone} t={t} canApply={on.has("site.quick_apply")} linkOn={linkOn} newLook={newLook} /> });
   if (servicesSection) blocks.push({ key: "services", render: (tone) => <FeaturedServicesSection key="services" tone={tone} services={serviceList} assets={assets} heading={servicesSection.heading} intro={servicesSection.intro} t={t} /> });
-  blocks.push({ key: "manpower", render: (tone) => <ManpowerSection key="manpower" tone={tone} t={t} /> });
+  if (on.has("site.home_manpower")) blocks.push({ key: "manpower", render: (tone) => <ManpowerSection key="manpower" tone={tone} t={t} linkOn={linkOn} /> });
   if (candidatesSection) blocks.push({ key: "candidates", render: (tone) => <HowItWorksSection key="candidates" tone={tone} heading={candidatesSection.heading} intro={candidatesSection.intro} t={t} /> });
-  blocks.push({ key: "training", render: (tone) => <TrainingTeaser key="training" tone={tone} t={t} canBook={on.has("site.bookings")} /> });
+  if (on.has("site.home_training")) blocks.push({ key: "training", render: (tone) => <TrainingTeaser key="training" tone={tone} t={t} canBook={on.has("site.bookings")} linkOn={linkOn} /> });
   // Approved reviews from placed workers (with their permission); nothing renders until one is approved.
   if (reviewCount > 0)
     blocks.push({
@@ -174,8 +203,8 @@ export default async function HomePage({ searchParams }: Props) {
         <WorkerReviewsSection
           key="worker_reviews"
           tone={tone}
-          limit={6}
-          showAllLink
+          limit={clampCount(reviewsCount)}
+          showAllLink={linkOn("/success-stories")}
           eyebrow={t("reviews.eyebrow")}
           heading={t("reviews.title")}
           intro={t("reviews.intro")}
@@ -191,7 +220,7 @@ export default async function HomePage({ searchParams }: Props) {
         <OpportunitiesSection key="opportunities" tone={tone} jobs={jobs} internships={internships?.items ?? []} courses={courses?.items ?? []} heading={opportunitiesSection.heading} t={t} />
       ),
     });
-  if (employersSection) blocks.push({ key: "employers", render: (tone) => <EmployerBand key="employers" tone={tone} heading={employersSection.heading} intro={employersSection.intro} whatsappE164={contactDetails.whatsapp.e164} t={t} /> });
+  if (employersSection) blocks.push({ key: "employers", render: (tone) => <EmployerBand key="employers" tone={tone} heading={employersSection.heading} intro={employersSection.intro} whatsappE164={contactDetails.whatsapp.e164} t={t} linkOn={linkOn} /> });
   for (const item of tail) {
     const text = { heading: item.heading, intro: item.intro, t };
     switch (item.key) {
@@ -247,13 +276,14 @@ export default async function HomePage({ searchParams }: Props) {
       <PreviewRibbon show={Boolean(detail?.preview)} />
       {/* pub-counted: the section labels below the hero are numbered 01, 02 … while site.new_look is on (CSS counter, see globals.css). */}
       <RevealScope className="pub-counted">
-        <HomeHero hero={home?.hero} openRequirements={posters.total} posters={on.has("site.hero_slideshow") ? posters.items : []} canApply={on.has("site.quick_apply")} newLook={on.has("site.new_look")} t={t} />
+        <HomeHero hero={home?.hero} openRequirements={posters.total} posters={on.has("site.hero_slideshow") ? posters.items : []} canApply={on.has("site.quick_apply")} newLook={newLook} linkOn={linkOn} t={t} />
         <RequirementsSection posters={posters.items} showRefer={on.has("site.referrals")} canApply={on.has("site.quick_apply")} gridClassName="xl:grid-cols-3" sizes="(min-width: 768px) 33vw, (min-width: 480px) 50vw, 100vw" priorityCount={0} t={t} />
         {banners.length ? (
           <div className="border-y border-border bg-teal-soft/60" data-testid="homepage-banners">
             <ul className="container-page divide-y divide-border">
               {banners.map((b) => {
-                const href = sanitizeHref(b.linkUrl);
+                const safe = sanitizeHref(b.linkUrl);
+                const href = safe && linkOn(safe) ? safe : null;
                 return (
                   <li key={b.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-sm text-foreground">
                     <Megaphone aria-hidden="true" className="size-4 shrink-0 text-teal-strong" />
@@ -270,7 +300,17 @@ export default async function HomePage({ searchParams }: Props) {
             </ul>
           </div>
         ) : null}
-        <DestinationMarquees landingLinks={on.has("site.landing_pages")} countries={marqueeCountries} heading={reachSection?.heading} intro={reachSection?.intro} guidesHref={reachSection && destinations.items.length ? "/global-reach" : null} t={t} />
+        {on.has("site.home_destinations") ? (
+          <DestinationMarquees
+            landingLinks={on.has("site.landing_pages")}
+            countries={marqueeCountries}
+            heading={reachSection?.heading}
+            intro={reachSection?.intro}
+            guidesHref={reachSection && destinations.items.length ? "/global-reach" : null}
+            newLook={newLook}
+            t={t}
+          />
+        ) : null}
         {blocks.map((block, index) => block.render(toneAt(index)))}
         {ctaSection ? (
           <CtaBand

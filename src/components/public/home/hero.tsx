@@ -5,6 +5,7 @@ import type { HomepageData } from "@/modules/content/collections";
 
 import { type CtaSpec } from "../blocks";
 import { CtaLink } from "../cta-link";
+import { ANY_LINK, type LinkCheck } from "../link-check";
 import { EN_MARKETING, type MarketingT } from "../marketing-i18n";
 import { MANPOWER_PORTAL_HREF } from "./manpower";
 import type { PosterCard } from "../requirements/data";
@@ -83,9 +84,21 @@ export function heroCtas({
 /** While quick apply is switched off: Send your CV becomes Explore jobs (or Contact us when that is already shown). */
 export function withoutSendCv(pair: [HeroCta, HeroCta], t: MarketingT): [HeroCta, HeroCta] {
   const jobs = { label: t("common.exploreJobs"), href: JOBS_HREF };
-  const contact = { label: "Contact us", href: "/contact" };
+  const contact = { label: t("common.contactUs"), href: "/contact" };
   const [a, b] = pair.map((cta) => (cta.href === SEND_CV_HREF ? jobs : cta)) as [HeroCta, HeroCta];
   return a.href === b.href ? [a, contact] : [a, b];
+}
+
+/**
+ * Pills that lead to a page switched off in Settings, Modules: Send your CV becomes Explore jobs, anything else
+ * Contact us (or Our story when Contact us is already shown), so a pill never leads to "page not found".
+ */
+export function withoutSwitchedOff(pair: [HeroCta, HeroCta], t: MarketingT, linkOn: LinkCheck): [HeroCta, HeroCta] {
+  const contact = { label: t("common.contactUs"), href: "/contact" };
+  const swap = (cta: HeroCta): HeroCta => (linkOn(cta.href) ? cta : cta.href === SEND_CV_HREF && linkOn(JOBS_HREF) ? { label: t("common.exploreJobs"), href: JOBS_HREF } : contact);
+  const [a, b] = pair.map(swap) as [HeroCta, HeroCta];
+  if (a.href !== b.href) return [a, b];
+  return a.href === contact.href ? [a, { label: t("about.cta"), href: "/about" }] : [a, contact];
 }
 
 /** Analytics name and test id of a hero pill, by where it leads. */
@@ -114,6 +127,7 @@ export function HomeHero({
   t = EN_MARKETING,
   canApply = true,
   newLook = true,
+  linkOn = ANY_LINK,
 }: {
   hero: HomepageData["hero"] | null | undefined;
   /** Apply buttons on the poster slideshow (off while quick apply is switched off). */
@@ -126,13 +140,16 @@ export function HomeHero({
   t?: MarketingT;
   /** Public website new look (switch site.new_look); off = the previous gradient accents and plain trust checks. */
   newLook?: boolean;
+  /** Pills to pages switched off in Settings, Modules are replaced (see withoutSwitchedOff). */
+  linkOn?: LinkCheck;
 }) {
   const cmsHeading = hero?.heading?.trim();
   const heading = cmsHeading && !LEGACY_HEADINGS.has(cmsHeading) ? cmsHeading : null;
   const subheading = (heading ? hero?.subheading?.trim() : null) || t("hero.subheading");
   const pair = heroCtas({ primaryCta: hero?.primaryCta, secondaryCta: hero?.secondaryCta, hasRequirements: openRequirements > 0, t });
-  // While quick apply is switched off, "Send your CV" becomes "Explore jobs" (or Contact when that is already shown).
-  const [first, second] = canApply ? pair : withoutSendCv(pair, t);
+  // While quick apply is switched off, "Send your CV" becomes "Explore jobs" (or Contact when that is already shown);
+  // pills to other switched-off pages are replaced too.
+  const [first, second] = withoutSwitchedOff(canApply ? pair : withoutSendCv(pair, t), t, linkOn);
   const firstIds = ctaIds(first, 1);
   const secondIds = ctaIds(second, 2);
   const [titleLead, titleAccent, titleRest] = splitAccent(t("hero.title"));
@@ -144,7 +161,8 @@ export function HomeHero({
           <p className="label-dot motion-safe:animate-[vsg-enter_0.7s_cubic-bezier(0.22,1,0.36,1)_both]">{t("hero.eyebrow")}</p>
           <h1
             id="home-hero-title"
-            className="pub-display mt-6 text-balance font-display leading-[1.02] text-foreground motion-safe:animate-[vsg-enter_0.8s_cubic-bezier(0.22,1,0.36,1)_60ms_both]"
+            // A template string, not cn(): tailwind-merge would drop the leading next to the previous look's text sizes.
+            className={`mt-6 text-balance font-display ${newLook ? "pub-display" : "text-[2.875rem] sm:text-7xl lg:text-[5.25rem] xl:text-[5.75rem]"} leading-[1.02] text-foreground motion-safe:animate-[vsg-enter_0.8s_cubic-bezier(0.22,1,0.36,1)_60ms_both]`}
           >
             {heading ?? (
               <>
@@ -206,7 +224,7 @@ export function HomeHero({
             <div aria-hidden="true" className="absolute -inset-x-6 -inset-y-8 -z-0 rounded-[2.5rem] bg-gradient-to-br from-[#f0f9ff] via-white to-[#ecfeff] lg:-inset-x-10" />
           )}
           <div className="relative">
-            <HeroCard posters={posters} t={t} canApply={canApply} />
+            <HeroCard posters={posters} t={t} canApply={canApply} requirementsLink={linkOn("/requirements")} />
           </div>
         </div>
       </div>

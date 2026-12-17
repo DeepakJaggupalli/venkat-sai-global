@@ -20,12 +20,12 @@ const INPUT = "h-12 text-base";
  * company or travel agency?" which adds the organisation name and the number of seats. Consent is required.
  * afterConfirmation: server-rendered extra shown on the confirmation (the interview and trade test guide link).
  */
-export function BookingForm({ slot, afterConfirmation }: { slot: PublicSlotView; afterConfirmation?: ReactNode }) {
+export function BookingForm({ slot, afterConfirmation, courseLink = true }: { slot: PublicSlotView; afterConfirmation?: ReactNode; courseLink?: boolean }) {
   const [state, formAction] = useActionState(bookSlotAction, null);
   const [forOrganization, setForOrganization] = useState(false);
   const maxSeats = Math.max(1, Math.min(MAX_SEATS_PER_BOOKING, slot.seatsLeft));
 
-  if (state?.ok && state.data) return <BookingConfirmation result={state.data} after={afterConfirmation} />;
+  if (state?.ok && state.data) return <BookingConfirmation result={state.data} after={afterConfirmation} courseLink={courseLink} />;
 
   return (
     <form

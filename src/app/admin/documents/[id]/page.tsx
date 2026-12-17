@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -17,6 +16,7 @@ import { absoluteUrl } from "@/lib/env";
 import { DOCUMENT_KIND_LABELS, DOCUMENT_ORIGIN_LABELS, DOCUMENT_STATUS_LABELS, DOCUMENT_STATUS_TONE, DOCUMENTS_ADMIN_PATH, firstName, INTERNSHIPS_ADMIN_PATH, isCertificateKind } from "@/modules/documents/content";
 import { documentPdfPath, documentVerifyPath, getDocumentForStaff } from "@/modules/documents/service";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { formatVerificationCode } from "@/modules/training/rules";
 
 import { approveDocumentsAction, rejectDocumentAction, reopenDocumentAction, revokeDocumentAction, saveDocumentAction } from "../actions";
@@ -31,6 +31,7 @@ function waLink(message: string, phone: string | null): string {
 /** One document: live PDF preview, every printed line editable, approve / reject / revoke, and send it. */
 export default async function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireStaff("training.certificates");
+  await requireFeature("documents.enabled");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const d = await getDocumentForStaff(ctx, id);
@@ -45,7 +46,6 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="documents.enabled" />
       <PageHeader title={c.holderName} eyebrow={`${DOCUMENT_KIND_LABELS[d.kind]} · ${d.code}`} backLink={{ href: `${DOCUMENTS_ADMIN_PATH}?status=${d.status}`, label: "Certificates and letters" }} status={<StatusBadge tone={DOCUMENT_STATUS_TONE[d.status]}>{DOCUMENT_STATUS_LABELS[d.status]}</StatusBadge>} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
         <SectionCard

@@ -13,6 +13,7 @@ import { parsePage } from "@/lib/http";
 import { requireOrgMember } from "@/modules/identity/authz";
 import { INTERVIEW_MODE_LABELS } from "@/modules/recruitment/constants";
 import { listInterviewsForPartner } from "@/modules/recruitment/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { sp } from "../_lib/page-utils";
 
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: "Interviews" };
 
 export default async function RecruiterInterviewsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireOrgMember("recruitment_partner", "partner.submissions.view");
+  await requireFeature("partner.interviews");
   const params = await searchParams;
   const past = sp(params, "when") === "past";
   const page = parsePage(params, { defaultSize: 25 });

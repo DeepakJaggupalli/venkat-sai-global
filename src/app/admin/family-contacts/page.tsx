@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionButton } from "@/components/admin/action-button";
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -16,7 +15,7 @@ import { staffFamilyT } from "@/modules/family-contacts/i18n";
 import { countFamilyMessagesByStatus, listFamilyMessages, type FamilyMessageItem, type FamilyQueueTab } from "@/modules/family-contacts/queries";
 import { FAMILY_QUEUE_PATH } from "@/modules/family-contacts/rules";
 import { syncFamilyMessagesQuietly } from "@/modules/family-contacts/service";
-import { featureOff } from "@/modules/settings/feature-gate";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { markFamilyMessageDoneAction } from "./actions";
 
@@ -30,15 +29,16 @@ const TABS: { key: FamilyQueueTab; label: string }[] = [
 /**
  * Messages for the families of workers abroad: a welcome when a contact is added, and one after each safe check-in.
  * WhatsApp messages (and SMS ones while automatic SMS is off) wait under To send: one click opens WhatsApp with the
- * text in the family's language and their private link, and moves the message to Sent. While a switch is off the
- * list stays readable but nothing can be sent.
+ * text in the family's language and their private link, and moves the message to Sent. Page not found while safety
+ * check-ins or family contacts are switched off.
  */
 export default async function FamilyContactsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("ops.worker_checkins", "ops.family_contacts");
   await syncFamilyMessagesQuietly();
   const params = await searchParams;
   const tab = TABS.find((t) => t.key === sp(params, "tab")) ?? TABS[0]!;
-  const [counts, items, off] = await Promise.all([countFamilyMessagesByStatus(), listFamilyMessages(ctx, tab.key), featureOff("ops.worker_checkins", "ops.family_contacts")]);
+  const [counts, items] = await Promise.all([countFamilyMessagesByStatus(), listFamilyMessages(ctx, tab.key)]);
   const en = staffFamilyT();
 
   /** Why a message cannot be sent (again), shown instead of the buttons. */
@@ -83,7 +83,7 @@ export default async function FamilyContactsPage({ searchParams }: { searchParam
             )}
           </StatusBadge>
         </div>
-        {off ? null : reason ? (
+        {reason ? (
           <p className="text-sm text-muted-foreground" data-testid="family-message-blocked">
             {reason}
           </p>
@@ -108,8 +108,6 @@ export default async function FamilyContactsPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="ops.family_contacts" />
-      <FeatureOffNotice feature="ops.worker_checkins" />
       <PageHeader
         title="Family contacts"
         description="Workers at the Visa, Ticket or Departed stage can name up to two family members. Each gets a welcome message with a private page, then a short message every time the worker checks in safely. Press Send on WhatsApp: WhatsApp opens with the text in the family's language. SMS goes out automatically when SMS is switched on."

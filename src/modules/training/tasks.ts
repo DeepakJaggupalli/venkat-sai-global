@@ -12,6 +12,9 @@ import type { TaskHandlers } from "@/server/tasks/types";
  *  - (switch training.batch_attendance) Venkat Sai batches whose class day yesterday has no attendance saved →
  *    one training.attendance_missing digest to staff with training.manage (batch codes and titles only)
  * Reminders are de-duplicated per learner and date (notification dedupe keys).
+ * Switch training.batch_reminders off (Settings, Modules): no reminders to learners; starting batches, expiring
+ * certificates and the attendance digest (its own switch, training.batch_attendance) still run, so the task itself
+ * has no task-level switch.
  */
 export type BatchReminderSummary = { batchesStarted: number; batchReminders: number; assessmentReminders: number; certificatesExpired: number; attendanceGaps: number };
 
@@ -31,6 +34,12 @@ export async function runBatchReminders(now: Date = new Date()): Promise<BatchRe
   const summary: BatchReminderSummary = { batchesStarted: 0, batchReminders: 0, assessmentReminders: 0, certificatesExpired: 0, attendanceGaps: 0 };
 
   summary.batchesStarted = await startDueBatches(now);
+  const { isFeatureEnabled } = await import("@/modules/settings");
+  if (!(await isFeatureEnabled("training.batch_reminders"))) {
+    summary.certificatesExpired = await expireLapsedCertificates(now);
+    summary.attendanceGaps = await notifyAttendanceGaps(now);
+    return summary;
+  }
 
   // Batches starting within the next 3 days.
   const starting = await db

@@ -20,6 +20,7 @@ import { orgCan, requireOrgMember } from "@/modules/identity/authz";
 import { asEmployer } from "@/modules/recruitment/actors";
 import { getTalentList } from "@/modules/recruitment/queries";
 import type { TalentListDetail } from "@/modules/recruitment/types";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 import { loadListChoices } from "../../candidates/_lib/lists";
 import { orgJobOptions } from "../_lib/queries";
@@ -28,6 +29,7 @@ export const metadata: Metadata = { title: "Talent list" };
 
 export default async function TalentListPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireOrgMember("employer", "employer.candidates.lists");
+  await requireFeature("employer.talent_lists");
   const { id } = await params;
   if (!isUuid(id)) notFound();
   let list: TalentListDetail;
@@ -37,9 +39,10 @@ export default async function TalentListPage({ params }: { params: Promise<{ id:
     if (err instanceof ActionError && (err.code === "not_found" || err.code === "forbidden")) notFound();
     throw err;
   }
-  const [jobs, choices] = await Promise.all([orgJobOptions(ctx), loadListChoices(ctx)]);
+  // newLook: the card style of the Employer Portal new look (switch employer.new_look).
+  const [jobs, choices, newLook, searchOn] = await Promise.all([orgJobOptions(ctx), loadListChoices(ctx), featureOn("employer.new_look"), featureOn("employer.candidate_search")]);
   const otherLists = choices.lists.filter((l) => l.id !== list.id);
-  const canSearch = orgCan(ctx, "employer.candidates.search");
+  const canSearch = orgCan(ctx, "employer.candidates.search") && searchOn;
   const linkedJob = list.jobId ? jobs.find((j) => j.value === list.jobId) : undefined;
 
   return (
@@ -104,7 +107,14 @@ export default async function TalentListPage({ params }: { params: Promise<{ id:
             {list.items.map((item) => {
               const c = item.candidate;
               return (
-                <li key={c.candidateId} className="relative flex flex-col gap-3 rounded-2xl border border-border bg-background p-4 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-card sm:p-5">
+                <li
+                  key={c.candidateId}
+                  className={
+                    newLook
+                      ? "relative flex flex-col gap-3 rounded-2xl border border-border bg-background p-4 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-card sm:p-5"
+                      : "relative flex flex-col gap-3 rounded-xl border bg-card p-4 focus-within:ring-2 focus-within:ring-ring"
+                  }
+                >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h2 className="font-heading text-base font-semibold">

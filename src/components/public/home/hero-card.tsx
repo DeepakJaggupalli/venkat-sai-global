@@ -38,7 +38,7 @@ export const ROUTE_DESTINATIONS = [
   { id: "manama", code: "BH" },
 ] as const;
 
-export function RouteCard({ t = EN_MARKETING }: { t?: MarketingT }) {
+export function RouteCard({ t = EN_MARKETING, requirementsLink = true }: { t?: MarketingT; /** "See requirements" link (off while the requirement posters are switched off). */ requirementsLink?: boolean }) {
   const destinations = ROUTE_DESTINATIONS.map((d) => ({
     id: d.id,
     city: t(`route.dest.${d.id}.city`),
@@ -82,10 +82,12 @@ export function RouteCard({ t = EN_MARKETING }: { t?: MarketingT }) {
           <p className="mt-3 text-xs text-muted-foreground">{t("route.benefitsNote")}</p>
           <div className="mt-6 flex items-center justify-between gap-4 border-t border-border pt-5 sm:mt-8">
             <p className="text-sm text-muted-foreground">{t("route.noFee")}</p>
-            <Link href="/requirements" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 hover:underline">
-              {t("route.requirements")}
-              <ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-            </Link>
+            {requirementsLink ? (
+              <Link href="/requirements" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 hover:underline">
+                {t("route.requirements")}
+                <ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+              </Link>
+            ) : null}
           </div>
         </>
       }
@@ -100,7 +102,17 @@ export const HERO_POSTER_LIMIT = 8;
  * The hero card: a slideshow of the latest requirement posters that have a poster image (uploaded by staff, e.g. from
  * the phone gallery), else the route card. Posters without an image stay in the requirements list below the hero.
  */
-export function HeroCard({ posters = [], t = EN_MARKETING, canApply = true }: { posters?: readonly PosterCard[]; t?: MarketingT; canApply?: boolean }) {
+export function HeroCard({
+  posters = [],
+  t = EN_MARKETING,
+  canApply = true,
+  requirementsLink = true,
+}: {
+  posters?: readonly PosterCard[];
+  t?: MarketingT;
+  canApply?: boolean;
+  requirementsLink?: boolean;
+}) {
   const slides: HeroPosterSlide[] = posters
     .filter((p) => p.poster)
     .slice(0, HERO_POSTER_LIMIT)
@@ -121,7 +133,7 @@ export function HeroCard({ posters = [], t = EN_MARKETING, canApply = true }: { 
       applyLabel: t("card.applyLabel", { title: p.title }),
       whatsappLabel: t("card.whatsappLabel", { title: p.title }),
     }));
-  if (!slides.length) return <RouteCard t={t} />;
+  if (!slides.length) return <RouteCard t={t} requirementsLink={requirementsLink} />;
   return (
     <HeroPosterSlider
       className={HERO_CARD}

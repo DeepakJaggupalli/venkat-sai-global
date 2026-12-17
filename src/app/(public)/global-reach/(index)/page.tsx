@@ -10,10 +10,11 @@ import { DEFAULT_DESTINATION_COUNTRIES } from "@/components/public/home/marquees
 import { SAFE_RECRUITMENT_PATH } from "@/components/public/links";
 import { PageHero } from "@/components/public/page-hero";
 import { Section, SectionHeading } from "@/components/public/section";
-import { buildPageMetadata, settle } from "@/components/public/server";
+import { buildPageMetadata, linkCheck, settle } from "@/components/public/server";
 import { stockPhoto } from "@/content/stock-photos";
 import { getPublishedEntries } from "@/modules/content/queries";
 import { listCountries } from "@/modules/taxonomy/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Global reach",
@@ -27,6 +28,8 @@ function reviewedLabel(value: string | null | undefined): string | null {
 }
 
 export default async function GlobalReachPage() {
+  await requireFeature("content.destinations");
+  const linkOn = await linkCheck();
   const [page, countries] = await Promise.all([settle("destinations.list", () => getPublishedEntries("destinations", { limit: 100 }), null), settle("countries", () => listCountries(), [])]);
   const destinations = page?.items ?? [];
   const names = Object.fromEntries(countries.map((c) => [c.code, c.name]));
@@ -110,7 +113,7 @@ export default async function GlobalReachPage() {
           <EmptyState
             title="Country guides are being reviewed"
             description="We publish a destination guide only after its employment and immigration guidance has been checked against official sources. Browse overseas jobs in the meantime."
-            primaryAction={{ label: "Browse overseas jobs", href: "/jobs?overseas=1" }}
+            primaryAction={linkOn("/jobs") ? { label: "Browse overseas jobs", href: "/jobs?overseas=1" } : undefined}
             secondaryAction={{ label: "How to recruit safely", href: SAFE_RECRUITMENT_PATH, variant: "outline" }}
           />
         )}

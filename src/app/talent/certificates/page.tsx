@@ -13,7 +13,7 @@ import { certificateTone, intlLocale, verificationPath, type CertificateDisplayS
 import { getLocale, getT } from "@/i18n/server";
 import { absoluteUrl } from "@/lib/env";
 import { documentPdfPath, listCandidateDocuments } from "@/modules/documents/service";
-import { enabledFeatures } from "@/modules/settings/feature-gate";
+import { enabledFeatures, requireFeature } from "@/modules/settings/feature-gate";
 import { getFiles, toFileSummary } from "@/modules/files";
 import { certificateLapsesAt, listCandidateCertificates } from "@/modules/training/certificates";
 import { googleReviewPromptUrl } from "@/modules/worker-reviews/google";
@@ -36,6 +36,7 @@ function displayState(cert: CandidateCertificateItem, now: Date): CertificateDis
 
 /** The candidate's certificates: issuer type, status, verification code and share link, public check switch, download. */
 export default async function CertificatesPage() {
+  await requireFeature("talent.certificates", "documents.enabled");
   const { user, candidate } = await requireOnboardedCandidate();
   const [t, locale, certificates, letters, on, googleReviewUrl] = await Promise.all([
     getT("talent-training"),
@@ -46,11 +47,10 @@ export default async function CertificatesPage() {
     enabledFeatures(),
     googleReviewPromptUrl().catch(() => null),
   ]);
-  // Switches (Settings, Modules): the letters section, requests and wallet cards.
-  const docsOn = on.has("documents.enabled");
-  const requestsOn = docsOn && on.has("documents.candidate_requests");
+  // Switches (Settings, Modules): requests and wallet cards (the page itself needs Certificates and letters on).
+  const requestsOn = on.has("documents.candidate_requests");
   const cardsOn = on.has("documents.trade_test_certificates");
-  const hasLetters = docsOn && (letters.documents.length > 0 || (requestsOn && letters.requestOptions.length > 0));
+  const hasLetters = letters.documents.length > 0 || (requestsOn && letters.requestOptions.length > 0);
   const fmt = intlLocale(locale);
   const now = new Date();
   const fileIds = certificates.map((c) => c.fileId).filter((id): id is string => !!id);
@@ -139,8 +139,8 @@ export default async function CertificatesPage() {
           icon={<Award />}
           title={t("certificates.emptyTitle")}
           description={t("certificates.emptyDescription")}
-          primaryAction={{ label: t("talent.findCourses"), href: "/talent/training/courses" }}
-          secondaryAction={{ label: t("talent.viewAssessments"), href: "/talent/assessments", variant: "outline" }}
+          primaryAction={on.has("talent.training") ? { label: t("talent.findCourses"), href: "/talent/training/courses" } : undefined}
+          secondaryAction={on.has("talent.assessments") ? { label: t("talent.viewAssessments"), href: "/talent/assessments", variant: "outline" } : undefined}
         />
       ) : (
         <ul className="grid gap-4 xl:grid-cols-2">

@@ -5,6 +5,7 @@ import { DEFAULT_MESSAGES_LABELS } from "@/components/messages/labels";
 import { env } from "@/lib/env";
 import type { SearchParams } from "@/lib/http";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { organizationNames } from "./_lib/queries";
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = { title: "Messages" };
  */
 export default async function StaffMessagesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff();
+  await requireFeature("messages.portal");
   return (
     <MessagesListView
       actor={{ kind: "staff", ctx }}

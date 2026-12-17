@@ -4,10 +4,12 @@ import Link from "next/link";
 
 import { CallbackLink } from "@/components/public/callback/callback-link";
 import { ContactList, DEFAULT_WHATSAPP_MESSAGE, MapEmbed, WhatsAppIcon } from "@/components/public/contact-links";
+import { linkCheck, switchOn } from "@/components/public/server";
 import { loadSiteContact } from "@/components/public/services/contact-data";
 import { IfFeature } from "@/components/shared/if-feature";
 import { telHref, whatsappHref } from "@/config/contact";
 import { BRAND } from "@/config/site";
+import { cn } from "@/lib/utils";
 
 import { JsonLd } from "../news/_components/json-ld";
 import { PublicHero } from "../news/_components/public-hero";
@@ -36,6 +38,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
   const { contact, legalName } = await loadSiteContact();
   const name = legalName || BRAND.legalEntity;
   const mainPhone = contact.phones[0] ?? contact.whatsapp;
+  // The page always shows the address, phone numbers and map; the enquiry form and the quick links follow their switches.
+  const [formOn, linkOn] = await Promise.all([switchOn("site.contact_form"), linkCheck()]);
+  const quickLinks = QUICK_LINKS.filter((link) => linkOn(link.href));
 
   return (
     <>
@@ -58,7 +63,11 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
       <PublicHero
         eyebrow="Contact"
         title="Talk to Venkat Sai"
-        description="Call, WhatsApp or email us, visit our centre in Autonagar, Gajuwaka, or send a message below. We reply to every message."
+        description={
+          formOn
+            ? "Call, WhatsApp or email us, visit our centre in Autonagar, Gajuwaka, or send a message below. We reply to every message."
+            : "Call, WhatsApp or email us, or visit our centre in Autonagar, Gajuwaka. We reply to every message."
+        }
         breadcrumbs={[{ label: "Contact" }]}
       >
         <div className="mt-8 flex flex-wrap gap-3" data-testid="contact-quick-actions">
@@ -92,10 +101,12 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
         </div>
       </PublicHero>
 
-      <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="card-surface min-w-0 self-start rounded-3xl p-5 sm:p-8">
-          <ContactForm initialType={initialType} />
-        </div>
+      <div className={cn("container-page grid gap-10 py-12 sm:py-16", formOn ? "lg:grid-cols-[minmax(0,1fr)_24rem]" : "max-w-3xl")}>
+        {formOn ? (
+          <div className="card-surface min-w-0 self-start rounded-3xl p-5 sm:p-8">
+            <ContactForm initialType={initialType} />
+          </div>
+        ) : null}
 
         <aside className="space-y-6" aria-label="Contact details">
           <section aria-labelledby="contact-details-title" className="card-surface rounded-3xl p-6" data-testid="contact-details">
@@ -112,7 +123,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
               Looking for something specific?
             </h2>
             <ul className="mt-4 space-y-4">
-              {QUICK_LINKS.map((link) => (
+              {quickLinks.map((link) => (
                 <li key={link.href} className="flex gap-3">
                   <span className="mt-0.5 text-teal-strong [&_svg]:size-4" aria-hidden="true">
                     {link.icon}

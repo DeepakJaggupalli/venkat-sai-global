@@ -17,6 +17,7 @@ import { getAnalyticsRange } from "@/modules/analytics/access";
 import { isRandomId } from "@/modules/analytics/consent";
 import { listSessions, type SessionListFilter } from "@/modules/analytics/sessions";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Session diagnostics" };
 
@@ -45,6 +46,7 @@ function parseFilter(sp: SearchParams): SessionListFilter {
 
 export default async function SessionsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.sessions");
+  await requireFeature("analytics.first_party");
   const sp = await searchParams;
   const range = getAnalyticsRange(sp);
   const page = parsePage(sp, { defaultSize: 25, maxSize: 100 });

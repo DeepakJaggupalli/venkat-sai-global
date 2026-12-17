@@ -7,6 +7,7 @@ import { ContactIcons, ContactList, MapEmbed, resolveContact, WhatsAppIcon, type
 import { InstallAppButton } from "@/components/public/install-app-button";
 import { IfFeature } from "@/components/shared/if-feature";
 import { CONTACT } from "@/config/contact";
+import type { FeatureKey } from "@/config/features";
 import { BRAND } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { CITIES, COUNTRIES, countryPath, GULF_SLUGS, JOBS_ABROAD_PATH, LOCAL_PAGE_PATH, tradePath, TRADE_JOBS_PATH, TRADES } from "@/modules/seo-landing/registry";
@@ -77,10 +78,21 @@ const HEADING_CLASS = "border-b border-border pb-3 text-xs font-semibold trackin
 const PILL_CLASS =
   "group inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground transition-[border-color,transform] duration-150 hover:-translate-y-px hover:border-[var(--pub-line-strong)] motion-reduce:hover:translate-y-0";
 
-/** The previous footer look (switch site.new_look off): plain column headings and text links for the free tools. */
+/**
+ * The previous footer look (switch site.new_look off): plain column headings, a pill that only changes its border on
+ * hover, and one row with a text link per free tool.
+ */
 const CLASSIC_LINK_CLASS = "inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground";
 const CLASSIC_HEADING_CLASS = "text-sm font-semibold text-foreground";
-const CLASSIC_TOOL_CLASS = "inline-flex min-h-11 items-center rounded-sm pe-4 font-semibold text-teal-strong hover:underline";
+const CLASSIC_PILL_CLASS = "group inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-[#c9cdd5]";
+
+/** The free worker tools under the footer, each behind its own switch (Settings, Modules). */
+const FOOTER_TOOLS: readonly { feature: FeatureKey; href: string; label: string; testId: string }[] = [
+  { feature: "site.practice_tests", href: "/practice-tests", label: "Free practice tests for trades", testId: "footer-practice-tests" },
+  { feature: "site.prep_guide", href: "/prepare", label: "Interview and trade test guide", testId: "footer-prep-guide" },
+  { feature: "site.offer_check", href: "/check-my-offer", label: "Check your job offer before you sign", testId: "footer-offer-check" },
+  { feature: "site.worker_tools", href: "/tools", label: "All free tools for workers", testId: "footer-worker-tools" },
+];
 
 /** Always offered next to the legal links: CC BY photographs must be credited. */
 const IMAGE_CREDITS_LINK: FooterLink = { title: "Image credits", href: "/legal/image-credits" };
@@ -92,7 +104,7 @@ const IMAGE_CREDITS_LINK: FooterLink = { title: "Image credits", href: "/legal/i
  */
 export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resolveContact(null), social = [], legalEntity = BRAND.legalEntity, legalLinks = DEFAULT_LEGAL_LINKS, showInstallApp = true, showJobsAbroad = true, showBeforeYouFly = true, newLook = true }: PublicFooterProps) {
   const headingClass = newLook ? HEADING_CLASS : CLASSIC_HEADING_CLASS;
-  const toolClass = newLook ? PILL_CLASS : CLASSIC_TOOL_CLASS;
+  const pillClass = newLook ? PILL_CLASS : CLASSIC_PILL_CLASS;
   const safeColumns = columns.map((column) => ({ title: column.title, links: sanitizeFooterLinks(column.links) })).filter((column) => column.links.length > 0);
   const safeSocial = social.map((link) => ({ ...link, href: sanitizeHref(link.href) })).filter((link): link is SocialLink => !!link.href && isExternalHref(link.href));
   const safeLegal = sanitizeFooterLinks(legalLinks);
@@ -121,7 +133,7 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
               href={channelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(PILL_CLASS, "mt-6")}
+              className={cn(pillClass, "mt-6")}
               data-testid="footer-whatsapp-group"
             >
               <WhatsAppIcon className="size-5 shrink-0 text-green-strong" />
@@ -173,7 +185,7 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
           <h3 className={headingClass}>Contact</h3>
           <ContactList contact={contact} className="mt-4" />
           <IfFeature feature="site.callbacks">
-            <Link href="/call-back" className={cn(PILL_CLASS, "mt-4")} data-testid="footer-call-back">
+            <Link href="/call-back" className={cn(pillClass, "mt-4")} data-testid="footer-call-back">
               <PhoneCall aria-hidden="true" className="size-4 shrink-0 text-teal-strong" />
               Request a call back
             </Link>
@@ -184,42 +196,36 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
 
       {showJobsAbroad ? <JobsAbroadLinks showBeforeYouFly={showBeforeYouFly} titleClass={newLook ? "text-xs font-semibold tracking-[0.12em] text-foreground uppercase" : CLASSIC_HEADING_CLASS} /> : null}
 
-      {/*
-        Free worker tools, one row of pills. Each link follows only its own switch (not the jobs abroad pages); the row
-        hides itself (CSS :has) while every one of them is off.
-      */}
-      <div className="hidden border-t border-border has-[a]:block">
-        <ul role="list" aria-label="Free tools for workers" className="container-page flex flex-wrap gap-2 py-6">
-          <IfFeature feature="site.practice_tests">
-            <li>
-              <Link href="/practice-tests" className={toolClass} data-testid="footer-practice-tests">
-                Free practice tests for trades
-              </Link>
-            </li>
+      {newLook ? (
+        // Free worker tools, one row of pills. Each link follows only its own switch (not the jobs abroad pages); the row
+        // hides itself (CSS :has) while every one of them is off.
+        <div className="hidden border-t border-border has-[a]:block">
+          <ul role="list" aria-label="Free tools for workers" className="container-page flex flex-wrap gap-2 py-6">
+            {FOOTER_TOOLS.map((tool) => (
+              <IfFeature key={tool.href} feature={tool.feature}>
+                <li>
+                  <Link href={tool.href} className={PILL_CLASS} data-testid={tool.testId}>
+                    {tool.label}
+                  </Link>
+                </li>
+              </IfFeature>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        // The previous look: one row per free tool, each following only its own switch.
+        FOOTER_TOOLS.map((tool) => (
+          <IfFeature key={tool.href} feature={tool.feature}>
+            <div className="border-t border-border">
+              <div className="container-page py-6 text-sm">
+                <Link href={tool.href} className="font-semibold text-teal-strong hover:underline" data-testid={tool.testId}>
+                  {tool.label}
+                </Link>
+              </div>
+            </div>
           </IfFeature>
-          <IfFeature feature="site.prep_guide">
-            <li>
-              <Link href="/prepare" className={toolClass} data-testid="footer-prep-guide">
-                Interview and trade test guide
-              </Link>
-            </li>
-          </IfFeature>
-          <IfFeature feature="site.offer_check">
-            <li>
-              <Link href="/check-my-offer" className={toolClass} data-testid="footer-offer-check">
-                Check your job offer before you sign
-              </Link>
-            </li>
-          </IfFeature>
-          <IfFeature feature="site.worker_tools">
-            <li>
-              <Link href="/tools" className={toolClass} data-testid="footer-worker-tools">
-                All free tools for workers
-              </Link>
-            </li>
-          </IfFeature>
-        </ul>
-      </div>
+        ))
+      )}
 
       <div className="border-t border-border">
         {/* Extra bottom padding on phones keeps the legal links clear of the floating WhatsApp button. */}

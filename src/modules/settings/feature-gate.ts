@@ -5,9 +5,10 @@ import { cache } from "react";
 
 import { featureForPath } from "@/config/feature-paths";
 import { FEATURES, type FeatureKey } from "@/config/features";
+import { SETTINGS } from "@/config/settings";
 import { ActionError } from "@/lib/actions";
 
-import { isFeatureEnabled } from "./index";
+import { getSetting, isFeatureEnabled } from "./index";
 
 /**
  * Feature switches (Settings, Modules) applied at every entry point:
@@ -38,9 +39,11 @@ export async function requireFeature(...keys: FeatureKey[]): Promise<void> {
   if (await featureOff(...keys)) notFound();
 }
 
-/** For server actions: a clear error while the feature is switched off. */
+/** For server actions: a clear error while the feature is switched off (the text is set on Settings, Modules). */
 export async function assertFeature(...keys: FeatureKey[]): Promise<void> {
-  if (await featureOff(...keys)) throw new ActionError("This service is switched off at the moment. Please contact us on WhatsApp.", { code: "feature_off" });
+  if (!(await featureOff(...keys))) return;
+  const message = (await getSetting("features.off_message")).trim() || SETTINGS["features.off_message"].default;
+  throw new ActionError(message, { code: "feature_off" });
 }
 
 /** Keeps only links whose feature is on (links to always-available pages are kept). */

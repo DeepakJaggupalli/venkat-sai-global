@@ -4,6 +4,7 @@ import { MessagesListView } from "@/components/messages/portal-messages";
 import { Callout } from "@/components/shared/callout";
 import { env } from "@/lib/env";
 import type { SearchParams } from "@/lib/http";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { getMessagesT, getTalentMessagesLabels } from "./_lib/i18n";
 import { requireOnboardedCandidate } from "../_lib/guard";
@@ -19,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function TalentMessagesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { user } = await requireOnboardedCandidate();
+  await requireFeature("messages.portal");
   const { labels, contextLabels, locale, t } = await getTalentMessagesLabels();
   return (
     <div className="space-y-6">

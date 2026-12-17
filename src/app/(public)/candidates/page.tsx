@@ -10,6 +10,7 @@ import { SAFE_RECRUITMENT_PATH } from "@/components/public/links";
 import { Section } from "@/components/public/section";
 import { buildPageMetadata } from "@/components/public/server";
 import type { SearchParams } from "@/lib/http";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { searchParams: Promise<SearchParams> };
 
@@ -83,6 +84,7 @@ function candidatesCopy(t: MarketingT): LandingCopy {
 }
 
 export default async function CandidatesPage({ searchParams }: Props) {
+  await requireFeature("site.candidates_page");
   // ?lang= → the visitor's saved language → English; FAQs stay as published in the CMS.
   const t = await getMarketingT((await searchParams).lang);
   return (

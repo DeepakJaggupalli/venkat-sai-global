@@ -7,14 +7,16 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { track } from "@/modules/analytics/client";
 
+import { HOVER_LINE, PRESS } from "./look";
+
 export type CtaVariant = "primary" | "accent" | "outline" | "onDark" | "inverse" | "outlineInverse" | "link" | "linkOnDark";
 
-/** Pills step up 1px on hover and press back on click (static for reduced motion). */
-const BASE =
-  "group/cta inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-150";
+/** Pills press in on click; on the new look (switch site.new_look) they also step up 1px on hover (static for reduced motion). */
+const BASE = `group/cta inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-150 ${PRESS}`;
 
-const PILL_DARK = `${BASE} bg-[var(--pub-ink)] text-white hover:bg-[var(--pub-ink-hover)] hover:[&_svg]:translate-x-0.5`;
-const PILL_LIGHT = `${BASE} border border-border bg-white text-foreground hover:border-[var(--pub-line-strong)] hover:bg-surface-subtle`;
+/** Near-black (`foreground` is the same #0a0a0b as the new look's ink). */
+const PILL_DARK = `${BASE} bg-foreground text-white hover:bg-[#26262b] hover:[&_svg]:translate-x-0.5`;
+const PILL_LIGHT = `${BASE} border border-border bg-white text-foreground ${HOVER_LINE} hover:bg-surface-subtle`;
 /** On a near-black block (`.pub-ink-block`): a white pill for the main action and a white outline for the second. */
 const PILL_INVERSE = `${BASE} bg-white text-[var(--pub-ink)] hover:bg-[var(--pub-steel)] hover:[&_svg]:translate-x-0.5`;
 const PILL_OUTLINE_INVERSE = `${BASE} border border-white/40 bg-transparent text-white hover:border-white hover:bg-white/10`;

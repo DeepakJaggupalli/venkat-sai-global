@@ -39,11 +39,14 @@ export function StepWalkthrough({
   labels,
   finish,
   location,
+  newLook = true,
 }: {
   steps: readonly WalkthroughStep[];
   labels: WalkthroughLabels;
   finish: { label: string; href: string; id: string };
   location: string;
+  /** Public website new look (switch site.new_look); off = the previous tinted card with a floating icon. */
+  newLook?: boolean;
 }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -149,11 +152,24 @@ export function StepWalkthrough({
         role="tabpanel"
         id={`${baseId}-panel`}
         aria-labelledby={`${baseId}-tab-${active}`}
-        className="pub-card relative overflow-hidden p-7 sm:p-9"
+        className={newLook ? "pub-card relative overflow-hidden p-7 sm:p-9" : "relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-teal-soft via-white to-white p-7 sm:p-9"}
       >
+        {newLook ? null : (
+          <>
+            <span aria-hidden="true" className="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-teal/10 blur-2xl" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-20 -start-10 size-48 rounded-full bg-teal/5 blur-2xl" />
+          </>
+        )}
         <div key={active} className="relative animate-in fade-in slide-in-from-bottom-3 duration-500">
           <div className="flex items-center gap-4">
-            <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-xl border border-border bg-surface-subtle text-teal-strong [&_svg]:size-8">
+            <span
+              aria-hidden="true"
+              className={
+                newLook
+                  ? "flex size-16 items-center justify-center rounded-xl border border-border bg-surface-subtle text-teal-strong [&_svg]:size-8"
+                  : "vsg-float flex size-16 items-center justify-center rounded-2xl bg-white text-teal-strong shadow-[0_12px_30px_-14px_rgb(13_148_136/0.6)] [&_svg]:size-8"
+              }
+            >
               {step.icon}
             </span>
             <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-teal-strong ring-1 ring-teal/30">

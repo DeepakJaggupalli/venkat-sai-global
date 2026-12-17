@@ -11,6 +11,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { DOCUMENTS_ADMIN_PATH, INTERNSHIPS_ADMIN_PATH, TASK_STATUS_LABELS } from "@/modules/documents/content";
 import { getTaskWithSubmissions } from "@/modules/documents/service";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { deleteTaskAction, reviewSubmissionAction, updateTaskAction } from "../../../../actions";
 
@@ -21,6 +22,7 @@ const TONE = { submitted: "warning", accepted: "success", redo: "danger" } as co
 /** One task: every intern's work, Accept or Redo (with comments); edit or delete the task. */
 export default async function TaskPage({ params }: { params: Promise<{ id: string; taskId: string }> }) {
   const ctx = await requireStaff("training.certificates");
+  await requireFeature("documents.enabled");
   const { id, taskId } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(taskId)) notFound();
   const data = await getTaskWithSubmissions(ctx, taskId);

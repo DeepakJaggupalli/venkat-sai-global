@@ -1,3 +1,4 @@
+import { recurringTaskSwitchedOff } from "@/server/tasks/feature-check";
 import type { TaskHandlers } from "@/server/tasks/types";
 
 /**
@@ -7,6 +8,7 @@ import type { TaskHandlers } from "@/server/tasks/types";
  */
 export const tasks: TaskHandlers = {
   "family_contacts.sync": async (_payload, ctx) => {
+    if (await recurringTaskSwitchedOff("family_contacts.sync", ctx)) return;
     const { syncSafeCheckinMessages } = await import("./service");
     const created = await syncSafeCheckinMessages();
     ctx.log("family_contacts.sync finished", { created });

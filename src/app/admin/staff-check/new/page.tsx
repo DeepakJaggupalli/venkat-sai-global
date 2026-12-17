@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { STAFF_CHECK_ADMIN_PATH } from "@/modules/staff-check/links";
 import { staffUserOptions } from "@/modules/staff-check/queries";
 
@@ -17,6 +18,7 @@ export const metadata: Metadata = { title: "Add a team member to Verify our staf
 /** Add a team member the public check may confirm (users.manage), with their agreement. */
 export default async function NewStaffVerificationPage() {
   const ctx = await requireStaff("users.manage");
+  await requireFeature("site.staff_check");
   const staff = await staffUserOptions(ctx);
 
   return (

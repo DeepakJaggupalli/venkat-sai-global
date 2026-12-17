@@ -7,6 +7,7 @@ import { CtaLink } from "@/components/public/cta-link";
 import { Section, SectionHeading } from "@/components/public/section";
 import { buildPageMetadata } from "@/components/public/server";
 import { REQUIREMENT_KIND_LABELS } from "@/modules/operations/constants";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Hire skilled workers from India: manpower supply",
@@ -68,7 +69,8 @@ const COPY: LandingCopy = {
 
 const MODELS = (Object.keys(REQUIREMENT_KIND_LABELS) as (keyof typeof REQUIREMENT_KIND_LABELS)[]).map((key) => REQUIREMENT_KIND_LABELS[key]);
 
-export default function EmployersPage() {
+export default async function EmployersPage() {
+  await requireFeature("site.employers_page");
   return (
     <LandingPage copy={COPY}>
       <Section tone="subtle" labelledBy="employers-models-title">

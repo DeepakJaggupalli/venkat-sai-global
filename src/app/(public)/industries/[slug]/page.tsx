@@ -11,13 +11,14 @@ import { JobMiniCard } from "@/components/public/opportunity-cards";
 import { PageHero } from "@/components/public/page-hero";
 import { PreviewRibbon } from "@/components/public/preview-ribbon";
 import { Section, SectionHeading } from "@/components/public/section";
-import { buildPageMetadata, htmlToText, previewTokenFrom, settle } from "@/components/public/server";
+import { buildPageMetadata, htmlToText, linkCheck, previewTokenFrom, settle } from "@/components/public/server";
 import { TrackEvent } from "@/components/public/track-event";
 import type { SearchParams } from "@/lib/http";
 import { getPublishedEntryBySlug } from "@/modules/content/queries";
 import type { PublishedEntry } from "@/modules/content/types";
 import { searchJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
 
@@ -52,20 +53,24 @@ function TagCloud({ items }: { items: readonly string[] }) {
 }
 
 export default async function IndustryPage({ params, searchParams }: Props) {
+  await requireFeature("content.industries");
+  const linkOn = await linkCheck();
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const detail = await load(slug, previewTokenFrom(sp));
   if (!detail) notFound();
   const { entry, assets, references } = detail;
   const d = entry.data;
   const industryId = typeof d.industryId === "string" ? d.industryId : null;
-  const jobs = industryId
+  const jobsOn = linkOn("/jobs");
+  const jobs = industryId && jobsOn
     ? await settle("industry.jobs", () => searchJobs(parseJobSearchParams({ industry: industryId, sort: "newest", pageSize: "6" }), { kind: "public" }), null)
     : null;
   const roles = (d.typicalRoles ?? []).filter((r) => r.trim());
   const skills = (d.skillsInDemand ?? []).filter((r) => r.trim());
-  const services = (d.relatedServiceIds ?? [])
+  const relatedServices = (d.relatedServiceIds ?? [])
     .map((id) => references[id])
     .filter((e): e is PublishedEntry => e?.collection === "services") as unknown as PublishedEntry<"services">[];
+  const services = relatedServices.filter((s) => linkOn(s.path ?? `/services/${s.slug}`));
   const gallery = pickAssets(assets, d.galleryAssetIds);
   const jobsHref = industryId ? `/jobs?industry=${encodeURIComponent(industryId)}` : "/jobs";
 
@@ -86,9 +91,11 @@ export default async function IndustryPage({ params, searchParams }: Props) {
         actions={
           <>
             <CmsCta cta={d.cta} fallback={{ label: "Submit a workforce requirement", href: "/employers/request" }} id={`industry_cta:${entry.slug}`} location="industry_hero" variant="accent" />
-            <CtaLink href={jobsHref} cta="industry_jobs" location="industry_hero" variant="onDark">
-              View jobs in this industry
-            </CtaLink>
+            {jobsOn ? (
+              <CtaLink href={jobsHref} cta="industry_jobs" location="industry_hero" variant="onDark">
+                View jobs in this industry
+              </CtaLink>
+            ) : null}
           </>
         }
       />
@@ -127,39 +134,41 @@ export default async function IndustryPage({ params, searchParams }: Props) {
         </Section>
       ) : null}
 
-      <Section labelledBy="industry-jobs-title">
-        <SectionHeading
-          id="industry-jobs-title"
-          eyebrow="Open jobs"
-          title={`Open jobs in ${entry.title}`}
-          action={
-            <CtaLink href={jobsHref} cta="industry_all_jobs" location="industry_jobs" variant="link">
-              All jobs
-            </CtaLink>
-          }
-        />
-        {jobs?.items.length ? (
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="industry-jobs">
-            {jobs.items.map((job) => (
-              <li key={job.id}>
-                <JobMiniCard job={job} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="mt-8 rounded-xl border border-dashed border-border bg-white p-6 text-sm text-muted-foreground">
-            <p>There are no open jobs in this industry right now. Create your profile and you will be ready to apply when new roles are published.</p>
-            <div className="mt-4 flex flex-wrap gap-4">
-              <CtaLink href="/sign-up?intent=candidate" cta="industry_signup" location="industry_jobs" variant="link">
-                Create your profile
+      {jobsOn ? (
+        <Section labelledBy="industry-jobs-title">
+          <SectionHeading
+            id="industry-jobs-title"
+            eyebrow="Open jobs"
+            title={`Open jobs in ${entry.title}`}
+            action={
+              <CtaLink href={jobsHref} cta="industry_all_jobs" location="industry_jobs" variant="link">
+                All jobs
               </CtaLink>
-              <CtaLink href="/jobs" cta="browse_all_jobs" location="industry_jobs" variant="link">
-                Browse all jobs
-              </CtaLink>
+            }
+          />
+          {jobs?.items.length ? (
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="industry-jobs">
+              {jobs.items.map((job) => (
+                <li key={job.id}>
+                  <JobMiniCard job={job} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-8 rounded-xl border border-dashed border-border bg-white p-6 text-sm text-muted-foreground">
+              <p>There are no open jobs in this industry right now. Create your profile and you will be ready to apply when new roles are published.</p>
+              <div className="mt-4 flex flex-wrap gap-4">
+                <CtaLink href="/sign-up?intent=candidate" cta="industry_signup" location="industry_jobs" variant="link">
+                  Create your profile
+                </CtaLink>
+                <CtaLink href="/jobs" cta="browse_all_jobs" location="industry_jobs" variant="link">
+                  Browse all jobs
+                </CtaLink>
+              </div>
             </div>
-          </div>
-        )}
-      </Section>
+          )}
+        </Section>
+      ) : null}
 
       {services.length ? (
         <Section tone="subtle" labelledBy="industry-services-title">

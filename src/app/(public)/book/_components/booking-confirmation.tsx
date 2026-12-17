@@ -26,7 +26,7 @@ function savedCalendarLanguage(): string | null {
  * the code), an "Add to calendar" file and a call button. A repeated booking from the same number shows the
  * booking that already exists. `after`: a server-rendered extra (the interview and trade test guide link).
  */
-export function BookingConfirmation({ result, after }: { result: BookingResult; after?: ReactNode }) {
+export function BookingConfirmation({ result, after, courseLink = true }: { result: BookingResult; after?: ReactNode; courseLink?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -71,7 +71,7 @@ export function BookingConfirmation({ result, after }: { result: BookingResult; 
       <div className="mt-5 rounded-2xl border border-border bg-white p-4 sm:p-5">
         <p className="font-heading text-lg font-semibold text-foreground">{result.slot.title}</p>
         <div className="mt-3">
-          <SlotFacts slot={result.slot} seats={otherName ? undefined : result.seats} showSeatsLeft={false} />
+          <SlotFacts slot={result.slot} seats={otherName ? undefined : result.seats} showSeatsLeft={false} courseLink={courseLink} />
         </div>
       </div>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">

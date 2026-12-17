@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { CV_SUBMISSION_STATUS_LABELS } from "@/modules/operations/cv-submission-schemas";
 import { getOwnerOverview, OVERVIEW_PERIODS, parseOverviewPeriod, type CurrencyTotal } from "@/modules/operations/owner-overview";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Owner overview" };
 
@@ -51,6 +51,7 @@ type Tile = {
  */
 export default async function OwnerOverviewPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("dashboard.view");
+  await requireFeature("admin.owner_overview");
   const sp = await searchParams;
   const days = parseOverviewPeriod(typeof sp.days === "string" ? sp.days : undefined);
   const now = new Date();

@@ -16,7 +16,7 @@ import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { getPosterCriteria } from "@/modules/operations/cv-matching";
 import { CV_SUBMISSION_STATUS_LABELS, CV_SUBMISSION_STATUS_VALUES, cvSubmissionFiltersSchema } from "@/modules/operations/cv-submission-schemas";
 import { cvSubmissionCounts, listCvSubmissions, posterApplicantsPath } from "@/modules/operations/cv-submissions";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 import { applicantColumns } from "@/app/admin/cv-submissions/_components/applicant-columns";
 import { CopyPhonesButton } from "./_components/copy-phones-button";
@@ -32,6 +32,7 @@ const statusOptions = CV_SUBMISSION_STATUS_VALUES.map((value) => ({ value, label
  */
 export default async function PosterApplicantsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff(["content.view", "candidates.view"]);
+  await requireFeature("site.requirements");
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const criteria = await getPosterCriteria(ctx, id);
   if (!criteria) notFound();

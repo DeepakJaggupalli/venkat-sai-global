@@ -27,12 +27,25 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import type { FeatureKey } from "@/config/features";
 import type { PlatformPermission } from "@/config/permissions";
 
 export type PermissionRule = {
   permission?: PlatformPermission | readonly PlatformPermission[];
   mode?: "all" | "any";
 };
+
+/** The switch(es) of the page a button or figure opens (its requireFeature()); every one must be on. */
+export type FeatureRule = {
+  feature?: FeatureKey | readonly FeatureKey[];
+};
+
+/** True when the item has no switch or all of its switches are on (`on` = enabledFeatures()). */
+export function featuresOn(on: ReadonlySet<FeatureKey>, rule: FeatureRule): boolean {
+  const { feature } = rule;
+  if (!feature) return true;
+  return typeof feature === "string" ? on.has(feature) : feature.every((k) => on.has(k));
+}
 
 /** Same rule as staffCan(): no permission = everyone; a list needs all of them unless mode is "any". */
 export function allows(permissions: ReadonlySet<string>, rule: PermissionRule): boolean {
@@ -43,8 +56,9 @@ export function allows(permissions: ReadonlySet<string>, rule: PermissionRule): 
   return mode === "all" ? list.every((p) => permissions.has(p)) : list.some((p) => permissions.has(p));
 }
 
-export function filterAllowed<T extends PermissionRule>(items: readonly T[], permissions: ReadonlySet<string>): T[] {
-  return items.filter((item) => allows(permissions, item));
+/** Items the viewer may open; given `on`, also only those whose page switch is on (no "page not found" links). */
+export function filterAllowed<T extends PermissionRule & FeatureRule>(items: readonly T[], permissions: ReadonlySet<string>, on?: ReadonlySet<FeatureKey>): T[] {
+  return items.filter((item) => allows(permissions, item) && (!on || featuresOn(on, item)));
 }
 
 // ---------------------------------------------------------------------------
@@ -54,7 +68,7 @@ export function filterAllowed<T extends PermissionRule>(items: readonly T[], per
 /** Keys of the figures that can put a count badge on a button. */
 export type ActionBadgeKey = "cvsToCall" | "requirementsToReview" | "approvals" | "reviewsPending" | "referralsDue" | "newEnquiries" | "supportOpen";
 
-export type CommandCentreAction = PermissionRule & {
+export type CommandCentreAction = PermissionRule & FeatureRule & {
   key: string;
   label: string;
   hint: string;
@@ -65,7 +79,10 @@ export type CommandCentreAction = PermissionRule & {
   badgeLabel?: string;
 };
 
-/** In the order the office uses them most. Each permission matches the requireStaff() of the page it opens. */
+/**
+ * In the order the office uses them most. Each permission matches the requireStaff() of the page it opens and each
+ * feature its requireFeature(), so a switched-off page has no button.
+ */
 export const COMMAND_CENTRE_ACTIONS: readonly CommandCentreAction[] = [
   {
     key: "post-requirement",
@@ -74,6 +91,7 @@ export const COMMAND_CENTRE_ACTIONS: readonly CommandCentreAction[] = [
     href: "/admin/requirements/posters/new",
     icon: Megaphone,
     permission: ["content.edit", "media.manage"],
+    feature: "site.requirements",
   },
   {
     key: "cvs",
@@ -92,6 +110,7 @@ export const COMMAND_CENTRE_ACTIONS: readonly CommandCentreAction[] = [
     href: "/admin/cv-submissions/import",
     icon: FileSpreadsheet,
     permission: "candidates.manage",
+    feature: "ops.cv_import",
   },
   {
     key: "matching-cvs",
@@ -100,6 +119,7 @@ export const COMMAND_CENTRE_ACTIONS: readonly CommandCentreAction[] = [
     href: "/admin/requirements/posters?status=published",
     icon: UserSearch,
     permission: ["content.view", "candidates.view"],
+    feature: ["site.requirements", "ops.cv_matching"],
   },
   {
     key: "requirements",
@@ -136,6 +156,7 @@ export const COMMAND_CENTRE_ACTIONS: readonly CommandCentreAction[] = [
     href: "/admin/commercial/worker-invoices/new",
     icon: ReceiptText,
     permission: "commercial.invoices",
+    feature: "ops.worker_invoices",
   },
   {
     key: "reviews",
@@ -146,6 +167,7 @@ export const COMMAND_CENTRE_ACTIONS: readonly CommandCentreAction[] = [
     permission: "candidates.manage",
     badge: "reviewsPending",
     badgeLabel: "to approve",
+    feature: "site.worker_reviews",
   },
   {
     key: "referrals",
@@ -156,6 +178,7 @@ export const COMMAND_CENTRE_ACTIONS: readonly CommandCentreAction[] = [
     permission: "candidates.manage",
     badge: "referralsDue",
     badgeLabel: "rewards due",
+    feature: "site.referrals",
   },
   {
     key: "leads",
@@ -225,6 +248,7 @@ export const COMMAND_CENTRE_ACTIONS: readonly CommandCentreAction[] = [
     href: "/admin/overview",
     icon: BarChart3,
     permission: "dashboard.view",
+    feature: "admin.owner_overview",
   },
 ];
 

@@ -8,6 +8,7 @@ import { stockPhoto } from "@/content/stock-photos";
 
 import { WhatsAppIcon } from "../contact-links";
 import { CtaLink } from "../cta-link";
+import { ANY_LINK, type LinkCheck } from "../link-check";
 import { EN_MARKETING, type MarketingT } from "../marketing-i18n";
 import { Section, SectionHeading, type SectionTone } from "../section";
 import { StockImage } from "../stock-image";
@@ -72,7 +73,9 @@ const TRADE_TILES = [
   { key: "hse", href: "/services/hse-safety-training", photo: "safety-1" },
 ] as const;
 
-export function TrainingTeaser({ tone = "subtle", heading, intro, t = EN_MARKETING, canBook = true }: Text & { tone?: SectionTone; canBook?: boolean }) {
+/** Training band: book a test, the course catalogue and one tile per trade (links to switched-off pages are left out). */
+export function TrainingTeaser({ tone = "subtle", heading, intro, t = EN_MARKETING, canBook = true, linkOn = ANY_LINK }: Text & { tone?: SectionTone; canBook?: boolean; linkOn?: LinkCheck }) {
+  const courses = linkOn("/training");
   return (
     <Section tone={tone} labelledBy="home-training-title" data-testid="home-training">
       <div data-reveal>
@@ -89,9 +92,11 @@ export function TrainingTeaser({ tone = "subtle", heading, intro, t = EN_MARKETI
                   {t("training.book")}
                 </CtaLink>
               ) : null}
-              <CtaLink href="/training" cta="training_courses" location="home_training" variant={canBook ? "outline" : "primary"} arrow className="min-h-12 px-6 text-[15px]">
-                {t("training.cta")}
-              </CtaLink>
+              {courses ? (
+                <CtaLink href="/training" cta="training_courses" location="home_training" variant={canBook ? "outline" : "primary"} arrow className="min-h-12 px-6 text-[15px]">
+                  {t("training.cta")}
+                </CtaLink>
+              ) : null}
             </div>
           }
         />
@@ -109,9 +114,13 @@ export function TrainingTeaser({ tone = "subtle", heading, intro, t = EN_MARKETI
                 />
               </div>
               <h3 className="mt-4 font-heading text-lg font-bold tracking-tight text-foreground">
-                <Link href={tile.href} className="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2">
-                  {t(`training.${tile.key}.title`)}
-                </Link>
+                {linkOn(tile.href) ? (
+                  <Link href={tile.href} className="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2">
+                    {t(`training.${tile.key}.title`)}
+                  </Link>
+                ) : (
+                  t(`training.${tile.key}.title`)
+                )}
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t(`training.${tile.key}.body`)}</p>
             </article>
@@ -125,7 +134,14 @@ export function TrainingTeaser({ tone = "subtle", heading, intro, t = EN_MARKETI
 const EMPLOYER_POINTS = ["employers.point1", "employers.point2", "employers.point3"] as const;
 
 /** Employer band: two columns, copy and actions on the left, a photograph on the right. */
-export function EmployerBand({ tone = "white", heading, intro, whatsappE164, t = EN_MARKETING }: Text & { whatsappE164?: string } & { tone?: SectionTone }) {
+export function EmployerBand({
+  tone = "white",
+  heading,
+  intro,
+  whatsappE164,
+  t = EN_MARKETING,
+  linkOn = ANY_LINK,
+}: Text & { whatsappE164?: string } & { tone?: SectionTone; linkOn?: LinkCheck }) {
   return (
     <Section tone={tone} labelledBy="home-employers-title" data-testid="home-employers">
       <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
@@ -142,9 +158,11 @@ export function EmployerBand({ tone = "white", heading, intro, whatsappE164, t =
             ))}
           </ul>
           <div className="mt-10 flex flex-wrap gap-3">
-            <CtaLink href="/employers/request" cta="employer_request" location="home_employers" variant="primary" arrow className="min-h-12 px-6 text-[15px]">
-              {t("employers.request")}
-            </CtaLink>
+            {linkOn("/employers/request") ? (
+              <CtaLink href="/employers/request" cta="employer_request" location="home_employers" variant="primary" arrow className="min-h-12 px-6 text-[15px]">
+                {t("employers.request")}
+              </CtaLink>
+            ) : null}
             <a
               href={whatsappHref(t("employers.whatsappMessage"), whatsappE164)}
               target="_blank"
@@ -156,10 +174,12 @@ export function EmployerBand({ tone = "white", heading, intro, whatsappE164, t =
               <span className="sr-only">{t("common.newTab")}</span>
             </a>
           </div>
-          <Link href="/employers" className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-teal-strong underline-offset-4 hover:underline">
-            {t("employers.howHiring")}
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
+          {linkOn("/employers") ? (
+            <Link href="/employers" className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-teal-strong underline-offset-4 hover:underline">
+              {t("employers.howHiring")}
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          ) : null}
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-surface-subtle" data-reveal="2">
           <StockImage photo={stockPhoto("plant")} sizes="(min-width: 1024px) 45vw, 100vw" />

@@ -30,6 +30,7 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   "Google reviews": { href: "/admin/reviews/google", label: "Google reviews" },
   "Offer checker": { href: "/admin/offer-check", label: "Offer checker" },
   "Owner report": { href: "/admin/reports/weekly/email", label: "Weekly report email" },
+  Modules: { href: "/admin/settings/modules", label: "Modules and feature flags" },
 };
 
 /** Validation bounds and hints. Anything not listed gets the defaults derived from its type. */
@@ -144,6 +145,10 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
     max: 730,
     hint: "Counted from when an offer check is resolved or closed. Then the worker's name, phone, email and their own text are cleared every day.",
   },
+  "features.off_message": { maxLength: 200, hint: "Shown when someone sends a form for a service that is switched off in Modules. Pages of a switched-off service show Page not found." },
+  "site.home_requirements_count": { min: 3, max: 12, hint: "The newest published requirement posters on the homepage. All of them stay on /requirements." },
+  "site.home_reviews_count": { min: 3, max: 12, hint: "Approved worker reviews on the homepage. Nothing shows until a review is approved." },
+  "today_board.item_limit": { min: 3, max: 20, hint: "Each Today board block lists this many items, then a See all link to the full list." },
 };
 
 function baseKind(value: unknown): SettingInputKind {

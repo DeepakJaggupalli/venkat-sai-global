@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { MessageDetailView } from "@/components/messages/portal-messages";
 import { env } from "@/lib/env";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { getMessagesT, getTalentMessagesLabels } from "../_lib/i18n";
 import { requireOnboardedCandidate } from "../../_lib/guard";
@@ -16,6 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function TalentConversationPage({ params }: { params: Promise<{ id: string }> }) {
   const { user } = await requireOnboardedCandidate();
+  await requireFeature("messages.portal");
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const { labels, contextLabels, locale } = await getTalentMessagesLabels();

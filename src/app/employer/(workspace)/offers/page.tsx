@@ -20,6 +20,7 @@ import { OFFER_STATUS_LABELS, OFFER_STATUS_OPTIONS } from "@/modules/recruitment
 import { MOBILISATION_PATH, MOBILISATION_STATUS_LABELS } from "@/modules/recruitment/mobilisation-rules";
 import { listOffersForEmployer, listPlacementsForEmployer } from "@/modules/recruitment/queries";
 import type { PlacementView } from "@/modules/recruitment/types";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 import { accessibleFileSummaries, loadOfferFormOptions, viewerTimeZone } from "../pipeline/_lib/shared";
 
@@ -49,8 +50,11 @@ function MobilisationProgress({ placement }: { placement: PlacementView }) {
 
 export default async function OffersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("employer", ["employer.offers.manage", "employer.pipeline.view"], "any");
+  await requireFeature("employer.offers");
   const sp = await searchParams;
   const canOffers = orgCan(ctx, "employer.offers.manage");
+  // Links into the pipeline only while it is switched on (employer.pipeline).
+  const pipelineOn = await featureOn("employer.pipeline");
   const tab = sp.tab === "placements" || !canOffers ? "placements" : "offers";
   const page = parsePage(sp, { defaultSize: 20, maxSize: 50 });
   const tz = viewerTimeZone(ctx);
@@ -66,14 +70,14 @@ export default async function OffersPage({ searchParams }: { searchParams: Promi
         items={[...(canOffers ? [{ href: "/employer/offers", label: "Offers", match: "exact" as const }] : []), { href: "/employer/offers?tab=placements", label: "Placements" }]}
         activeHref={tab === "placements" ? "/employer/offers?tab=placements" : "/employer/offers"}
       />
-      {tab === "offers" ? <OffersTab sp={sp} page={page} tz={tz} ctxOrg={ctx} /> : <PlacementsTab sp={sp} page={page} tz={tz} ctxOrg={ctx} />}
+      {tab === "offers" ? <OffersTab sp={sp} page={page} tz={tz} ctxOrg={ctx} pipelineOn={pipelineOn} /> : <PlacementsTab sp={sp} page={page} tz={tz} ctxOrg={ctx} pipelineOn={pipelineOn} />}
     </div>
   );
 }
 
-type TabProps = { sp: SearchParams; page: ReturnType<typeof parsePage>; tz: string; ctxOrg: OrgContext<"employer"> };
+type TabProps = { sp: SearchParams; page: ReturnType<typeof parsePage>; tz: string; ctxOrg: OrgContext<"employer">; pipelineOn: boolean };
 
-async function OffersTab({ sp, page, tz, ctxOrg }: TabProps) {
+async function OffersTab({ sp, page, tz, ctxOrg, pipelineOn }: TabProps) {
   const status = OFFER_STATUS_OPTIONS.includes(sp.status as OfferStatus) ? (sp.status as OfferStatus) : undefined;
   const [result, options] = await Promise.all([listOffersForEmployer(ctxOrg, { status }, page), loadOfferFormOptions()]);
   const files = await accessibleFileSummaries(result.items.map((o) => o.offerFileId));
@@ -87,7 +91,7 @@ async function OffersTab({ sp, page, tz, ctxOrg }: TabProps) {
           icon={<FileSignature aria-hidden />}
           title={status ? "No offers with this status" : "No offers yet"}
           description="Make an offer from a candidate's application in the pipeline. Drafts stay private until you issue them."
-          primaryAction={{ label: "Open the pipeline", href: "/employer/pipeline" }}
+          primaryAction={pipelineOn ? { label: "Open the pipeline", href: "/employer/pipeline" } : undefined}
         />
       ) : (
         <>
@@ -105,7 +109,7 @@ async function OffersTab({ sp, page, tz, ctxOrg }: TabProps) {
   );
 }
 
-async function PlacementsTab({ sp, page, tz, ctxOrg }: TabProps) {
+async function PlacementsTab({ sp, page, tz, ctxOrg, pipelineOn }: TabProps) {
   const status = PLACEMENT_FILTER.some((o) => o.value === sp.status) ? (sp.status as PlacementStatus) : undefined;
   const result = await listPlacementsForEmployer(ctxOrg, { status }, page);
   const canManage = orgCan(ctxOrg, "employer.offers.manage");
@@ -124,9 +128,13 @@ async function PlacementsTab({ sp, page, tz, ctxOrg }: TabProps) {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h3 className="font-heading text-sm font-semibold">
-                      <Link href={`/employer/pipeline/${p.jobId}?application=${p.applicationId}`} className="text-teal-strong underline-offset-4 hover:underline">
-                        {p.candidateName}
-                      </Link>{" "}
+                      {pipelineOn ? (
+                        <Link href={`/employer/pipeline/${p.jobId}?application=${p.applicationId}`} className="text-teal-strong underline-offset-4 hover:underline">
+                          {p.candidateName}
+                        </Link>
+                      ) : (
+                        p.candidateName
+                      )}{" "}
                       <span className="font-normal text-muted-foreground">· {p.jobTitle}</span>
                     </h3>
                     <p className="text-xs text-muted-foreground">

@@ -14,6 +14,7 @@ import { Timeline, type TimelineItem } from "@/components/shared/timeline";
 import { requireOrgMember } from "@/modules/identity/authz";
 import { REJECTION_REASON_LABELS } from "@/modules/recruitment/constants";
 import { getSubmissionForPartner } from "@/modules/recruitment/queries";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { countryOptions } from "@/modules/taxonomy/queries";
 
 import { loadOr404, sp, viewerTimeZone } from "../../_lib/page-utils";
@@ -40,6 +41,7 @@ type Params = { id: string };
 
 export default async function RecruiterSubmissionDetailPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireOrgMember("recruitment_partner", "partner.submissions.view");
+  const interviewsOn = await featureOn("partner.interviews");
   const { id } = await params;
   const query = await searchParams;
   const [s, countries] = await Promise.all([loadOr404(getSubmissionForPartner(ctx, id)), countryOptions()]);
@@ -117,7 +119,7 @@ export default async function RecruiterSubmissionDetailPage({ params, searchPara
               ]}
               emptyText="Not yet"
             />
-            {s.application ? (
+            {s.application && interviewsOn ? (
               <p className="mt-4 text-sm">
                 <Link href="/recruiter/interviews" className="font-medium text-navy underline underline-offset-4 hover:no-underline">
                   See interviews for your candidates

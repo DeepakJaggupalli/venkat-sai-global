@@ -15,6 +15,7 @@ import { getHeatmap, listHeatmapPages } from "@/modules/analytics/behaviour";
 import { heatmapQuerySchema } from "@/modules/analytics/schemas";
 import { requireStaff } from "@/modules/identity/authz";
 import { isFeatureEnabled } from "@/modules/settings";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Heatmaps" };
 
@@ -32,6 +33,7 @@ const KIND_OPTIONS = [
 
 export default async function HeatmapsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.view");
+  await requireFeature("analytics.first_party");
   const sp = await searchParams;
   const range = getAnalyticsRange(sp);
   const viewportParsed = heatmapQuerySchema.shape.viewport.safeParse(first(sp.viewport) ?? undefined);

@@ -10,6 +10,7 @@ import { AssessmentCard } from "@/components/training/assessment-card";
 import { groupAssessments, intlLocale, joinPlace } from "@/components/training/training-rules";
 import { getLocale, getT } from "@/i18n/server";
 import { env } from "@/lib/env";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 import { listCandidateSkillAssessments } from "@/modules/training/skill-assessments";
 import { requireOnboardedCandidate } from "../_lib/guard";
 
@@ -20,11 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Venkat Sai trade / skill tests: schedule and what to bring, published results and the skills they verified. */
 export default async function AssessmentsPage() {
+  await requireFeature("talent.assessments");
   const { user, candidate } = await requireOnboardedCandidate();
-  const [t, locale, items] = await Promise.all([
+  const [t, locale, items, trainingOn] = await Promise.all([
     getT("talent-training"),
     getLocale(),
     listCandidateSkillAssessments({ userId: user.id, candidateId: candidate.id, displayName: user.displayName }),
+    featureOn("talent.training"),
   ]);
   const fmt = intlLocale(locale);
   const viewerTimeZone = user.timezone ?? env().DEFAULT_TIMEZONE;
@@ -44,7 +47,7 @@ export default async function AssessmentsPage() {
           title={t("assessments.emptyTitle")}
           description={t("assessments.emptyDescription")}
           primaryAction={{ label: t("assessments.browseJobs"), href: "/talent/jobs" }}
-          secondaryAction={{ label: t("talent.findCourses"), href: "/talent/training/courses", variant: "outline" }}
+          secondaryAction={trainingOn ? { label: t("talent.findCourses"), href: "/talent/training/courses", variant: "outline" } : undefined}
         />
       ) : (
         <>

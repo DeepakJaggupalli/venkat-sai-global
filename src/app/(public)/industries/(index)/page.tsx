@@ -5,8 +5,9 @@ import { CtaBand, EntryCard } from "@/components/public/blocks";
 import { pickAsset } from "@/components/public/cms-media";
 import { PageHero } from "@/components/public/page-hero";
 import { Section } from "@/components/public/section";
-import { buildPageMetadata, settle } from "@/components/public/server";
+import { buildPageMetadata, linkCheck, settle } from "@/components/public/server";
 import { getPublishedEntries } from "@/modules/content/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Industries",
@@ -15,6 +16,8 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function IndustriesPage() {
+  await requireFeature("content.industries");
+  const linkOn = await linkCheck();
   const page = await settle("industries.list", () => getPublishedEntries("industries", { limit: 100 }), null);
   const industries = page?.items ?? [];
   return (
@@ -41,7 +44,7 @@ export default async function IndustriesPage() {
           <EmptyState
             title="Industry pages are coming soon"
             description="We are preparing detailed pages for the industries we serve. In the meantime you can browse open jobs or talk to our team."
-            primaryAction={{ label: "Browse jobs", href: "/jobs" }}
+            primaryAction={linkOn("/jobs") ? { label: "Browse jobs", href: "/jobs" } : undefined}
             secondaryAction={{ label: "Contact us", href: "/contact", variant: "outline" }}
           />
         )}

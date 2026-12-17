@@ -11,6 +11,7 @@ import { getAnalyticsRange } from "@/modules/analytics/access";
 import { getCountryBreakdown, getTechBreakdown } from "@/modules/analytics/queries";
 import type { BreakdownRow } from "@/modules/analytics/types";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Audience" };
 
@@ -20,6 +21,7 @@ function toRows(rows: BreakdownRow[]) {
 
 export default async function AudiencePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.view");
+  await requireFeature("analytics.first_party");
   const range = getAnalyticsRange(await searchParams);
   const [tech, countries] = await Promise.all([getTechBreakdown(staff, range), getCountryBreakdown(staff, range, { limit: 25 })]);
 

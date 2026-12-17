@@ -5,6 +5,7 @@ import Link from "next/link";
 import { loadJobFilterOptions } from "@/components/jobs/search-options";
 import { JobSearchLayout } from "@/components/jobs/job-search-layout";
 import { EmptyState } from "@/components/shared/empty-state";
+import { linkCheck } from "@/components/public/server";
 import { getLocale, getT } from "@/i18n/server";
 import { withParams, type SearchParams } from "@/lib/http";
 import { getCandidateByUserId } from "@/modules/candidates/guard";
@@ -12,6 +13,7 @@ import { getCurrentUser } from "@/modules/identity/session";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import { searchJobs } from "@/modules/jobs/search";
 import type { JobSearchAudience } from "@/modules/jobs/types";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type PageProps = { searchParams: Promise<SearchParams> };
 
@@ -42,6 +44,8 @@ function alertDraftHref(sp: SearchParams): string {
  * URL-synced pagination. Visitors browse freely; saving and applying need an account (never a payment).
  */
 export default async function PublicJobsPage({ searchParams }: PageProps) {
+  await requireFeature("site.job_board");
+  const linkOn = await linkCheck();
   const sp = await searchParams;
   const [t, locale, user, options] = await Promise.all([getT("talent-jobs"), getLocale(), getCurrentUser(), loadJobFilterOptions()]);
   const candidate = user ? await getCandidateByUserId(user.id) : null;
@@ -96,7 +100,7 @@ export default async function PublicJobsPage({ searchParams }: PageProps) {
               icon={<SearchX />}
               title={hasCriteria ? t("results.emptyFilteredTitle") : t("results.emptyTitle")}
               description={hasCriteria ? t("results.emptyFilteredDescription") : t("results.emptyDescription")}
-              primaryAction={hasCriteria ? { label: t("filters.clearAll"), href: "/jobs" } : { label: t("results.exploreTraining"), href: "/training" }}
+              primaryAction={hasCriteria ? { label: t("filters.clearAll"), href: "/jobs" } : linkOn("/training") ? { label: t("results.exploreTraining"), href: "/training" } : undefined}
               secondaryAction={user ? { label: t("alerts.create"), href: "/talent/alerts" } : { label: t("public.createAccount"), href: "/sign-up?intent=candidate" }}
             />
           }

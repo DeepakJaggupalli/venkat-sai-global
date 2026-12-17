@@ -7,6 +7,7 @@ import { FileValidationError } from "@/modules/files";
 import { SHARED_UPLOAD_MAX_BYTES, storeSharedUpload } from "@/modules/files/shared-uploads";
 import { getCurrentUser } from "@/modules/identity/session";
 import { getPosterStaff, POSTER_SHARE_MAX_BYTES, sharedFilesFrom, sharedTextFrom, sharePosterForStaff } from "@/modules/recruitment-posters/share-target";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * POST /share — the Web Share Target for everyone (src/app/manifest.ts: multipart `file`, `title`, `text`, `url`),
@@ -31,6 +32,8 @@ function redirectTo(path: string): Response {
 }
 
 export async function POST(request: NextRequest): Promise<Response> {
+  // Switched off in Settings, Modules: nothing is read or stored; the phone lands on the homepage.
+  if (await featureOff("site.share_target")) return redirectTo("/");
   const origin = request.headers.get("origin");
   if (origin && origin !== "null" && !isSameOrigin(request)) return redirectTo(`${CHOOSE}?error=origin`);
 

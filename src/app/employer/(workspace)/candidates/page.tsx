@@ -16,6 +16,7 @@ import { parseCandidateSearchParams } from "@/modules/candidates/schemas";
 import { searchCandidates } from "@/modules/candidates/search";
 import type { CandidateSearchResult } from "@/modules/candidates/types";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { loadListChoices } from "./_lib/lists";
 import { filterValuesFrom, loadCandidateFilterOptions } from "./_lib/options";
@@ -38,6 +39,7 @@ const ERROR_HELP: Record<string, { title: string; action?: { label: string; href
 
 export default async function CandidateSearchPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("employer", "employer.candidates.search");
+  await requireFeature("employer.candidate_search");
   const sp = await searchParams;
   const filters = parseCandidateSearchParams(sp);
 

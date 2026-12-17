@@ -1,3 +1,4 @@
+import { recurringTaskSwitchedOff } from "@/server/tasks/feature-check";
 import type { TaskHandlers } from "@/server/tasks/types";
 
 /**
@@ -17,9 +18,12 @@ import type { TaskHandlers } from "@/server/tasks/types";
  */
 export const tasks: TaskHandlers = {
   "recruitment.interview_reminders": async (_payload, ctx) => {
-    const { sendDueInterviewReminders } = await import("./interviews");
-    const sent = await sendDueInterviewReminders(new Date());
-    ctx.log("Interview reminders processed", { sent });
+    // Reminders follow their switch; the offer and attribution expiries below always run (they are core).
+    if (!(await recurringTaskSwitchedOff("recruitment.interview_reminders", ctx))) {
+      const { sendDueInterviewReminders } = await import("./interviews");
+      const sent = await sendDueInterviewReminders(new Date());
+      ctx.log("Interview reminders processed", { sent });
+    }
 
     const { enqueueTask } = await import("@/server/tasks/queue");
     const hourBucket = new Date().toISOString().slice(0, 13);

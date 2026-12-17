@@ -13,6 +13,7 @@ import { getLatestApprovalForEntity } from "@/modules/approvals/service";
 import { ANNOUNCEMENT_AUDIENCE_LABELS, ANNOUNCEMENT_PLACEMENT_LABELS } from "@/modules/content/constants";
 import { listPartnerAnnouncements } from "@/modules/content/queries";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 
 export const metadata: Metadata = { title: "Announcements" };
@@ -26,6 +27,7 @@ const STATUS: Record<string, { label: string; tone: "neutral" | "info" | "succes
 
 export default async function InstitutionAnnouncementsPage() {
   const ctx = await requireOrgMember("institution", "institution.profile.manage");
+  await requireFeature("institution.announcements");
   const timeZone = ctx.user.timezone ?? env().DEFAULT_TIMEZONE;
   const verified = ctx.organization.status === "verified";
   const rows = await listPartnerAnnouncements(ctx);

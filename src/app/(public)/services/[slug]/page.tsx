@@ -49,6 +49,7 @@ import {
 import { TrackEvent } from "@/components/public/track-event";
 import { CourseFamilyGrid } from "@/components/public/training-catalog/course-family-grid";
 import { WhatsAppIcon } from "@/components/public/contact-links";
+import { linkCheck } from "@/components/public/server";
 import { whatsappHref } from "@/config/contact";
 import { stockPhotoFor } from "@/content/stock-photos";
 import { BRAND } from "@/config/site";
@@ -60,6 +61,7 @@ import {
 } from "@/modules/content/queries";
 import type { PublishedEntry } from "@/modules/content/types";
 import { isFeatureEnabled } from "@/modules/settings";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -107,6 +109,8 @@ export async function generateMetadata({
 }
 
 export default async function ServicePage({ params, searchParams }: Props) {
+  await requireFeature("content.services");
+  const linkOn = await linkCheck();
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const detail = await load(slug, previewTokenFrom(sp));
   if (!detail) {
@@ -121,7 +125,8 @@ export default async function ServicePage({ params, searchParams }: Props) {
   const gallery = pickAssets(assets, s.galleryAssetIds);
   const industries = (s.relatedIndustryIds ?? [])
     .map((id) => references[id])
-    .filter((e): e is PublishedEntry => e?.collection === "industries");
+    .filter((e): e is PublishedEntry => e?.collection === "industries")
+    .filter((i) => linkOn(i.path ?? `/industries/${i.slug}`));
   const enquiryType = s.enquiryType ?? "general";
   const audience: ServiceAudience =
     enquiryType === "employer" ? "company" : "candidate";
@@ -323,12 +328,14 @@ export default async function ServicePage({ params, searchParams }: Props) {
             title="Trades we train"
             intro="Every course ends with a completion certificate and includes trade test preparation for overseas interviews."
             action={
-              <Link
-                href="/training"
-                className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-5 text-sm font-semibold text-foreground transition-colors hover:border-[#c9cdd5] hover:bg-surface-subtle"
-              >
-                Courses and batches
-              </Link>
+              linkOn("/training") ? (
+                <Link
+                  href="/training"
+                  className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-5 text-sm font-semibold text-foreground transition-colors hover:border-[#c9cdd5] hover:bg-surface-subtle"
+                >
+                  Courses and batches
+                </Link>
+              ) : undefined
             }
           />
           <CourseFamilyGrid

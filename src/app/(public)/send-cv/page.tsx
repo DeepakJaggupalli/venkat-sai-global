@@ -10,6 +10,7 @@ import { loadPoster, whatsappGroupUrlFrom } from "@/components/public/requiremen
 import { buildPageMetadata, settle } from "@/components/public/server";
 import { loadSharedFile } from "@/components/public/shared-file";
 import { getSiteSettings } from "@/components/public/site-data";
+import { IfFeature } from "@/components/shared/if-feature";
 import { sp as pick, type SearchParams } from "@/lib/http";
 import { getFilePolicy } from "@/modules/files/policies";
 import { getCurrentUser } from "@/modules/identity/session";
@@ -134,7 +135,9 @@ export default async function SendCvPage({ searchParams }: { searchParams: Promi
               Prepare my resume
             </Link>
           </div>
-          <InstallAppButton />
+          <IfFeature feature="site.install_app">
+            <InstallAppButton />
+          </IfFeature>
         </aside>
       </div>
     </>

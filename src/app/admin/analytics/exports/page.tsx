@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { SearchParams } from "@/lib/http";
 import { getAnalyticsRange } from "@/modules/analytics/access";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Analytics exports" };
 
@@ -31,6 +32,7 @@ const DATASETS = [
 
 export default async function ExportsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.export");
+  await requireFeature("analytics.first_party");
   const range = getAnalyticsRange(await searchParams);
 
   return (

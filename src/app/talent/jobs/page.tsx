@@ -14,6 +14,7 @@ import { getRecommendedJobs } from "@/modules/jobs/recommendations";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import { searchJobs } from "@/modules/jobs/search";
 import type { RecommendedJob } from "@/modules/jobs/types";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { requireOnboardedCandidate } from "../_lib/guard";
 
 type PageProps = { searchParams: Promise<SearchParams> };
@@ -32,7 +33,9 @@ export default async function TalentJobsPage({ searchParams }: PageProps) {
   const session = await requireOnboardedCandidate();
   const sp = await searchParams;
   const { user, candidate } = session;
-  const [t, locale, options] = await Promise.all([getT("talent-jobs"), getLocale(), loadJobFilterOptions()]);
+  const [t, locale, options, on] = await Promise.all([getT("talent-jobs"), getLocale(), loadJobFilterOptions(), enabledFeatures()]);
+  // Switches (Settings, Modules): links to Job alerts and Training, save buttons on the jobs for you.
+  const alertsOn = on.has("talent.job_alerts");
   const filters = parseJobSearchParams(sp);
   const hasCriteria = Object.keys(sp).some((k) => k !== "page" && k !== "sort");
   const showRecommendations = !hasCriteria && filters.page === 1;
@@ -52,7 +55,11 @@ export default async function TalentJobsPage({ searchParams }: PageProps) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("discover.title")} description={t("discover.description")} actions={[{ label: t("alerts.manage"), href: "/talent/alerts", variant: "outline", icon: <BellRing aria-hidden="true" /> }]} />
+      <PageHeader
+        title={t("discover.title")}
+        description={t("discover.description")}
+        actions={alertsOn ? [{ label: t("alerts.manage"), href: "/talent/alerts", variant: "outline", icon: <BellRing aria-hidden="true" /> }] : undefined}
+      />
 
       {recommended.length ? (
         <section aria-labelledby="recommended-heading" className="space-y-3">
@@ -70,7 +77,7 @@ export default async function TalentJobsPage({ searchParams }: PageProps) {
           <ul className="grid gap-3 md:grid-cols-2">
             {recommended.map(({ job, reasons }) => (
               <li key={job.id} className="flex">
-                <JobCardView job={job} t={t} locale={locale} href={`/talent/jobs/${job.slug}`} viewer={viewer} reasons={reasons} className="w-full" />
+                <JobCardView job={job} t={t} locale={locale} href={`/talent/jobs/${job.slug}`} viewer={viewer} reasons={reasons} showSave={on.has("talent.saved_jobs")} className="w-full" />
               </li>
             ))}
           </ul>
@@ -89,7 +96,7 @@ export default async function TalentJobsPage({ searchParams }: PageProps) {
           viewer={viewer}
           hrefFor={(job) => `/talent/jobs/${job.slug}`}
           aside={
-            hasCriteria ? (
+            hasCriteria && alertsOn ? (
               <Link href={alertHref} className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-strong underline-offset-2 hover:underline">
                 <BellRing aria-hidden="true" className="size-4" />
                 {t("alerts.createFromSearch")}
@@ -101,8 +108,8 @@ export default async function TalentJobsPage({ searchParams }: PageProps) {
               icon={<SearchX />}
               title={hasCriteria ? t("results.emptyFilteredTitle") : t("results.emptyTitle")}
               description={hasCriteria ? t("results.emptyFilteredDescription") : t("results.emptyDescription")}
-              primaryAction={hasCriteria ? { label: t("filters.clearAll"), href: "/talent/jobs" } : { label: t("results.exploreTraining"), href: "/talent/training" }}
-              secondaryAction={{ label: hasCriteria ? t("alerts.createFromSearch") : t("alerts.create"), href: hasCriteria ? alertHref : "/talent/alerts?new=1" }}
+              primaryAction={hasCriteria ? { label: t("filters.clearAll"), href: "/talent/jobs" } : on.has("talent.training") ? { label: t("results.exploreTraining"), href: "/talent/training" } : undefined}
+              secondaryAction={alertsOn ? { label: hasCriteria ? t("alerts.createFromSearch") : t("alerts.create"), href: hasCriteria ? alertHref : "/talent/alerts?new=1" } : undefined}
             />
           }
         />

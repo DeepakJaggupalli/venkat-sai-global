@@ -16,6 +16,7 @@ import { absoluteUrl } from "@/lib/env";
 import { DOCUMENT_KIND_LABELS, DOCUMENT_STATUS_LABELS, DOCUMENT_STATUS_TONE, DOCUMENTS_ADMIN_PATH, INTERN_STATUS_LABELS, INTERNSHIPS_ADMIN_PATH, INTERNSHIPS_PUBLIC_PATH } from "@/modules/documents/content";
 import { getVenkatSaiProgramme, listTasks, taskProgress } from "@/modules/documents/service";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { BulkSelect } from "../../_components/bulk-select";
 import { addInternAction, addInternsBulkAction, addTaskAction, approveProgrammeDocumentsAction, internLinkAction, setInternStatusAction, setProgrammeOpenAction, updateInternAction } from "../../actions";
@@ -28,6 +29,7 @@ const STATUS_TONE = { applied: "info", active: "warning", completed: "success", 
 /** One programme: the interns (tick many and mark them finished), their documents, and adding interns one by one or many at once. */
 export default async function ProgrammePage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireStaff("training.certificates");
+  await requireFeature("documents.enabled");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const data = await getVenkatSaiProgramme(ctx, id);

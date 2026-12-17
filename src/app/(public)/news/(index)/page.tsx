@@ -5,8 +5,10 @@ import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
 import { Pagination } from "@/components/shared/pagination";
+import { linkCheck } from "@/components/public/server";
 import { NEWS_CATEGORY_OPTIONS } from "@/modules/content/collections";
 import { getPublishedEntries } from "@/modules/content/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { EntryCard, EntryGrid } from "../_components/entry-card";
 import { PublicHero, PublicSection } from "../_components/public-hero";
@@ -26,6 +28,8 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 }
 
 export default async function NewsPage({ searchParams }: { searchParams: PageSearchParams }) {
+  await requireFeature("content.news");
+  const linkOn = await linkCheck();
   const sp = await searchParams;
   const category = pickParam(sp.category, CATEGORY_VALUES);
   const page = pageParam(sp.page);
@@ -86,8 +90,8 @@ export default async function NewsPage({ searchParams }: { searchParams: PageSea
               titleAs="h2"
               title={category ? `No ${CATEGORY_LABEL[category]?.toLowerCase()} items yet` : "No news published yet"}
               description="When we publish news, hiring drives or training announcements, they will appear here. You can browse current openings in the meantime."
-              primaryAction={{ label: "Browse jobs", href: "/jobs" }}
-              secondaryAction={category ? { label: "All news", href: "/news", variant: "outline" } : { label: "Upcoming events", href: "/events", variant: "outline" }}
+              primaryAction={linkOn("/jobs") ? { label: "Browse jobs", href: "/jobs" } : undefined}
+              secondaryAction={category ? { label: "All news", href: "/news", variant: "outline" } : linkOn("/events") ? { label: "Upcoming events", href: "/events", variant: "outline" } : undefined}
             />
           )}
         </PublicSection>

@@ -1,125 +1,130 @@
 import type { Metadata } from "next";
-import { SlidersHorizontal } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, History, SearchX } from "lucide-react";
 
 import { ActionForm } from "@/components/admin/action-form";
-import { DateText } from "@/components/shared/date-text";
+import { EmptyState } from "@/components/shared/empty-state";
+import { FilterBar, FilterPendingRegion, FilterScope, FilterSelect, SearchInput } from "@/components/shared/filters";
 import { PageHeader } from "@/components/shared/page-header";
-import { ResponsiveDialog } from "@/components/shared/responsive-dialog";
 import { SectionCard } from "@/components/shared/section-card";
-import { StatusBadge } from "@/components/shared/status-badge";
-import { Button } from "@/components/ui/button";
-import { PORTALS } from "@/db/schema/_constants";
+import { ALWAYS_ON, FEATURE_AREA_IDS, FEATURE_AREAS, FEATURE_META } from "@/config/feature-meta";
+import type { FeatureKey } from "@/config/features";
 import { env } from "@/lib/env";
-import { humanize } from "@/lib/format";
+import { sp as firstParam, type SearchParams } from "@/lib/http";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
-import { listFeatureFlags } from "@/modules/settings";
+import { getSetting, listFeatureFlags } from "@/modules/settings";
 
 import { SETTINGS_CRUMB, SettingsNav } from "../_components/settings-nav";
-import { ToggleSwitch } from "../_components/toggle-switch";
-import { saveFlagRulesAction, toggleFlagAction } from "./actions";
+import { saveOffMessageAction } from "./actions";
+import { AreaActions } from "./_components/area-actions";
+import { FlagRow, type FlagState } from "./_components/flag-row";
+import { featureControls, searchText } from "./_lib/controls";
+import { modulesFilterSchema, userNames } from "./_lib/queries";
 
 export const metadata: Metadata = { title: "Modules and feature flags" };
 
-const PORTAL_LABELS: Record<string, string> = {
-  public: "Public website",
-  talent: "People Portal",
-  employer: "Employer Portal",
-  recruiter: "Partner Portal",
-  institution: "Institution Portal",
-  admin: "Command Centre",
-};
-const portalOptions = PORTALS.map((p) => ({ value: p, label: PORTAL_LABELS[p] ?? humanize(p) }));
+const SHOW_OPTIONS = [{ value: "off", label: "Only switched off" }];
 
-type Rules = { portals?: string[]; orgIds?: string[]; staffOnly?: boolean };
-
-function describeRules(rules: Rules): string[] {
-  const out: string[] = [];
-  if (rules.staffOnly) out.push("Staff only");
-  if (rules.portals?.length) out.push(`Only in ${rules.portals.map((p) => PORTAL_LABELS[p] ?? p).join(", ")}`);
-  if (rules.orgIds?.length) out.push(`Limited to ${rules.orgIds.length} organisation${rules.orgIds.length === 1 ? "" : "s"}`);
-  return out;
-}
-
-export default async function ModulesPage() {
+export default async function ModulesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("settings.view");
   const timeZone = ctx.user.timezone ?? env().DEFAULT_TIMEZONE;
   const canEdit = staffCan(ctx, "settings.flags");
-  const flags = await listFeatureFlags();
-  const categories = [...new Set(flags.map((f) => f.category))];
+  const params = await searchParams;
+  const filter = modulesFilterSchema.parse({ q: firstParam(params, "q"), show: firstParam(params, "show") });
+  const [flags, offMessage] = await Promise.all([listFeatureFlags(), getSetting("features.off_message")]);
+  const names = await userNames(flags.map((f) => f.updatedByUserId));
+  const byKey = new Map<FeatureKey, FlagState>(flags.map((f) => [f.key, f]));
+  const controls = featureControls();
+  const needle = filter.q?.toLowerCase();
+  const filtered = Boolean(needle || filter.show);
+  const matches = (key: FeatureKey) => (!needle || searchText(key).includes(needle)) && (filter.show !== "off" || !byKey.get(key)?.effective);
+
+  const areas = FEATURE_AREA_IDS.map((area) => {
+    const all = flags.filter((f) => FEATURE_META[f.key].area === area);
+    return { area, all, shown: all.filter((f) => matches(f.key)), onCount: all.filter((f) => f.effective).length };
+  }).filter((a) => a.shown.length);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Modules and feature flags"
-        description="Switch portals and services on or off without a code change. Switching off a portal hides it immediately for everyone except the Command Centre."
+        description="Switch portals, pages, tools, background tasks and notifications on or off without a code change. A switch also counts as off while a switch it needs is off."
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, SETTINGS_CRUMB, { label: "Modules" }]}
+        actions={{ label: "Change history", href: "/admin/settings/modules/history", icon: <History aria-hidden />, variant: "outline" }}
       />
       <SettingsNav />
       {!canEdit ? <p className="text-sm text-muted-foreground">You can view modules. Changing them needs the “Toggle modules and feature flags” permission.</p> : null}
 
-      {categories.map((category) => (
-        <SectionCard key={category} title={category} flush>
-          <ul className="divide-y">
-            {flags
-              .filter((f) => f.category === category)
-              .map((flag) => {
-                const rules = (flag.rules ?? {}) as Rules;
-                const ruleText = describeRules(rules);
-                const isPortal = flag.key.startsWith("portal.");
-                return (
-                  <li key={flag.key} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" data-testid={`flag-${flag.key}`}>
-                    <div className="min-w-0 space-y-1">
-                      <p className="font-medium text-foreground">{flag.name}</p>
-                      <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                        <code className="rounded bg-surface-subtle px-1 py-0.5">{flag.key}</code>
-                        {flag.isDefault ? <span>Default setting</span> : flag.updatedAt ? <span>Changed <DateText value={flag.updatedAt} mode="datetime" timeZone={timeZone} /></span> : null}
-                        {ruleText.map((r) => (
-                          <StatusBadge key={r} tone="info" size="sm">
-                            {r}
-                          </StatusBadge>
-                        ))}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      {canEdit ? (
-                        <ResponsiveDialog
-                          title={`Rules for ${flag.name}`}
-                          description="Rules narrow where an enabled feature applies. With no rules it applies everywhere."
-                          trigger={
-                            <Button variant="ghost" size="sm">
-                              <SlidersHorizontal aria-hidden className="size-4" /> Rules<span className="sr-only"> for {flag.name}</span>
-                            </Button>
-                          }
-                        >
-                          <ActionForm
-                            action={saveFlagRulesAction}
-                            hidden={{ key: flag.key }}
-                            fields={[
-                              { name: "portals", label: "Only in these portals", kind: "multi", options: portalOptions, defaultValues: rules.portals ?? [], hint: "Leave empty for every portal." },
-                              { name: "staffOnly", label: "Staff only (pilot with the Venkat Sai team first)", kind: "checkbox", defaultValue: rules.staffOnly === true },
-                            ]}
-                            submitLabel="Save rules"
-                          />
-                        </ResponsiveDialog>
-                      ) : null}
-                      <span className="w-8 text-right text-sm text-muted-foreground" aria-hidden>
-                        {flag.enabled ? "On" : "Off"}
-                      </span>
-                      <ToggleSwitch
-                        checked={flag.enabled}
-                        label={`${flag.name}: ${flag.enabled ? "on" : "off"}`}
-                        disabled={!canEdit}
-                        action={toggleFlagAction.bind(null, flag.key)}
-                        confirmOff={isPortal ? { title: `Switch off the ${flag.name}?`, description: "Everyone using this portal loses access straight away. Their data is kept and returns when you switch it back on." } : undefined}
-                        testId={`toggle-${flag.key}`}
+      <FilterScope>
+        <FilterBar paramKeys={["q", "show"]} label="Find switches" search={<SearchInput label="Search switches" placeholder="Name, page, menu link, task or key" />}>
+          <FilterSelect param="show" label="Show" allLabel="All switches" options={SHOW_OPTIONS} />
+        </FilterBar>
+        <FilterPendingRegion className="mt-4 space-y-6">
+          {areas.length ? (
+            areas.map(({ area, all, shown, onCount }) => (
+              <SectionCard
+                key={area}
+                id={`area-${area}`}
+                title={FEATURE_AREAS[area].label}
+                description={`${FEATURE_AREAS[area].description} ${onCount} of ${all.length} on.`}
+                action={canEdit ? <AreaActions area={area} flags={all} byKey={byKey} /> : undefined}
+                flush
+              >
+                <details open className="group border-t">
+                  <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-2.5 text-sm font-medium text-teal-strong hover:bg-surface-subtle [&::-webkit-details-marker]:hidden">
+                    <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+                    {filtered ? `${shown.length} of ${all.length} switches match` : `${all.length} switches`}
+                    <span className="sr-only"> in {FEATURE_AREAS[area].label} (show or hide)</span>
+                  </summary>
+                  <ul className="divide-y border-t">
+                    {shown.map((flag) => (
+                      <FlagRow
+                        key={flag.key}
+                        flag={flag}
+                        byKey={byKey}
+                        controls={controls.get(flag.key)!}
+                        changedBy={flag.updatedByUserId ? (names.get(flag.updatedByUserId) ?? null) : null}
+                        canEdit={canEdit}
+                        timeZone={timeZone}
                       />
-                    </div>
-                  </li>
-                );
-              })}
+                    ))}
+                  </ul>
+                </details>
+              </SectionCard>
+            ))
+          ) : (
+            <EmptyState icon={<SearchX />} title="No switches match" description="Try another word, or show all switches." />
+          )}
+        </FilterPendingRegion>
+      </FilterScope>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <SectionCard
+          title="Message for switched-off services"
+          description="Shown when someone sends a form for a service that is switched off. Pages of a switched-off service show Page not found."
+        >
+          {canEdit ? (
+            <ActionForm
+              action={saveOffMessageAction}
+              fields={[{ name: "message", label: "Message", kind: "textarea", rows: 3, required: true, defaultValue: offMessage, hint: "Up to 200 characters." }]}
+              submitLabel="Save message"
+            />
+          ) : (
+            <p className="text-sm text-foreground">{offMessage}</p>
+          )}
+        </SectionCard>
+        <SectionCard title="Always on (core and legal)" description="These pages never sit behind a switch, so people can always reach them.">
+          <ul className="grid gap-1 text-sm sm:grid-cols-2">
+            {ALWAYS_ON.map((p) => (
+              <li key={p.href}>
+                <Link href={p.href} className="text-teal-strong underline-offset-2 hover:underline">
+                  {p.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </SectionCard>
-      ))}
+      </div>
     </div>
   );
 }

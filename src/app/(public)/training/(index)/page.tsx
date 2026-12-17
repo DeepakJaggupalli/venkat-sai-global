@@ -6,7 +6,7 @@ import { catalogueFilterOptions, loadCatalogue, parseCatalogueParams } from "@/c
 import { CourseCatalogue } from "@/components/training/course-catalogue";
 import { TrainingI18n } from "@/components/training/training-i18n";
 import { getLocale, getT } from "@/i18n/server";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 import { parsePage, type SearchParams } from "@/lib/http";
 
 type PageProps = { searchParams: Promise<SearchParams> };
@@ -27,6 +27,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
  * Browsing is free; enrolling needs an account.
  */
 export default async function PublicTrainingPage({ searchParams }: PageProps) {
+  await requireFeature("talent.training");
   const sp = await searchParams;
   const [t, locale, internshipsOn, verifyOn] = await Promise.all([getT("talent-training"), getLocale(), featureOn("site.internships"), featureOn("site.certificate_check")]);
   const query = parseCatalogueParams(sp);

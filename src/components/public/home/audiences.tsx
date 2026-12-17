@@ -3,6 +3,7 @@ import { IMAGE_CREDITS } from "@/content/image-credits";
 import { CheckList } from "../blocks";
 import { CtaLink } from "../cta-link";
 import { EN_MARKETING, type MarketingT } from "../marketing-i18n";
+import { CARD_LARGE } from "../look";
 import { Section, SectionHeading } from "../section";
 import { StockImage } from "../stock-image";
 
@@ -55,7 +56,7 @@ export function AudienceCards({
           const k = `audiences.${audience}`;
           return (
             <li key={audience} data-testid={`home-${audience}`}>
-              <article className="pub-card flex h-full flex-col overflow-hidden">
+              <article className={`${CARD_LARGE} flex h-full flex-col overflow-hidden`}>
                 {photo ? (
                   <div className="relative aspect-[16/9] bg-surface-subtle">
                     <StockImage photo={photo} decorative sizes="(min-width: 768px) 50vw, 100vw" />

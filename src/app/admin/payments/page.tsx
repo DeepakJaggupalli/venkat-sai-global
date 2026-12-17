@@ -1,7 +1,6 @@
 import { QrCode, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { CopyLinkButton } from "@/components/admin/copy-link-button";
@@ -13,6 +12,7 @@ import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { parsePage, sp, type SearchParams } from "@/lib/http";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { formatInr, PAYMENTS_ADMIN_PATH, UPI_PAYMENT_PURPOSES, UPI_PAYMENT_STATUSES, UPI_PURPOSE_LABELS, UPI_STATUS_LABELS, UPI_STATUS_TONE, type UpiPaymentStatus } from "@/modules/upi/content";
 import { countPaymentsByStatus, getUpiSettings, isValidVpa, listPayments } from "@/modules/upi/service";
 
@@ -26,6 +26,7 @@ export const metadata: Metadata = { title: "UPI payments" };
  */
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("commercial.payments");
+  await requireFeature("payments.upi");
   const params = await searchParams;
   const requested = sp(params, "status");
   const status: UpiPaymentStatus | undefined = requested === "all" ? undefined : ((UPI_PAYMENT_STATUSES as readonly string[]).includes(requested ?? "") ? (requested as UpiPaymentStatus) : "submitted");
@@ -37,7 +38,6 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="payments.upi" />
       <PageHeader
         title="UPI payments"
         description="Training fees, trade test fees and the resume service, paid by UPI QR. Send the payer a link; they pay in any UPI app and type the transaction ID; you check your bank app and press Confirm. The receipt is made for them. Never for placement fees."

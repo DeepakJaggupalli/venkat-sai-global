@@ -6,6 +6,7 @@ import { getRequestMeta, isSameOrigin } from "@/lib/request";
 import { getCurrentUser } from "@/modules/identity/session";
 import { POSTER_SUBMISSION_MAX_BYTES, publicPosterSubmissionSchema, type PublicPosterSubmissionResult } from "@/modules/operations/requirement-poster-schemas";
 import { submitPublicRequirementPoster } from "@/modules/operations/requirement-poster-submissions";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 /**
  * POST /requirements/submit/send — the public "Post a requirement" form (multipart: fields + `poster` photo, or
@@ -29,6 +30,7 @@ function respond(request: NextRequest, status: number, result: ActionResult<Publ
 
 export async function POST(request: NextRequest): Promise<Response> {
   if (!isSameOrigin(request)) return respond(request, 403, { ok: false, error: "Please send the form from our website.", code: "csrf" });
+  if (!(await featureOn("site.requirements"))) return respond(request, 404, { ok: false, error: "This form is not available right now.", code: "not_found" });
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > BODY_LIMIT) {
     return respond(request, 413, { ok: false, error: "The photo is larger than 4 MB. Choose a smaller photo.", fieldErrors: { poster: ["The photo is larger than 4 MB"] }, code: "too_large" });

@@ -10,11 +10,13 @@ import { requireStaff } from "@/modules/identity/authz";
 import { CONTENT_ADMIN_PATHS } from "@/modules/content/links";
 import { listMetricConfigs } from "@/modules/content/queries";
 import { getFiles, toFileSummary } from "@/modules/files";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Public statistics" };
 
 export default async function PublicMetricsPage() {
   const ctx = await requireStaff("metrics.public_manage");
+  await requireFeature("site.public_metrics");
   const metrics = await listMetricConfigs(ctx);
   const evidenceIds = metrics.map((m) => m.evidenceFileId).filter((id): id is string => Boolean(id));
   const files = evidenceIds.length ? await getFiles(evidenceIds) : [];

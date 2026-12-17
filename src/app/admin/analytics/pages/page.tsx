@@ -11,6 +11,7 @@ import type { SearchParams } from "@/lib/http";
 import { getAnalyticsRange } from "@/modules/analytics/access";
 import { getExitPages, getLandingPages, getTopPages } from "@/modules/analytics/queries";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Page analytics" };
 
@@ -20,6 +21,7 @@ const n = (v: number) => v.toLocaleString("en-IN");
 
 export default async function PagesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.view");
+  await requireFeature("analytics.first_party");
   const range = getAnalyticsRange(await searchParams);
 
   const [top, landing, exits] = await Promise.all([

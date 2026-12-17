@@ -40,7 +40,7 @@ export default async function EmployerRequirementsPage({ searchParams }: { searc
   const activeHref = raw === "all" ? "/employer/requirements?status=all" : status === "open" ? "/employer/requirements" : `/employer/requirements?status=${status}`;
 
   return (
-    <div className="space-y-8">
+    <div className={newLook ? "space-y-8" : "space-y-6"}>
       <PageHeader
         title={agency ? "Manpower requirements" : "Workforce requirements"}
         description={
@@ -92,21 +92,26 @@ export default async function EmployerRequirementsPage({ searchParams }: { searc
             ),
           },
           { id: "status", header: "Status", cell: (r) => <RequirementStatusBadge status={r.status} /> },
-          {
-            id: "country",
-            header: "Country",
-            hideOnMobile: true,
-            cell: (r) =>
-              r.countryCode ? (
-                <span className="inline-flex items-center gap-2">
-                  <Flag code={r.countryCode} />
-                  {r.countryCode}
-                </span>
-              ) : (
-                "—"
-              ),
-          },
-          { id: "positions", header: "Workers", align: "right", cell: (r) => <span className="tabular-nums">{r.totalPositions}</span> },
+          // The country column and the "Workers" wording are part of the new look (off = the previous columns).
+          ...(newLook
+            ? [
+                {
+                  id: "country",
+                  header: "Country",
+                  hideOnMobile: true,
+                  cell: (r: EmployerRequirementListItem) =>
+                    r.countryCode ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Flag code={r.countryCode} />
+                        {r.countryCode}
+                      </span>
+                    ) : (
+                      "—"
+                    ),
+                },
+                { id: "positions", header: "Workers", align: "right" as const, cell: (r: EmployerRequirementListItem) => <span className="tabular-nums">{r.totalPositions}</span> },
+              ]
+            : [{ id: "positions", header: "Positions", align: "right" as const, cell: (r: EmployerRequirementListItem) => r.totalPositions }]),
           { id: "urgency", header: "Urgency", hideOnMobile: true, cell: (r) => REQUIREMENT_URGENCY_LABELS[r.urgency] },
           { id: "joining", header: "Joining by", hideOnMobile: true, nowrap: true, cell: (r) => (r.joiningBy ? <DateText value={r.joiningBy} dateOnly /> : "—") },
           { id: "submitted", header: "Submitted", hideOnMobile: true, nowrap: true, cell: (r) => (r.submittedAt ? <DateText value={r.submittedAt} timeZone={timeZone} /> : "Not yet") },

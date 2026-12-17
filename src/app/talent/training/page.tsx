@@ -9,6 +9,7 @@ import { CourseCard } from "@/components/training/course-card";
 import { EnrolmentCard } from "@/components/training/enrolment-card";
 import { groupEnrolments, intlLocale } from "@/components/training/training-rules";
 import { getLocale, getT } from "@/i18n/server";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { listCandidateEnrolments, listPublicCourses } from "@/modules/training/queries";
 import { requireOnboardedCandidate } from "../_lib/guard";
 
@@ -20,12 +21,16 @@ export async function generateMetadata(): Promise<Metadata> {
 /** My training: current and past enrolments (status, schedule, attendance, results) and courses open now. */
 export default async function TalentTrainingPage() {
   const { user, candidate } = await requireOnboardedCandidate();
-  const [t, locale, enrolments, open] = await Promise.all([
+  const [t, locale, enrolments, open, on] = await Promise.all([
     getT("talent-training"),
     getLocale(),
     listCandidateEnrolments({ userId: user.id, candidateId: candidate.id, displayName: user.displayName }),
     listPublicCourses({ openBatchesOnly: true }, { page: 1, pageSize: 3, offset: 0 }),
+    enabledFeatures(),
   ]);
+  // Links to the Assessments and Certificates pages only while their switches are on.
+  const assessmentsOn = on.has("talent.assessments");
+  const certificatesOn = on.has("talent.certificates") && on.has("documents.enabled");
   const fmt = intlLocale(locale);
   const { current, past } = groupEnrolments(enrolments);
   const enrolledCourseIds = new Set(enrolments.map((e) => e.course.id));
@@ -41,7 +46,7 @@ export default async function TalentTrainingPage() {
           title={t("talent.emptyTitle")}
           description={t("talent.emptyDescription")}
           primaryAction={{ label: t("talent.findCourses"), href: "/talent/training/courses" }}
-          secondaryAction={{ label: t("talent.viewAssessments"), href: "/talent/assessments", variant: "outline" }}
+          secondaryAction={assessmentsOn ? { label: t("talent.viewAssessments"), href: "/talent/assessments", variant: "outline" } : undefined}
         />
       ) : (
         <>
@@ -92,10 +97,16 @@ export default async function TalentTrainingPage() {
         </section>
       ) : null}
 
-      <nav aria-label={t("talent.relatedLabel")} className="grid gap-3 sm:grid-cols-2">
-        <RelatedLink href="/talent/assessments" icon={<ClipboardCheck aria-hidden="true" className="size-5 text-teal-strong" />} title={t("talent.assessmentsLink")} body={t("talent.assessmentsLinkBody")} />
-        <RelatedLink href="/talent/certificates" icon={<Award aria-hidden="true" className="size-5 text-teal-strong" />} title={t("talent.certificatesLink")} body={t("talent.certificatesLinkBody")} />
-      </nav>
+      {assessmentsOn || certificatesOn ? (
+        <nav aria-label={t("talent.relatedLabel")} className="grid gap-3 sm:grid-cols-2">
+          {assessmentsOn ? (
+            <RelatedLink href="/talent/assessments" icon={<ClipboardCheck aria-hidden="true" className="size-5 text-teal-strong" />} title={t("talent.assessmentsLink")} body={t("talent.assessmentsLinkBody")} />
+          ) : null}
+          {certificatesOn ? (
+            <RelatedLink href="/talent/certificates" icon={<Award aria-hidden="true" className="size-5 text-teal-strong" />} title={t("talent.certificatesLink")} body={t("talent.certificatesLinkBody")} />
+          ) : null}
+        </nav>
+      ) : null}
     </div>
   );
 }

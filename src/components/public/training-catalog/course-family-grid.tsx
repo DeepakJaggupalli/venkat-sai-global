@@ -6,6 +6,8 @@ import { ServiceMedia } from "@/components/public/services/service-media";
 import { cn } from "@/lib/utils";
 import type { AssetMap, PublishedEntry } from "@/modules/content/types";
 
+import { CARD } from "../look";
+
 /**
  * One card per training course family (services tagged "training-course"): the business's photo or a credited
  * stock photograph, the summary and the sub-categories (processes, positions, topics) as chips.
@@ -32,7 +34,7 @@ export function CourseFamilyGrid({
         const media = entryMedia(f, assets);
         return (
           <li key={f.id}>
-            <article className="pub-card lift group relative flex h-full flex-col overflow-hidden">
+            <article className={`${CARD} lift group relative flex h-full flex-col overflow-hidden`}>
               <ServiceMedia
                 asset={media?.kind === "image" ? media : null}
                 iconName={f.data.iconName}

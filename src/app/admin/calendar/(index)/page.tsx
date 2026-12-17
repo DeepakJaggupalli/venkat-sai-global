@@ -16,7 +16,7 @@ import { requireStaff } from "@/modules/identity/authz";
 import { getCalendarPage } from "@/modules/office-calendar/queries";
 import { CALENDAR_LINK_PATH, CALENDAR_TYPE_LABELS, groupByDay, typeListWords } from "@/modules/office-calendar/rules";
 import { calendarParamsSchema } from "@/modules/office-calendar/schemas";
-import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
+import { enabledFeatures, requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Office calendar" };
 
@@ -34,7 +34,8 @@ export default async function OfficeCalendarPage({ searchParams }: { searchParam
   const ctx = await requireStaff();
   const raw = await searchParams;
   const params = calendarParamsSchema.parse({ view: sp(raw, "view"), date: sp(raw, "date"), types: sp(raw, "types") });
-  const [data, feedOn] = await Promise.all([getCalendarPage(ctx, params), featureOn("ops.office_calendar_feed")]);
+  const [data, on] = await Promise.all([getCalendarPage(ctx, params), enabledFeatures()]);
+  const feedOn = on.has("ops.office_calendar_feed");
   const itemsByDay = groupByDay(data.items);
   const options = data.visibleTypes.map((t) => ({ value: t, label: CALENDAR_TYPE_LABELS[t] }));
 
@@ -46,7 +47,7 @@ export default async function OfficeCalendarPage({ searchParams }: { searchParam
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Office calendar" }]}
         actions={feedOn ? [{ label: "Calendar link", href: CALENDAR_LINK_PATH, icon: <Link2 />, variant: "outline" }] : undefined}
       />
-      <StillOpenCallout stillOpen={data.stillOpen} />
+      <StillOpenCallout stillOpen={data.stillOpen} on={on} />
       <CalendarToolbar view={data.view} title={data.title} prevHref={data.prevHref} nextHref={data.nextHref} todayHref={data.todayHref} viewHrefs={data.viewHrefs} />
       <FilterScope>
         <div className="space-y-4">

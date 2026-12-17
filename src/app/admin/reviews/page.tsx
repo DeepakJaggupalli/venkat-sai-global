@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { WorkerReviewStatus } from "@/db/schema/worker-reviews";
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { IfFeature } from "@/components/shared/if-feature";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
@@ -14,6 +13,7 @@ import { env } from "@/lib/env";
 import { parsePage, sp as pick, type SearchParams } from "@/lib/http";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { CV_SUBMISSION_STATUS_LABELS } from "@/modules/operations/cv-submission-schemas";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { isWorkerReviewTab, WORKER_REVIEW_TAB_LABELS, WORKER_REVIEW_TABS, type WorkerReviewTab } from "@/modules/worker-reviews/schemas";
 import { getReviewAskItem, listReviewAskQueue, listWorkerReviewsForStaff, workerReviewCounts, WORKER_REVIEWS_ADMIN_PATH, type ReviewAskLookup } from "@/modules/worker-reviews/service";
 
@@ -54,6 +54,7 @@ const EMPTY: Record<WorkerReviewTab, { title: string; description: string }> = {
  */
 export default async function WorkerReviewsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("site.worker_reviews");
   const sp = await searchParams;
   const askParam = pick(sp, "ask");
   const askId = askParam && UUID.test(askParam) ? askParam.toLowerCase() : null;
@@ -111,7 +112,6 @@ export default async function WorkerReviewsPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="site.worker_reviews" />
       <PageHeader
         title="Worker reviews"
         description="Ask workers who have travelled for a review on WhatsApp. Their reviews show on the website only after you approve them, and only when the worker allowed it."

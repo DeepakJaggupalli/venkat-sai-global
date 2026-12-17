@@ -6,12 +6,13 @@ import { pickAsset } from "@/components/public/cms-media";
 import { CtaLink } from "@/components/public/cta-link";
 import { PageHero } from "@/components/public/page-hero";
 import { Section, SectionHeading } from "@/components/public/section";
-import { buildPageMetadata, settle } from "@/components/public/server";
+import { buildPageMetadata, linkCheck, settle } from "@/components/public/server";
 import { FeaturedServiceCard, hasTag, SERVICE_TAGS } from "@/components/public/services/featured-service-card";
 import { CourseFamilyGrid } from "@/components/public/training-catalog/course-family-grid";
 import { IfFeature } from "@/components/shared/if-feature";
 import { stockPhoto } from "@/content/stock-photos";
 import { getPublishedEntries } from "@/modules/content/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Overseas recruitment, trade testing and training",
@@ -25,6 +26,8 @@ export const metadata: Metadata = buildPageMetadata({
  * every other active service under "All services", then the training course families (tag "training-course").
  */
 export default async function ServicesPage() {
+  await requireFeature("content.services");
+  const linkOn = await linkCheck();
   const page = await settle("services.list", () => getPublishedEntries("services", { limit: 100 }), null);
   const services = (page?.items ?? []).filter((s) => s.data.isActive !== false);
   const courses = services.filter((s) => hasTag(s, SERVICE_TAGS.trainingCourse));
@@ -48,9 +51,11 @@ export default async function ServicesPage() {
                 Send your CV
               </CtaLink>
             </IfFeature>
-            <CtaLink href="/employers/request" cta="submit_workforce_requirement" location="services_hero" variant="outline">
-              Request workers
-            </CtaLink>
+            {linkOn("/employers/request") ? (
+              <CtaLink href="/employers/request" cta="submit_workforce_requirement" location="services_hero" variant="outline">
+                Request workers
+              </CtaLink>
+            ) : null}
           </>
         }
       />
@@ -97,7 +102,7 @@ export default async function ServicesPage() {
             title="Service pages are being prepared"
             description="Our service descriptions are being updated. Tell us what you need and our team will get back to you."
             primaryAction={{ label: "Contact us", href: "/contact" }}
-            secondaryAction={{ label: "Submit a workforce requirement", href: "/employers/request" }}
+            secondaryAction={linkOn("/employers/request") ? { label: "Submit a workforce requirement", href: "/employers/request" } : undefined}
           />
         ) : null}
       </Section>

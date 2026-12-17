@@ -6,10 +6,12 @@ import { StoriesLinkBand } from "@/components/worker-stories/stories-section";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
 import { Pagination } from "@/components/shared/pagination";
+import { linkCheck } from "@/components/public/server";
 import { TESTIMONIAL_TYPE_OPTIONS } from "@/modules/content/collections";
 import { getPublishedEntries } from "@/modules/content/queries";
 import { industryOptions } from "@/modules/taxonomy/queries";
 import { countPublicWorkerReviews } from "@/modules/worker-reviews/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { countryName } from "../../events/_lib/schedule";
 import { EntryCard, EntryGrid } from "../../news/_components/entry-card";
@@ -31,6 +33,8 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 }
 
 export default async function SuccessStoriesPage({ searchParams }: { searchParams: PageSearchParams }) {
+  await requireFeature("content.success_stories");
+  const linkOn = await linkCheck();
   const sp = await searchParams;
   const page = pageParam(sp.page);
   const type = pickParam(sp.type, TYPE_VALUES);
@@ -64,7 +68,7 @@ export default async function SuccessStoriesPage({ searchParams }: { searchParam
               titleAs="h2"
               title="Our first stories are on their way"
               description="We publish case studies and testimonials only after the people and organisations involved have given written consent. Until then, you can see how we work or tell us about your hiring needs."
-              primaryAction={{ label: "Our services", href: "/services" }}
+              primaryAction={linkOn("/services") ? { label: "Our services", href: "/services" } : undefined}
               secondaryAction={{ label: "Contact us", href: "/contact", variant: "outline" }}
             />
           </PublicSection>

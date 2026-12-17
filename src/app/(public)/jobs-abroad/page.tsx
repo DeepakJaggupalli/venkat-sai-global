@@ -5,7 +5,7 @@ import { Flag } from "@/components/public/flag";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { LandingActions, LinkChips, OpeningsBlock } from "@/components/public/seo-landing/blocks";
-import { buildPageMetadata } from "@/components/public/server";
+import { buildPageMetadata, linkCheck } from "@/components/public/server";
 import { stockPhoto } from "@/content/stock-photos";
 import { absoluteUrl } from "@/lib/env";
 import { loadOpenings } from "@/modules/seo-landing/openings";
@@ -22,12 +22,13 @@ export const metadata: Metadata = buildPageMetadata({
 /** Hub: every country (with how many openings are live), Gulf cities, trades and the latest openings. */
 export default async function JobsAbroadHub() {
   await requireFeature("site.landing_pages");
+  const linkOn = await linkCheck();
   const openings = await loadOpenings({});
   const counts = new Map<string, number>();
   for (const p of openings.posters) if (p.countryCode) counts.set(p.countryCode, (counts.get(p.countryCode) ?? 0) + 1);
   const gulf = COUNTRIES.filter((c) => GULF_SLUGS.has(c.slug));
   const others = COUNTRIES.filter((c) => !GULF_SLUGS.has(c.slug));
-  const openingUrls = [...openings.posters.map((p) => absoluteUrl(p.href)), ...openings.jobs.map((j) => absoluteUrl(`/jobs/${j.slug}`))];
+  const openingUrls = [...openings.posters.filter((p) => linkOn(p.href)).map((p) => absoluteUrl(p.href)), ...(linkOn("/jobs") ? openings.jobs : []).map((j) => absoluteUrl(`/jobs/${j.slug}`))];
 
   const grid = (list: typeof COUNTRIES, label: string) => (
     <section aria-label={label} className="space-y-4">

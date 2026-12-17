@@ -15,6 +15,7 @@ import { isMinor } from "@/modules/candidates/profile-rules";
 import { JOB_LIMITS } from "@/modules/jobs/constants";
 import { getJobAlert, listJobAlerts } from "@/modules/jobs/saved-alerts-service";
 import type { JobAlertView } from "@/modules/jobs/types";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { countryOptions, currencyOptions, jobCategoryOptions } from "@/modules/taxonomy/queries";
 
 import { intlLocale } from "@/components/jobs/labels";
@@ -98,6 +99,7 @@ function criteriaSummary(alert: JobAlertView, t: Translate, labels: { categories
  * `?new=1` (+ search params) opens a pre-filled form; `?edit=<id>` or `?alert=<id>` (digest emails) opens one alert.
  */
 export default async function JobAlertsPage({ searchParams }: PageProps) {
+  await requireFeature("talent.job_alerts");
   const { user, candidate } = await requireOnboardedCandidate();
   const params = await searchParams;
   const [t, locale, alerts, categories, countries, currencies] = await Promise.all([

@@ -530,6 +530,41 @@ clearance on eMigrate with its reference, and the ticket with the travel date an
   (`ops.today_board`). **Guided Post a requirement form** (`employer.guided_requirement`) gives employers the form in
   steps with a review and drafts; off, the one-page form.
 
+## 3u. Switching anything on or off (`/admin/settings/modules`)
+
+Every page, tool, menu link, home card, background task and notification has its own switch. The Modules page
+groups them by area (Public website, People Portal, private links, Employer, Partner and Institution Portals, Command
+Centre, Recruitment operations, Training, Commercial, Notifications, Analytics, Sign-in, Portals). Each row says in
+plain words what people see and what happens when it is off, who changed it last, what it needs ("Needs: People
+Portal"), the pages, menu links, tasks and notifications it controls, and a **Settings** link for its numbers and
+texts. Search by name, page, menu link, task or key; **Only switched off** lists what is off. Each area has **Turn
+all on** and **Turn all off** (asks first).
+
+- **What off means.** Its pages show Page not found, its forms answer with the **Message for switched-off services**
+  (editable on the same page, up to 200 characters), its links, cards, tiles and guide sections are hidden, its
+  scheduled task does not run and its notifications are not sent (no personal data is logged). A switch also counts
+  as off while a switch it needs is off (for example everything in the People Portal while the People Portal is off).
+  Data is never deleted by switching off.
+- **New switches.** Website: job board, Post a requirement, the Employers, Candidates, Partners, Agencies and
+  Institutions pages, contact and support forms, search, share to the website, public figures, announcement banners,
+  homepage blocks (path finder, manpower, training, destinations), services, industries, destinations, news, success
+  stories and FAQs. People Portal: job alerts, saved jobs, interviews, assessments, certificates and each home card
+  (quick actions, checklist, chart, jobs, requirements, tools). Command Centre: owner overview and each home block
+  (setup checklist, needs attention, at a glance, charts, lists, shortcuts). Employer: talent lists, pipeline,
+  interviews, offers, reports, announcements. Partner: interviews, documents, performance, settlements, announcements.
+  Institution: assessments, certificates, placements, reports, announcements. **Messages** in every portal. Background:
+  interview reminders, staff reminders, document expiry alerts, training batch reminders.
+- **Settings.** Website: homepage requirement posters and worker reviews to show (3 to 12, default 6). Command Centre:
+  Today board items per block (3 to 20, default 5).
+- **Change history** (`/admin/settings/modules/history`) lists every switch change (switched on or off, rules
+  changed, whole-area changes) with when and by whom, filtered by area or switch. It is kept in the audit log and never
+  purged.
+- **Always on (core and legal).** Home, About, contact details, We never charge candidates, privacy policy, terms,
+  cookie policy and preferences, data rights, grievances, sign-in and account security and privacy requests never sit
+  behind a switch. Data deletion and retention tasks run even while their feature is off.
+- Changing switches needs **Toggle modules and feature flags** (`settings.flags`); anyone with `settings.view` can
+  look.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,
@@ -839,7 +874,8 @@ new CV and, when no backup address is set, the daily backup of all business data
 - `/admin/settings/modules` — **feature flags**: switch portals, sign-in methods (Google, phone OTP, email OTP),
   services (internships, freelance, training, career services, the resume service and its online payment),
   employer self-serve jobs, subscriptions, online payments, email/SMS/WhatsApp notifications, analytics
-  options, blog, events, gallery on or off without a code change.
+  options, blog, events, gallery on or off without a code change. Every page, link, card, task and notification has
+  its own switch, grouped by area, with change history and the message for switched-off services (§3u).
 - `/admin/settings/security` — require two-factor for staff, password length, lock-out; lists staff without 2FA.
 - `/admin/settings/roles`, `/admin/settings/roles/<id>` — staff roles and the role templates every organisation
   starts with; choose permissions per role.

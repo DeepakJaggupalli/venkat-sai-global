@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { AssetMap, PublishedEntry } from "@/modules/content/types";
 
+import { CARD_LARGE } from "../look";
 import { primaryMedia, ServiceMedia } from "./service-media";
 
 /** Tags that change how a service is presented (set on the entry in the CMS). */
@@ -25,7 +26,7 @@ export function FeaturedServiceCard({ entry, assets, className }: { entry: Publi
   const highlights = (entry.data.whatWeProvide ?? []).map((i) => i.title?.trim()).filter((t): t is string => Boolean(t)).slice(0, 4);
   const media = entryMedia(entry, assets);
   return (
-    <article className={cn("pub-card lift group relative flex h-full flex-col overflow-hidden", className)}>
+    <article className={cn(CARD_LARGE, "lift group relative flex h-full flex-col overflow-hidden", className)}>
       <ServiceMedia
         asset={media?.kind === "image" ? media : null}
         iconName={entry.data.iconName}

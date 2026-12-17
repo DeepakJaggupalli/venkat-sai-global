@@ -6,6 +6,7 @@ import { absoluteUrl } from "@/lib/env";
 import { CONTENT_ADMIN_PATHS } from "@/modules/content/links";
 import { requireStaff } from "@/modules/identity/authz";
 import { widgetBuilderChoices } from "@/modules/job-widget/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { JobWidgetBuilder } from "./_components/job-widget-builder";
 
@@ -18,10 +19,10 @@ export const metadata: Metadata = { title: "Job widget" };
  */
 export default async function JobWidgetPage() {
   await requireStaff("content.view");
+  await requireFeature("site.job_widget");
   const { trades, countries } = await widgetBuilderChoices();
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="site.job_widget" />
       <FeatureOffNotice feature="site.requirements" />
       <PageHeader
         title="Job widget"

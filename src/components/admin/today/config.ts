@@ -18,12 +18,12 @@ export type TodayQuickAction = PermissionRule & {
 
 export const TODAY_QUICK_ACTIONS: readonly TodayQuickAction[] = [
   // One CV or a whole sheet: the add flow of Applicants and CVs is the Excel import (layout candidates.view, page candidates.manage).
-  { key: "add-cv", label: "Add CVs", href: "/admin/cv-submissions/import", icon: FileSpreadsheet, permission: ["candidates.view", "candidates.manage"] },
+  { key: "add-cv", label: "Add CVs", href: "/admin/cv-submissions/import", icon: FileSpreadsheet, permission: ["candidates.view", "candidates.manage"], feature: "ops.cv_import" },
   { key: "book-test", label: "Book a trade test date", href: "/admin/bookings/new", icon: CalendarPlus, permission: "recruitment.assessments" },
-  // My tasks is open to every staff member; "New task" is the first button on the page.
-  { key: "new-task", label: "New task", href: "/admin/tasks", icon: ListPlus },
+  // My tasks is open to every staff member while staff tasks are on; "New task" is the first button on the page.
+  { key: "new-task", label: "New task", href: "/admin/tasks", icon: ListPlus, feature: "ops.staff_tasks" },
   // The posters layout needs content.view, the new poster page content.edit and media.manage.
-  { key: "new-requirement", label: "New requirement", href: "/admin/requirements/posters/new", icon: Megaphone, permission: ["content.view", "content.edit", "media.manage"] },
+  { key: "new-requirement", label: "New requirement", href: "/admin/requirements/posters/new", icon: Megaphone, permission: ["content.view", "content.edit", "media.manage"], feature: "site.requirements" },
   { key: "whatsapp-batch", label: "WhatsApp batch", href: "/admin/whatsapp/new", icon: MessageCircle, permission: ["candidates.manage", "candidates.view"], feature: "ops.whatsapp_batches" },
 ];
 

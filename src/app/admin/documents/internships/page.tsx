@@ -11,6 +11,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { DOCUMENTS_ADMIN_PATH, INTERNSHIPS_ADMIN_PATH, INTERNSHIPS_PUBLIC_PATH, WORK_MODE_LABELS } from "@/modules/documents/content";
 import { listVenkatSaiProgrammes } from "@/modules/documents/service";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { currencyOptions } from "@/modules/taxonomy/queries";
 
 import { createProgrammeAction } from "../actions";
@@ -21,6 +22,7 @@ export const metadata: Metadata = { title: "Interns" };
 /** Venkat Sai's own internship programmes (online or on site) and how many interns each has. */
 export default async function InternshipsPage() {
   const ctx = await requireStaff("training.certificates");
+  await requireFeature("documents.enabled");
   const canCreate = staffCan(ctx, "training.manage");
   const [programmes, currencies] = await Promise.all([listVenkatSaiProgrammes(ctx), canCreate ? currencyOptions() : Promise.resolve([])]);
 

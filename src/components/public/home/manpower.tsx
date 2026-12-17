@@ -4,6 +4,8 @@ import Link from "next/link";
 import { CONTACT, telHref, whatsappHref } from "@/config/contact";
 
 import { WhatsAppIcon } from "../contact-links";
+import { ANY_LINK, type LinkCheck } from "../link-check";
+import { CARD_LARGE } from "../look";
 import { EN_MARKETING, type MarketingT } from "../marketing-i18n";
 import { Section, SectionHeading, type SectionTone } from "../section";
 
@@ -30,7 +32,7 @@ export const MANPOWER_PORTAL_HREF: Record<(typeof CARDS)[number]["key"], string>
  * and reaches the business contact (CONTACT.business) on WhatsApp, with a card-specific message, or by phone. The business number is used here only; candidates are pointed to the
  * office number.
  */
-export function ManpowerSection({ tone = "white", t = EN_MARKETING }: { tone?: SectionTone; t?: MarketingT }) {
+export function ManpowerSection({ tone = "white", t = EN_MARKETING, linkOn = ANY_LINK }: { tone?: SectionTone; t?: MarketingT; linkOn?: LinkCheck }) {
   const contact = CONTACT.business;
   return (
     <Section id="manpower" tone={tone} labelledBy="home-manpower-title" data-testid="home-manpower" className="scroll-mt-24">
@@ -40,7 +42,7 @@ export function ManpowerSection({ tone = "white", t = EN_MARKETING }: { tone?: S
       <ul className="mt-12 grid gap-6 md:grid-cols-2">
         {CARDS.map((card, i) => (
           <li key={card.key} data-reveal={String(i + 2)} data-testid={card.testId}>
-            <article className="pub-card flex h-full flex-col p-6 sm:p-8">
+            <article className={`${CARD_LARGE} flex h-full flex-col p-6 sm:p-8`}>
               <h3 className="font-display text-2xl text-foreground sm:text-[1.75rem]">{t(`manpower.${card.key}.title`)}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{t(`manpower.${card.key}.body`)}</p>
               <p className="mt-6 text-sm font-medium text-foreground">{t("manpower.contact", { name: contact.name })}</p>
@@ -77,10 +79,12 @@ export function ManpowerSection({ tone = "white", t = EN_MARKETING }: { tone?: S
       </ul>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-reveal>
         <p className="max-w-2xl text-sm text-muted-foreground">{t("manpower.note", { phone: CONTACT.whatsapp.display })}</p>
-        <Link href="/employers/request" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 hover:underline">
-          {t("manpower.sendDetails")}
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </Link>
+        {linkOn("/employers/request") ? (
+          <Link href="/employers/request" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 hover:underline">
+            {t("manpower.sendDetails")}
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        ) : null}
       </div>
     </Section>
   );

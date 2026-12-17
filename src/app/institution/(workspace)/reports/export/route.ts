@@ -1,5 +1,6 @@
 import { getOrgContext } from "@/modules/identity/authz";
 import { getCurrentUser } from "@/modules/identity/session";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 import { getCourseReport } from "../../_lib/queries";
 import { courseReportCsv } from "../../_lib/report";
@@ -9,6 +10,7 @@ import { courseReportCsv } from "../../_lib/report";
  * (institution.reports.view). Aggregate counts only: no learner names or contact details.
  */
 export async function GET(): Promise<Response> {
+  if (await featureOff("institution.reports")) return new Response("Not found.", { status: 404, headers: { "Cache-Control": "no-store" } });
   const user = await getCurrentUser();
   if (!user) return new Response("Sign in to download this report.", { status: 401, headers: { "Cache-Control": "no-store" } });
   const ctx = await getOrgContext("institution");

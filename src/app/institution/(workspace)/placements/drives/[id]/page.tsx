@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { countryOptions } from "@/modules/taxonomy/queries";
 import { listDriveRegistrations } from "@/modules/training/campus";
 
@@ -23,6 +24,7 @@ export const metadata: Metadata = { title: "Campus drive" };
 
 export default async function CampusDrivePage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireOrgMember("institution", "institution.placements.manage");
+  await requireFeature("institution.placements");
   const id = uuidParam((await params).id);
   if (!id) notFound();
   // Scoped to the caller's institution; listDriveRegistrations re-checks access through the training module.

@@ -41,6 +41,7 @@ import {
   type RecipientFacts,
 } from "./channels";
 import { buildEmail } from "./email-layout";
+import { featureForEvent } from "./event-features";
 import type { NotificationChannel, NotificationEvent } from "./events";
 import { renderPlainText, renderSubject, renderTemplate, truncateText, type RenderContext } from "./render";
 import { DEFAULT_CTA_LABEL, getDefaultTemplate } from "./templates";
@@ -176,6 +177,17 @@ async function loadFlags(): Promise<ChannelFlags> {
     isFeatureEnabled("notifications.whatsapp"),
   ]);
   return { email, sms, whatsapp };
+}
+
+/**
+ * The event's own feature switch (event-features.ts, Settings, Modules) is off: nothing is sent on any channel.
+ * Checked when the task runs, so notifications queued before the switch went off are dropped too. No personal data in the log.
+ */
+async function eventSwitchedOff(event: NotificationEvent): Promise<boolean> {
+  const feature = featureForEvent(event);
+  if (!feature || (await isFeatureEnabled(feature))) return false;
+  logger.debug("Notification skipped: its feature is switched off", { event, feature });
+  return true;
 }
 
 type TemplateRow = typeof notificationTemplates.$inferSelect;
@@ -532,6 +544,7 @@ export async function dispatchNotification(raw: unknown, opts: DispatchOptions):
   }
   const payload = parsed.data;
   const event = getEventMeta(payload.event as NotificationEvent);
+  if (await eventSwitchedOff(event.key)) return summary;
   const link = safeRelativeLink(payload.link);
   if (payload.link && !link) logger.warn("Notification link dropped (must be a relative app path)", { event: event.key });
   const data = payload.data ?? {};
@@ -771,6 +784,14 @@ export async function retryDelivery(raw: unknown, opts: { flags?: ChannelFlags }
 
   const event = getEventMeta(payload.event as NotificationEvent);
   const channel = row.channel;
+  if (await eventSwitchedOff(event.key)) {
+    // The feature's switch turns every channel of the event off, so the closest stored reason is "channel_disabled".
+    await db
+      .update(notificationDeliveries)
+      .set({ status: "skipped", skipReason: "channel_disabled" })
+      .where(and(eq(notificationDeliveries.id, row.id), eq(notificationDeliveries.status, "failed")));
+    return "skipped";
+  }
   const flags = opts.flags ?? (await loadFlags());
   const [loaded] = await loadRecipients(parseRecipients([recipient]), event, channel === "whatsapp" && flags.whatsapp);
 

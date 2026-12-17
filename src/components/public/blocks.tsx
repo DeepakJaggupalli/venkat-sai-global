@@ -8,6 +8,7 @@ import type { PublicMediaAsset } from "@/modules/content/types";
 import { CmsIcon } from "./cms-icon";
 import { CmsImage } from "./cms-media";
 import { CtaLink, type CtaVariant } from "./cta-link";
+import { CARD } from "./look";
 import { Eyebrow } from "./section";
 
 /**
@@ -28,7 +29,7 @@ export function FeatureGrid({ items, columns = 3, className, icon }: { items: re
   return (
     <ul className={cn("grid gap-4 sm:grid-cols-2", columns === 3 && "lg:grid-cols-3", columns === 4 && "lg:grid-cols-4", className)}>
       {list.map((item, i) => (
-        <li key={`${item.title}-${i}`} className="pub-card relative p-6 sm:p-7">
+        <li key={`${item.title}-${i}`} className={`${CARD} relative p-6 sm:p-7`}>
           {icon ? <div className="mb-5 flex size-10 items-center justify-center rounded-xl bg-teal-soft text-teal-strong [&_svg]:size-5">{icon}</div> : null}
           <h3 className="font-heading text-lg font-bold tracking-tight text-foreground">{item.title}</h3>
           {item.description ? <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{item.description}</p> : null}
@@ -123,9 +124,15 @@ function validCta(cta: CtaSpec | null | undefined): cta is { label: string; href
   return Boolean(cta?.label?.trim() && cta?.href?.trim() && (cta.href.startsWith("/") ? !cta.href.startsWith("//") : /^https?:\/\//i.test(cta.href)));
 }
 
-/** Renders a CMS call to action only when both text and a safe link are present. */
-export function CmsCta({ cta, id, location, variant = "primary", fallback }: { cta: CtaSpec | null | undefined; id: string; location: string; variant?: CtaVariant; fallback?: CtaSpec }) {
-  const chosen = validCta(cta) ? cta : validCta(fallback) ? fallback : null;
+/**
+ * Renders a CMS call to action only when both text and a safe link are present and the linked page is not switched
+ * off in Settings, Modules (then the fallback, else nothing).
+ */
+export async function CmsCta({ cta, id, location, variant = "primary", fallback }: { cta: CtaSpec | null | undefined; id: string; location: string; variant?: CtaVariant; fallback?: CtaSpec }) {
+  const { linkCheck } = await import("./server");
+  const linkOn = await linkCheck();
+  const usable = (spec: CtaSpec | null | undefined): spec is { label: string; href: string } => validCta(spec) && linkOn(spec.href);
+  const chosen = usable(cta) ? cta : usable(fallback) ? fallback : null;
   if (!chosen) return null;
   return (
     <CtaLink href={chosen.href} cta={id} location={location} variant={variant}>
@@ -160,7 +167,12 @@ export async function CtaBand({
 }) {
   // Loaded on use, so the other blocks in this file stay importable without the settings module (unit tests render them).
   const { featureOn } = await import("@/modules/settings/feature-gate");
-  const fresh = await featureOn("site.new_look");
+  const { linkCheck } = await import("./server");
+  const [fresh, linkOn] = await Promise.all([featureOn("site.new_look"), linkCheck()]);
+  // Pills to pages switched off in Settings, Modules are left out: the second pill takes the first one's place, else Contact us.
+  const second = secondary && linkOn(secondary.href) ? secondary : null;
+  const first = linkOn(primary.href) ? primary : (second ?? { label: "Contact us", href: "/contact", id: `${primary.id}_contact` });
+  const other = second && second.href !== first.href ? second : null;
   const content = (
     <>
       {eyebrow ? <Eyebrow className="justify-center">{eyebrow}</Eyebrow> : null}
@@ -169,12 +181,12 @@ export async function CtaBand({
       </h2>
       {body ? <p className={cn("mt-6 max-w-xl text-pretty text-lg leading-relaxed", fresh ? "text-[var(--pub-on-ink-muted)]" : "text-muted-foreground")}>{body}</p> : null}
       <div className="mt-10 flex flex-wrap justify-center gap-3">
-        <CtaLink href={primary.href} cta={primary.id} location={location} variant={fresh ? "inverse" : "primary"} arrow className="min-h-12 px-6 text-[15px]">
-          {primary.label}
+        <CtaLink href={first.href} cta={first.id} location={location} variant={fresh ? "inverse" : "primary"} arrow className="min-h-12 px-6 text-[15px]">
+          {first.label}
         </CtaLink>
-        {secondary ? (
-          <CtaLink href={secondary.href} cta={secondary.id} location={location} variant={fresh ? "outlineInverse" : "outline"} className="min-h-12 px-6 text-[15px]">
-            {secondary.label}
+        {other ? (
+          <CtaLink href={other.href} cta={other.id} location={location} variant={fresh ? "outlineInverse" : "outline"} className="min-h-12 px-6 text-[15px]">
+            {other.label}
           </CtaLink>
         ) : null}
       </div>
@@ -220,7 +232,7 @@ export function EntryCard({
   footer?: ReactNode;
 }) {
   return (
-    <article className={cn("pub-card lift group relative flex h-full flex-col overflow-hidden", className)}>
+    <article className={cn(CARD, "lift group relative flex h-full flex-col overflow-hidden", className)}>
       {image && image.kind === "image" ? (
         <div className="aspect-[16/10] overflow-hidden bg-surface-subtle">
           <CmsImage asset={image} size="md" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />

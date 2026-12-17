@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { StoryFlags, StoryStatusBadge } from "@/components/admin/worker-stories/story-admin-card";
 import { ApproveForm, PlacementForm, ProposeForm, RejectForm, RemovePhotoButton, TypoForm } from "@/components/admin/worker-stories/story-forms";
 import { Callout } from "@/components/shared/callout";
@@ -15,7 +14,7 @@ import type { WorkerStoryLocale, WorkerStoryText } from "@/db/schema/worker-stor
 import { env } from "@/lib/env";
 import { isUuid } from "@/modules/files/keys";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
-import { enabledFeatures } from "@/modules/settings/feature-gate";
+import { enabledFeatures, requireFeature } from "@/modules/settings/feature-gate";
 import { tradePageOptions } from "@/modules/worker-stories/placement";
 import { STORIES_ADMIN_PATH, storyAskPath, STORY_LOCALE_NAMES, STORY_PARTS, STORY_SOURCE_LABELS, storyTabOf } from "@/modules/worker-stories/rules";
 import { getStoryForStaff } from "@/modules/worker-stories/service";
@@ -50,6 +49,7 @@ function StoryText({ text, locale, testId }: { text: WorkerStoryText; locale: Wo
  */
 export default async function WorkerStoryAdminPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("site.worker_stories");
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const story = await getStoryForStaff(ctx, id);
@@ -67,12 +67,11 @@ export default async function WorkerStoryAdminPage({ params }: { params: Promise
     pinned: false,
   };
   // The ask route needs both switches (it links the worker to the story page of their check-in link).
-  const canAskConfirm = story.status === "awaiting_worker" && staffCan(ctx, "candidates.view_contact") && on.has("site.worker_stories") && on.has("ops.worker_checkins") && story.cv !== null;
+  const canAskConfirm = story.status === "awaiting_worker" && staffCan(ctx, "candidates.view_contact") && on.has("ops.worker_checkins") && story.cv !== null;
   const backTab = storyTabOf({ ...story, ...story.placement });
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="site.worker_stories" />
       <PageHeader
         title={story.displayName ?? "Removed by the worker"}
         description={`${story.trade}${story.countryName ? ` · ${story.countryName}` : ""}`}

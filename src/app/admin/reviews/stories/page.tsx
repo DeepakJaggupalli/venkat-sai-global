@@ -2,7 +2,6 @@ import { ExternalLink, MessageSquareQuote, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { StoryAdminCard } from "@/components/admin/worker-stories/story-admin-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
@@ -11,6 +10,7 @@ import { Pagination } from "@/components/shared/pagination";
 import { env } from "@/lib/env";
 import { parsePage, sp as pick, type SearchParams } from "@/lib/http";
 import { requireStaff } from "@/modules/identity/authz";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 import { countPublicStories } from "@/modules/worker-stories/queries";
 import { isStoryTab, STORIES_ADMIN_PATH, STORIES_PATH, STORY_TAB_LABELS, STORY_TABS, type StoryTab } from "@/modules/worker-stories/rules";
 import { listStoriesForStaff, storyCounts } from "@/modules/worker-stories/service";
@@ -36,9 +36,10 @@ const EMPTY: Record<StoryTab, { title: string; description: string }> = {
  */
 export default async function WorkerStoriesAdminPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("site.worker_stories");
   const sp = await searchParams;
-  // onWebsite: stories on /stories right now (0 while the switch is off, when /stories answers "not found").
-  const [counts, onWebsite] = await Promise.all([storyCounts(ctx), countPublicStories()]);
+  // onWebsite: stories on /stories right now.
+  const [counts, onWebsite, reviewsOn] = await Promise.all([storyCounts(ctx), countPublicStories(), featureOn("site.worker_reviews")]);
   const requested = pick(sp, "tab");
   const tab: StoryTab = isStoryTab(requested) ? requested : counts.pending > 0 || counts.live === 0 ? "pending" : "live";
   const page = parsePage(sp, { defaultSize: 20, maxSize: 50 });
@@ -47,16 +48,17 @@ export default async function WorkerStoriesAdminPage({ searchParams }: { searchP
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="site.worker_stories" />
       <PageHeader
         title="Worker stories"
         description="Placed workers share their story in their own words, with their permission. Read each one, fix typing mistakes only, and choose where it shows. A story the worker removes comes off the website at once."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link href="/admin/reviews" className={OUTLINE}>
-              <Star className="size-4" aria-hidden="true" />
-              Worker reviews
-            </Link>
+            {reviewsOn ? (
+              <Link href="/admin/reviews" className={OUTLINE}>
+                <Star className="size-4" aria-hidden="true" />
+                Worker reviews
+              </Link>
+            ) : null}
             {onWebsite > 0 ? (
               <Link href={STORIES_PATH} target="_blank" rel="noopener" className={OUTLINE}>
                 <ExternalLink className="size-4" aria-hidden="true" />

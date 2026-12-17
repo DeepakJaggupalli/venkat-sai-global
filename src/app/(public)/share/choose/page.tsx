@@ -8,7 +8,9 @@ import { PageHero } from "@/components/public/page-hero";
 import { buildPageMetadata } from "@/components/public/server";
 import { loadSharedFile } from "@/components/public/shared-file";
 import { SharedFileCard } from "@/components/public/shared-file-card";
+import { IfFeature } from "@/components/shared/if-feature";
 import { sp as pick, type SearchParams } from "@/lib/http";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Share a file with us",
@@ -49,6 +51,7 @@ function Choice({ href, icon, title, text, testId }: { href: string; icon: React
  * or an expired one) it offers a normal file picker that posts to /share, plus the same two choices.
  */
 export default async function ShareChoosePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await requireFeature("site.share_target");
   const sp = await searchParams;
   const { file, expired } = await loadSharedFile(pick(sp, "t"));
   const error = pick(sp, "error");
@@ -117,7 +120,9 @@ export default async function ShareChoosePage({ searchParams }: { searchParams: 
           />
         </div>
 
-        <InstallAppButton />
+        <IfFeature feature="site.install_app">
+          <InstallAppButton />
+        </IfFeature>
         <p className="text-sm text-muted-foreground">
           Venkat Sai staff: sign in first, then share the poster again to publish it directly.{" "}
           <Link href="/sign-in?returnTo=%2Fshare%2Fchoose" className="font-medium text-teal-strong underline underline-offset-4">

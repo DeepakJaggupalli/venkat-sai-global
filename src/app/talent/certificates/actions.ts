@@ -15,9 +15,12 @@ import { assertFeature } from "@/modules/settings/feature-gate";
 
 /** Switch the public code check of one of the caller's own certificates (ownership checked by the module). */
 export const setCertificateVerificationAction = createAction(z.object({ certificateId: f.uuid(), enabled: z.boolean() }), async (input) => {
-  // Turning the public check off is always allowed; turning it on publishes data and needs consent.
-  if (input.enabled) await requireConsentedCandidate();
-  else await requireCandidate();
+  // Turning the public check off is always allowed (also while the page is switched off); turning it on publishes
+  // data, needs consent and the Certificates page switched on.
+  if (input.enabled) {
+    await assertFeature("talent.certificates", "documents.enabled");
+    await requireConsentedCandidate();
+  } else await requireCandidate();
   const result = await setCertificatePublicVerificationAction(input);
   if (result.ok) revalidatePath("/talent/certificates");
   return result;
@@ -25,7 +28,7 @@ export const setCertificateVerificationAction = createAction(z.object({ certific
 
 /** Ask for a certificate or letter for a course or internship the caller finished (waits for staff approval). */
 export const requestDocumentAction = createFormAction(z.object({ option: z.string().regex(/^(enrolment|intern):[0-9a-f-]{36}$/i, "Choose the course or internship"), kind: z.enum(ISSUED_DOCUMENT_KINDS), note: f.optionalText(500) }), async ({ option, kind, note }) => {
-  await assertFeature("documents.enabled", "documents.candidate_requests");
+  await assertFeature("talent.certificates", "documents.enabled", "documents.candidate_requests");
   const { user, candidate } = await requireConsentedCandidate();
   const [source, sourceId] = option.split(":") as ["enrolment" | "intern", string];
   await requestDocument({ userId: user.id, candidateId: candidate.id }, { source, sourceId, kind, note });

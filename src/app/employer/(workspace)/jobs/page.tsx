@@ -18,6 +18,7 @@ import { JOB_STATUS_OPTIONS } from "@/modules/jobs/constants";
 import { countEmployerJobsByStatus, listEmployerJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import type { JobCard } from "@/modules/jobs/types";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Jobs" };
 
@@ -28,7 +29,7 @@ export default async function EmployerJobsPage({ searchParams }: { searchParams:
   const sp = await searchParams;
   const timeZone = ctx.user.timezone ?? env().DEFAULT_TIMEZONE;
   const canManage = orgCan(ctx, "employer.jobs.manage");
-  const canPipeline = orgCan(ctx, "employer.pipeline.view");
+  const canPipeline = orgCan(ctx, "employer.pipeline.view") && (await featureOn("employer.pipeline"));
 
   const rawStatus = readParam(sp, "status");
   const status = (JOB_STATUS_OPTIONS as readonly string[]).includes(rawStatus ?? "") ? (rawStatus as (typeof JOB_STATUS_OPTIONS)[number]) : undefined;

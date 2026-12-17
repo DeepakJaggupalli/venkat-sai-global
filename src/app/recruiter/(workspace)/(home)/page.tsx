@@ -3,12 +3,14 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { BadgeCheck, BarChart3, Building2, CalendarClock, CircleCheck, ClipboardList, FileText, Inbox, UserPlus, Users, UsersRound, Wallet } from "lucide-react";
 
+import { portalLinkCheck } from "@/components/layout/portal-links";
 import { DashboardHeader, GettingStarted, HowToUse, QuickActions, RecentList, SectionCard, StatGrid, StatTile, type DashboardAction, type RecentItem } from "@/components/dashboard";
 import { ChartCard } from "@/components/dashboard/chart-card";
 import { AGREEMENT_STATUS, ASSIGNMENT_STATUS, INTERVIEW_RESPONSE, labelOf, SETTLEMENT_STATUS, SUBMISSION_STATUS } from "@/components/recruiter/labels";
 import { Callout } from "@/components/shared/callout";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { Tone } from "@/components/shared/tones";
+import { guideFor } from "@/config/portal-guides";
 import { formatMoney } from "@/lib/format";
 import { requireOrgMember } from "@/modules/identity/authz";
 
@@ -47,7 +49,7 @@ export default async function RecruiterDashboardPage() {
   const timeZone = viewerTimeZone(ctx);
   const org = ctx.organization;
   const now = new Date();
-  const data = await loadPartnerDashboard(ctx, timeZone, now);
+  const [data, linkOn] = await Promise.all([loadPartnerDashboard(ctx, timeZone, now), portalLinkCheck()]);
   const { assignments, submissions, interviews, documents, settlements, performance, overview, agreements, licences } = data;
 
   const verified = org.status === "verified";
@@ -59,7 +61,7 @@ export default async function RecruiterDashboardPage() {
   const expiring = licences ? expiringLicences(licences, now) : [];
   const submitHref = submitCandidateHref(assignments?.recent, assignments?.counts.open);
 
-  const actions = partnerQuickActions(
+  const allActions = partnerQuickActions(
     ctx.permissions,
     {
       openRequirements: assignments?.counts.open,
@@ -72,11 +74,13 @@ export default async function RecruiterDashboardPage() {
     },
     submitHref,
   );
+  // Buttons to switched-off pages (Settings, Modules) are hidden.
+  const actions = { work: allActions.work.filter((a) => linkOn(a.href)), agency: allActions.agency.filter((a) => linkOn(a.href)) };
 
   const headerActions: DashboardAction[] = [];
   if (can("partner.candidates.submit")) headerActions.push({ label: "Submit a candidate", href: submitHref, icon: UserPlus });
   if (can("partner.requirements.view")) headerActions.push({ label: "Requirements", href: "/recruiter/requirements", icon: ClipboardList, variant: headerActions.length ? "secondary" : "primary" });
-  if (!headerActions.length && can("partner.settlements.view")) headerActions.push({ label: "Settlements", href: "/recruiter/settlements", icon: Wallet });
+  if (!headerActions.length && can("partner.settlements.view") && linkOn("/recruiter/settlements")) headerActions.push({ label: "Settlements", href: "/recruiter/settlements", icon: Wallet });
 
   const checklist =
     can("partner.profile.manage") && overview
@@ -297,7 +301,7 @@ export default async function RecruiterDashboardPage() {
 
       {checklist && needsSetup(checklist) ? <GettingStarted items={checklist} title="Set up your agency" description="Finish these steps to receive requirements and get paid for placements." /> : null}
 
-      <HowToUse portal="recruiter" permissions={ctx.permissions} />
+      <HowToUse portal="recruiter" steps={guideFor("recruiter", ctx.permissions).quickSteps.filter((step) => linkOn(step.href))} />
 
       {actions.work.length + actions.agency.length <= 6 ? (
         // Small roles (finance, custom roles): one short row instead of two half-empty sections.

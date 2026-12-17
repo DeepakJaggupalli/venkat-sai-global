@@ -4,12 +4,14 @@ import { issuedDocuments } from "@/db/schema";
 import { renderIdCard } from "@/modules/documents/service";
 import { getStaffContext, staffCan } from "@/modules/identity/authz";
 import { STAFF_TWO_FACTOR_MESSAGE, staffTwoFactorMissing } from "@/modules/identity/staff-route";
+import { featureOff } from "@/modules/settings/feature-gate";
 import { eq } from "drizzle-orm";
 
 /** GET /admin/documents/{id}/card — wallet card for a trade test certificate (staff; "DRAFT" until approved). */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
   const ctx = await getStaffContext();
   if (!ctx) return new Response("Sign in again.", { status: 401 });
+  if (await featureOff("documents.enabled")) return new Response("Not found", { status: 404 });
   if (!staffCan(ctx, "training.certificates")) return new Response("Forbidden", { status: 403 });
   if (await staffTwoFactorMissing(ctx)) return new Response(STAFF_TWO_FACTOR_MESSAGE, { status: 403 });
   const { id } = await params;

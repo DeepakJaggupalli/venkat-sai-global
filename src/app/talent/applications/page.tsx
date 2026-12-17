@@ -14,6 +14,7 @@ import { formatDate } from "@/lib/format";
 import { parsePage, sp as firstParam, type SearchParams } from "@/lib/http";
 import { listApplicationsForCandidate } from "@/modules/recruitment/queries";
 import { asCandidate } from "@/modules/recruitment/service";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { stageLabel, stageTone } from "./_lib/stage";
 import { requireOnboardedCandidate } from "../_lib/guard";
@@ -34,7 +35,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requested = firstParam(params, "status");
   const view: View = (VIEWS as readonly string[]).includes(requested ?? "") ? (requested as View) : "open";
-  const [t, locale] = await Promise.all([getT("talent-jobs"), getLocale()]);
+  const [t, locale, savedOn] = await Promise.all([getT("talent-jobs"), getLocale(), featureOn("talent.saved_jobs")]);
   const result = await listApplicationsForCandidate(asCandidate(session), view === "all" ? {} : { status: view }, parsePage(params, { defaultSize: 20, maxSize: 50 }));
   const timeZone = session.user.timezone ?? env().DEFAULT_TIMEZONE;
   const loc = intlLocale(locale);
@@ -118,7 +119,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps) {
           title={view === "closed" ? t("applications.emptyClosedTitle") : t("applications.emptyTitle")}
           description={view === "closed" ? t("applications.emptyClosedDescription") : t("applications.emptyDescription")}
           primaryAction={{ label: t("discover.findJobs"), href: "/talent/jobs" }}
-          secondaryAction={{ label: t("saved.title"), href: "/talent/saved" }}
+          secondaryAction={savedOn ? { label: t("saved.title"), href: "/talent/saved" } : undefined}
         />
       )}
     </div>

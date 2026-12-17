@@ -10,7 +10,9 @@ import { env } from "@/lib/env";
 import { parsePage, sp, type SearchParams } from "@/lib/http";
 import { requireCandidate } from "@/modules/candidates/guard";
 import { listNotifications, toNotificationListItem, unreadCount } from "@/modules/notifications/queries";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 
+import { talentLinkOn } from "../_lib/link-features";
 import { getAgeGateForCandidate } from "../onboarding/_lib/state";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,7 +33,12 @@ export default async function TalentNotificationsPage({ searchParams }: { search
   const [t, tc, params] = await Promise.all([getT("talent-account"), getT("common"), searchParams]);
   const filter = sp(params, "filter") === "unread" ? "unread" : "all";
   const page = parsePage(params, { defaultSize: 20, maxSize: 50 });
-  const [result, unread] = await Promise.all([listNotifications(user.id, { filter }, page), unreadCount(user.id)]);
+  const [result, unread, on] = await Promise.all([listNotifications(user.id, { filter }, page), unreadCount(user.id), enabledFeatures()]);
+  // A notification whose page is switched off (Settings, Modules) still shows, without its link.
+  const items = result.items.map((n) => {
+    const item = toNotificationListItem(n);
+    return talentLinkOn(on, item.link) ? item : { ...item, link: null };
+  });
 
   return (
     <div className="space-y-6">
@@ -42,7 +49,7 @@ export default async function TalentNotificationsPage({ searchParams }: { search
         actions={[{ label: t("notifications.preferences"), href: "/account/notifications/preferences", variant: "outline", icon: <Settings2 aria-hidden="true" /> }]}
       />
       <NotificationList
-        items={result.items.map(toNotificationListItem)}
+        items={items}
         filter={filter}
         hrefs={{ all: PATH, unread: `${PATH}?filter=unread` }}
         unreadCount={unread}

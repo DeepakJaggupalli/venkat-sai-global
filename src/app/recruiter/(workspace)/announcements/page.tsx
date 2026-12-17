@@ -12,6 +12,7 @@ import { getLatestApprovalForEntity } from "@/modules/approvals/service";
 import { ANNOUNCEMENT_AUDIENCE_LABELS, ANNOUNCEMENT_PLACEMENT_LABELS } from "@/modules/content/constants";
 import { listPartnerAnnouncements } from "@/modules/content/queries";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { AnnouncementForm } from "./_components/announcement-form";
 import { AnnouncementRowActions } from "./_components/announcement-row-actions";
@@ -27,6 +28,7 @@ const STATUS: Record<string, { label: string; tone: "neutral" | "info" | "succes
 
 export default async function RecruiterAnnouncementsPage() {
   const ctx = await requireOrgMember("recruitment_partner", "partner.profile.manage");
+  await requireFeature("partner.announcements");
   const timeZone = ctx.user.timezone ?? env().DEFAULT_TIMEZONE;
   const verified = ctx.organization.status === "verified";
   const rows = await listPartnerAnnouncements(ctx);

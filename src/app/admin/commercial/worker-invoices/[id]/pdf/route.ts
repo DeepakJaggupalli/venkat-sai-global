@@ -8,6 +8,7 @@ import { getInvoiceForStaff } from "@/modules/commercial/queries";
 import { invoicePdfFilename, invoicePdfResponse, renderInvoicePdf } from "@/modules/commercial/worker-invoices-pdf";
 import { getStaffContext, staffCan } from "@/modules/identity/authz";
 import { getSetting } from "@/modules/settings";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -18,6 +19,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
   const ctx = await getStaffContext();
   if (!ctx) return new Response("Sign in as staff to download invoices.", { status: 401 });
+  if (await featureOff("ops.worker_invoices")) return new Response("Not found", { status: 404 });
   if (!ctx.user.twoFactorEnabled && (await getSetting("security.require_staff_2fa"))) return new Response("Set up two-factor authentication first.", { status: 403 });
   if (!staffCan(ctx, "commercial.view")) return new Response("You do not have permission to download invoices.", { status: 403 });
   const { id } = await params;

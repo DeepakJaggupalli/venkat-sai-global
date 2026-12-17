@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { IfLink } from "@/components/public/if-link";
+
 /**
  * Not-found screen for a missing record on the public website (an unknown booking code, requirement, service and so
  * on): `notFound()` from any public page lands here, inside the site header and footer. The public layout already
@@ -23,18 +25,22 @@ export default function PublicNotFound() {
           Go to the homepage
           <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </Link>
-        <Link
-          href="/requirements"
-          className="inline-flex min-h-12 items-center rounded-full border border-border bg-white px-6 text-[15px] font-semibold text-foreground transition-colors hover:border-[#c9cdd5] hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          See latest requirements
-        </Link>
-        <Link
-          href="/search"
-          className="inline-flex min-h-12 items-center rounded-full border border-border bg-white px-6 text-[15px] font-semibold text-foreground transition-colors hover:border-[#c9cdd5] hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          Search the site
-        </Link>
+        <IfLink href="/requirements">
+          <Link
+            href="/requirements"
+            className="inline-flex min-h-12 items-center rounded-full border border-border bg-white px-6 text-[15px] font-semibold text-foreground transition-colors hover:border-[#c9cdd5] hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            See latest requirements
+          </Link>
+        </IfLink>
+        <IfLink href="/search">
+          <Link
+            href="/search"
+            className="inline-flex min-h-12 items-center rounded-full border border-border bg-white px-6 text-[15px] font-semibold text-foreground transition-colors hover:border-[#c9cdd5] hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Search the site
+          </Link>
+        </IfLink>
       </div>
     </section>
   );

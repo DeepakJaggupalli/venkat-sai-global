@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionButton } from "@/components/admin/action-button";
 import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -24,7 +23,7 @@ import { countMatches, posterCriteriaFromList } from "@/modules/operations/cv-ma
 import { countApplicantsByPoster, posterApplicantsPath } from "@/modules/operations/cv-submissions";
 import { posterShareDetails } from "@/modules/recruitment-posters/share";
 import { listPosters, POSTER_PERMISSIONS } from "@/modules/recruitment-posters/service";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 import { archivePosterAction, deletePosterAction, restorePosterAction } from "./actions";
 
@@ -36,6 +35,7 @@ const statusSchema = z.enum(["draft", "scheduled", "published", "archived"]).opt
 
 export default async function PostersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("content.view");
+  await requireFeature("site.requirements");
   const sp = await searchParams;
   const status = statusSchema.parse(typeof sp.status === "string" ? sp.status : undefined);
   const page = parsePage(sp, { defaultSize: 20 });
@@ -57,7 +57,6 @@ export default async function PostersPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="site.requirements" />
       <PageHeader
         title="Requirement posters"
         description="Recruitment posters shown under Latest requirements on the website. Post one from your phone in a few seconds. Tap Applicants to see who applied and download the list in Excel."

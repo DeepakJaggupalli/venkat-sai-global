@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/admin/action-form";
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { formatDate } from "@/lib/format";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { countOpenOfferChecks, offerCheckAdminView } from "@/modules/offer-check/queries";
 import { OFFER_CHECK_PATH, OFFER_CHECK_QUEUE_HREF, OFFER_KEEP_DAYS, OFFER_RATE_OLD_DAYS, rateInputValue } from "@/modules/offer-check/rules";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { saveOfferCheckKeepDaysAction } from "./actions";
 import { RatesForm } from "./_components/rates-form";
@@ -23,7 +22,8 @@ export const metadata: Metadata = { title: "Offer checker" };
  */
 export default async function OfferCheckAdminPage() {
   const ctx = await requireStaff("settings.view");
-  const [view, openChecks, publicOn] = await Promise.all([offerCheckAdminView(ctx), countOpenOfferChecks(ctx), featureOn("site.offer_check")]);
+  await requireFeature("site.offer_check");
+  const [view, openChecks] = await Promise.all([offerCheckAdminView(ctx), countOpenOfferChecks(ctx)]);
   const canManage = staffCan(ctx, "settings.manage");
   const rows = view.rates.map((r) => ({
     currency: r.currency,
@@ -34,13 +34,12 @@ export default async function OfferCheckAdminPage() {
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="site.offer_check" />
       <PageHeader
         title="Offer checker"
         description="Workers check a Gulf job offer on the public page before they sign: what the offer should state, warning signs and their monthly take-home pay. Their answers stay on their phone unless they send them to us; sent checks arrive on the support desk."
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Settings", href: "/admin/settings" }, { label: "Offer checker" }]}
         // The public page is a 404 while the switch is off.
-        actions={publicOn ? [{ label: "Open the public page", href: OFFER_CHECK_PATH, variant: "outline" as const, external: true }] : []}
+        actions={[{ label: "Open the public page", href: OFFER_CHECK_PATH, variant: "outline", external: true }]}
       />
 
       <SectionCard

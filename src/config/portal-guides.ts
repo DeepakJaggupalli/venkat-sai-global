@@ -188,6 +188,7 @@ const ADMIN: PortalGuide = {
       summary: "Put a job requirement on the website straight from a phone.",
       icon: Megaphone,
       permission: "content.view",
+      feature: "site.requirements",
       steps: [
         "Open Post requirement, or share a poster photo from Gallery or WhatsApp to the installed app.",
         "Pick the country and type the trades, one per line, with the salary after a dash (for example: Mechanical helper - 900 AED).",
@@ -501,6 +502,7 @@ const ADMIN: PortalGuide = {
       summary: "Offer letters, internship certificates, LORs and course certificates, made automatically and approved by you.",
       icon: Award,
       permission: "training.certificates",
+      feature: "documents.enabled",
       steps: [
         "Open Interns, create a programme (for example an online internship batch) and add the interns, one by one or by pasting many lines.",
         "Each intern gets an offer letter. When you tick interns and press Mark finished, their internship certificate and LOR are made too.",
@@ -519,6 +521,7 @@ const ADMIN: PortalGuide = {
       summary: "Experience certificates for workshop workers; a certificate and a wallet card for every passed trade test.",
       icon: Award,
       permission: "training.certificates",
+      feature: "documents.enabled",
       steps: [
         "Open Workshop workers and add your workers (one by one, or paste many lines: name, designation, joining date, leaving date).",
         "When someone leaves, tick them and press Mark left: their experience certificate is made. Make certificate now works for people still working with you.",
@@ -535,6 +538,7 @@ const ADMIN: PortalGuide = {
       summary: "Online interns send work on their own task page; learners take multiple-choice tests that complete the course.",
       icon: ListChecks,
       permission: "training.certificates",
+      feature: "documents.enabled",
       steps: [
         "Open an internship programme, add a task, and send each intern the link from Copy task page link (WhatsApp button next to it).",
         "Interns send their answer or a link. Open the task to Accept or Ask to redo. When all tasks are accepted, the intern is finished and the certificate and LOR are made.",
@@ -551,6 +555,7 @@ const ADMIN: PortalGuide = {
       summary: "Training fees, trade test fees and the resume service paid by UPI QR, with receipts.",
       icon: Wallet,
       permission: "commercial.payments",
+      feature: "payments.upi",
       steps: [
         "Add your business UPI ID once at the bottom of UPI payments.",
         "Create a payment link and send it on WhatsApp. Learners can also press Pay by UPI on their training fee, and resume requests have a Copy UPI payment link button.",
@@ -564,6 +569,7 @@ const ADMIN: PortalGuide = {
       summary: "A 3-question check after a worker travels (7 and 30 days by default); anyone who needs help is flagged.",
       icon: HeartHandshake,
       permission: "candidates.manage",
+      feature: "ops.worker_checkins",
       steps: [
         "Set a CV to Departed when the worker flies. On the days set in Settings, Recruitment (7 and 30 by default), a check-in appears under To send.",
         "Press Send on WhatsApp: WhatsApp opens with the message and the private link.",
@@ -596,6 +602,7 @@ const ADMIN: PortalGuide = {
       summary: "Workers abroad press I need help on their check-in link or in the People Portal; families can report they cannot reach them.",
       icon: Siren,
       permission: "candidates.manage",
+      feature: "ops.help_requests",
       steps: [
         "Everyone with this permission is alerted at once (in the app and by email; SMS and WhatsApp only when set up). The business inbox gets a copy with the phone numbers, and a banner shows on your home screen.",
         "Open the request and press Take it, then call or WhatsApp the worker with the buttons on the page.",
@@ -643,6 +650,7 @@ const ADMIN: PortalGuide = {
       summary: "Tell up to two family members when a worker checks in safely; families can tell you if they cannot reach the worker.",
       icon: Users,
       permission: "candidates.manage",
+      feature: "ops.family_contacts",
       steps: [
         "From the Visa stage, add family members under Family contacts on the CV page. Read the consent wording to the worker and tick the box only if they agree.",
         "Workers can also add or remove family contacts on their check-in page and in the People Portal.",
@@ -1064,6 +1072,7 @@ const TALENT: PortalGuide = {
       topic: "Job alerts",
       summary: "Get a notification when a job that matches you is posted.",
       icon: Bell,
+      feature: "talent.job_alerts",
       steps: ["Open Job alerts.", "Type the job you want (for example: welder) and choose the country.", "Turn an alert off any time."],
       links: [{ label: "Job alerts", href: "/talent/alerts" }],
     },
@@ -1072,6 +1081,7 @@ const TALENT: PortalGuide = {
       topic: "Training, assessments and certificates",
       summary: "Learn new skills and prove them.",
       icon: GraduationCap,
+      feature: "talent.training",
       steps: [
         "Open Training to browse courses and apply for a batch.",
         "Assessments shows your test results.",
@@ -1103,6 +1113,7 @@ const TALENT: PortalGuide = {
       topic: "Career services",
       summary: "Build a clear resume to send with your applications.",
       icon: Sparkles,
+      feature: "talent.career_services",
       steps: ["Open Career services to build your resume from your profile.", "Download it and keep it ready to share."],
       links: [
         { label: "Career services", href: "/talent/career" },
@@ -1291,6 +1302,7 @@ const EMPLOYER: PortalGuide = {
       summary: "Live figures from your own jobs and applications.",
       icon: Gauge,
       permission: "employer.reports.view",
+      feature: "employer.reports",
       steps: ["Open Reports and choose a date range.", "See applications, interviews and placements over time."],
       links: [{ label: "Reports", href: "/employer/reports" }],
     },
@@ -1427,6 +1439,7 @@ const AGENCY: PortalGuide = {
       summary: "The people we put forward, stage by stage.",
       icon: KanbanSquare,
       permission: "employer.pipeline.view",
+      feature: "employer.pipeline",
       steps: [
         "Open Candidates & pipeline and choose a requirement or job.",
         "Open a candidate to see their profile, documents shared with you and trade test results.",
@@ -1440,6 +1453,7 @@ const AGENCY: PortalGuide = {
       summary: "Client interviews and trade tests.",
       icon: CalendarClock,
       permission: "employer.interviews.manage",
+      feature: "employer.interviews",
       steps: ["Schedule an interview from a candidate's application.", "Candidates and panel members are told automatically."],
       links: [{ label: "Interviews", href: "/agency/interviews" }],
     },
@@ -1449,6 +1463,7 @@ const AGENCY: PortalGuide = {
       summary: "Offers, visa and travel for selected workers.",
       icon: Plane,
       permission: "employer.offers.manage",
+      feature: "employer.offers",
       steps: [
         "Make an offer from the candidate's application.",
         "Deployment & mobilisation shows each selected worker's joining progress.",
@@ -1605,6 +1620,7 @@ const RECRUITER: PortalGuide = {
       summary: "Papers needed when a candidate you placed is getting ready to travel.",
       icon: FileText,
       permission: "partner.documents.manage",
+      feature: "partner.documents",
       steps: ["When a placed candidate starts mobilisation, the needed documents are listed here.", "Upload each one from the candidate's page."],
       links: [{ label: "Documents", href: "/recruiter/documents" }],
     },
@@ -1759,6 +1775,7 @@ const INSTITUTION: PortalGuide = {
       summary: "Campus drives, internships and where your learners were placed.",
       icon: Target,
       permission: "institution.placements.manage",
+      feature: "institution.placements",
       steps: [
         "Create a drive or programme with a host employer, dates and stipend, then open it for applications.",
         "Record each placement with the offer or appointment letter. Venkat Sai verifies outcomes before they count publicly.",
@@ -1772,6 +1789,7 @@ const INSTITUTION: PortalGuide = {
       summary: "Completion, pass and placement rates from your live records.",
       icon: Gauge,
       permission: "institution.reports.view",
+      feature: "institution.reports",
       steps: ["Open Reports to see completion, pass and placement rates.", "Learners whose outcome is not decided yet are left out of the rates."],
       links: [{ label: "Reports", href: "/institution/reports" }],
     },

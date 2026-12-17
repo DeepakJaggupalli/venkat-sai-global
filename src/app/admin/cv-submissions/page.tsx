@@ -22,6 +22,7 @@ import {
   cvSubmissionFiltersSchema,
 } from "@/modules/operations/cv-submission-schemas";
 import { cvSubmissionCounts, listCvSubmissionRequirements, listCvSubmissions, listCvSubmissionTrades } from "@/modules/operations/cv-submissions";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { countryOptions } from "@/modules/taxonomy/queries";
 
 import { applicantColumns } from "./_components/applicant-columns";
@@ -51,6 +52,7 @@ export default async function CvSubmissionsPage({ searchParams }: { searchParams
     listCvSubmissionRequirements(ctx),
   ]);
   const canManage = staffCan(ctx, "candidates.manage");
+  const canImport = canManage && (await featureOn("ops.cv_import"));
   const canContact = staffCan(ctx, "candidates.view_contact");
   const canSeePassports = staffCan(ctx, "candidates.view_documents");
   const filtered = CV_SUBMISSION_FILTER_KEYS.some((k) => filters[k] !== undefined);
@@ -64,7 +66,7 @@ export default async function CvSubmissionsPage({ searchParams }: { searchParams
           <div className="flex flex-wrap gap-2">
             <DownloadExcelButton href="/admin/cv-submissions/export" searchParams={sp} keys={CV_SUBMISSION_FILTER_KEYS} className="min-h-11 md:min-h-7" />
             {filtered && canManage ? <WhatsappManyButton from={{ kind: "cv_filter", params: sp }} label="WhatsApp these" /> : null}
-            {canManage ? (
+            {canImport ? (
               <Button asChild variant="outline" size="sm" className="min-h-11 md:min-h-7">
                 <Link href="/admin/cv-submissions/import" data-testid="cv-import-link">
                   <FileSpreadsheet aria-hidden="true" />

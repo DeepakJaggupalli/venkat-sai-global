@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { requireOrgMember } from "@/modules/identity/authz";
 import { MOBILISATION_STATUS_LABELS } from "@/modules/recruitment/mobilisation-rules";
 import { getMobilisationForPartner } from "@/modules/recruitment/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { countryOptions } from "@/modules/taxonomy/queries";
 
 import { loadOr404 } from "../../_lib/page-utils";
@@ -25,6 +26,7 @@ const UPLOADABLE_PARTIES = new Set(["partner", "candidate"]);
 
 export default async function RecruiterDocumentDetailPage({ params }: { params: Promise<Params> }) {
   const ctx = await requireOrgMember("recruitment_partner", "partner.documents.manage");
+  await requireFeature("partner.documents");
   const { placementId } = await params;
   const [m, countries] = await Promise.all([loadOr404(getMobilisationForPartner(ctx, placementId)), countryOptions()]);
   const closed = m.status === "completed" || m.status === "cancelled";

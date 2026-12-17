@@ -6,11 +6,12 @@ import { Callout } from "@/components/shared/callout";
 import { CtaLink } from "@/components/public/cta-link";
 import { RequirementForm, type RequirementFormOptions } from "@/components/public/forms/requirement-form";
 import { PageHero } from "@/components/public/page-hero";
-import { buildPageMetadata, settle } from "@/components/public/server";
+import { buildPageMetadata, linkCheck, settle } from "@/components/public/server";
 import { sp, type SearchParams } from "@/lib/http";
 import { getOrgContext } from "@/modules/identity/authz";
 import { REQUIREMENT_INTERVIEW_METHOD_LABELS, REQUIREMENT_KIND_LABELS, REQUIREMENT_URGENCY_LABELS } from "@/modules/operations/constants";
 import { countryOptions, currencyOptions, industryOptions } from "@/modules/taxonomy/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Submit a workforce requirement",
@@ -27,6 +28,9 @@ function labelled<T extends Record<string, string>>(labels: T) {
 }
 
 export default async function RequirementRequestPage({ searchParams }: Props) {
+  await requireFeature("site.employer_request");
+  // Links to pages switched off in Settings, Modules are left out (breadcrumb, "Explore our services" after sending).
+  const linkOn = await linkCheck();
   const params = await searchParams;
   // Public form: no authorisation required. Signed-in employer members are offered their portal, where the
   // requirement is linked to their organisation and tracked (they can still use this form with ?guest=1).
@@ -55,7 +59,7 @@ export default async function RequirementRequestPage({ searchParams }: Props) {
   return (
     <>
       <PageHero
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Employers", href: "/employers" }, { label: "Submit a requirement" }]}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Employers", href: linkOn("/employers") ? "/employers" : undefined }, { label: "Submit a requirement" }]}
         eyebrow="For employers"
         title="Submit your workforce requirement"
         intro="Tell us the roles, numbers and timelines. Our team reviews every requirement and contacts you to agree the plan. No account is needed."
@@ -78,7 +82,7 @@ export default async function RequirementRequestPage({ searchParams }: Props) {
                 </div>
               </div>
             ) : (
-              <RequirementForm options={options} utm={utm} />
+              <RequirementForm options={options} utm={utm} servicesLink={linkOn("/services")} />
             )}
           </div>
           <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start" aria-label="About this form">

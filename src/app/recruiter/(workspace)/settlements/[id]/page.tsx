@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { getSettlementDetail } from "@/modules/commercial/queries";
 import { getFiles, toFileSummary } from "@/modules/files";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { loadOr404, viewerTimeZone } from "../../_lib/page-utils";
 import { isUuid } from "../../_lib/queries";
@@ -26,6 +27,7 @@ type Params = { id: string };
 
 export default async function RecruiterSettlementDetailPage({ params }: { params: Promise<Params> }) {
   const ctx = await requireOrgMember("recruitment_partner", "partner.settlements.view");
+  await requireFeature("partner.settlements");
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const s = await loadOr404(getSettlementDetail(ctx, id));

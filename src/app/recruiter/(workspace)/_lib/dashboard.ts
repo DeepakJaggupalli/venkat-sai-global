@@ -8,6 +8,7 @@ import { partnerAssignments, partnerSettlements, partnerSubmissions } from "@/db
 import { logger } from "@/lib/logger";
 import { listPartnerSettlements } from "@/modules/commercial/queries";
 import type { SettlementListItem } from "@/modules/commercial/types";
+import type { FeatureKey } from "@/config/features";
 import type { OrgContext } from "@/modules/identity/authz";
 import { unreadThreadCount } from "@/modules/operations/queries";
 import { listPartnerAgreements, listPartnerLicences, type PartnerAgreementRow, type PartnerLicenceView } from "@/modules/organizations/partner";
@@ -15,6 +16,7 @@ import { getOrganizationOverview, type OrganizationOverview } from "@/modules/or
 import type { InterviewView } from "@/modules/recruitment/interviews";
 import type { PartnerAssignmentListItem, PartnerPerformance, PartnerSubmissionListItem } from "@/modules/recruitment/partner-queries";
 import { getPartnerPerformance, listAssignmentsForPartner, listInterviewsForPartner, listSubmissionsForPartner } from "@/modules/recruitment/queries";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 
 import { weeklyWindowStart, type SettlementTotalRow } from "./dashboard-model";
 import { listPartnerMobilisations, type PartnerMobilisationItem } from "./queries";
@@ -123,7 +125,10 @@ export type PartnerDashboardData = {
 };
 
 export async function loadPartnerDashboard(ctx: PartnerCtx, timeZone: string, now: Date = new Date()): Promise<PartnerDashboardData> {
-  const can = (p: string) => ctx.permissions.has(p);
+  // A block loads only when the member has its permission and its page is switched on (Settings, Modules); a null
+  // block hides its tile, card and reminder on the dashboard.
+  const on = await enabledFeatures();
+  const can = (p: string, feature?: FeatureKey) => ctx.permissions.has(p) && (!feature || on.has(feature));
   const orgId = ctx.organization.id;
   const todayIso = isoDateIn(now, timeZone);
   // "Upcoming" matches the Interviews page: it includes interviews that started in the last 12 hours.
@@ -147,7 +152,7 @@ export async function loadPartnerDashboard(ctx: PartnerCtx, timeZone: string, no
           return { byStatus, recent: recent.items, weekly };
         })
       : null,
-    can("partner.submissions.view")
+    can("partner.submissions.view", "partner.interviews")
       ? safe("interviews", async () => {
           // Cancelled and finished interviews are not "upcoming".
           const [scheduled, rescheduled] = await Promise.all([
@@ -158,7 +163,7 @@ export async function loadPartnerDashboard(ctx: PartnerCtx, timeZone: string, no
           return { upcoming: scheduled.total + rescheduled.total, next };
         })
       : null,
-    can("partner.documents.manage")
+    can("partner.documents.manage", "partner.documents")
       ? safe("documents", async () => {
           const items = (await listPartnerMobilisations(ctx, { openOnly: true })).filter((m) => m.openItems > 0);
           return {
@@ -169,17 +174,17 @@ export async function loadPartnerDashboard(ctx: PartnerCtx, timeZone: string, no
           };
         })
       : null,
-    can("partner.settlements.view")
+    can("partner.settlements.view", "partner.settlements")
       ? safe("settlements", async () => {
           const [totals, recent] = await Promise.all([partnerSettlementTotals(orgId), listPartnerSettlements(ctx, PAGE(4))]);
           return { totals, recent: recent.items };
         })
       : null,
-    can("partner.performance.view") ? safe("performance", () => getPartnerPerformance({ kind: "partner", ctx })) : null,
+    can("partner.performance.view", "partner.performance") ? safe("performance", () => getPartnerPerformance({ kind: "partner", ctx })) : null,
     can("partner.profile.manage") || can("partner.team.manage") ? safe("overview", () => getOrganizationOverview(ctx, orgId, now)) : null,
     can("partner.profile.manage") ? safe("agreements", () => listPartnerAgreements(ctx, orgId)) : null,
     can("partner.profile.manage") ? safe("licences", () => listPartnerLicences(ctx, orgId)) : null,
-    can("partner.messages") ? safe("messages", () => unreadThreadCount({ kind: "org", ctx })) : null,
+    can("partner.messages", "messages.portal") ? safe("messages", () => unreadThreadCount({ kind: "org", ctx })) : null,
   ]);
 
   return { todayIso, assignments, submissions, interviews, documents, settlements, performance, overview, agreements, licences, unreadMessages };

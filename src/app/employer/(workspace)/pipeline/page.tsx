@@ -12,6 +12,7 @@ import { orgCan, requireOrgMember } from "@/modules/identity/authz";
 import { getEmployerPipelineOverview } from "@/modules/recruitment/queries";
 import type { EmployerPipelineOverview } from "@/modules/recruitment/types";
 import { PIPELINE_COLUMNS } from "@/modules/recruitment/workflow";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Pipeline" };
 
@@ -22,6 +23,7 @@ const MAIN_COLUMNS = ["screening", "shortlisted", "trade_test", "client_intervie
 
 export default async function PipelineOverviewPage() {
   const ctx = await requireOrgMember("employer", "employer.pipeline.view");
+  await requireFeature("employer.pipeline");
   const overview = await getEmployerPipelineOverview(ctx);
   const requirementCount = overview.requirementColumns.reduce((n, c) => n + c.requirements.length, 0);
   const label = (key: string) => PIPELINE_COLUMNS.find((c) => c.key === key)?.label ?? key;

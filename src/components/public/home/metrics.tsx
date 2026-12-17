@@ -3,6 +3,7 @@ import { Info } from "lucide-react";
 import type { PublicMetric } from "@/modules/content/types";
 
 import { EN_MARKETING, intlLocale, type MarketingT } from "../marketing-i18n";
+import { CARD } from "../look";
 import { Section, SectionHeading, type SectionTone } from "../section";
 import { CountUp } from "./count-up";
 
@@ -30,7 +31,7 @@ export function MetricsSection({ tone = "white", metrics, heading, intro, t = EN
       </div>
       <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {metrics.map((m, i) => (
-          <div key={m.key} data-reveal={String(Math.min(i + 1, 4))} className="pub-card flex flex-col p-6 sm:p-7">
+          <div key={m.key} data-reveal={String(Math.min(i + 1, 4))} className={`${CARD} flex flex-col p-6 sm:p-7`}>
             <dt className="order-2 mt-3 font-heading text-base font-bold text-foreground">{m.label}</dt>
             <dd className="order-1 font-display text-5xl text-foreground tabular-nums sm:text-6xl">
               <CountUp value={m.value} />

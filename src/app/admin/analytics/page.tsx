@@ -12,11 +12,13 @@ import type { SearchParams } from "@/lib/http";
 import { getAnalyticsRange } from "@/modules/analytics/access";
 import { getActiveVisitors, getAnalyticsOverview, getAnalyticsTimeSeries } from "@/modules/analytics/queries";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Website analytics" };
 
 export default async function AnalyticsOverviewPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.view");
+  await requireFeature("analytics.first_party");
   const sp = await searchParams;
   const range = getAnalyticsRange(sp);
   const previousRange = { ...range, from: range.previousFrom, to: range.previousTo };

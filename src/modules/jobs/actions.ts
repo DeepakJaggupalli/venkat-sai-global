@@ -7,6 +7,7 @@ import { ActionError, createAction, createFormAction, ok } from "@/lib/actions";
 import { assertGuardianConsentIfMinor, getCandidateByUserId } from "@/modules/candidates/guard";
 import { requireOrgMember, requireStaff } from "@/modules/identity/authz";
 import { requireUser } from "@/modules/identity/session";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 import { createJob, deleteJob, duplicateJob, updateJob } from "./job-service";
 import { archiveJob, closeJob, extendJob, pauseJob, publishJob, reopenJob, rescheduleJob, resumeJob, submitJob, withdrawJobSubmission } from "./lifecycle-service";
@@ -225,6 +226,7 @@ async function assertGuardianConsentForUser(userId: string): Promise<void> {
 }
 
 export const saveJobBookmarkAction = createAction(savedJobSchema, async ({ jobId }) => {
+  await assertFeature("talent.saved_jobs");
   const user = await requireUser();
   await assertGuardianConsentForUser(user.id);
   await saveJob(user, jobId);
@@ -233,6 +235,7 @@ export const saveJobBookmarkAction = createAction(savedJobSchema, async ({ jobId
 });
 
 export const unsaveJobBookmarkAction = createAction(savedJobSchema, async ({ jobId }) => {
+  await assertFeature("talent.saved_jobs");
   const user = await requireUser();
   await unsaveJob(user, jobId);
   revalidatePath("/talent/saved");
@@ -240,13 +243,16 @@ export const unsaveJobBookmarkAction = createAction(savedJobSchema, async ({ job
 });
 
 export const clearUnavailableSavedJobsAction = createAction(z.object({}), async () => {
+  await assertFeature("talent.saved_jobs");
   const user = await requireUser();
   const removed = await clearUnavailableSavedJobs(user);
   revalidatePath("/talent/saved");
   return ok({ removed }, removed ? "Removed jobs that are no longer available" : "Nothing to remove");
 });
 
+// Creating, changing and turning on an alert need the Job alerts switch; pausing and deleting one always work.
 export const saveJobAlertAction = createFormAction(jobAlertSchema, async (input) => {
+  await assertFeature("talent.job_alerts");
   const user = await requireUser();
   await assertGuardianConsentForUser(user.id);
   const alert = await saveJobAlert(user, input);
@@ -255,6 +261,7 @@ export const saveJobAlertAction = createFormAction(jobAlertSchema, async (input)
 });
 
 export const toggleJobAlertAction = createAction(jobAlertToggleSchema, async ({ id, isActive }) => {
+  if (isActive) await assertFeature("talent.job_alerts");
   const user = await requireUser();
   if (isActive) await assertGuardianConsentForUser(user.id);
   await setJobAlertActive(user, id, isActive);

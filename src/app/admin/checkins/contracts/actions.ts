@@ -13,9 +13,10 @@ import { assertFeature } from "@/modules/settings/feature-gate";
  * page after the toast instead; the other pages that show contract checks are dynamic and load fresh when opened.
  */
 
-/** No switch check: items still open when the question is switched off can be closed. */
+/** Same switches as the Contract problems page (page not found while either is off). */
 export const resolveContractCheckAction = createFormAction(resolveContractCheckSchema, async ({ id, outcome, note }) => {
   const ctx = await requireStaff("candidates.manage");
+  await assertFeature("ops.worker_checkins", "ops.contract_checks");
   await resolveContractCheck(ctx, id, { outcome, note });
   return ok(undefined, "Marked as resolved.");
 });

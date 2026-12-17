@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { FaqBlock, GuideSections, KeyFactsBlock, LandingActions, LinkChips, OfficialLinks, OpeningsBlock, ReviewNote } from "@/components/public/seo-landing/blocks";
-import { buildPageMetadata } from "@/components/public/server";
+import { buildPageMetadata, linkCheck } from "@/components/public/server";
 import { WorkerStoriesSection } from "@/components/worker-stories/stories-section";
 import { stockPhoto } from "@/content/stock-photos";
 import { absoluteUrl } from "@/lib/env";
@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function PlacePage({ params }: Props) {
   await requireFeature("site.landing_pages");
+  const linkOn = await linkCheck();
   const { place } = await params;
   const found = placeBySlug(place);
   if (!found) notFound();
@@ -43,7 +44,7 @@ export default async function PlacePage({ params }: Props) {
     { name: `Jobs in ${country.name}`, url: absoluteUrl(countryPath(country.slug)) },
     ...(city ? [{ name: `Jobs in ${city.name}`, url }] : []),
   ];
-  const openingUrls = [...openings.posters.map((p) => absoluteUrl(p.href)), ...openings.jobs.map((j) => absoluteUrl(`/jobs/${j.slug}`))];
+  const openingUrls = [...openings.posters.filter((p) => linkOn(p.href)).map((p) => absoluteUrl(p.href)), ...(linkOn("/jobs") ? openings.jobs : []).map((j) => absoluteUrl(`/jobs/${j.slug}`))];
   const otherCountries = COUNTRIES.filter((c) => c.slug !== country.slug && (GULF_SLUGS.has(c.slug) || !GULF_SLUGS.has(country.slug)));
   const cities = citiesOf(country).filter((c) => c.slug !== city?.slug);
   const placeName = city?.name ?? country.name;

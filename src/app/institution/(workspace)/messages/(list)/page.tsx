@@ -5,11 +5,13 @@ import { DEFAULT_MESSAGES_LABELS } from "@/components/messages/labels";
 import { env } from "@/lib/env";
 import type { SearchParams } from "@/lib/http";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Messages" };
 
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("institution");
+  await requireFeature("messages.portal");
   return (
     <MessagesListView
       actor={{ kind: "org", ctx }}

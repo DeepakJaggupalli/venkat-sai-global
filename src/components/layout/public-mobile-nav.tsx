@@ -87,6 +87,8 @@ export function PublicMobileNav({
   account,
   onNavigate,
   showSendCv = true,
+  showRequestWorkers = true,
+  showInstallApp = true,
 }: {
   items: readonly PublicNavItem[];
   pathname: string;
@@ -95,6 +97,10 @@ export function PublicMobileNav({
   onNavigate: () => void;
   /** Off while quick apply is switched off in Modules. */
   showSendCv?: boolean;
+  /** "Request workers" links (off while the request form is switched off in Modules). */
+  showRequestWorkers?: boolean;
+  /** Install-the-app button (its own switch in Modules). */
+  showInstallApp?: boolean;
 }) {
   const close = onNavigate;
   return (
@@ -143,7 +149,7 @@ export function PublicMobileNav({
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         ) : null}
-        <div className="grid grid-cols-2 gap-2">
+        <div className={cn("grid gap-2", account && !showRequestWorkers ? "grid-cols-1" : "grid-cols-2")}>
           <a
             href={whatsappHref("Hello Venkat Sai, I would like to know about current job requirements.")}
             target="_blank"
@@ -155,21 +161,23 @@ export function PublicMobileNav({
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
           {account ? (
-            <Link href={PUBLIC_CTA.postRequirement} onNavigate={close} className={cn(PILL, "border border-border bg-white text-foreground hover:bg-surface-subtle")}>
-              Request workers
-            </Link>
+            showRequestWorkers ? (
+              <Link href={PUBLIC_CTA.postRequirement} onNavigate={close} className={cn(PILL, "border border-border bg-white text-foreground hover:bg-surface-subtle")}>
+                Request workers
+              </Link>
+            ) : null
           ) : (
             <Link href={PUBLIC_CTA.signIn} onNavigate={close} className={cn(PILL, "border border-border bg-white text-foreground hover:bg-surface-subtle")}>
               Sign in
             </Link>
           )}
         </div>
-        {!account ? (
+        {!account && showRequestWorkers ? (
           <Link href={PUBLIC_CTA.postRequirement} onNavigate={close} className="flex min-h-11 items-center justify-center rounded-full text-sm font-semibold text-teal-strong underline-offset-4 hover:underline">
             Employer? Request workers
           </Link>
         ) : null}
-        <InstallAppButton className="w-full justify-center" />
+        {showInstallApp ? <InstallAppButton className="w-full justify-center" /> : null}
       </div>
     </SheetContent>
   );

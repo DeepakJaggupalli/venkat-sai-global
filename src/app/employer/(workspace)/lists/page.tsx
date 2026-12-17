@@ -15,7 +15,7 @@ import { orgCan, requireOrgMember } from "@/modules/identity/authz";
 import { asEmployer } from "@/modules/recruitment/actors";
 import { listTalentLists } from "@/modules/recruitment/queries";
 import type { TalentListSummary } from "@/modules/recruitment/types";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 import { orgJobOptions } from "./_lib/queries";
 
@@ -23,17 +23,18 @@ export const metadata: Metadata = { title: "Talent lists" };
 
 export default async function TalentListsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("employer", "employer.candidates.lists");
+  await requireFeature("employer.talent_lists");
   const sp = await searchParams;
   const showArchived = sp.archived === "1";
   // newLook: the figures at the top (Employer Portal new look, switch employer.new_look).
-  const [all, jobs, newLook] = await Promise.all([listTalentLists(asEmployer(ctx), { includeArchived: true }), orgJobOptions(ctx), featureOn("employer.new_look")]);
+  const [all, jobs, newLook, searchOn] = await Promise.all([listTalentLists(asEmployer(ctx), { includeArchived: true }), orgJobOptions(ctx), featureOn("employer.new_look"), featureOn("employer.candidate_search")]);
   const rows = all.filter((l) => (showArchived ? l.archivedAt !== null : l.archivedAt === null));
   const archivedCount = all.filter((l) => l.archivedAt !== null).length;
-  const canSearch = orgCan(ctx, "employer.candidates.search");
+  const canSearch = orgCan(ctx, "employer.candidates.search") && searchOn;
   const active = all.filter((l) => l.archivedAt === null);
 
   return (
-    <div className="space-y-8">
+    <div className={newLook ? "space-y-8" : "space-y-6"}>
       <PageHeader
         title="Talent lists"
         description="Shortlists, saved candidates and hiring projects. Notes on lists stay inside your organisation."
@@ -75,7 +76,7 @@ export default async function TalentListsPage({ searchParams }: { searchParams: 
             ),
           },
           { id: "kind", header: "Type", cell: (l) => labelFor(TALENT_LIST_KIND_LABELS, l.kind) },
-          { id: "items", header: "Candidates", align: "right", cell: (l) => <span className="tabular-nums">{l.itemCount}</span> },
+          { id: "items", header: "Candidates", align: "right", cell: (l) => (newLook ? <span className="tabular-nums">{l.itemCount}</span> : l.itemCount) },
           {
             id: "sharing",
             header: "Sharing",

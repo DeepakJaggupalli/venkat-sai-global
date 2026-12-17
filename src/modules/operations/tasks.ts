@@ -1,5 +1,6 @@
 import "server-only";
 
+import { recurringTaskSwitchedOff } from "@/server/tasks/feature-check";
 import type { TaskHandlers } from "@/server/tasks/types";
 
 import { runDocumentExpiryAlerts } from "./document-expiry";
@@ -30,10 +31,12 @@ export const tasks: TaskHandlers = {
     ctx.log("Support SLA watch finished", summary);
   },
   "operations.reminders": async (_payload, ctx) => {
+    if (await recurringTaskSwitchedOff("operations.reminders", ctx)) return;
     const summary = await runOperationsReminders(new Date());
     ctx.log("Operations reminders sent", summary);
   },
   "staff_tasks.morning_summary": async (_payload, ctx) => {
+    if (await recurringTaskSwitchedOff("staff_tasks.morning_summary", ctx)) return;
     const summary = await runTaskMorningSummary(new Date());
     ctx.log("Staff task morning summary finished", summary);
   },
@@ -42,6 +45,7 @@ export const tasks: TaskHandlers = {
     ctx.log("Staff task cleanup finished", summary);
   },
   "documents.expiry_alerts": async (_payload, ctx) => {
+    if (await recurringTaskSwitchedOff("documents.expiry_alerts", ctx)) return;
     const summary = await runDocumentExpiryAlerts(new Date());
     ctx.log("Document expiry alerts finished", summary);
   },

@@ -48,7 +48,31 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/family/", "ops.family_contacts"],
   ["/documents/", "ops.document_requests"],
   ["/intern/", "training.intern_tasks"],
+  // Wave A (admin control audit): every optional public page has its own switch.
+  ["/jobs", "site.job_board"],
+  ["/training", "talent.training"],
+  // The request form before /employers: it follows its own switch, not the employers pages.
+  ["/employers/request", "site.employer_request"],
+  ["/employers", "site.employers_page"],
+  ["/candidates", "site.candidates_page"],
+  ["/partners", "site.partners_page"],
+  ["/agencies", "site.agencies_page"],
+  ["/institutions", "site.institutions_page"],
+  ["/support", "site.support_form"],
+  ["/search", "site.search"],
+  ["/share", "site.share_target"],
+  ["/services", "content.services"],
+  ["/industries", "content.industries"],
+  ["/global-reach", "content.destinations"],
+  ["/news", "content.news"],
+  ["/success-stories", "content.success_stories"],
+  ["/faqs", "content.faqs"],
 ];
+
+/** The public path prefixes a switch controls (Settings, Modules lists them under each switch). */
+export function pathsForFeature(key: FeatureKey): string[] {
+  return PATH_FEATURES.filter(([, k]) => k === key).map(([prefix]) => prefix);
+}
 
 /** The feature a public link depends on, or null (always available). Query strings and #fragments are ignored. */
 export function featureForPath(href: string | null | undefined): FeatureKey | null {

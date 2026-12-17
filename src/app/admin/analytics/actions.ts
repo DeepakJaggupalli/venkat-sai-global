@@ -13,6 +13,7 @@ import type { FunnelResult, SessionTimeline } from "@/modules/analytics/types";
 import { audit } from "@/modules/audit";
 import { requireStaff } from "@/modules/identity/authz";
 import { getSettings, listFeatureFlags, setFeatureFlag, setSetting } from "@/modules/settings";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 /**
  * Route-local Server Actions for /admin/analytics that the analytics module does not provide:
@@ -37,6 +38,7 @@ const previewSchema = z.object({
 
 export const previewFunnelAction = createAction(previewSchema, async (input) => {
   const staff = await requireStaff("analytics.view");
+  await assertFeature("analytics.first_party");
   const range = getAnalyticsRange({ range: input.range, from: input.from, to: input.to });
   const steps = input.steps.map((s) => ({
     label: s.label,
@@ -61,6 +63,7 @@ const timelineSchema = z.object({
 
 export const openSessionTimelineAction = createAction(timelineSchema, async ({ sessionId, reason }) => {
   const staff = await requireStaff("analytics.sessions");
+  await assertFeature("analytics.first_party");
   const timeline: SessionTimeline = await getSessionTimeline(sessionId, staff, { reason });
   return ok(timeline);
 });
@@ -100,6 +103,7 @@ const settingsSchema = z
 
 export const saveAnalyticsSettingsAction = createFormAction(settingsSchema, async (input) => {
   const staff = await requireStaff("analytics.configure");
+  await assertFeature("analytics.first_party");
   const before = await getSettings([
     "analytics.retention_days_events",
     "analytics.retention_days_sessions",

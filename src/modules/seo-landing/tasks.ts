@@ -1,3 +1,4 @@
+import { recurringTaskSwitchedOff } from "@/server/tasks/feature-check";
 import type { TaskHandlers } from "@/server/tasks/types";
 
 /**
@@ -7,9 +8,9 @@ import type { TaskHandlers } from "@/server/tasks/types";
 export const tasks: TaskHandlers = {
   "seo.indexnow": async (_payload, ctx) => {
     const { submitToIndexNow, indexNowEnabled } = await import("@/lib/indexnow");
-    const { featureOn } = await import("@/modules/settings/feature-gate");
-    if (!indexNowEnabled() || !(await featureOn("seo.indexnow"))) {
-      ctx.log("seo.indexnow skipped (not production, or switched off in Modules)");
+    if (await recurringTaskSwitchedOff("seo.indexnow", ctx)) return;
+    if (!indexNowEnabled()) {
+      ctx.log("seo.indexnow skipped (not production)");
       return;
     }
     const { recentlyChangedPaths } = await import("./changes");

@@ -19,16 +19,19 @@ import Link from "next/link";
 import { DashboardHeader, EmptyState, GettingStarted, HowToUse, QuickActions, RecentList, SectionCard, StatGrid, StatTile } from "@/components/dashboard";
 import { ChartCard } from "@/components/dashboard/chart-card";
 import { BatchRows, FactRow, RateBars, type RateRow } from "@/components/institution/dashboard-panels";
+import { portalLinkCheck } from "@/components/layout/portal-links";
 import { certificateStatus, enrolmentStatus } from "@/components/institution/labels";
 import { settle } from "@/components/public/server";
 import { Callout } from "@/components/shared/callout";
 import { DateText } from "@/components/shared/date-text";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { guideFor } from "@/config/portal-guides";
 import { env } from "@/lib/env";
 import { listPartnerAnnouncements } from "@/modules/content/queries";
 import { requireOrgMember } from "@/modules/identity/authz";
 import { listMyTickets, unreadThreadCount } from "@/modules/operations/queries";
 import { getOrganizationOverview } from "@/modules/organizations/queries";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { getInstitutionDashboardStats, listBatches } from "@/modules/training/queries";
 
 import {
@@ -60,10 +63,13 @@ export default async function InstitutionDashboardPage({ searchParams }: { searc
   const perms = ctx.permissions;
   const timeZone = dashboardTimeZone(ctx.user.timezone ?? env().DEFAULT_TIMEZONE);
   const now = new Date();
+  // Switched-off areas (Settings, Modules): their tiles, cards, buttons and steps are hidden.
+  const [on, linkOn] = await Promise.all([enabledFeatures(), portalLinkCheck()]);
+  const howToUse = <HowToUse portal="institution" steps={guideFor("institution", perms).quickSteps.filter((step) => linkOn(step.href))} />;
 
   // Messages and support never block the page: a failing source only hides its badge.
   const [unreadMessages, openSupportRequests] = await Promise.all([
-    settle("institution dashboard: unread messages", () => unreadThreadCount({ kind: "org", ctx }), null),
+    on.has("messages.portal") ? settle("institution dashboard: unread messages", () => unreadThreadCount({ kind: "org", ctx }), null) : null,
     settle("institution dashboard: open support requests", () => listMyTickets(ctx.user, { status: "open", organizationId: ctx.organization.id }, ONE).then((r) => r.total), null),
   ]);
   const subtitle = `${ctx.organization.name} · ${ctx.role.name}`;
@@ -75,8 +81,8 @@ export default async function InstitutionDashboardPage({ searchParams }: { searc
     return (
       <div className="space-y-6">
         <DashboardHeader name={ctx.user.displayName} subtitle={subtitle} eyebrow="Institution Portal" timeZone={timeZone} now={now} />
-        <QuickActions title="Quick actions" items={institutionQuickActions(perms, { unreadMessages, openSupportRequests })} />
-        <HowToUse portal="institution" permissions={perms} />
+        <QuickActions title="Quick actions" items={institutionQuickActions(perms, { unreadMessages, openSupportRequests }).filter((a) => linkOn(a.href))} />
+        {howToUse}
         {canSeeBatches ? (
           <SectionCard title="Your batches" description="Batches you are assigned to." icon={CalendarClock} flush={Boolean(mine?.items.length)}>
             {mine?.items.length ? (
@@ -91,12 +97,13 @@ export default async function InstitutionDashboardPage({ searchParams }: { searc
   }
 
   const canProfile = perms.has("institution.profile.manage");
+  const canAnnouncements = canProfile && on.has("institution.announcements");
   const [stats, rates, overview, data, announcements] = await Promise.all([
     getInstitutionDashboardStats(ctx, now),
     getOutcomeRates(ctx),
     getOrganizationOverview(ctx, ctx.organization.id, now),
     getInstitutionDashboardData(ctx, { now, timeZone }),
-    canProfile ? settle("institution dashboard: announcements", () => listPartnerAnnouncements(ctx), []) : Promise.resolve([]),
+    canAnnouncements ? settle("institution dashboard: announcements", () => listPartnerAnnouncements(ctx), []) : Promise.resolve([]),
   ]);
 
   const org = overview.organization;
@@ -121,9 +128,9 @@ export default async function InstitutionDashboardPage({ searchParams }: { searc
   // Links only where this member may go.
   const canBatches = BATCH_VIEW_PERMISSIONS.some((p) => perms.has(p));
   const canStudents = perms.has("institution.students.manage");
-  const canCertificates = perms.has("institution.certificates.issue");
-  const canPlacements = perms.has("institution.placements.manage");
-  const canReports = perms.has("institution.reports.view");
+  const canCertificates = perms.has("institution.certificates.issue") && on.has("institution.certificates");
+  const canPlacements = perms.has("institution.placements.manage") && on.has("institution.placements");
+  const canReports = perms.has("institution.reports.view") && on.has("institution.reports");
   const canCourses = perms.has("institution.courses.manage");
   const canNewBatch = perms.has("institution.batches.manage");
   const ownBatchesOnly = seesOwnBatchesOnly(perms);
@@ -144,7 +151,7 @@ export default async function InstitutionDashboardPage({ searchParams }: { searc
     pendingInvitations: overview.pendingInvitationCount,
     unreadMessages,
     openSupportRequests,
-  }, { omit: ["profile"] });
+  }, { omit: ["profile"] }).filter((a) => linkOn(a.href));
 
   const months = lastMonths(now, 6, timeZone);
   const applicationsSeries = monthlySeries(months, data.applicationsByMonth);
@@ -185,7 +192,7 @@ export default async function InstitutionDashboardPage({ searchParams }: { searc
 
   return (
     <div className="space-y-6">
-      <DashboardHeader name={ctx.user.displayName} subtitle={subtitle} eyebrow="Institution Portal" actions={institutionHeaderActions(perms)} timeZone={timeZone} now={now}>
+      <DashboardHeader name={ctx.user.displayName} subtitle={subtitle} eyebrow="Institution Portal" actions={institutionHeaderActions(perms).filter((a) => linkOn(a.href))} timeZone={timeZone} now={now}>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge tone={verification.tone} icon={verified ? <BadgeCheck aria-hidden="true" /> : undefined} dot={!verified}>
             {verified ? "Verified institution" : `Verification: ${verification.label.toLowerCase()}`}
@@ -260,34 +267,40 @@ export default async function InstitutionDashboardPage({ searchParams }: { searc
                 : `${plural(data.seats.batches, "upcoming batch", "upcoming batches")}, no seat limit`
           }
         />
-        <StatTile
-          label="Results to publish"
-          value={data.assessments.unpublished}
-          icon={ClipboardCheck}
-          tone="attention"
-          href={linkIf(perms, "institution.assessments.manage", "/institution/assessments?view=unpublished")}
-          hint={`${plural(data.assessments.total, "assessment")} in all`}
-        />
-        <StatTile
-          label="Certificates issued"
-          value={stats.certificates.active}
-          icon={Award}
-          href={linkIf(perms, "institution.certificates.issue", "/institution/certificates")}
-          hint={data.readyForCertificate ? `${plural(data.readyForCertificate, "learner")} ready for one` : `${num(stats.certificates.issuedLast30Days)} in the last 30 days`}
-        />
-        <StatTile
-          label="Learners placed"
-          value={rates.placements.placedLearners}
-          icon={Target}
-          tone={rates.placements.placedLearners > 0 ? "positive" : "default"}
-          href={linkIf(perms, "institution.placements.manage", "/institution/placements")}
-          hint={`${num(rates.placements.verifiedLearners)} verified · ${plural(stats.upcomingDrives, "upcoming drive")}`}
-        />
+        {on.has("institution.assessments") ? (
+          <StatTile
+            label="Results to publish"
+            value={data.assessments.unpublished}
+            icon={ClipboardCheck}
+            tone="attention"
+            href={linkIf(perms, "institution.assessments.manage", "/institution/assessments?view=unpublished")}
+            hint={`${plural(data.assessments.total, "assessment")} in all`}
+          />
+        ) : null}
+        {on.has("institution.certificates") ? (
+          <StatTile
+            label="Certificates issued"
+            value={stats.certificates.active}
+            icon={Award}
+            href={linkIf(perms, "institution.certificates.issue", "/institution/certificates")}
+            hint={data.readyForCertificate ? `${plural(data.readyForCertificate, "learner")} ready for one` : `${num(stats.certificates.issuedLast30Days)} in the last 30 days`}
+          />
+        ) : null}
+        {on.has("institution.placements") ? (
+          <StatTile
+            label="Learners placed"
+            value={rates.placements.placedLearners}
+            icon={Target}
+            tone={rates.placements.placedLearners > 0 ? "positive" : "default"}
+            href={linkIf(perms, "institution.placements.manage", "/institution/placements")}
+            hint={`${num(rates.placements.verifiedLearners)} verified · ${plural(stats.upcomingDrives, "upcoming drive")}`}
+          />
+        ) : null}
       </StatGrid>
 
       <QuickActions title="Quick actions" description="Everything you can do in this portal, one tap away." items={quickActions} />
 
-      <HowToUse portal="institution" permissions={perms} />
+      {howToUse}
 
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         <SectionCard
@@ -454,37 +467,39 @@ export default async function InstitutionDashboardPage({ searchParams }: { searc
           </div>
         </SectionCard>
 
-        <SectionCard title="Placements" icon={Target} action={canPlacements ? { label: "Open", href: "/institution/placements" } : undefined}>
-          <div className="space-y-4">
-            <dl className="divide-y divide-border border-y border-border">
-              <FactRow label="Learners placed">{num(rates.placements.placedLearners)}</FactRow>
-              <FactRow label="Verified by Venkat Sai">{num(rates.placements.verifiedLearners)}</FactRow>
-              <FactRow label="Upcoming campus drives">{num(stats.upcomingDrives)}</FactRow>
-            </dl>
-            {data.nextDrive ? (
-              <div className="rounded-2xl border border-border bg-surface-subtle/60 p-3.5">
-                <p className="text-xs font-semibold tracking-wide text-accent-text uppercase">Next drive</p>
-                {canPlacements ? (
-                  <Link href={`/institution/placements/drives/${data.nextDrive.id}`} className="mt-1 block font-semibold text-foreground underline-offset-4 hover:underline">
-                    {data.nextDrive.title}
-                  </Link>
-                ) : (
-                  <p className="mt-1 font-semibold text-foreground">{data.nextDrive.title}</p>
-                )}
-                <p className="mt-0.5 text-[13px] text-muted-foreground">
-                  {data.nextDrive.employerName ? `${data.nextDrive.employerName} · ` : ""}
-                  {data.nextDrive.driveDate ? <DateText value={data.nextDrive.driveDate} dateOnly /> : "Date not set yet"}
+        {on.has("institution.placements") ? (
+          <SectionCard title="Placements" icon={Target} action={canPlacements ? { label: "Open", href: "/institution/placements" } : undefined}>
+            <div className="space-y-4">
+              <dl className="divide-y divide-border border-y border-border">
+                <FactRow label="Learners placed">{num(rates.placements.placedLearners)}</FactRow>
+                <FactRow label="Verified by Venkat Sai">{num(rates.placements.verifiedLearners)}</FactRow>
+                <FactRow label="Upcoming campus drives">{num(stats.upcomingDrives)}</FactRow>
+              </dl>
+              {data.nextDrive ? (
+                <div className="rounded-2xl border border-border bg-surface-subtle/60 p-3.5">
+                  <p className="text-xs font-semibold tracking-wide text-accent-text uppercase">Next drive</p>
+                  {canPlacements ? (
+                    <Link href={`/institution/placements/drives/${data.nextDrive.id}`} className="mt-1 block font-semibold text-foreground underline-offset-4 hover:underline">
+                      {data.nextDrive.title}
+                    </Link>
+                  ) : (
+                    <p className="mt-1 font-semibold text-foreground">{data.nextDrive.title}</p>
+                  )}
+                  <p className="mt-0.5 text-[13px] text-muted-foreground">
+                    {data.nextDrive.employerName ? `${data.nextDrive.employerName} · ` : ""}
+                    {data.nextDrive.driveDate ? <DateText value={data.nextDrive.driveDate} dateOnly /> : "Date not set yet"}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-pretty text-muted-foreground">
+                  No campus drive planned. {canPlacements ? "Plan one with a company, or record a job a learner got." : "Your placement team plans drives with companies."}
                 </p>
-              </div>
-            ) : (
-              <p className="text-sm text-pretty text-muted-foreground">
-                No campus drive planned. {canPlacements ? "Plan one with a company, or record a job a learner got." : "Your placement team plans drives with companies."}
-              </p>
-            )}
-          </div>
-        </SectionCard>
+              )}
+            </div>
+          </SectionCard>
+        ) : null}
 
-        {canProfile ? (
+        {canAnnouncements ? (
           <SectionCard title="Announcements" icon={Megaphone} action={{ label: "Manage", href: "/institution/announcements" }}>
             <div className="space-y-4">
               <dl className="divide-y divide-border border-y border-border">

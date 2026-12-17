@@ -1,3 +1,5 @@
+import type { FeatureKey } from "@/config/features";
+
 /**
  * Background task contracts. A "task" is a unit of deferred work stored in the
  * `background_jobs` table (named "tasks" in code to avoid confusion with job postings).
@@ -27,4 +29,9 @@ export type RecurringTask = {
   type: string;
   everyMinutes: number;
   description: string;
+  /**
+   * Feature switch (Settings, Modules) that owns the task: the scheduler does not enqueue it while the switch is off.
+   * Leave it out for core and data-deletion work, which always runs.
+   */
+  feature?: FeatureKey;
 };

@@ -37,6 +37,8 @@ export type JourneyCardProps = {
   phoneVerified: boolean;
   labels: JourneyCardLabels;
   formatDate: (value: Date) => string;
+  /** Website pages whose switch is on (Send your CV, CV status); links to a switched-off page are left out. */
+  links?: { sendCv: boolean; status: boolean };
   className?: string;
 };
 
@@ -45,19 +47,14 @@ export type JourneyCardProps = {
  * placement journey received → contacted → trade test → selected → medical → visa → ticket → departed, with the note
  * staff wrote for them. Empty state: send a CV, check its status, or verify the phone number to link one.
  */
-export function JourneyCard({ submissions, phoneVerified, labels, formatDate, className }: JourneyCardProps) {
+export function JourneyCard({ submissions, phoneVerified, labels, formatDate, links = { sendCv: true, status: true }, className }: JourneyCardProps) {
   const latest = submissions[0];
+  const sendCv = links.sendCv ? { label: labels.update, href: "/send-cv" } : undefined;
   if (!latest) {
+    const check = links.status ? { label: labels.check, href: "/status" } : undefined;
     return (
       <SectionCard title={labels.title} description={labels.description} icon={Route} className={className}>
-        <EmptyState
-          size="sm"
-          icon={Route}
-          title={labels.emptyTitle}
-          description={labels.emptyDescription}
-          action={{ label: labels.update, href: "/send-cv" }}
-          secondaryAction={{ label: labels.check, href: "/status" }}
-        />
+        <EmptyState size="sm" icon={Route} title={labels.emptyTitle} description={labels.emptyDescription} action={sendCv ?? check} secondaryAction={sendCv ? check : undefined} />
         {!phoneVerified ? (
           <p className="mt-2 rounded-xl bg-surface-subtle px-4 py-3 text-sm text-pretty text-muted-foreground">
             {labels.verifyHint}{" "}
@@ -77,7 +74,7 @@ export function JourneyCard({ submissions, phoneVerified, labels, formatDate, cl
       title={labels.title}
       description={labels.description}
       icon={Route}
-      action={{ label: labels.check, href: `/status?ref=${encodeURIComponent(latest.code)}` }}
+      action={links.status ? { label: labels.check, href: `/status?ref=${encodeURIComponent(latest.code)}` } : undefined}
       className={className}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -141,10 +138,12 @@ export function JourneyCard({ submissions, phoneVerified, labels, formatDate, cl
         </figure>
       ) : null}
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <PillLink action={{ label: labels.update, href: "/send-cv", variant: "secondary" }} arrow={false} />
-        {others > 0 ? <span className="text-sm text-muted-foreground">{labels.others(others)}</span> : null}
-      </div>
+      {sendCv || others > 0 ? (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          {sendCv ? <PillLink action={{ ...sendCv, variant: "secondary" }} arrow={false} /> : null}
+          {others > 0 ? <span className="text-sm text-muted-foreground">{labels.others(others)}</span> : null}
+        </div>
+      ) : null}
     </SectionCard>
   );
 }

@@ -8,7 +8,7 @@ import { PageHero } from "@/components/public/page-hero";
 import { TradePracticeTests } from "@/components/public/practice-tests/blocks";
 import { PrepGuideLink } from "@/components/public/prep-guide/prep-guide-link";
 import { FaqBlock, GuideSections, KeyFactsBlock, LandingActions, LinkChips, OpeningsBlock, ReviewNote } from "@/components/public/seo-landing/blocks";
-import { buildPageMetadata } from "@/components/public/server";
+import { buildPageMetadata, linkCheck } from "@/components/public/server";
 import { IfFeature } from "@/components/shared/if-feature";
 import { WorkerStoriesSection } from "@/components/worker-stories/stories-section";
 import { stockPhoto } from "@/content/stock-photos";
@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** "<Trade> jobs abroad": openings for the trade in every country, the trade guide, tests and certificates, FAQs. */
 export default async function TradePage({ params }: Props) {
   await requireFeature("site.landing_pages");
+  const linkOn = await linkCheck();
   const { trade: slug } = await params;
   const trade = tradeBySlug(slug);
   if (!trade) notFound();
@@ -40,7 +41,7 @@ export default async function TradePage({ params }: Props) {
     { name: "Trade jobs abroad", url: absoluteUrl(TRADE_JOBS_PATH) },
     { name: `${trade.name} jobs`, url },
   ];
-  const openingUrls = [...openings.posters.map((p) => absoluteUrl(p.href)), ...openings.jobs.map((j) => absoluteUrl(`/jobs/${j.slug}`))];
+  const openingUrls = [...openings.posters.filter((p) => linkOn(p.href)).map((p) => absoluteUrl(p.href)), ...(linkOn("/jobs") ? openings.jobs : []).map((j) => absoluteUrl(`/jobs/${j.slug}`))];
 
   return (
     <>

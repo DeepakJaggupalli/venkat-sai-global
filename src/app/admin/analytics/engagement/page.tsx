@@ -13,6 +13,7 @@ import type { SearchParams } from "@/lib/http";
 import { getAnalyticsRange } from "@/modules/analytics/access";
 import { getCtaPerformance, getFormAnalytics, getSearchAnalytics } from "@/modules/analytics/behaviour";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Forms, search and CTAs" };
 
@@ -20,6 +21,7 @@ const n = (v: number) => v.toLocaleString("en-IN");
 
 export default async function EngagementPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.view");
+  await requireFeature("analytics.first_party");
   const range = getAnalyticsRange(await searchParams);
   const [forms, search, ctas] = await Promise.all([getFormAnalytics(staff, range), getSearchAnalytics(staff, range), getCtaPerformance(staff, range)]);
   const chartForms = forms.slice(0, 8).map((f) => ({ form: humanize(f.formId), started: f.started, submitted: f.submitted }));

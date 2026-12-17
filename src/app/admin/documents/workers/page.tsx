@@ -2,7 +2,6 @@ import { HardHat } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -11,6 +10,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { DOCUMENT_STATUS_LABELS, DOCUMENT_STATUS_TONE, DOCUMENTS_ADMIN_PATH, printDate, WORKER_STATUS_LABELS } from "@/modules/documents/content";
 import { listWorkers } from "@/modules/documents/service";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { BulkSelect } from "../_components/bulk-select";
 import { addWorkerAction, addWorkersBulkAction, makeExperienceCertificatesAction, markWorkersLeftAction, updateWorkerAction } from "../actions";
@@ -23,6 +23,7 @@ export const metadata: Metadata = { title: "Workshop workers" };
  */
 export default async function WorkersPage() {
   const ctx = await requireStaff("training.certificates");
+  await requireFeature("documents.enabled", "documents.experience_certificates");
   const workers = await listWorkers(ctx);
 
   const rows = workers.map((w) => ({
@@ -80,8 +81,6 @@ export default async function WorkersPage() {
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="documents.enabled" />
-      <FeatureOffNotice feature="documents.experience_certificates" />
       <PageHeader
         title="Workshop workers"
         description="Everyone who works or worked at the workshop. When you mark someone as left, their experience certificate is made and waits for your approval. You can also make one now for someone still working."

@@ -42,7 +42,7 @@ import { StepWalkthrough } from "./playful/step-walkthrough";
 import { StickyStart } from "./playful/sticky-start";
 import { RevealScope } from "./reveal";
 import { Section, SectionHeading } from "./section";
-import { settle } from "./server";
+import { linkCheck, publicNewLook, settle, switchOn } from "./server";
 import { IMAGE_CREDITS } from "@/content/image-credits";
 import { getPublishedEntries } from "@/modules/content/queries";
 
@@ -169,8 +169,11 @@ async function AudienceFaqs({ audience, eyebrow, title }: { audience: Audience; 
   );
 }
 
-/** Benefit cards with an icon and a spec-sheet number each: they lift 2px on hover and rise in as they scroll in. */
-function BenefitCards({ items, icons }: { items: TitledItem[]; icons: LucideIcon[] }) {
+/**
+ * Benefit cards with an icon and a spec-sheet number each: they lift 2px on hover and rise in as they scroll in.
+ * Switch site.new_look off: the previous cards, which lift, tint and wiggle their icon on hover.
+ */
+function BenefitCards({ items, icons, newLook }: { items: TitledItem[]; icons: LucideIcon[]; newLook: boolean }) {
   const list = items.filter((i) => i.title?.trim());
   return (
     <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="landing-benefits">
@@ -180,13 +183,32 @@ function BenefitCards({ items, icons }: { items: TitledItem[]; icons: LucideIcon
           <li
             key={`${item.title}-${i}`}
             data-reveal={String((i % 3) + 1)}
-            className="pub-card lift group relative overflow-hidden p-6 sm:p-7"
+            className={
+              newLook
+                ? "pub-card lift group relative overflow-hidden p-6 sm:p-7"
+                : "group relative overflow-hidden rounded-2xl border border-border bg-white p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-teal/60 hover:shadow-[0_22px_45px_-28px_rgb(13_148_136/0.7)] sm:p-7"
+            }
           >
+            {newLook ? null : <span aria-hidden="true" className="absolute -end-10 -top-10 size-28 rounded-full bg-teal-soft opacity-0 transition-opacity duration-300 group-hover:opacity-100" />}
             <div className="relative flex items-start justify-between">
-              <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-xl bg-teal-soft text-teal-strong">
+              <span
+                aria-hidden="true"
+                className={
+                  newLook
+                    ? "flex size-12 items-center justify-center rounded-xl bg-teal-soft text-teal-strong"
+                    : "flex size-12 items-center justify-center rounded-2xl bg-teal-soft text-teal-strong transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-teal group-hover:text-white"
+                }
+              >
                 <Icon className="size-6" />
               </span>
-              <span aria-hidden="true" className="font-heading text-sm font-bold text-[var(--pub-line-strong)] tabular-nums transition-colors group-hover:text-foreground">
+              <span
+                aria-hidden="true"
+                className={
+                  newLook
+                    ? "font-heading text-sm font-bold text-[var(--pub-line-strong)] tabular-nums transition-colors group-hover:text-foreground"
+                    : "font-heading text-sm font-bold text-border transition-colors group-hover:text-teal"
+                }
+              >
                 {String(i + 1).padStart(2, "0")}
               </span>
             </div>
@@ -224,9 +246,15 @@ function tourAreas(portal: GuidePortalKey): TourArea[] {
   });
 }
 
-export function LandingPage({ copy, children, afterSteps, heroAfter }: { copy: LandingCopy; children?: ReactNode; afterSteps?: ReactNode; heroAfter?: ReactNode }) {
+export async function LandingPage({ copy, children, afterSteps, heroAfter }: { copy: LandingCopy; children?: ReactNode; afterSteps?: ReactNode; heroAfter?: ReactNode }) {
   const location = `${copy.audience}_landing`;
   const l = copy.labels ?? {};
+  // Buttons to pages switched off in Settings, Modules are replaced (the second button, else Contact us; the closing
+  // band does the same itself); the questions follow their own switch; the look follows the new look switch.
+  const [allowed, newLook, faqsOn] = await Promise.all([linkCheck(), publicNewLook(), switchOn("content.faqs")]);
+  const usable = (cta: LandingCta | null | undefined) => (cta && allowed(cta.href) ? cta : null);
+  const heroPrimary = usable(copy.primary) ?? usable(copy.secondary) ?? { label: "Contact us", href: "/contact", id: `${copy.audience}_contact` };
+  const heroSecondary = usable(copy.secondary)?.href === heroPrimary.href ? null : usable(copy.secondary);
   const portal = AUDIENCE_PORTAL[copy.audience];
   const stepIcons = STEP_ICONS[copy.audience];
   const steps = copy.steps.items
@@ -247,7 +275,13 @@ export function LandingPage({ copy, children, afterSteps, heroAfter }: { copy: L
         photo={photo}
         photoBadge={
           steps.length ? (
-            <span className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold text-foreground shadow-card">
+            <span
+              className={
+                newLook
+                  ? "inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold text-foreground shadow-card"
+                  : "vsg-float inline-flex items-center gap-2 rounded-2xl bg-white/95 px-4 py-3 text-sm font-semibold text-navy shadow-lg backdrop-blur"
+              }
+            >
               <Rocket aria-hidden="true" className="size-4 text-teal-strong" />
               {fill(l.stepsBadge ?? "{n} simple steps to start", { n: steps.length })}
             </span>
@@ -263,12 +297,12 @@ export function LandingPage({ copy, children, afterSteps, heroAfter }: { copy: L
         }
         actions={
           <>
-            <CtaLink href={copy.primary.href} cta={copy.primary.id} location={`${location}_hero`} variant="accent" arrow data-testid="landing-primary-cta">
-              {copy.primary.label}
+            <CtaLink href={heroPrimary.href} cta={heroPrimary.id} location={`${location}_hero`} variant="accent" arrow data-testid="landing-primary-cta">
+              {heroPrimary.label}
             </CtaLink>
-            {copy.secondary ? (
-              <CtaLink href={copy.secondary.href} cta={copy.secondary.id} location={`${location}_hero`} variant="onDark">
-                {copy.secondary.label}
+            {heroSecondary ? (
+              <CtaLink href={heroSecondary.href} cta={heroSecondary.id} location={`${location}_hero`} variant="onDark">
+                {heroSecondary.label}
               </CtaLink>
             ) : null}
           </>
@@ -281,7 +315,8 @@ export function LandingPage({ copy, children, afterSteps, heroAfter }: { copy: L
           <StepWalkthrough
             steps={steps}
             location={location}
-            finish={copy.primary}
+            finish={heroPrimary}
+            newLook={newLook}
             labels={{
               stepOf: l.stepOf ?? "Step {n} of {total}",
               next: l.next ?? "Next",
@@ -298,7 +333,7 @@ export function LandingPage({ copy, children, afterSteps, heroAfter }: { copy: L
 
       <Section labelledBy="landing-benefits-title">
         <SectionHeading id="landing-benefits-title" eyebrow={l.whyUs ?? "Why Venkat Sai"} title={copy.benefits.title} intro={copy.benefits.intro} />
-        <BenefitCards items={copy.benefits.items} icons={BENEFIT_ICONS[copy.audience]} />
+        <BenefitCards items={copy.benefits.items} icons={BENEFIT_ICONS[copy.audience]} newLook={newLook} />
       </Section>
 
       <Section tone="subtle" labelledBy="landing-tour-title">
@@ -313,7 +348,7 @@ export function LandingPage({ copy, children, afterSteps, heroAfter }: { copy: L
             areas={tourAreas(portal.key)}
             path={portal.path}
             location={location}
-            cta={copy.primary}
+            cta={heroPrimary}
             labels={{
               explored: l.tourExplored ?? "You have explored {n} of {total} areas",
               howTo: l.tourHowTo ?? "How to use it",
@@ -333,7 +368,7 @@ export function LandingPage({ copy, children, afterSteps, heroAfter }: { copy: L
             <FitChecker
               items={copy.eligible.items}
               location={location}
-              cta={copy.primary}
+              cta={heroPrimary}
               labels={{
                 hint: l.fitHint ?? "Tap everything that describes you",
                 none: l.fitNone ?? "Pick at least one to check if this is for you.",
@@ -346,13 +381,13 @@ export function LandingPage({ copy, children, afterSteps, heroAfter }: { copy: L
 
       {children}
 
-      <AudienceFaqs audience={copy.faqAudience} eyebrow={l.questions ?? "Questions"} title={l.faqTitle ?? "Frequently asked questions"} />
+      {faqsOn ? <AudienceFaqs audience={copy.faqAudience} eyebrow={l.questions ?? "Questions"} title={l.faqTitle ?? "Frequently asked questions"} /> : null}
 
       <div data-sticky-stop>
         <CtaBand tone="subtle" location={`${location}_cta_band`} heading={copy.cta.heading} body={copy.cta.body} primary={copy.cta.primary} secondary={copy.cta.secondary} />
       </div>
 
-      <StickyStart prompt={l.readyPrompt ?? "Ready to start?"} cta={copy.primary} location={location} />
+      <StickyStart prompt={l.readyPrompt ?? "Ready to start?"} cta={heroPrimary} location={location} />
     </RevealScope>
   );
 }

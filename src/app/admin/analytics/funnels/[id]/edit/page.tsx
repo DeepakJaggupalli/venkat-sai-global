@@ -8,6 +8,7 @@ import { getAnalyticsRange } from "@/modules/analytics/access";
 import { ANALYTICS_EVENT_LABELS, ANALYTICS_EVENTS } from "@/modules/analytics/events";
 import { getFunnel } from "@/modules/analytics/funnels";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Edit funnel" };
 
@@ -15,6 +16,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export default async function EditFunnelPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.configure");
+  await requireFeature("analytics.first_party");
   const { id } = await params;
   if (!UUID_RE.test(id)) notFound();
   const [funnel, sp] = await Promise.all([getFunnel(staff, id), searchParams]);

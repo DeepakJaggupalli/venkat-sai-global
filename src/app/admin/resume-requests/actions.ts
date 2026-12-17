@@ -20,6 +20,7 @@ import {
   updateResumeRequestDetails,
 } from "@/modules/resume-service/service";
 import { setSetting } from "@/modules/settings";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 function refresh(id?: string) {
   revalidatePath(RESUME_ADMIN_PATH);
@@ -29,6 +30,7 @@ function refresh(id?: string) {
 /** Paid (offline, with an optional reference), waived, cancelled, reopened or delivered (candidates.manage). */
 export const setResumeStatusAction = createFormAction(resumeStatusActionSchema, async (input) => {
   const ctx = await requireStaff("candidates.manage");
+  await assertFeature("services.resume_writing");
   if (input.status === "paid" || input.status === "waived") {
     await markResumeRequestPaid(ctx, { id: input.id, method: input.status === "waived" ? "waived" : "offline", reference: input.paymentReference });
     refresh(input.id);
@@ -41,6 +43,7 @@ export const setResumeStatusAction = createFormAction(resumeStatusActionSchema, 
 
 export const regenerateResumeAction = createAction(z.object({ id: f.uuid() }), async ({ id }) => {
   const ctx = await requireStaff("candidates.manage");
+  await assertFeature("services.resume_writing");
   await generateResumeDocuments(ctx, id);
   refresh(id);
   return ok(undefined, "The resume has been generated again.");
@@ -48,6 +51,7 @@ export const regenerateResumeAction = createAction(z.object({ id: f.uuid() }), a
 
 export const setResumeNotesAction = createFormAction(resumeNotesActionSchema, async (input) => {
   const ctx = await requireStaff("candidates.manage");
+  await assertFeature("services.resume_writing");
   await setResumeRequestNotes(ctx, input);
   refresh(input.id);
   return ok(undefined, "Notes saved.");
@@ -55,6 +59,7 @@ export const setResumeNotesAction = createFormAction(resumeNotesActionSchema, as
 
 export const updateResumeDetailsAction = createAction(resumeDetailsActionSchema, async (input) => {
   const ctx = await requireStaff("candidates.manage");
+  await assertFeature("services.resume_writing");
   await updateResumeRequestDetails(ctx, input);
   refresh(input.id);
   return ok(undefined, "Details saved. Generate the resume again to update the documents.");
@@ -62,6 +67,7 @@ export const updateResumeDetailsAction = createAction(resumeDetailsActionSchema,
 
 export const issueResumeLinkAction = createAction(z.object({ id: f.uuid() }), async ({ id }) => {
   const ctx = await requireStaff("candidates.manage");
+  await assertFeature("services.resume_writing");
   const link = await issueResumeDownloadLink(ctx, id);
   return ok({ url: link.url, expiresAt: link.expiresAt.toISOString() }, "Download link created.");
 });
@@ -69,6 +75,7 @@ export const issueResumeLinkAction = createAction(z.object({ id: f.uuid() }), as
 /** The service price (settings.manage). Amount in major units here, stored in minor units with its currency. */
 export const saveResumePriceAction = createFormAction(resumePriceSchema, async (input) => {
   const ctx = await requireStaff("settings.manage");
+  await assertFeature("services.resume_writing");
   const amountMinor = toMinorUnits(input.amount, input.currency);
   if (!Number.isSafeInteger(amountMinor) || amountMinor < 0) throw new ActionError("Enter a valid amount.", { fieldErrors: { amount: ["Enter a valid amount"] } });
   const before = await getResumeServicePrice();

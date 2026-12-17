@@ -1,7 +1,7 @@
 # Today board (`src/modules/today-board`)
 
-Switch: `ops.today_board` (Recruitment, default on). No table, no setting, no permission of its own. English only
-(Command Centre).
+Switch: `ops.today_board` (Recruitment, default on). Setting: `today_board.item_limit` (group Command Centre, default
+5, 3..20). No table, no permission of its own. English only (Command Centre).
 
 The Command Centre home (`/admin`) opens with a **Today** board: one card per kind of work waiting today, then a quick
 actions row, then the old home tiles as compact **Numbers**, the shortcuts grid, the CV charts and the lists. Switched
@@ -25,18 +25,19 @@ block name, error name and database code only); the rest of the board still rend
 | Documents to review | `ops.document_requests` + `candidates.view` + `candidates.manage`, and/or `approvals.view` | `listRequestsForStaff({ show: "review" })`, `listApprovals({ status: "open", type: "candidate_document" })` | `/admin/document-requests/<id>`, `?show=review`, `/admin/approvals/<id>`, `?type=candidate_document` |
 | Stuck medical and visa steps | `ops.medical_visa_tracker` + `recruitment.mobilisation` | `listTravelBoard({ stuck: "1" })` (`medical_visa.stuck_days`) | row `href` (CV page or mobilisation record), `/admin/medical-visa?stuck=1` |
 
-Each card: title, the count in words ("3 to call"), count chips that open the filtered list, up to five rows
-(`TODAY_ITEM_LIMIT`), "Showing 5 of N", "Open all", and a friendly empty state. The header line says
+Each card: title, the count in words ("3 to call"), count chips that open the filtered list, up to
+`today_board.item_limit` rows (read once per request, kept within 3..20), "Showing 5 of N", "Open all", and a friendly empty state. The header line says
 "N things need you today" (the sum of the block counts).
 
 Quick actions row (`src/components/admin/today/config.ts`, by permission and switch): Add CVs (Excel import),
-Book a trade test date, New task, New requirement (poster), WhatsApp batch (`ops.whatsapp_batches`).
+Book a trade test date, New task, New requirement (poster), WhatsApp batch (`ops.whatsapp_batches`). Add CVs follows
+`ops.cv_import`, New task `ops.staff_tasks`, New requirement `site.requirements`.
 
 ## Public API
 
 - `getTodayBoard(ctx, on, now?)` → `{ blocks, needsYou }`; `on` is `enabledFeatures()`. The caller checks
   `ops.today_board` and `requireStaff()`.
-- Types: `TodayBoard`, `TodayBlock`, `TodayItem`, `TodayChip`, `TodayBlockKey`; `TODAY_ITEM_LIMIT`.
+- Types: `TodayBoard`, `TodayBlock`, `TodayItem`, `TodayChip`, `TodayBlockKey`.
 
 UI: `src/components/admin/today/{today-board,today-quick-actions,number-tiles}.tsx`, `config.ts`. Page:
 `src/app/admin/(dashboard)/page.tsx` and its `loading.tsx`.

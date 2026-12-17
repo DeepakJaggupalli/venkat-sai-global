@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 
+import "./previous-look.css";
+
 import { PublicFooter } from "@/components/layout/public-footer";
 import { PublicHeader } from "@/components/layout/public-header";
 import { DEFAULT_FOOTER_COLUMNS, DEFAULT_PUBLIC_NAV } from "@/components/layout/public-nav";
 import { getHeaderAccount } from "@/components/layout/shell-data";
 import { resolveContact } from "@/components/public/contact-links";
+import { linkCheckFor } from "@/components/public/link-check";
 import { PushServiceWorker } from "@/components/public/push/job-alerts";
 import { getNavigation, getSiteSettings, getTickerAnnouncement, legalEntityName, toFooterColumns, toLegalLinks, toNavItems, toSocialLinks } from "@/components/public/site-data";
 import { WhatsAppFloat } from "@/components/public/whatsapp-float";
-import { featureForPath } from "@/config/feature-paths";
 import { cn } from "@/lib/utils";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
 
@@ -22,13 +24,12 @@ import { enabledFeatures } from "@/modules/settings/feature-gate";
  * Public pages are English for now, hence `lang="en"` regardless of the People Portal language cookie.
  */
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const [account, settings, navigation, announcement, on] = await Promise.all([getHeaderAccount(), getSiteSettings(), getNavigation(), getTickerAnnouncement(), enabledFeatures()]);
+  const on = await enabledFeatures();
+  // The bar at the top of every page follows its own switch (Settings, Modules), like the homepage banners.
+  const [account, settings, navigation, announcement] = await Promise.all([getHeaderAccount(), getSiteSettings(), getNavigation(), on.has("site.announcements") ? getTickerAnnouncement() : Promise.resolve(null)]);
   const contact = resolveContact(settings?.contact);
   // Links to switched-off features (Settings, Modules) are hidden, so they never lead to "page not found".
-  const allowed = (href: string) => {
-    const key = featureForPath(href);
-    return !key || on.has(key);
-  };
+  const allowed = linkCheckFor(on);
   const savedNav = (toNavItems(navigation) ?? DEFAULT_PUBLIC_NAV).filter((item) => allowed(item.href)).map((item) => (item.children ? { ...item, children: item.children.filter((c) => allowed(c.href)) } : item));
   // The worker tools page is always in the header while its switch is on, even when the navigation saved in Content has no link to it.
   const navItems = on.has("site.worker_tools") && !savedNav.some((item) => item.href === "/tools") ? [...savedNav, { title: "Worker tools", href: "/tools" }] : savedNav;
@@ -38,7 +39,14 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   return (
     // The public website look follows its own switch: off, the layout root has no .pub-site scope (globals.css) and the pages keep the previous look.
     <div lang="en" className={cn(newLook && "pub-site", "flex min-h-dvh flex-col bg-background")}>
-      <PublicHeader account={account} navItems={navItems} announcement={announcement} showSendCv={on.has("site.quick_apply")} />
+      <PublicHeader
+        account={account}
+        navItems={navItems}
+        announcement={announcement}
+        showSendCv={on.has("site.quick_apply")}
+        showRequestWorkers={on.has("site.employer_request")}
+        showInstallApp={on.has("site.install_app")}
+      />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>

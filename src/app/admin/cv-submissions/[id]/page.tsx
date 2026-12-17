@@ -35,7 +35,7 @@ import { WhatsappCvCard } from "@/components/admin/whatsapp-batches/cv-whatsapp-
 import { PersonDocumentRequestsCard } from "@/components/admin/document-requests/person-requests-card";
 import { CvReferralCard } from "@/components/referrals/cv-referral-card";
 import { CvStoryCard } from "@/components/admin/worker-stories/cv-story-card";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { SKILL_VIDEO_STATUS_LABELS, SKILL_VIDEO_STATUS_TONE } from "@/modules/skill-videos/links";
 import { listVideosFor } from "@/modules/skill-videos/service";
 import { addCvVideoAction, removeVideoAction, videoShareLinkAction } from "@/app/admin/skill-videos/actions";
@@ -61,10 +61,13 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
   if (!s) notFound();
   const canManage = staffCan(ctx, "candidates.manage");
   const canOpenDocuments = staffCan(ctx, ["candidates.view_documents", "recruitment.manage"], "any");
-  const canInvoice = staffCan(ctx, "commercial.invoices") && CV_INVOICE_STATUSES.includes(s.status);
-  const canAskReview = canManage && s.status === "departed";
-  const canSeePosters = staffCan(ctx, "content.view");
-  const [documents, feedback, videosOn] = await Promise.all([listCvSubmissionDocuments(ctx, s.id), s.status === "departed" ? feedbackForCv(s.id).catch(() => null) : null, featureOn("ops.skill_videos")]);
+  // Buttons to pages that are switched off stay hidden.
+  const on = await enabledFeatures();
+  const canInvoice = staffCan(ctx, "commercial.invoices") && CV_INVOICE_STATUSES.includes(s.status) && on.has("ops.worker_invoices");
+  const canAskReview = canManage && s.status === "departed" && on.has("site.worker_reviews");
+  const canSeePosters = staffCan(ctx, "content.view") && on.has("site.requirements");
+  const videosOn = on.has("ops.skill_videos");
+  const [documents, feedback] = await Promise.all([listCvSubmissionDocuments(ctx, s.id), s.status === "departed" ? feedbackForCv(s.id).catch(() => null) : null]);
   const videos = videosOn ? await listVideosFor({ kind: "cv", id: s.id }).catch(() => []) : [];
   const wordCv = s.cvMimeType === "application/msword" || s.cvMimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   const whatsapp = candidateWhatsApp(s);

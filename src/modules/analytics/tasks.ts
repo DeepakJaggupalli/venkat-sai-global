@@ -1,5 +1,6 @@
 import "server-only";
 
+import { recurringTaskSwitchedOff } from "@/server/tasks/feature-check";
 import type { TaskHandlers } from "@/server/tasks/types";
 
 import { reportingTimeZone } from "./access";
@@ -20,6 +21,7 @@ import { aggregateDatesFor } from "./rollup";
 
 export const tasks: TaskHandlers = {
   "analytics.aggregate": async (payload, ctx) => {
+    if (await recurringTaskSwitchedOff("analytics.aggregate", ctx)) return;
     const timeZone = reportingTimeZone();
     const dates = aggregateDatesFor(payload, new Date(), timeZone);
     const summary = await aggregateDailyMetrics(dates, timeZone);

@@ -7,6 +7,7 @@ import { exportVisibility, formatPhone } from "@/modules/exports/people";
 import { CV_SUBMISSION_STATUS_LABELS } from "@/modules/operations/cv-submission-schemas";
 import { getReferrerSummary, listReferredCvsForExport, listReferrersForExport, type ReferredExportRow, type ReferrerExportRow } from "@/modules/referrals/queries";
 import { referralFiltersSchema, REFERRER_SOURCE_LABELS, REFERRER_STATUS_LABELS, REWARD_STATUS_LABELS } from "@/modules/referrals/schemas";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * GET /admin/referrals/export?<list filters> — Excel download of the referred CVs (default; also for view=not_counted,
@@ -14,6 +15,7 @@ import { referralFiltersSchema, REFERRER_SOURCE_LABELS, REFERRER_STATUS_LABELS, 
  * logged with its filters (staffExport).
  */
 export async function GET(request: NextRequest): Promise<Response> {
+  if (await featureOff("site.referrals")) return new Response("Not found", { status: 404 });
   const p = request.nextUrl.searchParams;
   const filters = referralFiltersSchema.parse({
     view: p.get("view") ?? undefined,

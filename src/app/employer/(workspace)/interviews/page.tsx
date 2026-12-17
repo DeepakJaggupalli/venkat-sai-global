@@ -14,6 +14,7 @@ import { parsePage, type SearchParams } from "@/lib/http";
 import { orgCan, requireOrgMember } from "@/modules/identity/authz";
 import { listInterviewsForEmployer } from "@/modules/recruitment/queries";
 import { formatInTimeZone, utcToZonedLocal, zonedLocalToUtc } from "@/modules/recruitment/timezone";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 import { viewerTimeZone } from "../pipeline/_lib/shared";
 
@@ -48,6 +49,9 @@ function addDays(isoDate: string, days: number): string {
 
 export default async function InterviewsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("employer", ["employer.interviews.manage", "employer.pipeline.view"], "any");
+  await requireFeature("employer.interviews");
+  // Links into the pipeline only while it is switched on (employer.pipeline).
+  const canPipeline = orgCan(ctx, "employer.pipeline.view") && (await featureOn("employer.pipeline"));
   const sp = await searchParams;
   const tz = viewerTimeZone(ctx);
   const canManage = orgCan(ctx, "employer.interviews.manage");
@@ -86,7 +90,7 @@ export default async function InterviewsPage({ searchParams }: { searchParams: P
       <PageHeader
         title="Interviews"
         description={`Times are shown in each interview's own time zone, with yours (${tz}) where different.`}
-        actions={orgCan(ctx, "employer.pipeline.view") ? [{ label: "Schedule from the pipeline", href: "/employer/pipeline", variant: "outline" }] : undefined}
+        actions={canPipeline ? [{ label: "Schedule from the pipeline", href: "/employer/pipeline", variant: "outline" }] : undefined}
       />
       <LinkTabs
         label="Interview views"
@@ -142,9 +146,13 @@ export default async function InterviewsPage({ searchParams }: { searchParams: P
                   {d.items.map((iv) => (
                     <li key={iv.id} className="rounded-lg border bg-card p-2 text-xs">
                       <p className="font-medium">{utcToZonedLocal(new Date(iv.scheduledStart), tz).slice(11, 16)}</p>
-                      <Link href={`/employer/pipeline/${iv.jobId}?application=${iv.applicationId}`} className="text-teal-strong underline-offset-4 hover:underline">
-                        {iv.candidateName}
-                      </Link>
+                      {canPipeline ? (
+                        <Link href={`/employer/pipeline/${iv.jobId}?application=${iv.applicationId}`} className="text-teal-strong underline-offset-4 hover:underline">
+                          {iv.candidateName}
+                        </Link>
+                      ) : (
+                        <p>{iv.candidateName}</p>
+                      )}
                       <p className="text-muted-foreground">
                         {iv.roundName} · {iv.status === "cancelled" ? "Cancelled" : iv.jobTitle}
                       </p>
@@ -160,7 +168,7 @@ export default async function InterviewsPage({ searchParams }: { searchParams: P
           icon={<CalendarClock aria-hidden />}
           title={sp.when === "past" ? "No past interviews" : status ? "No interviews with this status" : "No upcoming interviews"}
           description="Schedule interviews from a candidate's application in the pipeline. Candidates and panel members are notified automatically."
-          primaryAction={orgCan(ctx, "employer.pipeline.view") ? { label: "Open the pipeline", href: "/employer/pipeline" } : undefined}
+          primaryAction={canPipeline ? { label: "Open the pipeline", href: "/employer/pipeline" } : undefined}
         />
       ) : (
         <>

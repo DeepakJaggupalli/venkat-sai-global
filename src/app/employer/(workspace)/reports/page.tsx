@@ -13,6 +13,7 @@ import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { SearchParams } from "@/lib/http";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { buildReport, type JobReportRow } from "./_lib/model";
 import { loadReportData, parseReportFilters, reportJobOptions } from "./_lib/queries";
@@ -25,6 +26,7 @@ function percent(value: number | null): string {
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("employer", "employer.reports.view");
+  await requireFeature("employer.reports");
   const sp = await searchParams;
   const filters = parseReportFilters(sp);
   const [data, jobOptions] = await Promise.all([loadReportData(ctx, filters), reportJobOptions(ctx)]);

@@ -26,7 +26,7 @@ import { taskListFiltersSchema } from "@/modules/operations/schemas";
 import { staffZone } from "@/modules/operations/task-access";
 import { canSeeAllTasks, DONE_VIEW_DAYS, TASK_VIEW_LABELS, type TaskView } from "@/modules/operations/task-rules";
 import { getSetting } from "@/modules/settings";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "My tasks" };
 
@@ -52,6 +52,7 @@ const EMPTY: Record<TaskView, { title: string; description: string }> = {
  */
 export default async function StaffTasksPage({ searchParams }: { searchParams: Promise<SP> }) {
   const ctx = await requireStaff();
+  await requireFeature("ops.staff_tasks");
   const sp = await searchParams;
   const f = taskListFiltersSchema.parse({ view: sp.view, priority: sp.priority, assignee: sp.assignee, type: sp.type, id: sp.id, task: sp.task });
   const teamOk = canSeeAllTasks(ctx);
@@ -61,16 +62,16 @@ export default async function StaffTasksPage({ searchParams }: { searchParams: P
   const now = new Date();
   const zone = staffZone(ctx);
 
-  const [result, counts, staff, selected, load, repeatsOn, morningHour] = await Promise.all([
+  const [result, counts, staff, selected, load, morningHour] = await Promise.all([
     listStaffTasks(ctx, { view, priority: f.priority, assigneeId: view === "team" ? f.assignee : undefined, relatedType: f.type, relatedId: f.id }, page, now),
     taskViewCounts(ctx, now),
     listStaffOptions(),
     f.task ? getStaffTask(ctx, f.task) : Promise.resolve(null),
     view === "team" ? teamTaskLoad(ctx, now) : Promise.resolve([]),
-    featureOn("ops.staff_tasks"),
     getSetting("staff_tasks.summary_hour"),
   ]);
-  const snooze = repeatsOn ? { zone, morningHour } : null;
+  // Snooze and repeating tasks are part of staff tasks (ops.staff_tasks, checked above).
+  const snooze = { zone, morningHour };
 
   // Keeps the view (and its team or record filter) when a task is opened or closed.
   const viewQuery = new URLSearchParams();
@@ -102,7 +103,7 @@ export default async function StaffTasksPage({ searchParams }: { searchParams: P
             <ActionForm
               action={createStaffTaskAction}
               testId="new-task-form"
-              fields={taskFormFields({ staff, defaults: { assignedToUserId: ctx.user.id }, repeatsOn })}
+              fields={taskFormFields({ staff, defaults: { assignedToUserId: ctx.user.id }, repeatsOn: true })}
               submitLabel="Create task"
               pendingLabel="Creating…"
               resetOnSuccess
@@ -135,7 +136,7 @@ export default async function StaffTasksPage({ searchParams }: { searchParams: P
         </div>
       ) : null}
 
-      {selected ? <TaskDetail task={selected} viewer={ctx} staff={staff} now={now} zone={zone} repeatsOn={repeatsOn} snooze={snooze} closeHref={listHref} /> : null}
+      {selected ? <TaskDetail task={selected} viewer={ctx} staff={staff} now={now} zone={zone} repeatsOn snooze={snooze} closeHref={listHref} /> : null}
 
       {view === "team" ? <TeamLoad rows={load} selectedId={f.assignee} /> : null}
 

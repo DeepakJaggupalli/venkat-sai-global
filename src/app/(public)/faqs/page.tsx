@@ -4,9 +4,11 @@ import Link from "next/link";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
+import { linkCheck } from "@/components/public/server";
 import { FAQ_AUDIENCE_OPTIONS } from "@/modules/content/collections";
 import { getPublishedEntries, resolvePreviewTarget } from "@/modules/content/queries";
 import type { PublishedEntry } from "@/modules/content/types";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { Prose } from "../news/_components/article-parts";
 import { JsonLd } from "../news/_components/json-ld";
@@ -48,6 +50,8 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 }
 
 export default async function FaqsPage({ searchParams }: { searchParams: PageSearchParams }) {
+  await requireFeature("content.faqs");
+  const linkOn = await linkCheck();
   const sp = await searchParams;
   const audience = pickParam(sp.audience, AUDIENCE_VALUES);
   const result = await safeLoad("faqs", () => getPublishedEntries("faqs", { category: audience, limit: 100 }), emptyEntryPage<"faqs">(100));
@@ -124,7 +128,7 @@ export default async function FaqsPage({ searchParams }: { searchParams: PageSea
               title={audience ? `No questions for ${AUDIENCE_LABEL[audience]?.toLowerCase()} yet` : "No questions published yet"}
               description="Our team is preparing answers to common questions. In the meantime, contact us and we will help directly."
               primaryAction={{ label: "Contact us", href: "/contact" }}
-              secondaryAction={audience ? { label: "All questions", href: "/faqs", variant: "outline" } : { label: "Get support", href: "/support", variant: "outline" }}
+              secondaryAction={audience ? { label: "All questions", href: "/faqs", variant: "outline" } : linkOn("/support") ? { label: "Get support", href: "/support", variant: "outline" } : undefined}
             />
           )}
           <div className="mt-12 flex flex-col gap-4 rounded-xl border border-border/80 bg-surface-subtle p-6 sm:flex-row sm:items-center sm:justify-between">
@@ -136,9 +140,11 @@ export default async function FaqsPage({ searchParams }: { searchParams: PageSea
               </div>
             </div>
             <div className="flex gap-4 text-sm font-semibold">
-              <Link href="/support" className="text-teal-strong hover:underline">
-                Get support
-              </Link>
+              {linkOn("/support") ? (
+                <Link href="/support" className="text-teal-strong hover:underline">
+                  Get support
+                </Link>
+              ) : null}
               <Link href="/contact" className="text-teal-strong hover:underline">
                 Contact us
               </Link>

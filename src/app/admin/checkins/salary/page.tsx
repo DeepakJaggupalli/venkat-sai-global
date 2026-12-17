@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { SalaryEmployerTable } from "@/components/admin/salary-checks/employer-table";
 import { SalaryProblemRow } from "@/components/admin/salary-checks/salary-problem-row";
 import { SalarySendRow, type SendBlocked } from "@/components/admin/salary-checks/send-row";
@@ -26,6 +25,7 @@ import {
 } from "@/modules/salary-checks/queries";
 import { EMPLOYER_WINDOW_MONTHS, ROW_HISTORY_MONTHS, SALARY_TAB_LABELS, SALARY_TABS, salaryTabHref, type SalaryTab } from "@/modules/salary-checks/rules";
 import { salaryListQuerySchema } from "@/modules/salary-checks/schemas";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Salary checks" };
 
@@ -84,6 +84,7 @@ async function listBody(ctx: StaffContext, tab: ListTab, organizationId: string 
  */
 export default async function SalaryChecksPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("ops.worker_checkins", "ops.salary_checks");
   const query = salaryListQuerySchema.parse(await searchParams);
   const [counts, settings, on] = await Promise.all([countSalaryChecks(ctx), salaryCheckSettings(), salaryChecksOn()]);
   const tab: SalaryTab = query.show ?? (counts.open ? "problems" : "send");
@@ -97,8 +98,6 @@ export default async function SalaryChecksPage({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="ops.worker_checkins" />
-      <FeatureOffNotice feature="ops.salary_checks" />
       <PageHeader
         title="Salary checks"
         description={`On day ${settings.day} of each month, workers abroad are asked whether they received last month's salary in full and on time. For a problem, talk to the worker first, then the employer, and record what you found.`}

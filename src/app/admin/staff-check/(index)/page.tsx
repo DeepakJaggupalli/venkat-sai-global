@@ -2,7 +2,6 @@ import { BadgeCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { KeyValueList } from "@/components/shared/key-value-list";
@@ -10,7 +9,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { confirmsSummary, STAFF_VERIFICATION_STATE_LABELS, STAFF_VERIFICATION_STATE_TONES } from "@/modules/staff-check/labels";
 import { FRAUD_REPORT_QUEUE_HREF, STAFF_CHECK_NEW_HREF, staffCheckAdminHref, VERIFY_STAFF_PATH } from "@/modules/staff-check/links";
 import { countOpenFraudReports, listStaffVerifications, officeContacts } from "@/modules/staff-check/queries";
@@ -23,12 +22,12 @@ export const metadata: Metadata = { title: "Verify our staff" };
  */
 export default async function StaffCheckPage() {
   const ctx = await requireStaff("users.view");
-  const [items, contact, openReports, publicOn] = await Promise.all([listStaffVerifications(ctx), officeContacts(), countOpenFraudReports(ctx), featureOn("site.staff_check")]);
+  await requireFeature("site.staff_check");
+  const [items, contact, openReports] = await Promise.all([listStaffVerifications(ctx), officeContacts(), countOpenFraudReports(ctx)]);
   const canManage = staffCan(ctx, "users.manage");
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="site.staff_check" />
       <PageHeader
         title="Verify our staff"
         description="Workers can check on the public Verify our staff page whether a phone number, email or staff ID card number that contacted them belongs to our team. The page shows only the public name and role you enter here, and only while the person is shown and their staff account is active. Their contacts are never listed; they only confirm an exact match."
@@ -36,7 +35,7 @@ export default async function StaffCheckPage() {
         actions={[
           ...(canManage ? [{ label: "Add team member", href: STAFF_CHECK_NEW_HREF }] : []),
           // The public page is a 404 while the switch is off.
-          ...(publicOn ? [{ label: "Open the public page", href: VERIFY_STAFF_PATH, variant: "outline" as const, external: true }] : []),
+          { label: "Open the public page", href: VERIFY_STAFF_PATH, variant: "outline", external: true },
         ]}
       />
       <DataTable

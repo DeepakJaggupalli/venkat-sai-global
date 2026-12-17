@@ -15,7 +15,7 @@ import { JobMiniCard } from "@/components/public/opportunity-cards";
 import { PageHero } from "@/components/public/page-hero";
 import { PreviewRibbon } from "@/components/public/preview-ribbon";
 import { Section, SectionHeading } from "@/components/public/section";
-import { buildPageMetadata, htmlToText, previewTokenFrom, settle } from "@/components/public/server";
+import { buildPageMetadata, htmlToText, linkCheck, previewTokenFrom, settle } from "@/components/public/server";
 import { TrackEvent } from "@/components/public/track-event";
 import { stockPhoto } from "@/content/stock-photos";
 import type { SearchParams } from "@/lib/http";
@@ -25,6 +25,7 @@ import { searchJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import { countryByCode, countryPath } from "@/modules/seo-landing/registry";
 import { listCountries, listIndustries, listJobCategories, listLanguages } from "@/modules/taxonomy/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ country: string }>; searchParams: Promise<SearchParams> };
 
@@ -62,6 +63,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function DestinationPage({ params, searchParams }: Props) {
+  await requireFeature("content.destinations");
+  const linkOn = await linkCheck();
   const [{ country }, sp] = await Promise.all([params, searchParams]);
   const detail = await load(country, previewTokenFrom(sp));
   if (!detail) notFound();
@@ -69,8 +72,10 @@ export default async function DestinationPage({ params, searchParams }: Props) {
   const d = entry.data;
   const code = d.countryCode;
 
+  // The open jobs and their links follow the job board switch, the services the services pages (Settings, Modules).
+  const jobsOn = linkOn("/jobs");
   const [jobs, countries, industries, categories, languages] = await Promise.all([
-    settle("destination.jobs", () => searchJobs(parseJobSearchParams({ country: code, sort: "newest", pageSize: "6" }), { kind: "public" }), null),
+    !jobsOn ? Promise.resolve(null) : settle("destination.jobs", () => searchJobs(parseJobSearchParams({ country: code, sort: "newest", pageSize: "6" }), { kind: "public" }), null),
     settle("countries", () => listCountries(), []),
     d.hiringIndustryIds?.length ? settle("industries", () => listIndustries(), []) : Promise.resolve([]),
     d.commonJobCategoryIds?.length ? settle("job_categories", () => listJobCategories(), []) : Promise.resolve([]),
@@ -82,7 +87,7 @@ export default async function DestinationPage({ params, searchParams }: Props) {
   const hiringIndustries = pick(industries, d.hiringIndustryIds);
   const jobCategories = pick(categories, d.commonJobCategoryIds);
   const languageNames = (d.languageCodes ?? []).map((c) => languages.find((l) => l.code === c)?.name).filter((n): n is string => Boolean(n));
-  const services = (d.availableServiceIds ?? [])
+  const services = (linkOn("/services") ? (d.availableServiceIds ?? []) : [])
     .map((id) => references[id])
     .filter((e): e is PublishedEntry => e?.collection === "services") as unknown as PublishedEntry<"services">[];
   const guidance = d.guidance;
@@ -90,7 +95,7 @@ export default async function DestinationPage({ params, searchParams }: Props) {
   const sources = (guidance?.sources ?? []).map((s) => ({ ...s, safeUrl: safeExternal(s.url) })).filter((s) => s.title?.trim());
   // The jobs landing page for the country (openings + guide) when there is one, else the filtered job search.
   const landing = countryByCode(code);
-  const jobsHref = landing ? countryPath(landing.slug) : `/jobs?country=${encodeURIComponent(code)}`;
+  const jobsHref = landing && linkOn(countryPath(landing.slug)) ? countryPath(landing.slug) : jobsOn ? `/jobs?country=${encodeURIComponent(code)}` : null;
   const facts: { label: string; values: string[] }[] = [
     { label: "Hiring industries", values: hiringIndustries },
     { label: "Common job categories", values: jobCategories },
@@ -131,9 +136,11 @@ export default async function DestinationPage({ params, searchParams }: Props) {
         }
         actions={
           <>
-            <CtaLink href={jobsHref} cta="destination_jobs" location="destination_hero" variant="accent" arrow>
-              Jobs in {countryName}
-            </CtaLink>
+            {jobsHref ? (
+              <CtaLink href={jobsHref} cta="destination_jobs" location="destination_hero" variant="accent" arrow>
+                Jobs in {countryName}
+              </CtaLink>
+            ) : null}
             <CtaLink href="/sign-up?intent=candidate" cta="build_career_profile" location="destination_hero" variant="onDark">
               Build your profile
             </CtaLink>
@@ -252,39 +259,41 @@ export default async function DestinationPage({ params, searchParams }: Props) {
         </Section>
       ) : null}
 
-      <Section labelledBy="destination-jobs-title">
-        <SectionHeading
-          id="destination-jobs-title"
-          eyebrow="Open jobs"
-          title={`Open jobs in ${countryName}`}
-          action={
-            <CtaLink href={jobsHref} cta="destination_all_jobs" location="destination_jobs" variant="link">
-              All jobs in {countryName}
-            </CtaLink>
-          }
-        />
-        {jobs?.items.length ? (
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="destination-jobs">
-            {jobs.items.map((job) => (
-              <li key={job.id}>
-                <JobMiniCard job={job} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="mt-8 rounded-xl border border-dashed border-border bg-white p-6 text-sm text-muted-foreground">
-            <p>There are no open jobs in {countryName} right now. Build your profile so you are ready to apply when roles are published.</p>
-            <div className="mt-4 flex flex-wrap gap-4">
-              <CtaLink href="/sign-up?intent=candidate" cta="destination_signup" location="destination_jobs" variant="link">
-                Build your profile
+      {jobsOn ? (
+        <Section labelledBy="destination-jobs-title">
+          <SectionHeading
+            id="destination-jobs-title"
+            eyebrow="Open jobs"
+            title={`Open jobs in ${countryName}`}
+            action={
+              <CtaLink href={jobsHref ?? "/jobs"} cta="destination_all_jobs" location="destination_jobs" variant="link">
+                All jobs in {countryName}
               </CtaLink>
-              <CtaLink href="/jobs?overseas=1" cta="browse_overseas_jobs" location="destination_jobs" variant="link">
-                Browse all overseas jobs
-              </CtaLink>
+            }
+          />
+          {jobs?.items.length ? (
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="destination-jobs">
+              {jobs.items.map((job) => (
+                <li key={job.id}>
+                  <JobMiniCard job={job} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-8 rounded-xl border border-dashed border-border bg-white p-6 text-sm text-muted-foreground">
+              <p>There are no open jobs in {countryName} right now. Build your profile so you are ready to apply when roles are published.</p>
+              <div className="mt-4 flex flex-wrap gap-4">
+                <CtaLink href="/sign-up?intent=candidate" cta="destination_signup" location="destination_jobs" variant="link">
+                  Build your profile
+                </CtaLink>
+                <CtaLink href="/jobs?overseas=1" cta="browse_overseas_jobs" location="destination_jobs" variant="link">
+                  Browse all overseas jobs
+                </CtaLink>
+              </div>
             </div>
-          </div>
-        )}
-      </Section>
+          )}
+        </Section>
+      ) : null}
 
       {services.length ? (
         <Section tone="subtle" labelledBy="destination-services-title">

@@ -26,6 +26,7 @@ import type { CalendarType } from "@/modules/office-calendar/types";
 import { listStaffTasks, taskViewCounts } from "@/modules/operations/queries";
 import { staffZone } from "@/modules/operations/task-access";
 import { countSalaryChecks } from "@/modules/salary-checks/queries";
+import { getSetting } from "@/modules/settings";
 import { listTravelBoard } from "@/modules/travel-steps/queries";
 import { MEDICAL_VISA_FEATURE, TRAVEL_BLOCK_LABELS, TRAVEL_STEP_LABELS, TRAVEL_STEPS_PERMISSION } from "@/modules/travel-steps/rules";
 import { listQueueDays } from "@/modules/walkin-queue/queries";
@@ -38,8 +39,16 @@ import { QUEUE_PERMISSION } from "@/modules/walkin-queue/schemas";
  * rest of the board still renders.
  */
 
-/** Rows listed per block; the count and "Open all" cover the rest. */
-export const TODAY_ITEM_LIMIT = 5;
+/** Rows listed per block (setting today_board.item_limit, kept within 3..20); the count and "Open all" cover the rest. */
+const ITEM_LIMIT_MIN = 3;
+const ITEM_LIMIT_MAX = 20;
+const ITEM_LIMIT_DEFAULT = 5;
+
+async function itemLimit(): Promise<number> {
+  const raw = await getSetting("today_board.item_limit").catch(() => ITEM_LIMIT_DEFAULT);
+  const n = typeof raw === "number" && Number.isFinite(raw) ? Math.round(raw) : ITEM_LIMIT_DEFAULT;
+  return Math.min(ITEM_LIMIT_MAX, Math.max(ITEM_LIMIT_MIN, n));
+}
 
 export type TodayBlockKey = "help" | "tasks" | "schedule" | "queue" | "callbacks" | "problems" | "documents" | "travel";
 
@@ -121,7 +130,7 @@ const BADGE_KINDS: readonly string[] = ["interview", "trade_test"];
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** Urgent help requests from workers abroad (the help requests page: candidates.manage). */
-function helpBlock(ctx: StaffContext): Promise<TodayBlock> {
+function helpBlock(ctx: StaffContext, limit: number): Promise<TodayBlock> {
   return block(
     {
       key: "help",
@@ -133,8 +142,8 @@ function helpBlock(ctx: StaffContext): Promise<TodayBlock> {
     async () => {
       const counts = await countHelpRequests(ctx);
       const open = counts.open > 0 ? await listHelpRequests(ctx, "open") : [];
-      const busy = open.length < TODAY_ITEM_LIMIT && counts.in_progress > 0 ? await listHelpRequests(ctx, "in_progress") : [];
-      const items = [...open, ...busy].slice(0, TODAY_ITEM_LIMIT).map(
+      const busy = open.length < limit && counts.in_progress > 0 ? await listHelpRequests(ctx, "in_progress") : [];
+      const items = [...open, ...busy].slice(0, limit).map(
         (r): TodayItem => ({
           id: r.id,
           title: `${HELP_KIND_LABELS[r.kind]}: ${r.name ?? r.code}`,
@@ -154,7 +163,7 @@ function helpBlock(ctx: StaffContext): Promise<TodayBlock> {
 }
 
 /** My open tasks due today or overdue (My tasks is open to every staff member; the Today tab holds both). */
-function tasksBlock(ctx: StaffContext, now: Date): Promise<TodayBlock> {
+function tasksBlock(ctx: StaffContext, now: Date, limit: number): Promise<TodayBlock> {
   const zone = staffZone(ctx);
   return block(
     {
@@ -165,7 +174,7 @@ function tasksBlock(ctx: StaffContext, now: Date): Promise<TodayBlock> {
       empty: { title: "Nothing due today", description: "Your tasks due today, overdue ones and tasks with no due time show here." },
     },
     async () => {
-      const [counts, list] = await Promise.all([taskViewCounts(ctx, now), listStaffTasks(ctx, { view: "today" }, FIRST(TODAY_ITEM_LIMIT), now)]);
+      const [counts, list] = await Promise.all([taskViewCounts(ctx, now), listStaffTasks(ctx, { view: "today" }, FIRST(limit), now)]);
       const items = list.items.map((t): TodayItem => {
         const overdue = t.dueAt !== null && t.dueAt.getTime() < now.getTime();
         const due = !t.dueAt ? "No due time" : overdue ? `Was due ${formatDateTime(t.dueAt, { timeZone: zone })}` : `Due today at ${clock(t.dueAt, zone)}`;
@@ -189,7 +198,7 @@ const SCHEDULE_TYPES: readonly CalendarType[] = ["interview", "trade_test", "tra
  * Today's interviews, trade tests and training: from the office calendar (each source follows its own page rule and
  * switch), else today's booking dates (recruitment.assessments). Null when the viewer can see neither.
  */
-function scheduleBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Date): Promise<TodayBlock> | null {
+function scheduleBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Date, limit: number): Promise<TodayBlock> | null {
   const badges = on.has("ops.day_badges") && staffCan(ctx, "recruitment.assessments");
   const badgeLink = (slotId: string, kind: string, title: string): TodayItem["extra"] =>
     badges && BADGE_KINDS.includes(kind) ? { label: "Badges", srLabel: `Print day badges for ${title}`, href: `/admin/bookings/${slotId}/badges` } : null;
@@ -210,7 +219,7 @@ function scheduleBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Date
       },
       async () => {
         const loaded = await loadCalendarItems(ctx, { from: today, to: today, zone, selected, limit: 50, now, forFeed: false, enabled: on });
-        const items = loaded.items.slice(0, TODAY_ITEM_LIMIT).map((item): TodayItem => {
+        const items = loaded.items.slice(0, limit).map((item): TodayItem => {
           const when = item.allDay || !item.start ? "All day" : item.end ? `${clock(item.start, zone)} to ${clock(item.end, zone)}` : clock(item.start, zone);
           return {
             id: item.key,
@@ -240,7 +249,7 @@ function scheduleBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Date
       const list = await listSlotsForStaff(ctx, { when: "upcoming" }, FIRST(50), now);
       const today = venueNow(now).date;
       const rows = list.items.filter((s) => s.date === today && s.status !== "cancelled");
-      const items = rows.slice(0, TODAY_ITEM_LIMIT).map((s): TodayItem => {
+      const items = rows.slice(0, limit).map((s): TodayItem => {
         const title = `${BOOKING_KIND_LABELS[s.kind]}: ${s.title}`;
         return {
           id: s.id,
@@ -257,7 +266,7 @@ function scheduleBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Date
 }
 
 /** Today's open token queues (queue pages: recruitment.assessments + ops.walkin_queue). */
-function queueBlock(ctx: StaffContext, now: Date): Promise<TodayBlock> {
+function queueBlock(ctx: StaffContext, now: Date, limit: number): Promise<TodayBlock> {
   return block(
     {
       key: "queue",
@@ -273,7 +282,7 @@ function queueBlock(ctx: StaffContext, now: Date): Promise<TodayBlock> {
       return {
         count: today.reduce((sum, d) => sum + d.waiting, 0),
         rowTotal: today.length,
-        items: today.slice(0, TODAY_ITEM_LIMIT).map(
+        items: today.slice(0, limit).map(
           (d): TodayItem => ({
             id: d.id,
             title: d.title ? `${d.title} · ${d.venue}` : d.venue,
@@ -295,7 +304,7 @@ const CALLBACK_STATUS: Record<"overdue" | "due" | "new", { label: string; tone: 
 };
 
 /** Call-backs to make: overdue, due now and new (Call-backs page: candidates.manage + site.callbacks). */
-function callbacksBlock(ctx: StaffContext, now: Date): Promise<TodayBlock> {
+function callbacksBlock(ctx: StaffContext, now: Date, limit: number): Promise<TodayBlock> {
   return block(
     {
       key: "callbacks",
@@ -308,10 +317,10 @@ function callbacksBlock(ctx: StaffContext, now: Date): Promise<TodayBlock> {
       const search = { topic: null, language: null, mine: false, q: null };
       const tabs: ("overdue" | "due" | "new")[] = ["overdue", "due", "new"];
       const counts = await countCallbackTabs(ctx, search, now);
-      const lists = await Promise.all(tabs.map((tab) => (counts[tab] > 0 ? listCallbacks(ctx, { ...search, tab }, FIRST(TODAY_ITEM_LIMIT), now).then((r) => r.items) : Promise.resolve([]))));
+      const lists = await Promise.all(tabs.map((tab) => (counts[tab] > 0 ? listCallbacks(ctx, { ...search, tab }, FIRST(limit), now).then((r) => r.items) : Promise.resolve([]))));
       const items = tabs
         .flatMap((tab, i) => (lists[i] ?? []).map((c) => ({ tab, c })))
-        .slice(0, TODAY_ITEM_LIMIT)
+        .slice(0, limit)
         .map(
           ({ tab, c }): TodayItem => ({
             id: c.id,
@@ -359,7 +368,7 @@ function problemsBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>): Promise<
  * Documents waiting for staff: uploads on document request links (ops.document_requests; candidates.view and
  * candidates.manage) and candidate documents in the approval centre (approvals.view). Null when the viewer has neither.
  */
-function documentsBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Date): Promise<TodayBlock> | null {
+function documentsBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Date, limit: number): Promise<TodayBlock> | null {
   const requestsOn = on.has("ops.document_requests") && staffCan(ctx, ["candidates.view", "candidates.manage"]);
   const approvalsOn = staffCan(ctx, "approvals.view");
   if (!requestsOn && !approvalsOn) return null;
@@ -376,7 +385,7 @@ function documentsBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Dat
     async () => {
       const [requests, approvals] = await Promise.all([
         requestsOn ? listRequestsForStaff(ctx, { show: "review", q: null, requirementId: null, page: 1 }, now) : null,
-        approvalsOn ? listApprovals({ status: "open", type: "candidate_document" }, FIRST(TODAY_ITEM_LIMIT)) : null,
+        approvalsOn ? listApprovals({ status: "open", type: "candidate_document" }, FIRST(limit)) : null,
       ]);
       const items: TodayItem[] = [
         ...(requests?.items ?? []).map(
@@ -399,7 +408,7 @@ function documentsBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Dat
             extra: null,
           }),
         ),
-      ].slice(0, TODAY_ITEM_LIMIT);
+      ].slice(0, limit);
       const waiting = requests?.total ?? 0;
       const toApprove = approvals?.total ?? 0;
       return {
@@ -412,7 +421,7 @@ function documentsBlock(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Dat
 }
 
 /** Medical and visa steps that have not moved for medical_visa.stuck_days (tracker: recruitment.mobilisation). */
-function travelBlock(ctx: StaffContext, now: Date): Promise<TodayBlock> {
+function travelBlock(ctx: StaffContext, now: Date, limit: number): Promise<TodayBlock> {
   return block(
     {
       key: "travel",
@@ -425,7 +434,7 @@ function travelBlock(ctx: StaffContext, now: Date): Promise<TodayBlock> {
       const board = await listTravelBoard(ctx, { stuck: "1" }, now);
       return {
         count: board.rows.length,
-        items: board.rows.slice(0, TODAY_ITEM_LIMIT).map(
+        items: board.rows.slice(0, limit).map(
           (r): TodayItem => ({
             id: r.key,
             title: `${r.name} (${r.code})`,
@@ -447,19 +456,20 @@ function travelBlock(ctx: StaffContext, now: Date): Promise<TodayBlock> {
 
 /**
  * The blocks this staff member may see, most urgent first. Hidden blocks run no query. `on` is the set of switches
- * that are on (enabledFeatures()); the caller checks ops.today_board.
+ * that are on (enabledFeatures()); the caller checks ops.today_board. Rows per block: setting today_board.item_limit.
  */
 export async function getTodayBoard(ctx: StaffContext, on: ReadonlySet<FeatureKey>, now: Date = new Date()): Promise<TodayBoard> {
   const manage = staffCan(ctx, "candidates.manage");
+  const limit = await itemLimit();
   const planned: (Promise<TodayBlock> | null)[] = [
-    on.has("ops.help_requests") && manage ? helpBlock(ctx) : null,
-    on.has("ops.staff_tasks") ? tasksBlock(ctx, now) : null,
-    scheduleBlock(ctx, on, now),
-    on.has("ops.walkin_queue") && staffCan(ctx, QUEUE_PERMISSION) ? queueBlock(ctx, now) : null,
-    on.has("site.callbacks") && staffCan(ctx, CALLBACK_PERMISSION) ? callbacksBlock(ctx, now) : null,
+    on.has("ops.help_requests") && manage ? helpBlock(ctx, limit) : null,
+    on.has("ops.staff_tasks") ? tasksBlock(ctx, now, limit) : null,
+    scheduleBlock(ctx, on, now, limit),
+    on.has("ops.walkin_queue") && staffCan(ctx, QUEUE_PERMISSION) ? queueBlock(ctx, now, limit) : null,
+    on.has("site.callbacks") && staffCan(ctx, CALLBACK_PERMISSION) ? callbacksBlock(ctx, now, limit) : null,
     on.has("ops.worker_checkins") && (on.has("ops.salary_checks") || on.has("ops.contract_checks")) && manage ? problemsBlock(ctx, on) : null,
-    documentsBlock(ctx, on, now),
-    on.has(MEDICAL_VISA_FEATURE) && staffCan(ctx, TRAVEL_STEPS_PERMISSION) ? travelBlock(ctx, now) : null,
+    documentsBlock(ctx, on, now, limit),
+    on.has(MEDICAL_VISA_FEATURE) && staffCan(ctx, TRAVEL_STEPS_PERMISSION) ? travelBlock(ctx, now, limit) : null,
   ];
   const blocks = await Promise.all(planned.filter((p): p is Promise<TodayBlock> => p !== null));
   return { blocks, needsYou: blocks.reduce((sum, b) => sum + (b.count ?? 0), 0) };

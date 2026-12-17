@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { parsePage } from "@/lib/http";
 import { requireOrgMember } from "@/modules/identity/authz";
 import { getInstitutionProfile, isAuthorisedIssuerNow } from "@/modules/organizations/institution";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { CERTIFICATE_STATUSES } from "@/modules/training/constants";
 import { listCertificates } from "@/modules/training/certificates";
 
@@ -27,6 +28,7 @@ const formatCode = (code: string) => code.replace(/[^0-9A-Z]/gi, "").replace(/(.
 
 export default async function InstitutionCertificatesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("institution", "institution.certificates.issue");
+  await requireFeature("institution.certificates");
   const sp = await searchParams;
   const status = oneOf(param(sp, "status"), CERTIFICATE_STATUSES);
   const [result, issuable, profile] = await Promise.all([listCertificates(ctx, { status }, parsePage(sp)), listIssuableEnrolments(ctx), getInstitutionProfile(ctx, ctx.organization.id)]);

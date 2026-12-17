@@ -5,11 +5,13 @@ import { NewThreadForm } from "@/components/messages/new-thread-form";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "New conversation" };
 
 export default async function NewConversationPage() {
   const ctx = await requireOrgMember("institution");
+  await requireFeature("messages.portal");
   return (
     <div className="space-y-6">
       <PortalBreadcrumb items={[{ label: "Messages", href: "/institution/messages" }, { label: "New conversation" }]} />

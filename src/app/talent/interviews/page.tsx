@@ -7,6 +7,7 @@ import { getLocale, getT } from "@/i18n/server";
 import { env } from "@/lib/env";
 import { listInterviewsForCandidate } from "@/modules/recruitment/queries";
 import { asCandidate } from "@/modules/recruitment/service";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { splitInterviews } from "./_lib/split";
 import { InterviewCard } from "./interview-card";
@@ -19,6 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Upcoming interviews (soonest first) with responses and calendar files, then past and cancelled ones. */
 export default async function InterviewsPage() {
+  // Only this page follows the switch: the application pages list the same interviews (answer and calendar file).
+  await requireFeature("talent.interviews");
   const session = await requireOnboardedCandidate();
   const [t, locale, interviews] = await Promise.all([getT("talent-jobs"), getLocale(), listInterviewsForCandidate(asCandidate(session), {})]);
   const viewerTimeZone = session.user.timezone ?? env().DEFAULT_TIMEZONE;

@@ -10,6 +10,7 @@ export const FEATURES = {
   "portal.employer": { default: true, name: "Employer Portal", category: "Portals" },
   "portal.recruiter": { default: true, name: "Recruitment Partner Portal", category: "Portals" },
   "portal.institution": { default: true, name: "Institution & Training Portal", category: "Portals" },
+  "messages.portal": { default: true, name: "Messages between our staff and workers, employers, partners and institutions (the Messages page in every portal and the Command Centre; message notifications; off = the pages and links are hidden, earlier messages are kept)", category: "Portals" },
 
   // Sign-in methods
   "auth.google": { default: true, name: "Google sign-in (requires credentials)", category: "Authentication" },
@@ -25,6 +26,17 @@ export const FEATURES = {
   "talent.refer_friend": { default: true, name: "Refer a friend for workers (personal link in the People Portal and on check-in links, list of friends who applied; no rewards shown; needs Refer a friend on)", category: "People Portal" },
   "privacy.self_service": { default: true, name: "Privacy self-service extras (readable “What we hold” summary and a fuller data download, correction requests for fields people cannot edit, what we must keep before a deletion, grievance officer contact; the legal privacy requests stay on when this is off)", category: "People Portal" },
   "talent.home_next_step": { default: true, name: "People Portal home new look: your next step card, journey timeline, bookings with Add to calendar and free tools first (one most important next action from the worker's own records; steps from applied to working abroad; off = the previous home layout)", category: "People Portal" },
+  "talent.job_alerts": { default: true, name: "Job alerts for workers (People Portal Job alerts page and the daily job alert email)", category: "People Portal" },
+  "talent.saved_jobs": { default: true, name: "Saved jobs (People Portal Saved jobs page and the save buttons on jobs)", category: "People Portal" },
+  "talent.interviews": { default: true, name: "Interviews page in the People Portal (the worker's own interview dates and places)", category: "People Portal" },
+  "talent.assessments": { default: true, name: "Assessments page in the People Portal (the worker's own trade test bookings and results)", category: "People Portal" },
+  "talent.certificates": { default: true, name: "Certificates page in the People Portal (the worker's own certificates and letters; needs Certificates and letters on)", category: "People Portal" },
+  "talent.home_quick_actions": { default: true, name: "People Portal home: quick actions card", category: "People Portal" },
+  "talent.home_checklist": { default: true, name: "People Portal home: profile checklist card", category: "People Portal" },
+  "talent.home_chart": { default: true, name: "People Portal home: applications chart", category: "People Portal" },
+  "talent.home_jobs": { default: true, name: "People Portal home: jobs for you list", category: "People Portal" },
+  "talent.home_requirements": { default: true, name: "People Portal home: requirement posters for the worker's trade (needs Requirement posters on)", category: "People Portal" },
+  "talent.home_tools": { default: true, name: "People Portal home: free worker tools card (each tool still follows its own switch)", category: "People Portal" },
   "services.resume_writing": { default: true, name: "Paid “Prepare my resume” service (/resume-service)", category: "People Portal" },
   "services.resume_online_payments": { default: false, name: "Online payment for the resume service (also needs Razorpay keys and online payments on)", category: "Commercial" },
 
@@ -34,6 +46,26 @@ export const FEATURES = {
   "employer.bulk_requirements": { default: true, name: "Bulk manpower requirements", category: "Employer Portal" },
   "employer.guided_requirement": { default: true, name: "Guided Post a requirement form in steps (job and trade, workers, place, salary and benefits, contract, interview, documents, review; save as draft; off = the one-page form)", category: "Employer Portal" },
   "employer.new_look": { default: true, name: "Employer Portal new look (figure strips on the overview, requirements, talent lists and invoices; requirement pages as spec sheets; off = the previous cards and tiles)", category: "Employer Portal" },
+  "employer.talent_lists": { default: true, name: "Talent lists in the Employer Portal (/employer/lists)", category: "Employer Portal" },
+  "employer.pipeline": { default: true, name: "Candidate pipeline in the Employer Portal (/employer/pipeline and /agency/pipeline)", category: "Employer Portal" },
+  "employer.interviews": { default: true, name: "Interviews in the Employer Portal (/employer/interviews and /agency/interviews)", category: "Employer Portal" },
+  "employer.offers": { default: true, name: "Offers, placements and deployment in the Employer Portal (/employer/offers and /agency/offers)", category: "Employer Portal" },
+  "employer.reports": { default: true, name: "Reports in the Employer Portal (/employer/reports)", category: "Employer Portal" },
+  "employer.announcements": { default: true, name: "Company announcements in the Employer Portal (/employer/announcements)", category: "Employer Portal" },
+
+  // Recruitment Partner Portal
+  "partner.interviews": { default: true, name: "Interviews in the Partner Portal (/recruiter/interviews)", category: "Partner Portal" },
+  "partner.documents": { default: true, name: "Documents in the Partner Portal (/recruiter/documents)", category: "Partner Portal" },
+  "partner.performance": { default: true, name: "Performance page in the Partner Portal (/recruiter/performance)", category: "Partner Portal" },
+  "partner.settlements": { default: true, name: "Settlements in the Partner Portal (/recruiter/settlements)", category: "Partner Portal" },
+  "partner.announcements": { default: true, name: "Agency announcements in the Partner Portal (/recruiter/announcements)", category: "Partner Portal" },
+
+  // Institution Portal
+  "institution.assessments": { default: true, name: "Assessments in the Institution Portal (/institution/assessments)", category: "Institution Portal" },
+  "institution.certificates": { default: true, name: "Certificates in the Institution Portal (/institution/certificates)", category: "Institution Portal" },
+  "institution.placements": { default: true, name: "Placements in the Institution Portal (/institution/placements)", category: "Institution Portal" },
+  "institution.reports": { default: true, name: "Reports in the Institution Portal (/institution/reports)", category: "Institution Portal" },
+  "institution.announcements": { default: true, name: "Institution announcements in the Institution Portal (/institution/announcements)", category: "Institution Portal" },
 
   // Commercial
   "commercial.subscriptions": { default: true, name: "Plans and subscriptions", category: "Commercial" },
@@ -44,6 +76,7 @@ export const FEATURES = {
   "notifications.email": { default: true, name: "Email notifications", category: "Notifications" },
   "notifications.sms": { default: false, name: "SMS notifications (requires provider)", category: "Notifications" },
   "notifications.whatsapp": { default: false, name: "WhatsApp notifications (requires approval + provider)", category: "Notifications" },
+  "notifications.interview_reminders": { default: true, name: "Interview reminders to candidates before their interview (background task every 15 minutes)", category: "Notifications" },
 
   // Analytics
   "analytics.first_party": { default: true, name: "First-party analytics (consent-based)", category: "Analytics" },
@@ -83,6 +116,23 @@ export const FEATURES = {
   "site.install_app": { default: true, name: "Install-the-app button", category: "Website" },
   "site.google_review_prompts": { default: true, name: "Ask for Google reviews (after every worker review and on the certificates page; needs the review link)", category: "Website" },
   "site.push_alerts": { default: true, name: "Browser push alerts for new requirements", category: "Website" },
+  "site.job_board": { default: true, name: "Public job listings (/jobs and each job page; off = the header link and homepage jobs are hidden, applying in the People Portal stays)", category: "Website" },
+  "site.employer_request": { default: true, name: "Request workers form for employers (/employers/request and its buttons on the website)", category: "Website" },
+  "site.employers_page": { default: true, name: "For employers pages (/employers and each employer service page)", category: "Website" },
+  "site.candidates_page": { default: true, name: "For candidates page (/candidates)", category: "Website" },
+  "site.partners_page": { default: true, name: "For recruitment partners page (/partners)", category: "Website" },
+  "site.agencies_page": { default: true, name: "For travel agencies page (/agencies)", category: "Website" },
+  "site.institutions_page": { default: true, name: "For institutions page (/institutions)", category: "Website" },
+  "site.contact_form": { default: true, name: "Enquiry form on the contact page (the address, phone numbers and map always stay)", category: "Website" },
+  "site.support_form": { default: true, name: "Public help and support form (/support)", category: "Website" },
+  "site.search": { default: true, name: "Website search (/search)", category: "Website" },
+  "site.share_target": { default: true, name: "Share to Venkat Sai from a phone (/share: send a CV or a job requirement from the phone's share menu)", category: "Website" },
+  "site.public_metrics": { default: true, name: "Public figures (homepage credibility figures from approved public statistics only)", category: "Website" },
+  "site.announcements": { default: true, name: "Website announcements (the bar at the top of every page and the homepage banners)", category: "Website" },
+  "site.home_path_finder": { default: true, name: "Homepage: Who are you? section", category: "Website" },
+  "site.home_manpower": { default: true, name: "Homepage: manpower supply section", category: "Website" },
+  "site.home_training": { default: true, name: "Homepage: training and trade test section", category: "Website" },
+  "site.home_destinations": { default: true, name: "Homepage: destination country rails", category: "Website" },
 
   // Recruitment operations
   "ops.interview_days": { default: true, name: "Employer interview days (booking, results, selection letters)", category: "Recruitment" },
@@ -117,6 +167,17 @@ export const FEATURES = {
   "ops.employer_papers": { default: true, name: "Employer papers on requirements (demand letter, power of attorney, contract, expiry alerts)", category: "Recruitment" },
   "ops.cv_import": { default: true, name: "Excel CV import", category: "Recruitment" },
   "ops.worker_invoices": { default: true, name: "Per-worker invoices to employers", category: "Recruitment" },
+  "ops.staff_reminders": { default: true, name: "Reminders to staff about due tasks and lead follow-ups (background task every 30 minutes)", category: "Recruitment" },
+  "ops.document_expiry_alerts": { default: true, name: "Passport and document expiry alerts (daily staff digest and reminders to the workers)", category: "Recruitment" },
+
+  // Command Centre
+  "admin.owner_overview": { default: true, name: "Owner overview page (/admin/overview)", category: "Command Centre" },
+  "admin.home_setup_checklist": { default: true, name: "Command Centre home: Set up your Command Centre checklist", category: "Command Centre" },
+  "admin.home_attention": { default: true, name: "Command Centre home: Needs your attention figures (each figure also follows its own feature's switch)", category: "Command Centre" },
+  "admin.home_glance": { default: true, name: "Command Centre home: Business at a glance figures", category: "Command Centre" },
+  "admin.home_charts": { default: true, name: "Command Centre home: charts (new CVs per day and CVs by trade)", category: "Command Centre" },
+  "admin.home_lists": { default: true, name: "Command Centre home: lists (live requirement posters, next test and training dates, latest activity)", category: "Command Centre" },
+  "admin.home_shortcuts": { default: true, name: "Command Centre home: quick actions and All shortcuts buttons", category: "Command Centre" },
 
   // Reports
   "reports.owner_weekly": { default: true, name: "Weekly owner report (week or month compared with the one before, from our own records only; print and PDF; optional Monday email chosen on the report's email page)", category: "Reports" },
@@ -134,6 +195,7 @@ export const FEATURES = {
   "training.intern_tasks": { default: true, name: "Weekly tasks for interns (private task pages)", category: "Certificates and training" },
   "training.online_tests": { default: true, name: "Online multiple-choice tests for courses", category: "Certificates and training" },
   "training.batch_attendance": { default: true, name: "Training batches: timetable, daily attendance, final trade test for the whole batch, attendance sheet PDF and certificates of attendance (People Portal shows trainees their timetable and attendance)", category: "Certificates and training" },
+  "training.batch_reminders": { default: true, name: "Reminders to enrolled people about upcoming training batches and assessments (daily background task)", category: "Certificates and training" },
 
   // Payments
   "payments.upi": { default: true, name: "UPI QR payments (needs your UPI ID on the UPI payments page)", category: "Commercial" },
@@ -145,6 +207,12 @@ export const FEATURES = {
   "content.blog": { default: true, name: "Blog and industry insights", category: "Content" },
   "content.events": { default: true, name: "Events, hiring drives and job fairs", category: "Content" },
   "content.gallery": { default: true, name: "Gallery and videos", category: "Content" },
+  "content.services": { default: true, name: "Services pages (/services and the homepage services section)", category: "Content" },
+  "content.industries": { default: true, name: "Industries pages (/industries and the homepage industries section)", category: "Content" },
+  "content.destinations": { default: true, name: "Global reach pages (/global-reach and the homepage global reach section)", category: "Content" },
+  "content.news": { default: true, name: "News pages (/news and the homepage latest news section)", category: "Content" },
+  "content.success_stories": { default: true, name: "Success stories pages (/success-stories and the homepage success stories section)", category: "Content" },
+  "content.faqs": { default: true, name: "Questions and answers (/faqs and the homepage questions section)", category: "Content" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

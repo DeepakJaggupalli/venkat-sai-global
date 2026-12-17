@@ -6,6 +6,7 @@ import { EnquiryForm } from "@/components/public/forms/enquiry-form";
 import { LandingPage, type LandingCopy } from "@/components/public/landing";
 import { Section, SectionHeading } from "@/components/public/section";
 import { buildPageMetadata } from "@/components/public/server";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Become a recruitment partner",
@@ -65,7 +66,8 @@ const COPY: LandingCopy = {
   labels: { tourTitle: "Take a quick tour of the Recruitment Partner Portal", fitHint: "Tap everything that describes your organisation" },
 };
 
-export default function PartnersPage() {
+export default async function PartnersPage() {
+  await requireFeature("site.partners_page");
   return (
     <LandingPage copy={COPY}>
       <Section tone="subtle" labelledBy="partners-compliance-title">

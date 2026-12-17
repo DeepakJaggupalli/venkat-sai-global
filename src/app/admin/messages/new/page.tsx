@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { sp, type SearchParams } from "@/lib/http";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { searchPeopleAction } from "../actions";
 import { organizationOptions } from "../_lib/queries";
@@ -16,6 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function NewStaffConversationPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireStaff(["orgs.view", "candidates.view"], "any");
+  await requireFeature("messages.portal");
   const params = await searchParams;
   const org = sp(params, "organization");
   const orgs = await organizationOptions();

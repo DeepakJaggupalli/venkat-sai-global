@@ -5,7 +5,9 @@ import { DashboardHeader, GettingStarted, HowToUse, QuickActions, RecentList, St
 import { ChartCard } from "@/components/dashboard/chart-card";
 import { FigureStrip } from "@/components/employer/look/figure-strip";
 import { LookSection } from "@/components/employer/look/look-section";
+import { portalLinkCheck } from "@/components/layout/portal-links";
 import { Callout } from "@/components/shared/callout";
+import { guideFor } from "@/config/portal-guides";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { Tone } from "@/components/shared/tones";
 import type { PlacementStatus } from "@/db/schema";
@@ -24,7 +26,7 @@ import { getOrganizationOverview } from "@/modules/organizations/queries";
 import { getEmployerPipelineOverview } from "@/modules/recruitment/application-queries";
 import { listInterviewsForEmployer, listPlacementsForEmployer } from "@/modules/recruitment/queries";
 import { formatInTimeZone } from "@/modules/recruitment/timezone";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { enabledFeatures, featureOn } from "@/modules/settings/feature-gate";
 
 import { BulkOrderCard } from "./_components/bulk-order-card";
 import { VerificationNextStep } from "./_components/verification-next-step";
@@ -82,15 +84,17 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
   const permissions = ctx.permissions;
   const timeZone = ctx.user.timezone ?? env().DEFAULT_TIMEZONE;
   const now = new Date();
+  // Switched-off areas (Settings, Modules) load nothing here, and their tiles, buttons and steps are hidden.
+  const [on, linkOn] = await Promise.all([enabledFeatures(), portalLinkCheck()]);
   const can = {
     dashboard: orgCan(ctx, "employer.dashboard"),
     requirementsView: orgCan(ctx, ["employer.requirements.manage", "employer.dashboard"], "any"),
     requirements: orgCan(ctx, "employer.requirements.manage"),
     jobsView: orgCan(ctx, "employer.jobs.view"),
-    pipeline: orgCan(ctx, "employer.pipeline.view"),
-    interviews: orgCan(ctx, ["employer.interviews.manage", "employer.pipeline.view"], "any"),
-    offers: orgCan(ctx, "employer.offers.manage"),
-    placements: orgCan(ctx, ["employer.offers.manage", "employer.pipeline.view"], "any"),
+    pipeline: orgCan(ctx, "employer.pipeline.view") && on.has("employer.pipeline"),
+    interviews: orgCan(ctx, ["employer.interviews.manage", "employer.pipeline.view"], "any") && on.has("employer.interviews"),
+    offers: orgCan(ctx, "employer.offers.manage") && on.has("employer.offers"),
+    placements: orgCan(ctx, ["employer.offers.manage", "employer.pipeline.view"], "any") && on.has("employer.offers"),
     billing: orgCan(ctx, "employer.billing.view"),
   };
   const week = weekRange(now, timeZone);
@@ -110,7 +114,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
       optional(can.billing, () => getOrgBillingOverview(ctx), "billing"),
       optional(can.billing, () => countUnpaidInvoices(ctx), "unpaid-invoices"),
       optional(can.billing, () => listOrgWorkerInvoices(ctx, { page: 1, pageSize: 4, offset: 0 }), "worker-invoices"),
-      optional(true, () => unreadThreadCount({ kind: "org", ctx }), "unread"),
+      optional(on.has("messages.portal"), () => unreadThreadCount({ kind: "org", ctx }), "unread"),
       optional(true, () => listMyTickets(ctx.user, { status: "open", organizationId: orgId }, { page: 1, pageSize: 1, offset: 0 }), "tickets"),
       featureOn("employer.new_look"),
     ]);
@@ -159,10 +163,16 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
   };
   const checklist = employerSetupChecklist(kind, permissions, setupFacts);
   const checklistOpen = checklist.some((i) => !i.done);
-  const plan = verificationPlan(kind, permissions, setupFacts);
+  const fullPlan = verificationPlan(kind, permissions, setupFacts);
+  const plan = fullPlan && {
+    ...fullPlan,
+    action: fullPlan.action && linkOn(fullPlan.action.href) ? fullPlan.action : null,
+    secondary: fullPlan.secondary && linkOn(fullPlan.secondary.href) ? fullPlan.secondary : null,
+  };
   const active = hasDashboardActivity(facts);
   const showTiles = can.dashboard && (!plan || active);
 
+  const tiles = employerStatTiles(kind, permissions, facts).filter((tile) => linkOn(tile.href));
   const quickActions = employerQuickActions(kind, permissions, {
     draftRequirements: requirementSummary?.drafts,
     interviewsThisWeek,
@@ -171,7 +181,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
     pendingInvitations: overview?.pendingInvitationCount,
     unreadMessages: unread,
     openSupportRequests: tickets?.total,
-  });
+  }).filter((action) => linkOn(action.href));
   const todos = employerTodos(kind, permissions, {
     orgStatus: org.status,
     verificationDaysLeft: overview?.verificationDaysLeft ?? null,
@@ -181,7 +191,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
     draftOffers: offerCounts?.draft ?? 0,
     unpaidInvoices: unpaid ?? 0,
     unreadMessages: unread ?? 0,
-  });
+  }).filter((todo) => linkOn(todo.href));
 
   const requirementItems: RecentItem[] = (recentRequirements?.items ?? []).map((r) => ({
     id: r.id,
@@ -239,7 +249,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
 
   const liveSubscription = billing?.subscriptions.find((s) => s.kind === "base") ?? billing?.subscriptions[0] ?? null;
   const showStartRow = Boolean(plan) || checklistOpen;
-  const howToUse = <HowToUse portal={copy.portal} permissions={permissions} />;
+  const howToUse = <HowToUse portal={copy.portal} steps={guideFor(copy.portal, permissions).quickSteps.filter((step) => linkOn(step.href))} />;
 
   return (
     <div className="space-y-8">
@@ -247,7 +257,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
         name={ctx.user.displayName}
         eyebrow={copy.portalName}
         subtitle={`${org.name} · ${ctx.role.name}`}
-        actions={employerHeaderActions(kind, permissions)}
+        actions={employerHeaderActions(kind, permissions).filter((action) => linkOn(action.href))}
         timeZone={timeZone}
         now={now}
       >
@@ -280,7 +290,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
             <p className="mt-1 text-sm text-muted-foreground">{copy.overviewDescription}</p>
           </div>
           <StatGrid columns={4}>
-            {employerStatTiles(kind, permissions, facts).map(({ key, ...tile }) => (
+            {tiles.map(({ key, ...tile }) => (
               <StatTile key={key} {...tile} />
             ))}
           </StatGrid>
@@ -289,7 +299,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
         <LookSection id="overview" title={copy.overviewTitle} description={copy.overviewDescription}>
           <FigureStrip
             label={copy.overviewTitle}
-            items={employerStatTiles(kind, permissions, facts).map((tile) => ({
+            items={tiles.map((tile) => ({
               key: tile.key,
               label: tile.label,
               value: tile.value,

@@ -11,11 +11,13 @@ import { OrgAvatar } from "@/components/shared/avatars";
 import { PageBreadcrumbs } from "@/components/shared/page-header";
 import { SafeHtml } from "@/components/shared/safe-html";
 import { VerificationBadge } from "@/components/shared/verification-badge";
+import { linkCheck } from "@/components/public/server";
 import { BRAND } from "@/config/site";
 import { INSTITUTION_KIND_LABELS } from "@/modules/organizations/constants";
 import { getPublicInstitution } from "@/modules/organizations/institution";
 import { COURSE_CATEGORY_LABELS, COURSE_CERTIFICATION_TYPE_LABELS, COURSE_MODE_LABELS } from "@/modules/training/constants";
 import { listPublicCourses, type CatalogueCourse } from "@/modules/training/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { countryName } from "../../events/_lib/schedule";
 import { JsonLd } from "../../news/_components/json-ld";
@@ -57,11 +59,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function InstitutionProfilePage({ params }: Props) {
+  await requireFeature("site.institutions_page");
+  const linkOn = await linkCheck();
   const { slug } = await params;
   const inst = await loadInstitution(slug);
   if (!inst) notFound();
   const tz = siteTimeZone();
-  const courses = await safeLoad("institution.courses", () => listPublicCourses({ institution: inst.slug }, { page: 1, pageSize: 24, offset: 0 }), null);
+  const trainingOn = linkOn("/training");
+  const courses = !trainingOn ? null : await safeLoad("institution.courses", () => listPublicCourses({ institution: inst.slug }, { page: 1, pageSize: 24, offset: 0 }), null);
   const website = safeHttpUrl(inst.websiteUrl);
   const place = [inst.city, countryName(inst.countryCode)].filter(Boolean).join(", ");
   const kind = inst.institutionKind ? (INSTITUTION_KIND_LABELS[inst.institutionKind] ?? null) : null;
@@ -115,68 +120,70 @@ export default async function InstitutionProfilePage({ params }: Props) {
 
       <div className="container-page grid gap-10 py-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
-          <PublicSection title="Courses" id="courses" className="pt-0">
-            {courses?.items.length ? (
-              <ul className="grid gap-5 sm:grid-cols-2" aria-label={`Courses from ${inst.name}`}>
-                {courses.items.map((c) => {
-                  const d = duration(c);
-                  const next = c.nextBatch ? calendarDate(c.nextBatch.startsOn) : null;
-                  return (
-                    <li key={c.id} className="relative flex flex-col rounded-xl border border-border/80 bg-card p-5 shadow-xs focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
-                      <p className="text-xs font-semibold text-teal-strong">{COURSE_CATEGORY_LABELS[c.category] ?? "Course"}</p>
-                      <h3 className="mt-1 font-heading text-lg leading-snug font-semibold text-navy">
-                        <Link href={`/training/${c.slug}`} className="after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none">
-                          {c.title}
-                        </Link>
-                      </h3>
-                      {c.summary ? <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{c.summary}</p> : null}
-                      <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1">
-                          <BookOpen className="size-3.5" aria-hidden="true" />
-                          {COURSE_MODE_LABELS[c.mode]}
-                        </span>
-                        {d ? (
+          {trainingOn ? (
+            <PublicSection title="Courses" id="courses" className="pt-0">
+              {courses?.items.length ? (
+                <ul className="grid gap-5 sm:grid-cols-2" aria-label={`Courses from ${inst.name}`}>
+                  {courses.items.map((c) => {
+                    const d = duration(c);
+                    const next = c.nextBatch ? calendarDate(c.nextBatch.startsOn) : null;
+                    return (
+                      <li key={c.id} className="relative flex flex-col rounded-xl border border-border/80 bg-card p-5 shadow-xs focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
+                        <p className="text-xs font-semibold text-teal-strong">{COURSE_CATEGORY_LABELS[c.category] ?? "Course"}</p>
+                        <h3 className="mt-1 font-heading text-lg leading-snug font-semibold text-navy">
+                          <Link href={`/training/${c.slug}`} className="after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none">
+                            {c.title}
+                          </Link>
+                        </h3>
+                        {c.summary ? <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{c.summary}</p> : null}
+                        <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-xs text-muted-foreground">
                           <span className="inline-flex items-center gap-1">
-                            <Clock className="size-3.5" aria-hidden="true" />
-                            {d}
+                            <BookOpen className="size-3.5" aria-hidden="true" />
+                            {COURSE_MODE_LABELS[c.mode]}
                           </span>
-                        ) : null}
-                        <span className="inline-flex items-center gap-1">
-                          <Award className="size-3.5" aria-hidden="true" />
-                          {COURSE_CERTIFICATION_TYPE_LABELS[c.certificationType]}
-                        </span>
-                        <span>
-                          {c.feeType === "free" ? "Free" : c.feeType === "fixed" && c.feeMinor != null && c.feeCurrency ? <MoneyText amountMinor={c.feeMinor} currency={c.feeCurrency} /> : "Fee on request"}
-                        </span>
-                        {next ? (
+                          {d ? (
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="size-3.5" aria-hidden="true" />
+                              {d}
+                            </span>
+                          ) : null}
                           <span className="inline-flex items-center gap-1">
-                            <CalendarDays className="size-3.5" aria-hidden="true" />
-                            Next batch <DateText value={next} dateOnly />
+                            <Award className="size-3.5" aria-hidden="true" />
+                            {COURSE_CERTIFICATION_TYPE_LABELS[c.certificationType]}
                           </span>
-                        ) : null}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <EmptyState
-                size="sm"
-                icon={<GraduationCap />}
-                title="No courses published yet"
-                description={`${inst.name} has not published courses on ${BRAND.name} yet. Browse other training programmes in the meantime.`}
-                primaryAction={{ label: "Browse training", href: "/training" }}
-              />
-            )}
-            {courses && courses.total > courses.items.length ? (
-              <p className="mt-4 text-sm">
-                <Link href={`/training?institution=${encodeURIComponent(inst.slug)}`} className="font-semibold text-teal-strong hover:underline">
-                  See all {courses.total} courses
-                </Link>
-              </p>
-            ) : null}
-            <p className="mt-4 text-xs text-muted-foreground">Course fees are never a condition of a job application, offer or placement.</p>
-          </PublicSection>
+                          <span>
+                            {c.feeType === "free" ? "Free" : c.feeType === "fixed" && c.feeMinor != null && c.feeCurrency ? <MoneyText amountMinor={c.feeMinor} currency={c.feeCurrency} /> : "Fee on request"}
+                          </span>
+                          {next ? (
+                            <span className="inline-flex items-center gap-1">
+                              <CalendarDays className="size-3.5" aria-hidden="true" />
+                              Next batch <DateText value={next} dateOnly />
+                            </span>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <EmptyState
+                  size="sm"
+                  icon={<GraduationCap />}
+                  title="No courses published yet"
+                  description={`${inst.name} has not published courses on ${BRAND.name} yet. Browse other training programmes in the meantime.`}
+                  primaryAction={{ label: "Browse training", href: "/training" }}
+                />
+              )}
+              {courses && courses.total > courses.items.length ? (
+                <p className="mt-4 text-sm">
+                  <Link href={`/training?institution=${encodeURIComponent(inst.slug)}`} className="font-semibold text-teal-strong hover:underline">
+                    See all {courses.total} courses
+                  </Link>
+                </p>
+              ) : null}
+              <p className="mt-4 text-xs text-muted-foreground">Course fees are never a condition of a job application, offer or placement.</p>
+            </PublicSection>
+          ) : null}
 
           {inst.aboutHtml || inst.description ? (
             <PublicSection title={`About ${inst.name}`} id="about">

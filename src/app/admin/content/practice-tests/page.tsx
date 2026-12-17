@@ -10,6 +10,7 @@ import { requireStaff } from "@/modules/identity/authz";
 import { PRACTICE_TESTS } from "@/modules/practice-tests/content";
 import { TRANSLATED_PRACTICE_LOCALES } from "@/modules/practice-tests/locales";
 import { practiceTranslationStatus } from "@/modules/practice-tests/localise";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { PRACTICE_TRANSLATIONS_ADMIN_PATH, TranslationStateBadge } from "./_components/sheet";
 
@@ -29,9 +30,9 @@ const HOW_TO_CHECK = [
  */
 export default async function PracticeTranslationsPage() {
   await requireStaff("content.view");
+  await requireFeature("site.practice_tests");
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="site.practice_tests" />
       <FeatureOffNotice feature="site.practice_tests_languages" />
       <PageHeader
         title="Practice test translations"

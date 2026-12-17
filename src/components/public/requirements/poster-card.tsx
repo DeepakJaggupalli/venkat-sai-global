@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { CmsImage } from "../cms-media";
 import { WhatsAppIcon } from "../contact-links";
 import { Flag } from "../flag";
+import { CARD } from "../look";
 import { EN_MARKETING, splitAround, type MarketingT } from "../marketing-i18n";
 import { relativeTime, requirementApplyHref, requirementWhatsAppHref } from "./card-helpers";
 import { POSTER_BUTTON_STYLES } from "./button-styles";
@@ -52,7 +53,7 @@ export function PosterCard({
   const [postedBefore, postedAfter] = splitAround(t("card.posted"), "time");
   return (
     <article
-      className="pub-card lift group relative flex w-full min-w-0 flex-col overflow-hidden has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring"
+      className={`${CARD} lift group relative flex w-full min-w-0 flex-col overflow-hidden has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring`}
       data-testid="poster-card"
       data-variant={image ? "poster" : "text"}
     >
@@ -95,12 +96,13 @@ export function PosterCard({
           </Link>
         </Heading>
         {trades.length ? (
-          // Spec-sheet rows: the trade on the left, its pay (as staff typed it, with its currency) on the right.
-          <ul className="pub-spec mt-3 text-sm text-foreground" aria-label={t("card.trades")}>
+          // Spec-sheet rows on the new look (switch site.new_look): the trade on the left, its pay (as staff typed it, with its
+          // currency) on the right. Switched off: trade and pay side by side, as before.
+          <ul className="pub-spec mt-2 text-sm text-foreground in-[.pub-site]:mt-3" aria-label={t("card.trades")}>
             {trades.map((trade, i) => (
               <li key={`${trade.trade}-${i}`}>
-                <bdi className="min-w-0 font-medium">{trade.trade}</bdi>
-                {trade.pay ? <bdi className="pub-figure text-end text-muted-foreground">{trade.pay}</bdi> : null}
+                <bdi className="font-medium in-[.pub-site]:min-w-0">{trade.trade}</bdi>
+                {trade.pay ? <bdi className="text-muted-foreground tabular-nums in-[.pub-site]:text-end">{trade.pay}</bdi> : null}
               </li>
             ))}
             {moreTrades > 0 ? <li className="text-muted-foreground">{t("card.moreTrades", { count: moreTrades })}</li> : null}

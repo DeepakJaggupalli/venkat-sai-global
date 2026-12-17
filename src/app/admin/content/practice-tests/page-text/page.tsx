@@ -13,6 +13,7 @@ import { formatExportDateTime } from "@/lib/xlsx-export";
 import { CONTENT_ADMIN_PATHS } from "@/modules/content/links";
 import { requireStaff } from "@/modules/identity/authz";
 import { TRANSLATED_PRACTICE_LOCALES } from "@/modules/practice-tests/locales";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { LanguageName, LanguageTabs, PRACTICE_TRANSLATIONS_ADMIN_PATH, SHEET_CELL, SHEET_ID, SHEET_PRINT_CSS } from "../_components/sheet";
 
@@ -29,6 +30,7 @@ const FIRST_KEYS = ["note.title", "note.body"];
  */
 export default async function PracticePageTextPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireStaff("content.view");
+  await requireFeature("site.practice_tests");
   const lang = langSchema.safeParse(sp(await searchParams, "lang"));
   if (!lang.success) notFound();
   const locale = lang.data;

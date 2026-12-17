@@ -9,6 +9,7 @@ import { archiveEntry, softDeleteEntry } from "@/modules/content/service";
 import { requireStaff } from "@/modules/identity/authz";
 import { quickPosterSchema } from "@/modules/recruitment-posters/schemas";
 import { assertPoster, POSTER_PERMISSIONS, POSTERS_ADMIN_PATH, quickPublishPoster, restoreAndPublishPoster, type QuickPosterResult } from "@/modules/recruitment-posters/service";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 /**
  * Requirement poster actions (Command Centre). Each action authorises the caller; the content services re-check
@@ -31,6 +32,7 @@ function outcomeMessage(result: QuickPosterResult): string {
 /** "Publish now" from the phone page: fileId (already uploaded) + optional details. */
 export const quickPublishPosterAction = createFormAction(quickPosterSchema, async (input) => {
   const ctx = await requireStaff([...POSTER_PERMISSIONS]);
+  await assertFeature("site.requirements");
   const result = await quickPublishPoster(ctx, input);
   revalidatePosters(result.slug);
   return ok(result, outcomeMessage(result));
@@ -40,6 +42,7 @@ const idSchema = z.object({ id: f.uuid() });
 
 export const archivePosterAction = createAction(idSchema, async ({ id }) => {
   const ctx = await requireStaff("content.publish");
+  await assertFeature("site.requirements");
   await assertPoster(id);
   await archiveEntry(ctx, id, "Requirement closed");
   revalidatePosters();
@@ -48,6 +51,7 @@ export const archivePosterAction = createAction(idSchema, async ({ id }) => {
 
 export const restorePosterAction = createAction(idSchema, async ({ id }) => {
   const ctx = await requireStaff([...POSTER_PERMISSIONS]);
+  await assertFeature("site.requirements");
   const outcome = await restoreAndPublishPoster(ctx, id);
   revalidatePosters();
   return ok(undefined, outcome.outcome === "submitted_for_approval" ? `Restored and sent for approval (${outcome.approvalCode}).` : "Restored and published again.");
@@ -55,6 +59,7 @@ export const restorePosterAction = createAction(idSchema, async ({ id }) => {
 
 export const deletePosterAction = createAction(idSchema, async ({ id }) => {
   const ctx = await requireStaff("content.edit");
+  await assertFeature("site.requirements");
   await assertPoster(id);
   await softDeleteEntry(ctx, id, "Deleted from the requirement posters list");
   revalidatePosters();

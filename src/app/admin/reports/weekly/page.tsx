@@ -52,7 +52,7 @@ export default async function OwnerWeeklyReportPage({ searchParams }: { searchPa
   ];
   if (staffCan(ctx, OWNER_REPORT_SETTINGS_PERMISSION)) actions.push({ label: "Email settings", href: OWNER_REPORT_EMAIL_PATH, variant: "outline" });
   if (staffCan(ctx, "tasks.team") && (await featureOn("reports.staff_performance"))) actions.push({ label: "Staff performance", href: STAFF_PERFORMANCE_PATH, variant: "outline" });
-  actions.push({ label: "Owner overview", href: "/admin/overview", variant: "outline" });
+  if (await featureOn("admin.owner_overview")) actions.push({ label: "Owner overview", href: "/admin/overview", variant: "outline" });
 
   return (
     <div className="space-y-6">

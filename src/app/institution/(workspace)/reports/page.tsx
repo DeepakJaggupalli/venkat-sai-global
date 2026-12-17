@@ -10,6 +10,7 @@ import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { getCourseReport, getOutcomeRates } from "../_lib/queries";
 import { reportRates } from "../_lib/report";
@@ -18,6 +19,7 @@ export const metadata: Metadata = { title: "Reports" };
 
 export default async function InstitutionReportsPage() {
   const ctx = await requireOrgMember("institution", "institution.reports.view");
+  await requireFeature("institution.reports");
   const [rows, rates] = await Promise.all([getCourseReport(ctx), getOutcomeRates(ctx)]);
   const totals = rows.reduce(
     (t, r) => ({ completed: t.completed + r.completed, dropped: t.dropped + r.dropped, passed: t.passed + r.passed, failed: t.failed + r.failed }),

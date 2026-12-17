@@ -14,6 +14,7 @@ import type { SearchParams } from "@/lib/http";
 import { getAnalyticsRange } from "@/modules/analytics/access";
 import { computeFunnel, listFunnels } from "@/modules/analytics/funnels";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Journeys and funnels" };
 
@@ -22,6 +23,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export default async function FunnelsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const staff = await requireStaff("analytics.view");
+  await requireFeature("analytics.first_party");
   const sp = await searchParams;
   const range = getAnalyticsRange(sp);
   const canConfigure = staffCan(staff, "analytics.configure");

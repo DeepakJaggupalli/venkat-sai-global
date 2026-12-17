@@ -17,6 +17,7 @@ import { orgCan, requireOrgMember } from "@/modules/identity/authz";
 import { asEmployer } from "@/modules/recruitment/actors";
 import { getApplicationForEmployer, getPipelineBoard } from "@/modules/recruitment/queries";
 import type { EmployerApplicationDetail, PipelineBoard as Board } from "@/modules/recruitment/types";
+import { enabledFeatures, requireFeature } from "@/modules/settings/feature-gate";
 
 import { accessibleFileSummaries, loadJobOfferTerms, loadOfferFormOptions, viewerTimeZone } from "../_lib/shared";
 
@@ -28,6 +29,7 @@ function isNotFound(err: unknown): boolean {
 
 export default async function JobPipelinePage({ params, searchParams }: { params: Promise<{ jobId: string }>; searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("employer", "employer.pipeline.view");
+  await requireFeature("employer.pipeline");
   const [{ jobId }, sp] = await Promise.all([params, searchParams]);
   if (!isUuid(jobId)) notFound();
 
@@ -55,6 +57,8 @@ export default async function JobPipelinePage({ params, searchParams }: { params
   }
 
   const canManage = orgCan(ctx, "employer.pipeline.manage");
+  // Scheduling interviews, making offers and the Find candidates link follow their own switches (Settings, Modules).
+  const on = await enabledFeatures();
   const timeZone = viewerTimeZone(ctx);
   let drawer: DrawerData | null = null;
   if (detail) {
@@ -68,8 +72,8 @@ export default async function JobPipelinePage({ params, searchParams }: { params
       resume: detail.application.resumeFileId ? (files[detail.application.resumeFileId] ?? null) : null,
       offerFiles: files,
       canManage,
-      canInterview: orgCan(ctx, "employer.interviews.manage"),
-      canOffer: orgCan(ctx, "employer.offers.manage"),
+      canInterview: orgCan(ctx, "employer.interviews.manage") && on.has("employer.interviews"),
+      canOffer: orgCan(ctx, "employer.offers.manage") && on.has("employer.offers"),
       timeZone,
       timeZones: timeZoneOptions([timeZone]),
       me: { userId: ctx.user.id, name: ctx.user.displayName, email: ctx.user.email ?? null },
@@ -131,7 +135,7 @@ export default async function JobPipelinePage({ params, searchParams }: { params
           icon={<Users aria-hidden />}
           title="No applications yet"
           description="Applications appear here as soon as candidates apply, or when Venkat Sai shares candidates for a managed job."
-          primaryAction={orgCan(ctx, "employer.candidates.search") ? { label: "Find candidates", href: "/employer/candidates" } : undefined}
+          primaryAction={orgCan(ctx, "employer.candidates.search") && on.has("employer.candidate_search") ? { label: "Find candidates", href: "/employer/candidates" } : undefined}
           secondaryAction={{ label: "View job", href: `/employer/jobs/${board.job.id}` }}
         />
       ) : (

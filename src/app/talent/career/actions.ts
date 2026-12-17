@@ -8,6 +8,7 @@ import { createFormAction, ok } from "@/lib/actions";
 import { f } from "@/lib/validation";
 import { requireCandidate } from "@/modules/candidates/guard";
 import { createSupportTicket } from "@/modules/operations/support";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 import { getAgeGateForCandidate } from "../onboarding/_lib/state";
 import { CAREER_SERVICES, CAREER_SERVICE_SUBJECTS } from "./_lib/services";
@@ -24,6 +25,7 @@ const schema = z.object({
 });
 
 export const requestCareerService = createFormAction(schema, async (input) => {
+  await assertFeature("talent.career_services");
   const session = await requireCandidate();
   const gate = await getAgeGateForCandidate(session.candidate);
   if (gate.state !== "complete") redirect("/talent/onboarding");

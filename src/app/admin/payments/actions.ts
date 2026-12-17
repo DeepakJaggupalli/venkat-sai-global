@@ -9,6 +9,7 @@ import { f } from "@/lib/validation";
 import { audit } from "@/modules/audit";
 import { requireStaff } from "@/modules/identity/authz";
 import { setSetting } from "@/modules/settings";
+import { assertFeature } from "@/modules/settings/feature-gate";
 import { PAYMENTS_ADMIN_PATH, UPI_PAYMENT_PURPOSES } from "@/modules/upi/content";
 import { cancelPayment, confirmPayment, createPaymentRequest, getPaymentById, isValidVpa, paymentForResumeRequest, payPath, rejectPayment } from "@/modules/upi/service";
 
@@ -30,6 +31,7 @@ export const createPaymentAction = createFormAction(
   }),
   async ({ amount, ...input }) => {
     const ctx = await requireStaff(PERMISSION);
+    await assertFeature("payments.upi");
     const row = await createPaymentRequest(ctx, { ...input, amountMinor: Math.round(amount * 100) });
     refresh();
     return ok({ id: row.id }, "Payment link created. Copy it or send it on WhatsApp from the list.");
@@ -38,6 +40,7 @@ export const createPaymentAction = createFormAction(
 
 export const confirmPaymentAction = createAction(z.object({ id: z.uuid() }), async ({ id }) => {
   const ctx = await requireStaff(PERMISSION);
+  await assertFeature("payments.upi");
   const row = await confirmPayment(ctx, id);
   refresh();
   if (row.resumeRequestId) revalidatePath(`/admin/resume-requests/${row.resumeRequestId}`);
@@ -46,6 +49,7 @@ export const confirmPaymentAction = createAction(z.object({ id: z.uuid() }), asy
 
 export const rejectPaymentAction = createFormAction(z.object({ id: f.uuid(), reason: f.text({ max: 300, label: "Reason" }) }), async ({ id, reason }) => {
   const ctx = await requireStaff(PERMISSION);
+  await assertFeature("payments.upi");
   await rejectPayment(ctx, id, reason);
   refresh();
   return ok(undefined, "Marked as not found. The payer sees your reason and can send the transaction ID again.");
@@ -53,6 +57,7 @@ export const rejectPaymentAction = createFormAction(z.object({ id: f.uuid(), rea
 
 export const cancelPaymentAction = createAction(z.object({ id: z.uuid() }), async ({ id }) => {
   const ctx = await requireStaff(PERMISSION);
+  await assertFeature("payments.upi");
   await cancelPayment(ctx, id);
   refresh();
   return ok(undefined, "Payment link cancelled.");
@@ -61,6 +66,7 @@ export const cancelPaymentAction = createAction(z.object({ id: z.uuid() }), asyn
 /** Copy / WhatsApp the payer link of one payment. */
 export const paymentLinkAction = createAction(z.object({ id: z.uuid() }), async ({ id }) => {
   const ctx = await requireStaff(PERMISSION);
+  await assertFeature("payments.upi");
   const p = await getPaymentById(ctx, id);
   if (!p) throw new ActionError("Payment not found.", { code: "not_found" });
   return ok({ url: absoluteUrl(payPath(p.code)), expiresAt: new Date(Date.now() + 365 * 86_400_000).toISOString() }, "Payment link copied.");
@@ -69,6 +75,7 @@ export const paymentLinkAction = createAction(z.object({ id: z.uuid() }), async 
 /** A UPI payment link for a resume request at its price (from the resume request page). */
 export const resumePaymentLinkAction = createAction(z.object({ resumeRequestId: z.uuid() }), async ({ resumeRequestId }) => {
   const ctx = await requireStaff(PERMISSION);
+  await assertFeature("payments.upi");
   const p = await paymentForResumeRequest(ctx, resumeRequestId);
   refresh();
   return ok({ url: absoluteUrl(payPath(p.code)), expiresAt: new Date(Date.now() + 365 * 86_400_000).toISOString() }, "UPI payment link copied.");
@@ -76,6 +83,7 @@ export const resumePaymentLinkAction = createAction(z.object({ resumeRequestId: 
 
 export const saveUpiSettingsAction = createFormAction(z.object({ vpa: f.text({ max: 100, label: "UPI ID" }), payee: f.text({ max: 120, label: "Name" }) }), async ({ vpa, payee }) => {
   const ctx = await requireStaff(["commercial.payments", "settings.manage"]);
+  await assertFeature("payments.upi");
   const clean = vpa.trim();
   if (!isValidVpa(clean)) throw new ActionError("That does not look like a UPI ID (name@bank).", { fieldErrors: { vpa: ["Use the form name@bank, e.g. venkatsai@okaxis"] } });
   await setSetting("payments.upi_id", clean, ctx.user.id);

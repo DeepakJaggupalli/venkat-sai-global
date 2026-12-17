@@ -19,6 +19,7 @@ import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { experienceMonths, formatDateDots, formatExperienceTotal, periodTo } from "@/modules/resume-service/experience";
 import { RESUME_REQUEST_STATUS_LABELS, RESUME_REQUEST_STATUS_TONE, type ExperienceRow } from "@/modules/resume-service/schemas";
 import { getResumeRequest } from "@/modules/resume-service/service";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 import { resumePaymentLinkAction } from "../../payments/actions";
 import { issueResumeLinkAction, regenerateResumeAction, setResumeNotesAction, setResumeStatusAction, updateResumeDetailsAction } from "../actions";
@@ -45,8 +46,10 @@ function ExperienceList({ rows, style }: { rows: ExperienceRow[]; style: "title"
 /** One resume request (candidates.manage; the read is logged): payment, generation, delivery link, details, notes. */
 export default async function ResumeRequestPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("services.resume_writing");
   const { id } = await params;
-  const r = await getResumeRequest(ctx, id);
+  // The UPI payment link needs UPI payments on (its action refuses otherwise).
+  const [r, upiOn] = await Promise.all([getResumeRequest(ctx, id), featureOn("payments.upi")]);
   if (!r) notFound();
   const d = r.details;
   const awaiting = r.status === "awaiting_payment" || r.status === "submitted";
@@ -132,7 +135,7 @@ export default async function ResumeRequestPage({ params }: { params: Promise<{ 
                     fields={[{ name: "paymentReference", label: "Payment reference", optional: true, placeholder: "UPI or bank reference" }]}
                     testId="record-payment"
                   />
-                  {staffCan(ctx, "commercial.payments") && r.priceAmountMinor ? (
+                  {upiOn && staffCan(ctx, "commercial.payments") && r.priceAmountMinor ? (
                     <div>
                       <h3 className="text-sm font-semibold text-foreground">Or let them pay by UPI</h3>
                       <p className="mb-2 text-sm text-muted-foreground">A payment page with your UPI QR. When you confirm the payment on the UPI payments page, the resume is generated.</p>

@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { GuideSections, LandingActions, LinkChips, OpeningsBlock, ReviewNote } from "@/components/public/seo-landing/blocks";
-import { buildPageMetadata } from "@/components/public/server";
+import { buildPageMetadata, linkCheck } from "@/components/public/server";
 import { stockPhoto } from "@/content/stock-photos";
 import { absoluteUrl } from "@/lib/env";
 import { loadOpenings } from "@/modules/seo-landing/openings";
@@ -44,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** "<Trade> jobs in <country>": openings for that trade in that country, then short trade and country guides. */
 export default async function CountryTradePage({ params }: Props) {
   await requireFeature("site.landing_pages");
+  const linkOn = await linkCheck();
   const { place, trade: tradeSlug } = await params;
   // A city with a trade goes to its country's trade page (openings are listed per country).
   const city = cityBySlug(place);
@@ -60,7 +61,7 @@ export default async function CountryTradePage({ params }: Props) {
     { name: `Jobs in ${country.name}`, url: absoluteUrl(countryPath(country.slug)) },
     { name: `${trade.name} jobs`, url },
   ];
-  const openingUrls = [...openings.posters.map((p) => absoluteUrl(p.href)), ...openings.jobs.map((j) => absoluteUrl(`/jobs/${j.slug}`))];
+  const openingUrls = [...openings.posters.filter((p) => linkOn(p.href)).map((p) => absoluteUrl(p.href)), ...(linkOn("/jobs") ? openings.jobs : []).map((j) => absoluteUrl(`/jobs/${j.slug}`))];
   const otherCountries = COUNTRIES.filter((c) => c.slug !== country.slug && (GULF_SLUGS.has(c.slug) || !GULF_SLUGS.has(country.slug)));
   const firstTrade = trade.sections[0];
   const firstCountry = country.sections[0];

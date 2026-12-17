@@ -4,6 +4,7 @@ import { CONTACT, mailtoHref, telHref, whatsappHref } from "@/config/contact";
 import { cn } from "@/lib/utils";
 
 import { WhatsAppIcon } from "../contact-links";
+import { BUTTON_MOTION, HOVER_LINE } from "../look";
 
 /**
  * WhatsApp / call / email buttons with the business contact details (src/config/contact.ts). Plain links (no
@@ -11,14 +12,14 @@ import { WhatsAppIcon } from "../contact-links";
  * Pills: WhatsApp is a white pill with the green WhatsApp glyph, call a black pill, email an outline pill.
  */
 
-const BASE =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 [&_svg]:size-5 [&_svg]:shrink-0";
+/** The new look (switch site.new_look) adds the 1px hover step and the press (see ../look). */
+const BASE = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_svg]:size-5 [&_svg]:shrink-0 ${BUTTON_MOTION}`;
 
-const OUTLINE = `${BASE} border border-border bg-white text-foreground hover:border-[var(--pub-line-strong)] hover:bg-surface-subtle`;
+const OUTLINE = `${BASE} border border-border bg-white text-foreground ${HOVER_LINE} hover:bg-surface-subtle`;
 
 export const CONTACT_BUTTON_STYLES = {
   whatsapp: OUTLINE,
-  call: `${BASE} bg-[var(--pub-ink)] text-white hover:bg-[var(--pub-ink-hover)]`,
+  call: `${BASE} bg-foreground text-white hover:bg-[#26262b]`,
   email: OUTLINE,
   outline: OUTLINE,
 } as const;

@@ -2,7 +2,6 @@ import { FileDown, FileText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { DownloadExcelButton } from "@/components/admin/download-excel-button";
 import { DataTable } from "@/components/shared/data-table";
@@ -20,7 +19,8 @@ import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { resumePriceLabel } from "@/modules/resume-service/price";
 import { RESUME_REQUEST_STATUSES, RESUME_REQUEST_STATUS_LABELS, RESUME_REQUEST_STATUS_TONE, resumeRequestFiltersSchema } from "@/modules/resume-service/schemas";
 import { getResumeServicePrice, listResumeRequests, resumeRequestCounts } from "@/modules/resume-service/service";
-import { getSetting, isFeatureEnabled } from "@/modules/settings";
+import { getSetting } from "@/modules/settings";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { currencyOptions } from "@/modules/taxonomy/queries";
 
 import { saveResumePriceAction } from "./actions";
@@ -35,15 +35,15 @@ const statusOptions = RESUME_REQUEST_STATUSES.map((value) => ({ value, label: RE
 /** "Prepare my resume" requests (candidates.manage): payment follow-up, generation and delivery; price; blank templates. */
 export default async function ResumeRequestsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("services.resume_writing");
   const sp = await searchParams;
   const filters = resumeRequestFiltersSchema.parse({ status: pick(sp, "status"), q: pick(sp, "q") });
   const page = parsePage(sp, { defaultSize: 25 });
   const canEditPrice = staffCan(ctx, "settings.manage");
-  const [result, counts, price, enabled, currencies, defaultCurrency] = await Promise.all([
+  const [result, counts, price, currencies, defaultCurrency] = await Promise.all([
     listResumeRequests(ctx, filters, page),
     resumeRequestCounts(ctx),
     getResumeServicePrice(),
-    isFeatureEnabled("services.resume_writing"),
     canEditPrice ? currencyOptions() : Promise.resolve([]),
     getSetting("commercial.default_currency"),
   ]);
@@ -51,7 +51,6 @@ export default async function ResumeRequestsPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="services.resume_writing" />
       <PageHeader
         title="Resume requests"
         description="Candidates who asked us to prepare their resume (a paid service, never a placement fee). Collect the payment, mark it paid or waive it, then share the download link."
@@ -71,7 +70,6 @@ export default async function ResumeRequestsPage({ searchParams }: { searchParam
           </Button>,
         ]}
       />
-      {!enabled ? <p className="rounded-lg border border-warning/40 bg-warning-soft p-3 text-sm text-warning-strong">The public form is switched off (Settings, Modules: “Prepare my resume” service).</p> : null}
 
       <nav aria-label="Resume request status" className="-mx-1 overflow-x-auto px-1">
         <ol className="flex min-w-max gap-2">

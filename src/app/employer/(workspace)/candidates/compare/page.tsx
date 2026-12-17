@@ -13,6 +13,7 @@ import type { SearchParams } from "@/lib/http";
 import type { CandidateView } from "@/modules/candidates/types";
 import { getCandidateView } from "@/modules/candidates/viewer";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Compare candidates" };
 
@@ -45,6 +46,7 @@ const ROWS: Row[] = [
 
 export default async function CompareCandidatesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireOrgMember("employer", ["employer.candidates.search", "employer.pipeline.view"], "any");
+  await requireFeature("employer.candidate_search");
   const sp = await searchParams;
   const ids = parseCompareIds(sp.ids);
   const views = (await Promise.all(ids.map((id) => getCandidateView(id, { kind: "employer", ctx })))).filter((v): v is CandidateView => v !== null);

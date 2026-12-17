@@ -24,6 +24,10 @@ export type PublicHeaderProps = {
   navItems?: readonly PublicNavItem[];
   /** The "Send your CV" button (hidden while quick apply is switched off in Modules). */
   showSendCv?: boolean;
+  /** "Request workers" links in the phone menu (hidden while the request form is switched off in Modules). */
+  showRequestWorkers?: boolean;
+  /** Install-the-app button in the phone menu (its own switch in Modules). */
+  showInstallApp?: boolean;
   /** Optional site-wide announcement shown above the header. */
   announcement?: Announcement | null;
   /** Signed-in visitor: swaps "Sign in" for a link to their portal. */
@@ -53,7 +57,7 @@ const PILL = "inline-flex h-10 items-center justify-center gap-1.5 rounded-full 
  * main links in the centre (xl+), a globe "Language & region" button, "Sign in" (outline pill) and "Send your CV" (black pill) on the right.
  * Below xl the links move into a sheet. The logo is the way home, so a "Home" item is not repeated in the bar.
  */
-export function PublicHeader({ navItems, announcement = null, account = null, showSendCv = true }: PublicHeaderProps) {
+export function PublicHeader({ navItems, announcement = null, account = null, showSendCv = true, showRequestWorkers = true, showInstallApp = true }: PublicHeaderProps) {
   const pathname = usePathname();
   const scrolled = useScrolled();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -120,7 +124,7 @@ export function PublicHeader({ navItems, announcement = null, account = null, sh
           </div>
         </div>
       </header>
-      <PublicMobileNav items={items} pathname={pathname} account={account} onNavigate={() => setMenuOpen(false)} showSendCv={showSendCv} />
+      <PublicMobileNav items={items} pathname={pathname} account={account} onNavigate={() => setMenuOpen(false)} showSendCv={showSendCv} showRequestWorkers={showRequestWorkers} showInstallApp={showInstallApp} />
     </Sheet>
   );
 }

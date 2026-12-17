@@ -29,8 +29,10 @@ import { isUuid } from "@/components/employer-talent/labels";
 import { getCandidateView } from "@/modules/candidates/viewer";
 import { checkEntitlement } from "@/modules/commercial/entitlements";
 import { orgCan, requireOrgMember } from "@/modules/identity/authz";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { UNLOCK_VALIDITY_DAYS } from "@/modules/recruitment/visibility";
 
+import { requireCandidateProfileAccess } from "../_lib/access";
 import { loadListChoices } from "../_lib/lists";
 import { listListMemberships, listOrgApplicationsForCandidate } from "./_lib/queries";
 
@@ -38,6 +40,9 @@ export const metadata: Metadata = { title: "Candidate profile" };
 
 export default async function EmployerCandidatePage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireOrgMember("employer", ["employer.candidates.search", "employer.pipeline.view", "employer.candidates.unlock"], "any");
+  const back = await requireCandidateProfileAccess(ctx);
+  // The request buttons start a conversation with our team (Messages, messages.portal); applications link to the pipeline.
+  const [messagesOn, pipelineOn] = await Promise.all([featureOn("messages.portal"), featureOn("employer.pipeline")]);
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const view = await getCandidateView(id, { kind: "employer", ctx });
@@ -45,7 +50,7 @@ export default async function EmployerCandidatePage({ params }: { params: Promis
 
   const canUnlock = orgCan(ctx, "employer.candidates.unlock");
   const [applications, memberships, listChoices, credits] = await Promise.all([
-    orgCan(ctx, "employer.pipeline.view") ? listOrgApplicationsForCandidate(ctx, view.candidateId) : Promise.resolve([]),
+    orgCan(ctx, "employer.pipeline.view") && pipelineOn ? listOrgApplicationsForCandidate(ctx, view.candidateId) : Promise.resolve([]),
     orgCan(ctx, "employer.candidates.lists") ? listListMemberships(ctx, view.candidateId) : Promise.resolve([]),
     loadListChoices(ctx),
     canUnlock && view.contact.state === "hidden" ? checkEntitlement(ctx.organization.id, "candidate_unlocks") : Promise.resolve(null),
@@ -58,11 +63,11 @@ export default async function EmployerCandidatePage({ params }: { params: Promis
 
   return (
     <div className="space-y-6">
-      <PortalBreadcrumb items={[{ label: "Find candidates", href: "/employer/candidates" }, { label: view.name.display }]} />
+      <PortalBreadcrumb items={[{ label: back.label, href: back.href }, { label: view.name.display }]} />
       <PageHeader
         title={view.name.display}
         description={title}
-        backLink={{ href: "/employer/candidates", label: "Back to search" }}
+        backLink={{ href: back.href, label: back.backLabel }}
         status={<VerificationLevelBadge level={view.verificationLevel} size="md" />}
         meta={
           <span className="text-sm text-muted-foreground">
@@ -106,15 +111,21 @@ export default async function EmployerCandidatePage({ params }: { params: Promis
             />
           </SectionCard>
 
-          <SectionCard title="Next steps" headingLevel="h2">
-            <div className="flex flex-col gap-2">
-              {listChoices.canUseLists ? <AddToListDialog candidateIds={[view.candidateId]} lists={listChoices.lists} /> : null}
-              <RequestDialog kind="interview" candidateLabel={view.name.display} profilePath={profilePath} />
-              <RequestDialog kind="assessment" candidateLabel={view.name.display} profilePath={profilePath} />
-              <RequestDialog kind="information" candidateLabel={view.name.display} profilePath={profilePath} />
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">Requests go to the Venkat Sai team, who contact the candidate. Candidates are never charged.</p>
-          </SectionCard>
+          {listChoices.canUseLists || messagesOn ? (
+            <SectionCard title="Next steps" headingLevel="h2">
+              <div className="flex flex-col gap-2">
+                {listChoices.canUseLists ? <AddToListDialog candidateIds={[view.candidateId]} lists={listChoices.lists} /> : null}
+                {messagesOn ? (
+                  <>
+                    <RequestDialog kind="interview" candidateLabel={view.name.display} profilePath={profilePath} />
+                    <RequestDialog kind="assessment" candidateLabel={view.name.display} profilePath={profilePath} />
+                    <RequestDialog kind="information" candidateLabel={view.name.display} profilePath={profilePath} />
+                  </>
+                ) : null}
+              </div>
+              {messagesOn ? <p className="mt-3 text-xs text-muted-foreground">Requests go to the Venkat Sai team, who contact the candidate. Candidates are never charged.</p> : null}
+            </SectionCard>
+          ) : null}
 
           <SectionCard title="Preferences" headingLevel="h2">
             <KeyValueList
@@ -161,7 +172,7 @@ export default async function EmployerCandidatePage({ params }: { params: Promis
             </SectionCard>
           ) : null}
 
-          {memberships.length ? (
+          {memberships.length && listChoices.canUseLists ? (
             <SectionCard title="On your talent lists" headingLevel="h2" description="Internal to your organisation. Never shown to the candidate.">
               <ul className="space-y-3">
                 {memberships.map((m) => (

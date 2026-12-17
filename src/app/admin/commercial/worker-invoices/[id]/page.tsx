@@ -18,6 +18,7 @@ import { ADMIN_COMMERCIAL_PATHS } from "@/modules/commercial/constants";
 import { getWorkerInvoice, WORKER_INVOICES_ADMIN_PATH, type WorkerInvoiceDetail } from "@/modules/commercial/worker-invoices";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { EMPLOYER_KIND_LABELS, EMPLOYER_PORTAL_BASE, portalForEmployerKind } from "@/modules/organizations/employer-kind";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { COMMERCIAL_CRUMB } from "../../_lib/nav";
 import { DeleteWorkerDraftButton } from "../_components/delete-draft-button";
@@ -58,6 +59,7 @@ function organisationWhatsApp(detail: WorkerInvoiceDetail, timeZone: string): st
  */
 export default async function WorkerInvoicePage({ params, searchParams }: PageProps) {
   const staff = await requireStaff("commercial.view");
+  await requireFeature("ops.worker_invoices");
   const { id } = await params;
   const detail = await getWorkerInvoice(staff, id);
   if (!detail) notFound();

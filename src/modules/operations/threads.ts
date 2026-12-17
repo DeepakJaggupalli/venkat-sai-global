@@ -12,6 +12,7 @@ import { grantFileAccess, requireUploadedFile } from "@/modules/files";
 import { staffCan, type OrgContext, type StaffContext } from "@/modules/identity/authz";
 import type { SessionUser } from "@/modules/identity/session";
 import { notify, notifyOrganization, notifyStaff } from "@/modules/notifications";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 import type { NoteEntityType } from "./constants";
 import { entityExists, organizationOwnsEntity } from "./entities";
@@ -27,6 +28,7 @@ import { ORG_THREAD_PERMISSION, THREAD_CONTEXT_STAFF_PERMISSION, threadAccess, t
  *   { kind: "staff", ctx }  Command Centre (requireStaff)
  *   { kind: "org", ctx }    an organisation portal (requireOrgMember) — only that organisation's threads
  *   { kind: "user", user }  a candidate / individual participant (requireUser)
+ * Starting a conversation and posting need Messages on (messages.portal); earlier messages are kept while it is off.
  */
 
 export type ThreadActor = { kind: "staff"; ctx: StaffContext } | { kind: "org"; ctx: OrgContext } | { kind: "user"; user: SessionUser };
@@ -194,6 +196,7 @@ async function validateContext(tx: DbOrTx, actor: ThreadActor, input: ThreadCrea
  * organisation about their own records (staff are reached by permission). Candidates use support tickets.
  */
 export async function createThread(actor: ThreadActor, input: ThreadCreateInput): Promise<{ id: string }> {
+  await assertFeature("messages.portal");
   if (actor.kind === "user") throw new ActionError("Please contact us through a support request.", { code: "forbidden" });
   if (actor.kind === "staff" && !staffCan(actor.ctx, THREAD_CONTEXT_STAFF_PERMISSION[input.contextType])) {
     throw new ActionError("You do not have permission to start this kind of conversation.", { code: "forbidden" });
@@ -255,6 +258,7 @@ export async function createThread(actor: ThreadActor, input: ThreadCreateInput)
 
 /** Post a message (rate limited); the author's read position moves to now and the other parties are notified. */
 export async function postThreadMessage(actor: ThreadActor, threadId: string, input: { body: string; attachmentFileIds?: string[] }): Promise<{ id: string }> {
+  await assertFeature("messages.portal");
   const user = actorUser(actor);
   await enforceRateLimits([{ key: `thread-msg:${user.id}`, limit: 60, windowSeconds: 10 * 60 }], "You are sending messages too quickly. Please wait a moment.");
   return db.transaction(async (tx) => {

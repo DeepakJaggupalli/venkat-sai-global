@@ -45,7 +45,7 @@ const CLOSED_COPY: Record<Exclude<PublicSlotView["state"], "open">, { title: str
 /** One date: what, when and where, then the booking form (or why it cannot be booked, with a way forward). */
 export default async function BookSlotPage({ params }: PageProps) {
   await requireFeature("site.bookings");
-  const interviewsOn = await featureOn("ops.interview_days");
+  const [interviewsOn, coursesOn] = await Promise.all([featureOn("ops.interview_days"), featureOn("talent.training")]);
   const slot = await loadSlot((await params).code);
   if (!slot || (slot.kind === "interview" && !interviewsOn)) notFound();
   const kindLabel = BOOKING_KIND_LABELS[slot.kind];
@@ -61,7 +61,7 @@ export default async function BookSlotPage({ params }: PageProps) {
       />
       <div className="container-page grid gap-8 pb-16 sm:pb-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-12">
         <aside aria-label="Date details" className="card-surface order-first h-fit rounded-3xl p-5 sm:p-6 lg:order-last">
-          <SlotFacts slot={slot} />
+          <SlotFacts slot={slot} courseLink={coursesOn} />
         </aside>
         <div className="min-w-0">
           {closed ? (
@@ -83,7 +83,7 @@ export default async function BookSlotPage({ params }: PageProps) {
               </div>
             </section>
           ) : (
-            <BookingForm slot={slot} afterConfirmation={<PrepGuideLink kind={slot.kind} className="mt-5" />} />
+            <BookingForm slot={slot} courseLink={coursesOn} afterConfirmation={<PrepGuideLink kind={slot.kind} className="mt-5" />} />
           )}
         </div>
       </div>

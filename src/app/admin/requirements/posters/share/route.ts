@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 
 import { getPosterStaff, POSTER_NEW_PAGE, POSTER_SHARE_MAX_BYTES, sharedFilesFrom, sharedTextFrom, sharePosterForStaff } from "@/modules/recruitment-posters/share-target";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * Former Web Share Target action, kept for apps installed from the older manifest (the manifest now points at
@@ -19,6 +20,7 @@ function redirectTo(path: string): Response {
 }
 
 export async function POST(request: NextRequest): Promise<Response> {
+  if (await featureOff("site.requirements")) return new Response("Not found", { status: 404 });
   const ctx = await getPosterStaff();
   if (!ctx) return redirectTo("/share/choose");
 

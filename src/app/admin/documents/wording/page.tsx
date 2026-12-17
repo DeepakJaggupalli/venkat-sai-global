@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -10,6 +9,7 @@ import { defaultDocumentContent, DOCUMENT_KIND_LABELS, DOCUMENTS_ADMIN_PATH, isC
 import { getDocumentSignatory, getDocumentTemplates } from "@/modules/documents/service";
 import { DEFAULT_TEMPLATES, TEMPLATE_PLACEHOLDERS } from "@/modules/documents/templates";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { resetDocumentWordingAction, saveDocumentWordingAction } from "../actions";
 
@@ -34,11 +34,11 @@ const EXAMPLES: Record<IssuedDocumentKind, DocumentFacts> = {
  */
 export default async function DocumentWordingPage() {
   await requireStaff("training.certificates");
+  await requireFeature("documents.enabled");
   const [templates, signatory] = await Promise.all([getDocumentTemplates(), getDocumentSignatory()]);
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
-      <FeatureOffNotice feature="documents.enabled" />
       <PageHeader
         title="Wording of certificates and letters"
         description="The heading and text each new certificate or letter starts from. You can still change any document before approving it. Documents already made keep their wording."

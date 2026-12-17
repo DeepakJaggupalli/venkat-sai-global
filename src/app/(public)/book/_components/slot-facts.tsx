@@ -29,7 +29,18 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: string; child
  * Date, time, place, trade, course, seats, what to bring and any fee note of a slot (public data only). Used on the
  * slot page and in the booking confirmation; `seats` shows the seats booked instead of the seats left.
  */
-export function SlotFacts({ slot, seats, showSeatsLeft = true }: { slot: PublicSlotView; seats?: number; showSeatsLeft?: boolean }) {
+export function SlotFacts({
+  slot,
+  seats,
+  showSeatsLeft = true,
+  courseLink = true,
+}: {
+  slot: PublicSlotView;
+  seats?: number;
+  showSeatsLeft?: boolean;
+  /** Link the course title to its catalogue page (off while the course catalogue is switched off in Modules). */
+  courseLink?: boolean;
+}) {
   return (
     <div className="space-y-5">
       <dl className="space-y-4">
@@ -51,9 +62,13 @@ export function SlotFacts({ slot, seats, showSeatsLeft = true }: { slot: PublicS
         </Fact>
         {slot.courseTitle && slot.courseSlug ? (
           <Fact icon={<GraduationCap />} label="Course">
-            <Link href={`/training/${slot.courseSlug}`} className="underline underline-offset-4">
-              {slot.courseTitle}
-            </Link>
+            {courseLink ? (
+              <Link href={`/training/${slot.courseSlug}`} className="underline underline-offset-4">
+                {slot.courseTitle}
+              </Link>
+            ) : (
+              slot.courseTitle
+            )}
           </Fact>
         ) : null}
         {seats ? (

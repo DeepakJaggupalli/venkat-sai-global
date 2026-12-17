@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
 import { Pagination } from "@/components/shared/pagination";
+import { linkCheck } from "@/components/public/server";
 import { withParams } from "@/lib/http";
 import { EVENT_FORMAT_OPTIONS, EVENT_TYPE_OPTIONS } from "@/modules/content/collections";
 import { getPublishedEntries } from "@/modules/content/queries";
@@ -32,6 +33,7 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 
 export default async function EventsPage({ searchParams }: { searchParams: PageSearchParams }) {
   await requireFeature("content.events");
+  const linkOn = await linkCheck();
   const sp = await searchParams;
   const past = sp.when === "past";
   const type = pickParam(sp.type, TYPE_VALUES);
@@ -120,8 +122,8 @@ export default async function EventsPage({ searchParams }: { searchParams: PageS
                   ? "Events appear here after they have taken place."
                   : "New job fairs, hiring drives and webinars are announced here and in our news. You can apply for open jobs at any time."
               }
-              primaryAction={{ label: "Browse jobs", href: "/jobs" }}
-              secondaryAction={past ? { label: "Upcoming events", href: "/events", variant: "outline" } : { label: "Latest news", href: "/news?category=hiring_drive", variant: "outline" }}
+              primaryAction={linkOn("/jobs") ? { label: "Browse jobs", href: "/jobs" } : undefined}
+              secondaryAction={past ? { label: "Upcoming events", href: "/events", variant: "outline" } : linkOn("/news") ? { label: "Latest news", href: "/news?category=hiring_drive", variant: "outline" } : undefined}
             />
           )}
         </PublicSection>

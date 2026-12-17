@@ -60,6 +60,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/call-back", priority: 0.4, changeFrequency: "yearly" },
   { path: "/tools", priority: 0.6, changeFrequency: "monthly" },
   { path: "/tools/emigration-clearance", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/tools/currency-converter", priority: 0.5, changeFrequency: "monthly" },
   { path: "/grievance", priority: 0.3, changeFrequency: "yearly" },
 ];
 

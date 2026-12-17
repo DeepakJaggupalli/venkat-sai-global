@@ -12,7 +12,8 @@ export type FinderPath = {
   tagline: string;
   steps: readonly string[];
   cta: { label: string; href: string; id: string };
-  guide: { label: string; href: string };
+  /** Link to the audience page with the full guide (left out while that page is switched off). */
+  guide: { label: string; href: string } | null;
   icon: ReactNode;
   photo: ReactNode;
 };
@@ -22,7 +23,18 @@ export type FinderPath = {
  * recruitment partner, institution). Picking one shows, in plain words, what they get, their first three steps,
  * the button to start and a link to the full guide page. Keyboard: arrows move between the choices.
  */
-export function PathFinder({ paths, labels, location }: { paths: readonly FinderPath[]; labels: { hint: string; steps: string }; location: string }) {
+export function PathFinder({
+  paths,
+  labels,
+  location,
+  newLook = true,
+}: {
+  paths: readonly FinderPath[];
+  labels: { hint: string; steps: string };
+  location: string;
+  /** Public website new look (switch site.new_look); off = the previous floating badge. */
+  newLook?: boolean;
+}) {
   const [active, setActive] = useState(0);
   const [touched, setTouched] = useState(false);
   const baseId = useId();
@@ -125,15 +137,23 @@ export function PathFinder({ paths, labels, location }: { paths: readonly Finder
               <CtaLink href={path.cta.href} cta={path.cta.id} location={`${location}_${path.key}`} variant="accent" arrow className="min-h-12 px-6 text-[15px]">
                 {path.cta.label}
               </CtaLink>
-              <CtaLink href={path.guide.href} cta={`${path.key}_guide`} location={`${location}_${path.key}`} variant="link" arrow>
-                {path.guide.label}
-              </CtaLink>
+              {path.guide ? (
+                <CtaLink href={path.guide.href} cta={`${path.key}_guide`} location={`${location}_${path.key}`} variant="link" arrow>
+                  {path.guide.label}
+                </CtaLink>
+              ) : null}
             </div>
           </div>
           <div className="relative hidden min-h-[20rem] lg:block">
             {path.photo}
             <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy/50 via-transparent to-transparent" />
-            <span className="absolute bottom-6 start-6 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-foreground shadow-card [&_svg]:size-4 [&_svg]:text-teal-strong">
+            <span
+              className={
+                newLook
+                  ? "absolute bottom-6 start-6 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-foreground shadow-card [&_svg]:size-4 [&_svg]:text-teal-strong"
+                  : "vsg-float absolute bottom-6 start-6 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-navy shadow-lg [&_svg]:size-4 [&_svg]:text-teal-strong"
+              }
+            >
               {path.icon}
               {path.label}
             </span>

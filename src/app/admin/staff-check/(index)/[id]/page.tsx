@@ -5,7 +5,6 @@ import { z } from "zod";
 
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { Callout } from "@/components/shared/callout";
 import { DateText } from "@/components/shared/date-text";
 import { KeyValueList } from "@/components/shared/key-value-list";
@@ -14,6 +13,7 @@ import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { env } from "@/lib/env";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { STAFF_VERIFICATION_STATE_HINTS, STAFF_VERIFICATION_STATE_LABELS, STAFF_VERIFICATION_STATE_TONES } from "@/modules/staff-check/labels";
 import { STAFF_CHECK_ADMIN_PATH } from "@/modules/staff-check/links";
 import { getStaffVerification } from "@/modules/staff-check/queries";
@@ -26,6 +26,7 @@ export const metadata: Metadata = { title: "Verify our staff: team member" };
 /** One listed team member (users.view): edit, hide, show or remove with users.manage; read-only otherwise. */
 export default async function StaffVerificationPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireStaff("users.view");
+  await requireFeature("site.staff_check");
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const entry = await getStaffVerification(ctx, id);
@@ -36,7 +37,6 @@ export default async function StaffVerificationPage({ params }: { params: Promis
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="site.staff_check" />
       <PageHeader
         title={entry.publicName}
         description={entry.publicRole}

@@ -4,8 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DateText } from "@/components/shared/date-text";
+import { linkCheck } from "@/components/public/server";
 import type { PublishedEntry } from "@/modules/content/types";
 import { industryOptions } from "@/modules/taxonomy/queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { countryName } from "../../events/_lib/schedule";
 import { MediaGallery } from "../../gallery/_components/media-gallery";
@@ -32,6 +34,8 @@ function isTestimonial(entry: PublishedEntry | undefined): entry is PublishedEnt
 }
 
 export default async function CaseStudyPage({ params, searchParams }: Props) {
+  await requireFeature("content.success_stories");
+  const linkOn = await linkCheck();
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const detail = await loadEntry("case_studies", slug, readPreview(sp));
   if (!detail) notFound();
@@ -211,9 +215,11 @@ export default async function CaseStudyPage({ params, searchParams }: Props) {
           <p className="font-heading text-lg font-semibold text-navy">Have a similar requirement?</p>
           <p className="mt-1 text-muted-foreground">Tell us what you need and our team will get back to you.</p>
           <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
-            <Link href="/employers/request" className="text-teal-strong hover:underline">
-              Post a workforce requirement
-            </Link>
+            {linkOn("/employers/request") ? (
+              <Link href="/employers/request" className="text-teal-strong hover:underline">
+                Post a workforce requirement
+              </Link>
+            ) : null}
             <Link href="/success-stories" className="text-teal-strong hover:underline">
               More success stories
             </Link>

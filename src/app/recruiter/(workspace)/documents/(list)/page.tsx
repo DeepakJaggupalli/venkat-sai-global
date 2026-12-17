@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { requireOrgMember } from "@/modules/identity/authz";
 import { MOBILISATION_STATUS_LABELS } from "@/modules/recruitment/mobilisation-rules";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { countryOptions } from "@/modules/taxonomy/queries";
 
 import { listPartnerMobilisations } from "../../_lib/queries";
@@ -16,6 +17,7 @@ export const metadata: Metadata = { title: "Documents" };
 
 export default async function RecruiterDocumentsPage() {
   const ctx = await requireOrgMember("recruitment_partner", "partner.documents.manage");
+  await requireFeature("partner.documents");
   const [rows, countries] = await Promise.all([listPartnerMobilisations(ctx), countryOptions()]);
   const countryName = new Map(countries.map((c) => [c.value, c.label]));
   const open = rows.filter((r) => r.openItems > 0).length;

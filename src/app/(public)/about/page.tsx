@@ -12,6 +12,7 @@ import { PageHero } from "@/components/public/page-hero";
 import { PreviewRibbon } from "@/components/public/preview-ribbon";
 import { LatestRequirements } from "@/components/public/requirements/latest-requirements";
 import { Section, SectionHeading } from "@/components/public/section";
+import { IfLink } from "@/components/public/if-link";
 import { buildPageMetadata, htmlToText, previewTokenFrom, settle } from "@/components/public/server";
 import { loadPublicContact } from "@/components/public/services/contact-data";
 import { BRAND } from "@/config/site";
@@ -75,9 +76,11 @@ export default async function AboutPage({ searchParams }: Props) {
                 Send your CV and trade
               </CtaLink>
             </IfFeature>
-            <CtaLink href="/services" cta="our_services" location="about_hero" variant="onDark">
-              Our services
-            </CtaLink>
+            <IfLink href="/services">
+              <CtaLink href="/services" cta="our_services" location="about_hero" variant="onDark">
+                Our services
+              </CtaLink>
+            </IfLink>
           </>
         }
       />

@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionDialog } from "@/components/admin/action-dialog";
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { ActionForm } from "@/components/admin/action-form";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterBar, FilterChips, FilterPendingRegion, FilterScope, FilterSelect, SearchInput } from "@/components/shared/filters";
@@ -29,6 +28,7 @@ import {
 } from "@/modules/referrals/schemas";
 import { getReferralRewardText } from "@/modules/referrals/service";
 import { listNotCountedReferrals } from "@/modules/referrals/worker-queries";
+import { requireFeature } from "@/modules/settings/feature-gate";
 import { currencyOptions } from "@/modules/taxonomy/queries";
 
 import { linkCvToReferrerAction } from "./actions";
@@ -67,6 +67,7 @@ function Tile({ label, value, detail, href, tone }: { label: string; value: numb
 
 export default async function ReferralsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("site.referrals");
   const sp = await searchParams;
   const filters = referralFiltersSchema.parse({
     view: str(sp.view),
@@ -104,7 +105,6 @@ export default async function ReferralsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="site.referrals" />
       <PageHeader
         title="Referrals"
         description="People who refer friends through their link (from /refer, the People Portal or a check-in link), the CVs that did not count, and the rewards due when a friend departs for a job abroad."

@@ -5,11 +5,13 @@ import { AnalyticsSettingsForm } from "@/components/analytics-dashboard/settings
 import { Callout } from "@/components/shared/callout";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { getSettings, listFeatureFlags } from "@/modules/settings";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Analytics settings" };
 
 export default async function AnalyticsSettingsPage() {
   const staff = await requireStaff("analytics.view");
+  await requireFeature("analytics.first_party");
   const canEdit = staffCan(staff, "analytics.configure");
   const [settings, flags] = await Promise.all([
     getSettings([

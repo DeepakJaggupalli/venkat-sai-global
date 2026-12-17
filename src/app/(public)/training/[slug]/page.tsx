@@ -16,7 +16,7 @@ import { absoluteUrl } from "@/lib/env";
 import { countBookableSlotsForCourse } from "@/modules/bookings/queries";
 import { getCandidateByUserId } from "@/modules/candidates/guard";
 import { getCurrentUser } from "@/modules/identity/session";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 import { getPublicCourse, listCandidateEnrolments } from "@/modules/training/queries";
 import { toIsoDate } from "@/modules/training/rules";
 
@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /** Public course page: everything needed to decide, with batch calls to action that lead to sign-in and enrolment. */
 export default async function PublicCoursePage({ params }: PageProps) {
+  await requireFeature("talent.training");
   const { slug } = await params;
   const [t, course, user] = await Promise.all([getT("talent-training"), getPublicCourse(slug), getCurrentUser()]);
   if (!course) notFound();

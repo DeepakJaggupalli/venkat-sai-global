@@ -82,7 +82,18 @@ function Check({ name, label, checked, onChange, defaultChecked }: { name: strin
  * The `requirement_submitted` conversion is recorded server-side; the form records `employer_enquiry_opened`
  * when a visitor starts filling it in.
  */
-export function RequirementForm({ options, utm, sourcePage = "/employers/request" }: { options: RequirementFormOptions; utm?: Record<string, string> | null; sourcePage?: string }) {
+export function RequirementForm({
+  options,
+  utm,
+  sourcePage = "/employers/request",
+  servicesLink = true,
+}: {
+  options: RequirementFormOptions;
+  utm?: Record<string, string> | null;
+  sourcePage?: string;
+  /** "Explore our services" after sending (off while the services pages are switched off in Settings, Modules). */
+  servicesLink?: boolean;
+}) {
   const [state, formAction] = useActionState(submitRequirementAction, null);
   const [pending, startTransition] = useTransition();
   const counter = useRef(1);
@@ -147,9 +158,11 @@ export function RequirementForm({ options, utm, sourcePage = "/employers/request
           <Link href="/sign-up?intent=employer" className="inline-flex min-h-11 items-center rounded-full bg-foreground px-5 text-sm font-semibold text-white transition-colors hover:bg-[#26262b]">
             Create an employer account to track it
           </Link>
-          <Link href="/services" className="inline-flex min-h-11 items-center rounded-lg border border-navy/20 bg-white px-5 text-sm font-semibold text-navy hover:bg-surface-subtle">
-            Explore our services
-          </Link>
+          {servicesLink ? (
+            <Link href="/services" className="inline-flex min-h-11 items-center rounded-lg border border-navy/20 bg-white px-5 text-sm font-semibold text-navy hover:bg-surface-subtle">
+              Explore our services
+            </Link>
+          ) : null}
         </div>
         <ContactButtons className="mt-6" message={code ? `Hello Venkat Sai, my requirement reference is ${code}.` : undefined} emailSubject={code ? `Requirement ${code}` : undefined} />
       </div>

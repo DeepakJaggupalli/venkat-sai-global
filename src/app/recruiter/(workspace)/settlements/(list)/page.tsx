@@ -12,11 +12,13 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { parsePage } from "@/lib/http";
 import { listPartnerSettlements } from "@/modules/commercial/queries";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Settlements" };
 
 export default async function RecruiterSettlementsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireOrgMember("recruitment_partner", "partner.settlements.view");
+  await requireFeature("partner.settlements");
   const params = await searchParams;
   const page = parsePage(params, { defaultSize: 20 });
   const result = await listPartnerSettlements(ctx, page);

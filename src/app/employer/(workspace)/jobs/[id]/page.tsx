@@ -24,6 +24,7 @@ import { canTransition } from "@/modules/jobs/lifecycle";
 import { getJobForEmployer } from "@/modules/jobs/queries";
 import { getEmployerPipelineOverview } from "@/modules/recruitment/application-queries";
 import { PIPELINE_COLUMNS } from "@/modules/recruitment/workflow";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { loadSubmitGate } from "../_lib/form-data";
 import { loadEntityTimeline } from "../_lib/timeline";
@@ -71,7 +72,9 @@ export default async function EmployerJobDetailPage({ params }: { params: Promis
   const job = detail.job;
   const timeZone = ctx.user.timezone ?? env().DEFAULT_TIMEZONE;
   const canManage = orgCan(ctx, "employer.jobs.manage");
-  const canPipeline = orgCan(ctx, "employer.pipeline.view");
+  // Pipeline switched off (employer.pipeline): no applications card and no pipeline links.
+  const pipelineOn = await featureOn("employer.pipeline");
+  const canPipeline = orgCan(ctx, "employer.pipeline.view") && pipelineOn;
 
   const [events, pipeline, gate] = await Promise.all([
     loadEntityTimeline({ organizationId: ctx.organization.id, entityType: "job", entityId: job.id, actions: Object.keys(JOB_EVENT_LABELS), metadataKeys: ["reason"] }),
@@ -151,29 +154,31 @@ export default async function EmployerJobDetailPage({ params }: { params: Promis
         </Callout>
       ) : null}
 
-      <SectionCard
-        title="Applications"
-        description="Applications shared with you by stage"
-        action={canPipeline ? { label: "Open pipeline", href: `/employer/jobs/${job.id}/pipeline` } : undefined}
-      >
-        {!canPipeline ? (
-          <p className="text-sm text-muted-foreground">Your role does not include the hiring pipeline.</p>
-        ) : counts && counts.total > 0 ? (
-          <StatGrid columns={4}>
-            <StatCard label="Total" value={counts.total} href={`/employer/jobs/${job.id}/pipeline`} />
-            {PIPELINE_COLUMNS.filter((c) => ["screening", "shortlisted", "client_interview", "offer", "joined"].includes(c.key)).map((c) => (
-              <StatCard key={c.key} label={c.label} value={counts.counts[c.key]} />
-            ))}
-          </StatGrid>
-        ) : (
-          <EmptyState
-            size="sm"
-            variant="plain"
-            title="No applications yet"
-            description={job.status === "published" ? "Applications appear here as candidates apply and Venkat Sai shares screened profiles." : "Applications open once the job is published."}
-          />
-        )}
-      </SectionCard>
+      {pipelineOn ? (
+        <SectionCard
+          title="Applications"
+          description="Applications shared with you by stage"
+          action={canPipeline ? { label: "Open pipeline", href: `/employer/jobs/${job.id}/pipeline` } : undefined}
+        >
+          {!canPipeline ? (
+            <p className="text-sm text-muted-foreground">Your role does not include the hiring pipeline.</p>
+          ) : counts && counts.total > 0 ? (
+            <StatGrid columns={4}>
+              <StatCard label="Total" value={counts.total} href={`/employer/jobs/${job.id}/pipeline`} />
+              {PIPELINE_COLUMNS.filter((c) => ["screening", "shortlisted", "client_interview", "offer", "joined"].includes(c.key)).map((c) => (
+                <StatCard key={c.key} label={c.label} value={counts.counts[c.key]} />
+              ))}
+            </StatGrid>
+          ) : (
+            <EmptyState
+              size="sm"
+              variant="plain"
+              title="No applications yet"
+              description={job.status === "published" ? "Applications appear here as candidates apply and Venkat Sai shares screened profiles." : "Applications open once the job is published."}
+            />
+          )}
+        </SectionCard>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="min-w-0 space-y-6 lg:col-span-2">

@@ -89,9 +89,11 @@ export async function BatchDaysPanel({ view, timeZone }: { view: TraineeBatchVie
                   </StatusBadge>
                 </p>
               ) : null}
-              <Link href="/talent/assessments" className={`${LINK} text-sm`}>
-                {t("batchDays.tradeTestLink")}
-              </Link>
+              <IfFeature feature="talent.assessments">
+                <Link href="/talent/assessments" className={`${LINK} text-sm`}>
+                  {t("batchDays.tradeTestLink")}
+                </Link>
+              </IfFeature>
             </>
           ) : (
             <p className="text-sm text-muted-foreground">{t("batchDays.tradeTestNone")}</p>
@@ -113,9 +115,13 @@ export async function BatchDaysPanel({ view, timeZone }: { view: TraineeBatchVie
             <h3 className="font-medium text-navy">{t("batchDays.attendanceCertificate")}</h3>
             <p className="text-sm">{t("batchDays.attendanceCertificateReady")}</p>
             <p className="text-sm text-muted-foreground">{t("batchDays.attendanceCertificateNote")}</p>
-            <Link href="/talent/certificates" className={`${LINK} text-sm`}>
-              {t("batchDays.openCertificates")}
-            </Link>
+            <IfFeature feature="talent.certificates">
+              <IfFeature feature="documents.enabled">
+                <Link href="/talent/certificates" className={`${LINK} text-sm`}>
+                  {t("batchDays.openCertificates")}
+                </Link>
+              </IfFeature>
+            </IfFeature>
           </div>
         ) : null}
       </div>

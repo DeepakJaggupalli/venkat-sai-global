@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionButton } from "@/components/admin/action-button";
-import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LinkTabs } from "@/components/shared/link-tabs";
@@ -18,6 +17,7 @@ import { HELP_KIND_LABELS, HELP_KIND_TONE, HELP_OUTCOME_LABELS, HELP_SOURCE_LABE
 import { countHelpRequests, listHelpRequests, type HelpRequestListItem } from "@/modules/help-requests/queries";
 import { helpStatusParamSchema } from "@/modules/help-requests/schemas";
 import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { LastCheckin } from "./_components/last-checkin";
 import { takeHelpRequestAction } from "./actions";
@@ -39,6 +39,7 @@ const EMPTY: Record<HelpRequestStatus, { title: string; description: string }> =
  */
 export default async function HelpRequestsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff("candidates.manage");
+  await requireFeature("ops.help_requests");
   const params = await searchParams;
   const counts = await countHelpRequests(ctx);
   const parsed = helpStatusParamSchema.safeParse(sp(params, "status"));
@@ -99,7 +100,6 @@ export default async function HelpRequestsPage({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-6">
-      <FeatureOffNotice feature="ops.help_requests" />
       <PageHeader
         title="Help requests"
         description="Workers abroad who pressed I need help, and families who cannot reach them. Press Take it, call or WhatsApp the worker, add notes and resolve with what happened. If nobody takes a request in time (Settings, Recruitment), everyone is reminded once."

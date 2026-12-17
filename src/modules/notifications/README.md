@@ -57,6 +57,12 @@ type NotificationRecipient = { userId } | { email, name?, locale? } | { phone, l
 | sms | flag `notifications.sms`; a verified phone (or a raw phone recipient); opt-outs always apply | `channel_disabled`, `no_address`, `opted_out`, `recipient_inactive` |
 | whatsapp | flag `notifications.whatsapp`; verified phone; latest `whatsapp_updates` consent granted; an active WhatsApp template with a pre-approved name; never to raw phone numbers | `channel_disabled`, `no_address`, `no_consent`, `no_template`, `opted_out`, `recipient_inactive` |
 
+Feature switches (`event-features.ts`): an event that belongs to a switchable feature (`EVENT_FEATURES`, e.g.
+`message.received` → `messages.portal`, `salary.*` → `ops.salary_checks`) is not sent on any channel while that
+switch is off (Settings, Modules). The dispatch task checks it when it runs, so queued notifications are dropped too
+(a debug log line with the event and the switch, no personal data); a failed delivery's retry is marked skipped.
+Events not in the map (account, security, legal, billing, core recruitment) are always sent.
+
 Suspended / closed accounts only receive mandatory **account** messages, by email / SMS. Preferences: no row =
 the event's defaults; an explicit `false` row opts out; an explicit `true` row opts a category into an extra
 channel (rows equal to the default are deleted, so opt-in rows only exist where they extend the defaults).

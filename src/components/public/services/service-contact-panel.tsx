@@ -78,7 +78,9 @@ export function ServiceContactPanel({
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {audience === "company" ? (
-          <Action href="/employers/request" primary icon={<Building2 />} label="Submit a manpower requirement" detail="Trades, numbers and location" />
+          <IfFeature feature="site.employer_request">
+            <Action href="/employers/request" primary icon={<Building2 />} label="Submit a manpower requirement" detail="Trades, numbers and location" />
+          </IfFeature>
         ) : (
           <IfFeature feature="site.quick_apply">
             <Action href="/send-cv" primary icon={<FileText />} label="Send your CV and trade" detail="Takes a few minutes" />

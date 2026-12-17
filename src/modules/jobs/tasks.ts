@@ -11,6 +11,7 @@ import { audit } from "@/modules/audit";
 import { isMinor } from "@/modules/candidates/profile-rules";
 import { hasGuardianConsentRecord } from "@/modules/candidates/refs";
 import { notify } from "@/modules/notifications";
+import { recurringTaskSwitchedOff } from "@/server/tasks/feature-check";
 import { enqueueTask } from "@/server/tasks/queue";
 import type { TaskContext, TaskHandlers } from "@/server/tasks/types";
 
@@ -228,6 +229,7 @@ export const tasks: TaskHandlers = {
     ctx.log("jobs.close_expired finished", { closingSoonChecked: warned, unfeatured, schedulesCleared: result.rowCount ?? 0 });
   },
   "jobs.alerts_digest": async (payload, ctx) => {
+    if (await recurringTaskSwitchedOff("jobs.alerts_digest", ctx)) return;
     await runAlertDigest(payload, ctx.log);
   },
 };
