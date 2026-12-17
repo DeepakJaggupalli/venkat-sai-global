@@ -55,6 +55,11 @@ export async function enqueueRecurringTasks(
       summary.skippedOff.push(task.type);
       continue;
     }
+    // Paused on Scheduled tasks (read once per run; no pause applies while system.task_panel is off).
+    if (!task.feature && (await (await import("@/modules/background-tasks/pauses")).pausedTaskTypes(now)).has(task.type)) {
+      summary.skippedOff.push(task.type);
+      continue;
+    }
     try {
       const id = await enqueueTask(task.type, { scheduledFor: now.toISOString() }, {
         dedupeKey: recurringDedupeKey(task, now),

@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { track } from "@/modules/analytics/client";
 import { submitRequirementAction } from "@/modules/operations/actions";
+import { CustomFields, type CustomFieldsProps } from "@/components/forms/custom-fields";
 
 import { ContactButtons } from "../requirements/contact-buttons";
 import { ConsentCheckbox, Honeypot, SUBMIT_PILL } from "./form-parts";
@@ -87,12 +88,15 @@ export function RequirementForm({
   utm,
   sourcePage = "/employers/request",
   servicesLink = true,
+  customFields = null,
 }: {
   options: RequirementFormOptions;
   utm?: Record<string, string> | null;
   sourcePage?: string;
   /** "Explore our services" after sending (off while the services pages are switched off in Settings, Modules). */
   servicesLink?: boolean;
+  /** Staff-defined extra questions (Settings, Form fields); null while switched off or when there are none. */
+  customFields?: CustomFieldsProps | null;
 }) {
   const [state, formAction] = useActionState(submitRequirementAction, null);
   const [pending, startTransition] = useTransition();
@@ -304,6 +308,7 @@ export function RequirementForm({
 
       <div className="border-t border-border pt-8">
         <ConsentCheckbox state={state} label="I agree that Venkat Sai may contact me about this requirement." />
+        {customFields ? <CustomFields {...customFields} errors={fieldErrors} className="mt-6" /> : null}
         <SubmitButton pending={pending} pendingLabel="Submitting…" className={cn(SUBMIT_PILL, "mt-6")} data-testid="requirement-submit">
           Submit requirement
         </SubmitButton>

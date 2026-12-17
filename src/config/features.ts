@@ -232,6 +232,32 @@ export const FEATURES = {
   "content.news": { default: true, name: "News pages (/news and the homepage latest news section)", category: "Content" },
   "content.success_stories": { default: true, name: "Success stories pages (/success-stories and the homepage success stories section)", category: "Content" },
   "content.faqs": { default: true, name: "Questions and answers (/faqs and the homepage questions section)", category: "Content" },
+
+  // Wave B: admin power tools.
+  // p1 Website text (src/modules/public-text; Website, Website text).
+  "site.text_overrides": { default: true, name: "Website text editing (replace headings, intros and buttons of public pages in English, Hindi and Telugu; revert to the original text; history; off = the original text everywhere and the page is hidden)", category: "Website" },
+  "site.text_overrides_heroes": { default: true, name: "Edit the heading and intro at the top of every public page (needs Website text editing on)", category: "Website" },
+  "site.text_preview": { default: true, name: "Preview text drafts on the real pages before publishing them (staff only; needs Website text editing on)", category: "Website" },
+  // p2 Website look (src/modules/site-look; Website, Website look).
+  "site.look_controls": { default: true, name: "Website look page (colour preset, uploaded logo and homepage section order; off = the standard colours, the standard logo, the standard homepage order and the page is hidden)", category: "Website" },
+  "site.theme_presets": { default: true, name: "Colour preset for the public website (accessible colour sets only; off = the standard colours)", category: "Website" },
+  "site.custom_logo": { default: true, name: "Uploaded logo in the website header and footer (off = the standard logo)", category: "Website" },
+  "site.home_layout": { default: true, name: "Homepage section order and visibility for every homepage section (off = the standard order)", category: "Website" },
+  // p3 Custom fields for forms (src/modules/form-fields; Administration, Form fields).
+  "forms.custom_fields": { default: true, name: "Extra questions on forms (staff add text, number, choice, date or yes/no fields to the CV, requirement and call-back forms; off = the standard forms and the page is hidden; earlier answers are kept)", category: "Website" },
+  "forms.custom_fields_cv": { default: true, name: "Extra questions on the Send your CV form", category: "Website" },
+  "forms.custom_fields_requirement": { default: true, name: "Extra questions on the public Request workers form", category: "Website" },
+  "forms.custom_fields_callback": { default: true, name: "Extra questions on the Request a call back form", category: "Website" },
+  "forms.custom_fields_export": { default: true, name: "Answers to extra questions in Excel downloads", category: "Website" },
+  // p4 Scheduled tasks (src/modules/background-tasks; System, Scheduled tasks).
+  "system.task_panel": { default: true, name: "Scheduled tasks page (every background task with its last and next run, pause and resume, Run now; off = the page is hidden and paused tasks run again)", category: "Command Centre" },
+  "system.task_history": { default: true, name: "Run history of scheduled tasks (when each run started, how long it took, the result; off = nothing new is recorded)", category: "Command Centre" },
+  // p5 Notification controls (src/modules/notifications rules, src/modules/push staff alerts).
+  "notifications.event_rules": { default: true, name: "Notification rules per event (each channel on or off, which staff roles get staff alerts; off = the standard channels and recipients)", category: "Notifications" },
+  "notifications.quiet_hours": { default: true, name: "Quiet hours (SMS, WhatsApp and phone push of non-urgent messages wait until the morning; off = sent at any time)", category: "Notifications" },
+  "notifications.staff_push": { default: true, name: "Phone alerts for staff (each staff member turns on push alerts on their own phone and picks events: new CV, call-back, help request, requirement from the website, document uploaded; needs the push keys)", category: "Notifications" },
+  // p6 Share documents to Post requirement (src/app/(public)/share).
+  "site.share_documents_staff": { default: true, name: "Staff who share a PDF or Word file (a demand letter) from WhatsApp or Files go straight to Post requirement with the file kept for staff (off = documents go to the visitor choice page)", category: "Website" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

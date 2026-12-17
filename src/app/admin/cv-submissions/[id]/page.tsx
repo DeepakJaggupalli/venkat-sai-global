@@ -11,6 +11,7 @@ import { DateText } from "@/components/shared/date-text";
 import { KeyValueList } from "@/components/shared/key-value-list";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
+import { CustomAnswersCard } from "@/components/admin/form-fields/custom-answers-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { sp as pick, type SearchParams } from "@/lib/http";
@@ -374,6 +375,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
           ) : null}
           <RecordTasksCard relatedType="cv_submission" relatedId={s.id} />
           <FamilyContactsCard cvSubmissionId={s.id} />
+          <CustomAnswersCard form="cv" recordId={s.id} />
           <SectionCard title="Remarks (staff only)" description="Never shown to the candidate. Changes are recorded in the audit log.">
             {canManage ? (
               <ActionForm

@@ -1,0 +1,12 @@
+{
+  "optional": "(optional)",
+  "choose": "Choose one",
+  "yes": "Yes",
+  "no": "No",
+  "errors.required": "Answer this question",
+  "errors.number": "Enter a number",
+  "errors.choice": "Choose one option",
+  "errors.date": "Enter a valid date",
+  "errors.tooLong": "Please keep the answer under 500 characters",
+  "errors.check": "Please check your answers to the questions marked below."
+}

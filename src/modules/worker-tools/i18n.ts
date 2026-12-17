@@ -3,6 +3,7 @@ import "server-only";
 import { DEFAULT_LOCALE, isLocale, LOCALES, translate, type Locale } from "@/i18n/config";
 import { MESSAGES } from "@/i18n/messages";
 import { getLocale, type TFunction } from "@/i18n/server";
+import { overrideT } from "@/modules/public-text/runtime";
 import { MAX_MONTHLY_AMOUNT, OFFER_RATE_OLD_DAYS } from "@/modules/offer-check/rules";
 import { COUNTRIES } from "@/modules/seo-landing/registry";
 
@@ -25,7 +26,7 @@ export function workerToolsT(locale: Locale): TFunction {
 export async function getWorkerToolsT(langParam?: string | string[]): Promise<{ t: TFunction; locale: Locale }> {
   const requested = Array.isArray(langParam) ? langParam[0] : langParam;
   const locale: Locale = isLocale(requested) ? requested : await getLocale();
-  return { t: workerToolsT(locale), locale };
+  return { t: await overrideT(workerToolsT(locale), "worker-tools", locale), locale };
 }
 
 /** Canonical address of a worker-tools page in a language (English is the bare path). */

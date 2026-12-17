@@ -3,6 +3,7 @@ import "server-only";
 import { DEFAULT_LOCALE, isLocale, LOCALES, translate, type Locale } from "@/i18n/config";
 import { MESSAGES } from "@/i18n/messages";
 import { getLocale, type TFunction } from "@/i18n/server";
+import { overrideEach } from "@/modules/public-text/runtime";
 
 /**
  * Translators for /verify-staff: the staff-check namespace and the public-safety strings it reuses (the promise and
@@ -24,7 +25,7 @@ export function staffCheckT(locale: Locale): { t: TFunction; tSafety: TFunction 
 export async function getStaffCheckT(langParam?: string | string[]): Promise<{ t: TFunction; tSafety: TFunction; locale: Locale }> {
   const requested = Array.isArray(langParam) ? langParam[0] : langParam;
   const locale: Locale = isLocale(requested) ? requested : await getLocale();
-  return { ...staffCheckT(locale), locale };
+  return { ...(await overrideEach(staffCheckT(locale), { t: "staff-check", tSafety: "public-safety" }, locale)), locale };
 }
 
 /** Canonical address of the page in a language (English is the bare path). */

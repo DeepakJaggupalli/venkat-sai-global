@@ -94,6 +94,7 @@ export function CallbackForm({
   sourcePage,
   defaultTopic,
   defaultLanguage,
+  customFields = null,
 }: {
   labels: CallbackFormLabels;
   locale: Locale;
@@ -101,6 +102,8 @@ export function CallbackForm({
   sourcePage: string | null;
   defaultTopic: CallbackTopic | null;
   defaultLanguage: CallbackLanguage;
+  /** Staff-defined extra questions in the page language, rendered by the page (they check their own answers before sending). */
+  customFields?: React.ReactNode;
 }) {
   const id = useId();
   const [raw, formAction] = useActionState(requestCallbackAction, null);
@@ -167,6 +170,7 @@ export function CallbackForm({
         <ChoiceGroup name="timeWindow" legend={labels.window} hint={labels.windowHint} options={labels.windows} defaultValue="any" error={fieldError("timeWindow")} testId="callback-window" />
         <ChoiceGroup name="language" legend={labels.language} options={labels.languages} defaultValue={defaultLanguage} error={fieldError("language")} testId="callback-language" />
         <ChoiceGroup name="topic" legend={labels.topic} options={labels.topics} defaultValue={defaultTopic} error={fieldError("topic")} testId="callback-topic" />
+        {customFields}
 
         <div data-field-name="consentToContact">
           <div className="flex items-start gap-3">

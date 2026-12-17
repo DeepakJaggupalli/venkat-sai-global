@@ -3,7 +3,7 @@
 import { ArrowRight, ChevronDown, ExternalLink, X } from "lucide-react";
 import Link from "next/link";
 
-import { Logo } from "@/components/brand/logo";
+import { SiteLogo, type SiteLogoData } from "@/components/brand/site-logo";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -89,7 +89,10 @@ export function PublicMobileNav({
   showSendCv = true,
   showRequestWorkers = true,
   showInstallApp = true,
+  logo = null,
 }: {
+  /** Logo uploaded on the Website look page (null = the standard logo). */
+  logo?: SiteLogoData | null;
   items: readonly PublicNavItem[];
   pathname: string;
   account: HeaderAccount | null;
@@ -114,7 +117,7 @@ export function PublicMobileNav({
       <SheetTitle className="sr-only">Menu</SheetTitle>
       <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
         <Link href="/" onNavigate={close} aria-label={`${BRAND.name} home`} className="rounded-md">
-          <Logo decorative className="h-8 w-auto" />
+          <SiteLogo logo={logo} decorative className="h-8 w-auto" />
         </Link>
         <SheetClose asChild>
           <Button variant="ghost" size="icon" className="-mr-2 size-11 rounded-full" aria-label="Close menu">

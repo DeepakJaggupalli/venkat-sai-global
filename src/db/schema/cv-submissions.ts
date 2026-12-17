@@ -8,7 +8,7 @@
  * `ipHash` only (never the raw IP).
  */
 import { sql } from "drizzle-orm";
-import { boolean, check, date, index, integer, pgTable, smallint, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, jsonb, pgTable, smallint, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { countryCode, createdAtOnly, pk, timestamps, tstz } from "./_shared";
 import { cmsEntries } from "./content";
@@ -100,6 +100,8 @@ export const cvSubmissions = pgTable(
     referralCode: text(),
     /** Share kit site key (naukri, indeed, ...) from a /go/<site>/<poster> link (vsg_via cookie); src/db/schema/share-kit.ts. */
     shareSite: text(),
+    /** Answers to the staff-defined extra questions of the form, by field key (src/db/schema/form-custom-fields.ts). */
+    customAnswers: jsonb().$type<Record<string, string | number | boolean>>(),
     /** Travel agency / company the worker was supplied to (set by staff; used for per-worker invoices). */
     placedOrganizationId: uuid().references(() => organizations.id, { onDelete: "set null" }),
     /** Requirement poster (cms_entries, collection requirement_posts) the candidate applied from. */

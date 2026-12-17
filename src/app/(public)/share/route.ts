@@ -8,6 +8,7 @@ import { SHARED_UPLOAD_MAX_BYTES, storeSharedUpload } from "@/modules/files/shar
 import { getCurrentUser } from "@/modules/identity/session";
 import { getPosterStaff, POSTER_SHARE_MAX_BYTES, sharedFilesFrom, sharedTextFrom, sharePosterForStaff } from "@/modules/recruitment-posters/share-target";
 import { featureOff } from "@/modules/settings/feature-gate";
+import { shareDocumentForStaff, staffDocumentShareOn } from "@/modules/recruitment-posters/share-documents";
 
 /**
  * POST /share — the Web Share Target for everyone (src/app/manifest.ts: multipart `file`, `title`, `text`, `url`),
@@ -54,6 +55,8 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   const image = files.find((f) => f.type.startsWith("image/"));
   if (staff && image) return redirectTo(await sharePosterForStaff(staff, image, shared));
+  // Poster staff sharing a PDF or Word file (a demand letter) go to Post requirement too (switch off: /share/choose as before).
+  if (staff && !image && (await staffDocumentShareOn())) return redirectTo(await shareDocumentForStaff(staff, files[0]!, shared));
 
   const file = image ?? files[0]!;
   if (file.size > SHARED_UPLOAD_MAX_BYTES) return redirectTo(`${CHOOSE}?error=size`);

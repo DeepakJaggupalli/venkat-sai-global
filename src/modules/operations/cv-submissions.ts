@@ -119,7 +119,7 @@ function usableUpload(upload: CvUpload | CvSharedFile | null): CvUpload | CvShar
  * file (token from /share): it is re-linked to the `cv_submission` purpose in the same transaction (once). Staff with
  * candidates.manage get an in-app alert and the business inbox an email copy.
  */
-export async function submitCvSubmission(input: CvSubmissionInput, upload: CvUpload | CvSharedFile | null, meta: PublicSubmissionMeta & { sourcePage?: string | null; shareSite?: string | null }): Promise<CvSubmissionResult> {
+export async function submitCvSubmission(input: CvSubmissionInput, upload: CvUpload | CvSharedFile | null, meta: PublicSubmissionMeta & { sourcePage?: string | null; shareSite?: string | null; customAnswers?: Record<string, string | number | boolean> | null }): Promise<CvSubmissionResult> {
   if (input.website?.trim()) {
     await logSecurityEvent({ type: "form_honeypot_triggered", severity: "info", metadata: { form: "send_cv" } });
     return { code: null, name: input.name, trade: "", requirementTitle: null, hasCv: false, uploadToken: null };
@@ -201,6 +201,8 @@ export async function submitCvSubmission(input: CvSubmissionInput, upload: CvUpl
           privacyNoticeVersion: policyVersion,
           sourcePage: meta.sourcePage ?? null,
           shareSite: meta.shareSite ?? null,
+          // Answers to the staff-defined extra questions (form-fields module); kept and deleted with the record.
+          customAnswers: meta.customAnswers ?? null,
           ipHash: meta.ipHash,
         })
         .returning({ id: cvSubmissions.id });

@@ -10,7 +10,7 @@
  * Never seeded. ipHash only (never the raw IP). The daily task deletes closed requests after callbacks.keep_days.
  */
 import { sql } from "drizzle-orm";
-import { boolean, check, index, pgTable, smallint, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, jsonb, pgTable, smallint, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { pk, timestamps, tstz } from "./_shared";
 import { users } from "./core";
@@ -75,6 +75,8 @@ export const callbackRequests = pgTable(
     /** Path of the page the form was opened from (contact, a job or a requirement page). */
     sourcePage: text(),
     ipHash: text(),
+    /** Answers to the staff-defined extra questions of the form, by field key (src/db/schema/form-custom-fields.ts). */
+    customAnswers: jsonb().$type<Record<string, string | number | boolean>>(),
     ...timestamps,
   },
   (t) => [

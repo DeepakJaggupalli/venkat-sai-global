@@ -87,6 +87,15 @@ const SOCIAL = {
 } as const;
 const SOCIAL_PARENT = ["social.posting"] as const;
 
+/** Wave B (admin power tools) pages where these switches' texts, numbers and choices are edited. */
+const WAVE_B = {
+  text: "/admin/content/text",
+  look: "/admin/content/look",
+  forms: "/admin/settings/forms",
+  tasks: "/admin/system/schedule",
+  rules: "/admin/notifications/rules",
+} as const;
+
 const TALENT = ["portal.talent"] as const;
 const EMPLOYER = ["portal.employer"] as const;
 const PARTNER = ["portal.recruiter"] as const;
@@ -340,6 +349,26 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "training.intern_tasks": { area: "private_links", description: "Weekly tasks for interns on private task pages. Off: the task pages are hidden." },
   "training.online_tests": { area: "training", description: "Online multiple-choice tests for courses. Off: the tests are hidden." },
   "training.batch_attendance": { area: "training", description: "Training batches with timetable, daily attendance, final trade test and certificates of attendance. Off: these are hidden.", settingsHref: SET.training },
+
+  // Wave B: admin power tools.
+  "site.text_overrides": { area: "website", description: "Staff replace the headings, intros and buttons of public pages in English, Hindi and Telugu, with revert and history. Off: every page shows the original text and the Website text page is hidden.", settingsHref: WAVE_B.text },
+  "site.text_overrides_heroes": { area: "website", description: "The heading and intro at the top of each public page can be edited. Off: the original headings show.", parents: ["site.text_overrides"], settingsHref: WAVE_B.text },
+  "site.text_preview": { area: "website", description: "Staff see their saved drafts on the real pages before publishing. Off: only published text shows, also to staff.", parents: ["site.text_overrides"], settingsHref: WAVE_B.text },
+  "site.look_controls": { area: "website", description: "The Website look page for the colour preset, the uploaded logo and the homepage order. Off: the standard look and the page is hidden.", settingsHref: WAVE_B.look },
+  "site.theme_presets": { area: "website", description: "One of the checked, accessible colour sets for the public website. Off: the standard colours.", parents: ["site.look_controls"], settingsHref: WAVE_B.look, controls: ["Public website colours"] },
+  "site.custom_logo": { area: "website", description: "The logo uploaded on the Website look page in the header and footer. Off: the standard logo.", parents: ["site.look_controls"], settingsHref: WAVE_B.look, controls: ["Website header and footer logo"] },
+  "site.home_layout": { area: "website", description: "The order of every homepage section and which ones show. Off: the standard homepage order.", parents: ["site.look_controls"], settingsHref: WAVE_B.look, controls: ["Homepage section order"] },
+  "forms.custom_fields": { area: "website", description: "Staff add extra questions to the CV, requirement and call-back forms. Off: the standard forms; earlier answers stay with each submission.", settingsHref: WAVE_B.forms },
+  "forms.custom_fields_cv": { area: "website", description: "Extra questions on the Send your CV form. Off: the form shows the standard questions only.", parents: ["forms.custom_fields", "site.quick_apply"], settingsHref: WAVE_B.forms },
+  "forms.custom_fields_requirement": { area: "website", description: "Extra questions on the public Request workers form. Off: the form shows the standard questions only.", parents: ["forms.custom_fields", "site.employer_request"], settingsHref: WAVE_B.forms },
+  "forms.custom_fields_callback": { area: "website", description: "Extra questions on the Request a call back form. Off: the form shows the standard questions only.", parents: ["forms.custom_fields", "site.callbacks"], settingsHref: WAVE_B.forms },
+  "forms.custom_fields_export": { area: "website", description: "Answers to extra questions as columns in Excel downloads. Off: downloads have the standard columns only.", parents: ["forms.custom_fields"], settingsHref: WAVE_B.forms },
+  "system.task_panel": { area: "notifications", description: "The Scheduled tasks page: every background task with its last and next run, pause and resume, and Run now. Off: the page is hidden and paused tasks run again.", settingsHref: WAVE_B.tasks },
+  "system.task_history": { area: "notifications", description: "Each run of a scheduled task is recorded with its time, length and result. Off: nothing new is recorded.", parents: ["system.task_panel"], settingsHref: WAVE_B.tasks },
+  "notifications.event_rules": { area: "notifications", description: "The office's own rule per message: each channel on or off and which staff roles get staff alerts. Off: the standard channels and recipients.", settingsHref: WAVE_B.rules },
+  "notifications.quiet_hours": { area: "notifications", description: "SMS, WhatsApp and phone push of non-urgent messages wait until quiet hours end. Off: they are sent at any time.", settingsHref: WAVE_B.rules },
+  "notifications.staff_push": { area: "notifications", description: "Staff turn on push alerts on their own phones and pick the events they want. Off: no staff phone alerts and the page is hidden.", settingsHref: WAVE_B.rules },
+  "site.share_documents_staff": { area: "website", description: "Staff who may post requirement posters and share a PDF or Word file land on Post requirement with the file kept for staff. Off: documents go to the visitor choice page.", parents: ["site.share_target", "site.requirements"] },
 };
 
 /** Pages that never sit behind a switch (core, legal and identity). */

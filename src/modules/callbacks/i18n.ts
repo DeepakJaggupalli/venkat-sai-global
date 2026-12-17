@@ -4,6 +4,7 @@ import { CALLBACK_LANGUAGES, CALLBACK_TIME_WINDOWS, CALLBACK_TOPICS } from "@/db
 import { DEFAULT_LOCALE, isLocale, LOCALES, translate, type Locale } from "@/i18n/config";
 import { MESSAGES } from "@/i18n/messages";
 import { getLocale, type TFunction } from "@/i18n/server";
+import { overrideT } from "@/modules/public-text/runtime";
 
 import { CALLBACK_PATH } from "./rules";
 import type { CallbackFormLabels } from "./types";
@@ -24,7 +25,7 @@ export function callbackT(locale: Locale): TFunction {
 export async function getCallbackT(langParam?: string | string[]): Promise<{ t: TFunction; locale: Locale }> {
   const requested = Array.isArray(langParam) ? langParam[0] : langParam;
   const locale: Locale = isLocale(requested) ? requested : await getLocale();
-  return { t: callbackT(locale), locale };
+  return { t: await overrideT(callbackT(locale), "worker-callback", locale), locale };
 }
 
 /** Canonical address of the page in a language (English is the bare path). */

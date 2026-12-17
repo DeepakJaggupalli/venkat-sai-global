@@ -56,7 +56,7 @@ function resultOf(row: Pick<CallbackRow, "code" | "dueAt" | "timeWindow">): Call
  * form. While the same number already has an open request, that one is answered again instead of a second request
  * (one call is enough). Employer enquiries create or join a lead. Staff with candidates.manage get an in-app alert.
  */
-export async function submitCallbackRequest(input: CallbackRequestInput, meta: { ipHash: string | null }, now: Date = new Date()): Promise<CallbackSubmitResult> {
+export async function submitCallbackRequest(input: CallbackRequestInput, meta: { ipHash: string | null; customAnswers?: Record<string, string | number | boolean> | null }, now: Date = new Date()): Promise<CallbackSubmitResult> {
   await assertFeature("site.callbacks");
   if (input.website?.trim()) {
     await logSecurityEvent({ type: "form_honeypot_triggered", severity: "info", metadata: { form: "callback" } });
@@ -119,6 +119,8 @@ export async function submitCallbackRequest(input: CallbackRequestInput, meta: {
         locale: input.locale,
         sourcePage: input.sourcePage ?? null,
         ipHash: meta.ipHash,
+        // Answers to the staff-defined extra questions (form-fields module); kept and deleted with the record.
+        customAnswers: meta.customAnswers ?? null,
       })
       .returning();
     await audit({

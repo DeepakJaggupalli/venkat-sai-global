@@ -175,7 +175,7 @@ async function assertRequirementsOpen(ctx?: { organizationId?: string }): Promis
  * Creates / attaches an employer lead, the requirement and its lines, sends it to the approval centre,
  * notifies staff (requirement.received) and acknowledges the contact with the reference code.
  */
-export async function submitPublicRequirement(input: PublicRequirementInput, meta: PublicSubmissionMeta): Promise<PublicSubmissionResult> {
+export async function submitPublicRequirement(input: PublicRequirementInput, meta: PublicSubmissionMeta & { customAnswers?: Record<string, string | number | boolean> | null }): Promise<PublicSubmissionResult> {
   if (input.website?.trim()) {
     await logSecurityEvent({ type: "form_honeypot_triggered", severity: "info", metadata: { form: "requirement" } });
     return { accepted: true, code: null };
@@ -234,6 +234,8 @@ export async function submitPublicRequirement(input: PublicRequirementInput, met
           privacyNoticeVersion: policyVersion,
           status: "submitted",
           ipHash: meta.ipHash,
+          // Answers to the staff-defined extra questions (form-fields module); kept and deleted with the record.
+          customAnswers: meta.customAnswers ?? null,
           submittedAt: now,
         })
         .returning();

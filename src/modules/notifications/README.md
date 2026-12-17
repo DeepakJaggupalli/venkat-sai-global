@@ -216,3 +216,21 @@ template override + version, staff / organisation fan-out, unsubscribe tokens, i
 
 - Provider delivery receipts (`delivered`) need provider webhooks (not built); deliveries stop at `sent`.
 - Retention of old archived notifications belongs to the privacy module's retention jobs.
+
+## Notification controls (rules.ts, rules-service.ts, rules-actions.ts)
+
+Admin: `/admin/notifications/rules` (notifications.templates; the "Rules" tab). Switches `notifications.event_rules`,
+`notifications.quiet_hours`, `notifications.staff_push`; settings `notifications.quiet_hours_start` / `_end` (office time
+zone `DEFAULT_TIMEZONE`) and `staff_push.max_devices`.
+
+- `notification_event_rules` (one row per event, no row = the code defaults): each channel Standard / On / Off, staff
+  roles for staff alerts, phone push off, "wait for quiet hours". Rules only narrow: `decideChannel` (preferences,
+  consent, global channel switches) runs first, so a rule never re-enables an opt-out or a switched-off channel. "On"
+  adds the channel to the event's channels (still subject to all of that). Mandatory events never lose a channel.
+- `dispatch.ts`: `loadEventRule()` once per dispatch; a channel the rule turns off is recorded as skipped
+  (`channel_disabled`); in quiet hours SMS and WhatsApp of non-mandatory events are not planned and one deferred
+  `notifications.dispatch` (`dedupeKey` `<dispatchKey>:quiet`, `runAt` = quiet end) carries them; `dispatchToStaff`
+  keeps only staff with a chosen role (super admins always). Retries (`retry_delivery`) are not held or re-ruled.
+- After each chunk, `afterRuleChunk()` queues the staff phone push (`push.staff_alert`, src/modules/push) for
+  `STAFF_PUSH_EVENTS` user recipients who picked the event; `requirement.received` only for `source = public_form`.
+  Held until quiet end unless the event is mandatory (`help.requested` always at once). Audit: `notification_rule.saved`.

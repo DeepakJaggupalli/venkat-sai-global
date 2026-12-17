@@ -42,6 +42,7 @@ import {
 } from "./channels";
 import { buildEmail } from "./email-layout";
 import { featureForEvent } from "./event-features";
+import { afterRuleChunk, applyRule, holdChannel, keepRuleRoles, loadEventRule, ruleChannels, ruleEvent, type DispatchRule } from "./rules";
 import type { NotificationChannel, NotificationEvent } from "./events";
 import { renderPlainText, renderSubject, renderTemplate, truncateText, type RenderContext } from "./render";
 import { DEFAULT_CTA_LABEL, getDefaultTemplate } from "./templates";
@@ -553,6 +554,8 @@ export async function dispatchNotification(raw: unknown, opts: DispatchOptions):
 
   const flags = opts.flags ?? (await loadFlags());
   const templates = await loadTemplates(event.key);
+  // Notification controls (rules.ts): the office's channel choices and quiet hours, read once for this dispatch.
+  const rule = await loadEventRule(event.key, opts.dispatchKey);
   const base: BasePayload = { event: payload.event, data, link, channels: payload.channels ?? null, organizationId: payload.organizationId ?? null, dedupeKey: payload.dedupeKey ?? null };
 
   for (let i = 0; i < recipients.length; i += RECIPIENT_CHUNK) {
@@ -560,12 +563,15 @@ export async function dispatchNotification(raw: unknown, opts: DispatchOptions):
     const needConsent = flags.whatsapp && chunk.some((r) => r.kind === "user");
     const loaded = await loadRecipients(chunk, event, needConsent);
     summary.recipients += loaded.length;
-    await dispatchChunk(loaded, { event, data, link, templates, flags, base, dispatchKey: opts.dispatchKey }, summary);
+    await dispatchChunk(loaded, { event: ruleEvent(event, rule), data, link, templates, flags, base: { ...base, channels: ruleChannels(base.channels, rule) }, dispatchKey: opts.dispatchKey, rule }, summary);
+    await afterRuleChunk(loaded.map((r) => r.userId), { event, data, link, base, dispatchKey: opts.dispatchKey, rule, chunk: i });
   }
   return summary;
 }
 
 type ChunkContext = {
+  /** Notification controls for this dispatch (rules.ts). */
+  rule: DispatchRule;
   event: EventMeta;
   data: Record<string, unknown>;
   link: string | null;
@@ -588,6 +594,17 @@ function planRecipient(r: LoadedRecipient, c: ChunkContext): Planned[] {
       hasWhatsAppTemplate: hasWhatsAppTemplate(c.templates, r.locale),
     });
     if (decision.action === "ignore") continue;
+    // The office's rule: a channel switched off is skipped; SMS / WhatsApp in quiet hours wait (non-mandatory events only).
+    const ruled = applyRule(c.rule, c.event, channel, decision.action === "send");
+    if (ruled === "hold") {
+      holdChannel(c.rule, toRecipientInput(r.input), channel);
+      continue;
+    }
+    if (ruled === "off") {
+      const offHash = addressHash(channel, decision.action === "send" ? decision.address : null, r.userId);
+      plans.push({ recipient: r, channel, decision: { action: "skip", reason: "channel_disabled" }, hash: offHash, content: null, template: null });
+      continue;
+    }
     const address = decision.action === "send" ? decision.address : null;
     const hash = addressHash(channel, address, r.userId);
     if (decision.action === "send") {
@@ -751,6 +768,9 @@ export async function dispatchToStaff(raw: unknown, opts: DispatchOptions): Prom
   }
   const { permission, ...rest } = parsed.data;
   const ids = await resolveStaffRecipients(permission);
+  // Notification rule: only the staff roles the office chose for this event (super admins always).
+  const kept = await keepRuleRoles(rest.event, ids);
+  if (kept.length !== ids.length) return dispatchNotification({ ...rest, recipients: kept.map((userId) => ({ userId })) }, opts);
   return dispatchNotification({ ...rest, recipients: ids.map((userId) => ({ userId })) }, opts);
 }
 

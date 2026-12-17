@@ -19,6 +19,7 @@ import { listCountries, listJobCategories } from "@/modules/taxonomy/queries";
 
 import { CvConfirmation } from "./_components/cv-confirmation";
 import { SendCvForm } from "./_components/send-cv-form";
+import { customFieldsFor } from "@/modules/form-fields/read";
 import { requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -37,6 +38,8 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
  */
 export default async function SendCvPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireFeature("site.quick_apply");
+  // Staff-defined extra questions (forms.custom_fields_cv; null while off or when there are none). English page.
+  const customFields = await settle("custom_fields", () => customFieldsFor("cv", "en"), null);
   const sp = await searchParams;
   const requirementSlug = pick(sp, "requirement")?.toLowerCase();
   const sent = pick(sp, "sent");
@@ -105,6 +108,7 @@ export default async function SendCvPage({ searchParams }: { searchParams: Promi
                 shared={sharedUsable}
                 referralCode={referralCode}
                 defaults={defaults}
+                customFields={customFields}
               />
             </>
           )}

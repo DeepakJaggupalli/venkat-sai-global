@@ -31,6 +31,7 @@ import en_worker_tools from "./en/worker-tools.json";
 import en_worker_privacy from "./en/worker-privacy.json";
 import en_worker_home from "./en/worker-home.json";
 import en_worker_calendar from "./en/worker-calendar.json";
+import en_form_fields from "./en/form-fields.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -61,6 +62,7 @@ import hi_worker_tools from "./hi/worker-tools.json";
 import hi_worker_privacy from "./hi/worker-privacy.json";
 import hi_worker_home from "./hi/worker-home.json";
 import hi_worker_calendar from "./hi/worker-calendar.json";
+import hi_form_fields from "./hi/form-fields.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -91,6 +93,7 @@ import te_worker_tools from "./te/worker-tools.json";
 import te_worker_privacy from "./te/worker-privacy.json";
 import te_worker_home from "./te/worker-home.json";
 import te_worker_calendar from "./te/worker-calendar.json";
+import te_form_fields from "./te/form-fields.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -128,6 +131,7 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-privacy": en_worker_privacy as Messages,
     "worker-home": en_worker_home as Messages,
     "worker-calendar": en_worker_calendar as Messages,
+    "form-fields": en_form_fields as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -160,6 +164,7 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-privacy": hi_worker_privacy as Messages,
     "worker-home": hi_worker_home as Messages,
     "worker-calendar": hi_worker_calendar as Messages,
+    "form-fields": hi_form_fields as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -192,6 +197,7 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-privacy": te_worker_privacy as Messages,
     "worker-home": te_worker_home as Messages,
     "worker-calendar": te_worker_calendar as Messages,
+    "form-fields": te_form_fields as Messages,
   },
 };
 

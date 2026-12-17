@@ -183,6 +183,10 @@ export async function runTask(task: ClaimedTask, opts: { workerId: string; timeo
   try {
     await withTimeout(() => handler(task.payload, ctx), opts.timeoutMs);
     await markSucceeded(task, opts.workerId);
+    // Run history of scheduled tasks (Scheduled tasks page): never changes the task's outcome.
+    await import("@/modules/background-tasks/history")
+      .then((m) => m.recordTaskRun({ jobId: task.id, type: task.type, payload: task.payload, attempt: task.attempts, outcome: "succeeded", startedAt: started }))
+      .catch(() => undefined);
     logger.debug("Task succeeded", { taskId: task.id, type: task.type, ms: Date.now() - started });
     return "succeeded";
   } catch (error) {
@@ -191,6 +195,9 @@ export async function runTask(task: ClaimedTask, opts: { workerId: string; timeo
       return "retried" as const;
     });
     const log = outcome === "dead" ? logger.error : logger.warn;
+    await import("@/modules/background-tasks/history")
+      .then((m) => m.recordTaskRun({ jobId: task.id, type: task.type, payload: task.payload, attempt: task.attempts, outcome, startedAt: started, error }))
+      .catch(() => undefined);
     log(outcome === "dead" ? "Task failed permanently" : "Task failed; will retry", {
       taskId: task.id,
       type: task.type,

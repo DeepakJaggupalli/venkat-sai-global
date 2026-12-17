@@ -238,6 +238,8 @@ export const requirementRequests = pgTable(
     urgency: text({ enum: REQUIREMENT_URGENCIES }).notNull().default("normal"),
     /** Supporting documents (demand letter, job descriptions). Soft references to files.id. */
     attachmentFileIds: uuid().array().notNull().$defaultFn(() => []),
+    /** Answers to the staff-defined extra questions of the public form, by field key (src/db/schema/form-custom-fields.ts). */
+    customAnswers: jsonb().$type<Record<string, string | number | boolean>>(),
 
     // Processing (Venkat Sai).
     status: text({ enum: REQUIREMENT_STATUSES }).notNull().default("submitted"),

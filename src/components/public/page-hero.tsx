@@ -8,6 +8,7 @@ import type { PublicMediaAsset } from "@/modules/content/types";
 
 import { CmsImage } from "./cms-media";
 import { publicNewLook } from "./server";
+import { heroOverrides } from "@/modules/public-text/runtime";
 import { Eyebrow } from "./section";
 import { StockImage } from "./stock-image";
 
@@ -83,6 +84,8 @@ export async function PageHero({
 }) {
   // The heading size follows the public website new look (switch site.new_look); off = the previous sizes.
   const newLook = await publicNewLook();
+  // Website text (switch site.text_overrides_heroes): staff changes to a plain-text heading, label or intro; none = as passed.
+  const text = await heroOverrides({ title, eyebrow, intro });
   const image = media && media.kind === "image" ? media : null;
   const side = image ? (
     <div className={FRAME}>
@@ -106,16 +109,16 @@ export async function PageHero({
       >
         <div className="min-w-0">
           {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} className="mb-8" /> : null}
-          {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+          {text.eyebrow ? <Eyebrow>{text.eyebrow}</Eyebrow> : null}
           <h1
             className={cn(
               "mt-4 text-balance font-display text-foreground",
               newLook ? ["pub-h1", !side && "max-w-4xl"] : ["text-[2.75rem] sm:text-6xl", side ? "lg:text-[4rem]" : "max-w-4xl lg:text-[4.5rem]"],
             )}
           >
-            {title}
+            {text.title}
           </h1>
-          {intro ? <div className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">{intro}</div> : null}
+          {text.intro ? <div className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">{text.intro}</div> : null}
           {meta ? <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">{meta}</div> : null}
           {actions ? <div className="mt-9 flex flex-wrap gap-3">{actions}</div> : null}
           {after ? <div className="mt-6">{after}</div> : null}

@@ -883,3 +883,33 @@ unique, 2 partial) and 11 CHECK constraints.
 - **Settings** (no SQL): encrypted account secrets in the group "Social account secrets" (refused by the generic
   settings form, `SECRET_GROUPS`), limits, captions, `social.default_channels`, `share_kit.sites`,
   `share_kit.link_days`.
+
+## 16. Admin power tools (migration `0022_admin_power_tools`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 6 new tables, 3 new nullable columns (`custom_answers` jsonb on `cv_submissions`,
+`requirement_requests`, `callback_requests`), 9 foreign keys, 13 indexes (2 unique) and 14 CHECK constraints. Nothing
+dropped or altered.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 52 | public-text.ts | public_text_overrides, public_text_history | `site.text_overrides` |
+| 53 | form-custom-fields.ts | form_custom_fields | `forms.custom_fields` |
+| 54 | task-runs.ts | task_runs | `system.task_history` |
+| 55 | notification-rules.ts | notification_event_rules, staff_push_choices | `notifications.event_rules`, `notifications.staff_push` |
+
+- **public_text_overrides:** `public_text_overrides_scope_key_locale_uq`; `_scope_chk` (`PUBLIC_TEXT_SCOPE_RE`),
+  `_key_chk` (`PUBLIC_TEXT_KEY_RE`), `_value_len_chk` and `_draft_len_chk` (≤ 2000). Staff FKs set null.
+  **public_text_history:** cascade with the override; `_value_len_chk`, `_previous_len_chk` (≤ 2000).
+- **form_custom_fields:** `form_custom_fields_form_key_uq`; `_key_chk`, `_label_chk` (1–120), `_options_chk` (an
+  array; 1–20 options for choice). Text enums `CUSTOM_FIELD_FORMS`, `CUSTOM_FIELD_KINDS` (TS only). The answers live
+  in the records' `custom_answers` (no FK; deleted with the record).
+- **task_runs:** no FK to `background_jobs` (finished jobs are purged); `_type_len_chk`, `_duration_chk`,
+  `_attempt_chk`, `_error_len_chk` (≤ 500); indexes (task type, started) and (started) for the history page and the
+  daily cleanup.
+- **notification_event_rules:** primary key `event_key`; `_key_chk` (3–100). **staff_push_choices:** primary key
+  `user_id`, cascade with the user.
+- **TypeScript only (no SQL):** `PUSH_TOPICS` adds `staff_alerts`; settings `public_text.preview_minutes`,
+  `site.theme_preset`, `site.logo_media_id`, `site.logo_alt`, `site.home_layout`, `custom_fields.max_per_form`,
+  `background_tasks.history_days`, `background_tasks.max_pause_days`, `background_tasks.paused`,
+  `notifications.quiet_hours_start` / `_end`, `staff_push.max_devices`.

@@ -34,6 +34,7 @@ import { tasks as whatsappBatchesTasks } from "@/modules/whatsapp-batches/tasks"
 import { tasks as workerStoriesTasks } from "@/modules/worker-stories/tasks";
 import { tasks as callbacksTasks } from "@/modules/callbacks/tasks";
 import { tasks as socialTasks } from "@/modules/social/tasks";
+import { tasks as backgroundTasksTasks } from "@/modules/background-tasks/tasks";
 
 import { tasks as systemTasks } from "./system-tasks";
 import type { TaskHandlers } from "./types";
@@ -66,6 +67,7 @@ export const taskHandlers: TaskHandlers = {
   ...workerStoriesTasks,
   ...callbacksTasks,
   ...socialTasks,
+  ...backgroundTasksTasks,
   ...commercialTasks,
   ...notificationsTasks,
   ...ownerReportTasks,

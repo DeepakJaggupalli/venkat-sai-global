@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
 
-import { Logo } from "@/components/brand/logo";
+import { SiteLogo, type SiteLogoData } from "@/components/brand/site-logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetTrigger } from "@/components/ui/sheet";
 import { BRAND } from "@/config/site";
@@ -20,6 +20,8 @@ import { DEFAULT_PUBLIC_NAV, sanitizeNavItems } from "./public-nav";
 import type { Announcement, HeaderAccount, PublicNavItem } from "./types";
 
 export type PublicHeaderProps = {
+  /** Logo uploaded on the Website look page (null = the standard logo; also passed to the phone menu). */
+  logo?: SiteLogoData | null;
   /** Top-level items (dropdown groups via `children`). Defaults to PUBLIC_NAV until the CMS supplies them. */
   navItems?: readonly PublicNavItem[];
   /** The "Send your CV" button (hidden while quick apply is switched off in Modules). */
@@ -57,7 +59,7 @@ const PILL = "inline-flex h-10 items-center justify-center gap-1.5 rounded-full 
  * main links in the centre (xl+), a globe "Language & region" button, "Sign in" (outline pill) and "Send your CV" (black pill) on the right.
  * Below xl the links move into a sheet. The logo is the way home, so a "Home" item is not repeated in the bar.
  */
-export function PublicHeader({ navItems, announcement = null, account = null, showSendCv = true, showRequestWorkers = true, showInstallApp = true }: PublicHeaderProps) {
+export function PublicHeader({ navItems, announcement = null, account = null, showSendCv = true, showRequestWorkers = true, showInstallApp = true, logo = null }: PublicHeaderProps) {
   const pathname = usePathname();
   const scrolled = useScrolled();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -77,7 +79,7 @@ export function PublicHeader({ navItems, announcement = null, account = null, sh
         <div className="container-page flex h-16 items-center gap-4 xl:h-[4.5rem]">
           <Link href="/" className="shrink-0 rounded-md">
             <span className="sr-only">{`${BRAND.name} home`}</span>
-            <Logo decorative className="h-8 w-auto" />
+            <SiteLogo logo={logo} decorative className="h-8 w-auto" />
           </Link>
 
           <PublicDesktopNav items={barItems} pathname={pathname} signedIn={!!account} className="hidden min-w-0 flex-1 justify-center xl:flex" />
@@ -124,7 +126,7 @@ export function PublicHeader({ navItems, announcement = null, account = null, sh
           </div>
         </div>
       </header>
-      <PublicMobileNav items={items} pathname={pathname} account={account} onNavigate={() => setMenuOpen(false)} showSendCv={showSendCv} showRequestWorkers={showRequestWorkers} showInstallApp={showInstallApp} />
+      <PublicMobileNav items={items} pathname={pathname} account={account} onNavigate={() => setMenuOpen(false)} showSendCv={showSendCv} showRequestWorkers={showRequestWorkers} showInstallApp={showInstallApp} logo={logo} />
     </Sheet>
   );
 }

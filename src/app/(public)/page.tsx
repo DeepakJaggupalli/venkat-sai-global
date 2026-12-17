@@ -48,6 +48,7 @@ import { listPublicCourses } from "@/modules/training/queries";
 import { getSetting } from "@/modules/settings";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { countPublicWorkerReviews } from "@/modules/worker-reviews/queries";
+import { arrangeHomeBlocks, getSiteLook } from "@/modules/site-look/queries";
 
 type Props = { searchParams: Promise<SearchParams> };
 
@@ -113,6 +114,8 @@ export default async function HomePage({ searchParams }: Props) {
   const [on, requirementsCount, reviewsCount] = await Promise.all([enabledFeatures(), getSetting("site.home_requirements_count"), getSetting("site.home_reviews_count")]);
   const linkOn = linkCheckFor(on);
   const newLook = on.has("site.new_look");
+  // Homepage order and hidden blocks (Content, Website look); null while site.home_layout is off = the order below.
+  const { homeLayout } = await getSiteLook();
   const sections = resolveHomepageSections(home?.sections).filter((s) => {
     const key = SECTION_SWITCHES[s.key];
     return !key || on.has(key);
@@ -242,6 +245,8 @@ export default async function HomePage({ searchParams }: Props) {
   }
   if (audiences.length) blocks.push({ key: "audiences", render: (tone) => <AudienceCards key="audiences" tone={tone === "subtle" ? "subtle" : "white"} audiences={audiences} t={t} /> });
   if (faqs.items.length) blocks.push({ key: "faq", render: (tone) => <HomeFaqSection key="faq" tone={tone} faqs={faqs.items} t={t} /> });
+  // Only orders and hides what is already here (switches and Content > Homepage still decide); tones follow the new order.
+  if (homeLayout) arrangeHomeBlocks(blocks, homeLayout);
   // The rails band after the hero is grey, so the first block is white and they alternate from there.
   const toneAt = (index: number): SectionTone => (index % 2 === 0 ? "white" : "subtle");
   const closingTone = toneAt(blocks.length);

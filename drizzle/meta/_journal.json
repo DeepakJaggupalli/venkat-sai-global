@@ -155,6 +155,13 @@
       "when": 1797507557421,
       "tag": "0021_post_everywhere",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797510270958,
+      "tag": "0022_admin_power_tools",
+      "breakpoints": true
     }
   ]
 }

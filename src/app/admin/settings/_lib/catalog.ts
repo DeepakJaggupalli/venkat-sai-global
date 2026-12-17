@@ -39,6 +39,15 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   "Post everywhere defaults": { href: "/admin/social/defaults", label: "Post everywhere defaults" },
   "Share kit": { href: "/admin/social/share-kit", label: "Share kit sites" },
   "Share kit sites": { href: "/admin/social/share-kit", label: "Share kit sites" },
+  // Wave B: admin power tools.
+  "Website text": { href: "/admin/content/text", label: "Website text" },
+  "Website look": { href: "/admin/content/look", label: "Website look" },
+  "Homepage layout": { href: "/admin/content/look", label: "Website look" },
+  "Form fields": { href: "/admin/settings/forms", label: "Form fields" },
+  "Background tasks": { href: "/admin/system/schedule", label: "Scheduled tasks" },
+  "Background task pauses": { href: "/admin/system/schedule", label: "Scheduled tasks" },
+  "Quiet hours": { href: "/admin/notifications/rules", label: "Notification rules" },
+  "Phone alerts": { href: "/admin/notifications/rules", label: "Notification rules" },
 };
 
 /** Groups holding encrypted secrets: written only by their own page's service (never by the settings group form, never audited with values). */
@@ -177,6 +186,17 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "social.extra_line": { maxLength: 300, hint: "Optional line in Telugu or Hindi added after the English text. Blank = none." },
   "social.image_background": { maxLength: 7, hint: "A colour like #ffffff. Fills the space around the poster so it fits the 4:5 feed and 9:16 story sizes." },
   "share_kit.link_days": { min: 1, max: 30, hint: "A CV sent from the same phone within this many days of opening a site's link counts for that site." },
+  // Wave B: admin power tools.
+  "public_text.preview_minutes": { min: 5, max: 480, hint: "After Preview drafts, the staff member sees their unpublished text on the real pages for this long. Visitors never see drafts." },
+  "site.theme_preset": { maxLength: 40, hint: "Only the checked colour sets on the Website look page; every one keeps text readable (WCAG AA)." },
+  "site.logo_media_id": { maxLength: 36, hint: "Chosen on the Website look page from an image in the media library." },
+  "site.logo_alt": { maxLength: 120, hint: "Read out by screen readers. Usually the business name." },
+  "custom_fields.max_per_form": { min: 1, max: 30, hint: "Active extra questions on one form. Archived questions do not count." },
+  "background_tasks.history_days": { min: 7, max: 730, hint: "Older run records are deleted every day. The tasks themselves are not affected." },
+  "background_tasks.max_pause_days": { min: 1, max: 30, hint: "Tasks that delete old personal data (privacy rules) cannot stay paused longer than this." },
+  "notifications.quiet_hours_start": { min: 0, max: 23, hint: "From this hour SMS, WhatsApp and phone push of non-urgent messages wait. In-app messages and emails are not held back." },
+  "notifications.quiet_hours_end": { min: 0, max: 23, hint: "Held messages go out from this hour. Set the same hour as the start for no quiet hours." },
+  "staff_push.max_devices": { min: 1, max: 10, hint: "The oldest phone stops getting alerts when a staff member turns them on on one more phone." },
 };
 
 function baseKind(value: unknown): SettingInputKind {

@@ -2,7 +2,7 @@ import { ArrowUpRight, PhoneCall } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Logo } from "@/components/brand/logo";
+import { SiteLogo, type SiteLogoData } from "@/components/brand/site-logo";
 import { ContactIcons, ContactList, MapEmbed, resolveContact, WhatsAppIcon, type ResolvedContact } from "@/components/public/contact-links";
 import { InstallAppButton } from "@/components/public/install-app-button";
 import { IfFeature } from "@/components/shared/if-feature";
@@ -18,6 +18,8 @@ import { DEFAULT_FOOTER_COLUMNS, sanitizeFooterLinks, sanitizeHref } from "./pub
 import type { FooterColumn, FooterLink, SocialLink, SocialPlatform } from "./types";
 
 export type PublicFooterProps = {
+  /** Logo uploaded on the Website look page (null = the standard logo). */
+  logo?: SiteLogoData | null;
   /** Link columns (default: Find work, Services, Company). */
   columns?: readonly FooterColumn[];
   /** Contact details (CMS site settings merged over src/config/contact.ts — see resolveContact()). */
@@ -102,7 +104,7 @@ const IMAGE_CREDITS_LINK: FooterLink = { title: "Image credits", href: "/legal/i
  * the CMS group link), link columns, every phone number and email, the Google Map, legal links (always with
  * "Image credits") and copyright. Nothing is invented: contact details come from the business config / CMS.
  */
-export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resolveContact(null), social = [], legalEntity = BRAND.legalEntity, legalLinks = DEFAULT_LEGAL_LINKS, showInstallApp = true, showJobsAbroad = true, showBeforeYouFly = true, newLook = true }: PublicFooterProps) {
+export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resolveContact(null), social = [], legalEntity = BRAND.legalEntity, legalLinks = DEFAULT_LEGAL_LINKS, showInstallApp = true, showJobsAbroad = true, showBeforeYouFly = true, newLook = true, logo = null }: PublicFooterProps) {
   const headingClass = newLook ? HEADING_CLASS : CLASSIC_HEADING_CLASS;
   const pillClass = newLook ? PILL_CLASS : CLASSIC_PILL_CLASS;
   const safeColumns = columns.map((column) => ({ title: column.title, links: sanitizeFooterLinks(column.links) })).filter((column) => column.links.length > 0);
@@ -122,7 +124,7 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
         <div className="lg:col-span-3">
           <Link href="/" className="inline-flex rounded-md">
             <span className="sr-only">{`${BRAND.name} home`}</span>
-            <Logo decorative className="h-9 w-auto" />
+            <SiteLogo logo={logo} decorative className="h-9 w-auto" />
           </Link>
           <p className="mt-5 max-w-sm text-[15px] leading-7 text-muted-foreground">
             {contact.businessName}, Autonagar, Visakhapatnam. Training, trade testing and overseas placement for skilled tradespeople.

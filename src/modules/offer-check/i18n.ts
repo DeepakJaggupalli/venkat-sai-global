@@ -3,6 +3,7 @@ import "server-only";
 import { DEFAULT_LOCALE, isLocale, LOCALES, translate, type Locale } from "@/i18n/config";
 import { MESSAGES } from "@/i18n/messages";
 import { getLocale, type TFunction } from "@/i18n/server";
+import { overrideT } from "@/modules/public-text/runtime";
 
 import { FLAG_ANSWERS, ITEM_ANSWERS, MAX_MONTHLY_AMOUNT, OFFER_CHECK_PATH, OFFER_FLAG_KEYS, OFFER_ITEM_GROUPS, OFFER_ITEM_KEYS, OFFER_RATE_OLD_DAYS } from "./rules";
 import type { ConverterLabels, OfferCheckerLabels, OfferItemGroup, ResultLabels, SendFormLabels } from "./types";
@@ -23,7 +24,7 @@ export function offerCheckT(locale: Locale): TFunction {
 export async function getOfferCheckT(langParam?: string | string[]): Promise<{ t: TFunction; locale: Locale }> {
   const requested = Array.isArray(langParam) ? langParam[0] : langParam;
   const locale: Locale = isLocale(requested) ? requested : await getLocale();
-  return { t: offerCheckT(locale), locale };
+  return { t: await overrideT(offerCheckT(locale), "offer-check", locale), locale };
 }
 
 /** Canonical address of the page in a language (English is the bare path). */

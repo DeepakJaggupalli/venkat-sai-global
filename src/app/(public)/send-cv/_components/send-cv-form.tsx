@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { CV_ACCEPT, CV_MAX_BYTES, CV_TYPES_LABEL, OTHER_TRADE, POSTER_TRADE_PREFIX, type CvSubmissionResult } from "@/modules/operations/cv-submission-schemas";
 
 import { CvConfirmation } from "./cv-confirmation";
+import { CustomFields, type CustomFieldsProps } from "@/components/forms/custom-fields";
 
 type Option = { value: string; label: string };
 
@@ -57,6 +58,7 @@ export function SendCvForm({
   shared = null,
   referralCode = null,
   defaults = {},
+  customFields = null,
 }: {
   trades: Option[];
   /** The poster's trades (values: category id or "other:<trade>"), offered first while applying for it. */
@@ -68,6 +70,8 @@ export function SendCvForm({
   referralCode?: string | null;
   /** Prefill from the signed-in account. */
   defaults?: { name?: string; email?: string; phone?: string };
+  /** Staff-defined extra questions (Settings, Form fields); null while switched off or when there are none. */
+  customFields?: CustomFieldsProps | null;
 }) {
   const [state, setState] = useState<ActionState<CvSubmissionResult>>(null);
   const [pending, startTransition] = useTransition();
@@ -308,6 +312,8 @@ export function SendCvForm({
       <FormField label="Notes for us" name="candidateNotes" optional state={state} hint="Anything we should know: certificates, Gulf experience, when you can travel.">
         <Textarea rows={3} maxLength={1000} className="text-base" />
       </FormField>
+
+      {customFields ? <CustomFields {...customFields} errors={state && !state.ok ? state.fieldErrors : undefined} /> : null}
 
       <ConsentCheckbox state={state} label="I agree that Venkat Sai Global may call, WhatsApp or message me about jobs and keep my details for this purpose." />
 

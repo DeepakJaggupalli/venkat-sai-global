@@ -11,6 +11,7 @@ import { f } from "@/lib/validation";
 import { getOrgContext, requireOrgMember } from "@/modules/identity/authz";
 import { getCurrentUser, requireUser } from "@/modules/identity/session";
 import { assertFeature } from "@/modules/settings/feature-gate";
+import { readCustomAnswers } from "@/modules/form-fields/read";
 
 import { PORTAL_PREFIX, resolveNoteActor, resolveThreadActor } from "./actor";
 import type { NoteEntityType } from "./constants";
@@ -73,10 +74,10 @@ export const submitEnquiryAction = createFormAction(publicEnquirySchema, async (
 });
 
 /** "Post a requirement" form; role lines are posted as `lines:json`. */
-export const submitRequirementAction = createFormAction(publicRequirementSchema, async (input) => {
+export const submitRequirementAction = createFormAction(publicRequirementSchema, async (input, formData) => {
   await assertFeature("site.employer_request");
   const [meta, user] = await Promise.all([getRequestMeta(), getCurrentUser()]);
-  const result = await submitPublicRequirement(input, { ipHash: meta.ipHash, userId: user?.id ?? null });
+  const result = await submitPublicRequirement(input, { ipHash: meta.ipHash, userId: user?.id ?? null, customAnswers: (await readCustomAnswers("requirement", formData))?.answers ?? null });
   return ok(result, "Thank you. We have received your workforce requirement.");
 });
 

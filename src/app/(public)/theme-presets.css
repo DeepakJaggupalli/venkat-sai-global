@@ -1,0 +1,159 @@
+/*
+ * Colour presets of the public website (Website look page, switch site.theme_presets). The public layout root gets
+ * `.theme-<key>` for the saved preset; the standard colours add no class. The values are THEME_PRESETS in
+ * src/modules/site-look/presets.ts, where their contrast is computed (change both together).
+ * Each preset re-tints the accent tokens of src/app/globals.css: fill (icons, dots, rings), text (accent text and
+ * links), soft and faint (tints) and the accent label on near-black blocks. Portals and the Command Centre never get the class.
+ * `:root:has(...)` carries the preset to menus and dialogs portalled outside the layout root (the phone menu);
+ * it is a separate rule so browsers without :has() still apply the preset inside the root.
+ * `.theme-swatch-<key>` is used by the colour samples on the Website look page only.
+ */
+.theme-teal,
+.theme-swatch-teal {
+  --brand-teal: #0d9488;
+  --brand-teal-strong: #115e59;
+  --brand-teal-soft: #ccfbf1;
+  --brand-gold: #ccfbf1;
+  --brand-gold-soft: #f0fdfa;
+  --brand-gold-strong: #115e59;
+  --accent-fill: #0d9488;
+  --accent-partner: #0d9488;
+  --accent-text: #115e59;
+  --accent-soft: #ccfbf1;
+  --pub-on-ink-accent: #5eead4;
+  --ring: #0d9488;
+}
+:root:has(.theme-teal) {
+  --brand-teal: #0d9488;
+  --brand-teal-strong: #115e59;
+  --brand-teal-soft: #ccfbf1;
+  --brand-gold: #ccfbf1;
+  --brand-gold-soft: #f0fdfa;
+  --brand-gold-strong: #115e59;
+  --accent-fill: #0d9488;
+  --accent-partner: #0d9488;
+  --accent-text: #115e59;
+  --accent-soft: #ccfbf1;
+  --pub-on-ink-accent: #5eead4;
+  --ring: #0d9488;
+}
+
+.theme-green,
+.theme-swatch-green {
+  --brand-teal: #059669;
+  --brand-teal-strong: #065f46;
+  --brand-teal-soft: #d1fae5;
+  --brand-gold: #d1fae5;
+  --brand-gold-soft: #ecfdf5;
+  --brand-gold-strong: #065f46;
+  --accent-fill: #059669;
+  --accent-partner: #059669;
+  --accent-text: #065f46;
+  --accent-soft: #d1fae5;
+  --pub-on-ink-accent: #6ee7b7;
+  --ring: #059669;
+}
+:root:has(.theme-green) {
+  --brand-teal: #059669;
+  --brand-teal-strong: #065f46;
+  --brand-teal-soft: #d1fae5;
+  --brand-gold: #d1fae5;
+  --brand-gold-soft: #ecfdf5;
+  --brand-gold-strong: #065f46;
+  --accent-fill: #059669;
+  --accent-partner: #059669;
+  --accent-text: #065f46;
+  --accent-soft: #d1fae5;
+  --pub-on-ink-accent: #6ee7b7;
+  --ring: #059669;
+}
+
+.theme-indigo,
+.theme-swatch-indigo {
+  --brand-teal: #4f46e5;
+  --brand-teal-strong: #3730a3;
+  --brand-teal-soft: #e0e7ff;
+  --brand-gold: #e0e7ff;
+  --brand-gold-soft: #eef2ff;
+  --brand-gold-strong: #3730a3;
+  --accent-fill: #4f46e5;
+  --accent-partner: #4f46e5;
+  --accent-text: #3730a3;
+  --accent-soft: #e0e7ff;
+  --pub-on-ink-accent: #a5b4fc;
+  --ring: #4f46e5;
+}
+:root:has(.theme-indigo) {
+  --brand-teal: #4f46e5;
+  --brand-teal-strong: #3730a3;
+  --brand-teal-soft: #e0e7ff;
+  --brand-gold: #e0e7ff;
+  --brand-gold-soft: #eef2ff;
+  --brand-gold-strong: #3730a3;
+  --accent-fill: #4f46e5;
+  --accent-partner: #4f46e5;
+  --accent-text: #3730a3;
+  --accent-soft: #e0e7ff;
+  --pub-on-ink-accent: #a5b4fc;
+  --ring: #4f46e5;
+}
+
+.theme-saffron,
+.theme-swatch-saffron {
+  --brand-teal: #ea580c;
+  --brand-teal-strong: #9a3412;
+  --brand-teal-soft: #ffedd5;
+  --brand-gold: #ffedd5;
+  --brand-gold-soft: #fff7ed;
+  --brand-gold-strong: #9a3412;
+  --accent-fill: #ea580c;
+  --accent-partner: #ea580c;
+  --accent-text: #9a3412;
+  --accent-soft: #ffedd5;
+  --pub-on-ink-accent: #fdba74;
+  --ring: #ea580c;
+}
+:root:has(.theme-saffron) {
+  --brand-teal: #ea580c;
+  --brand-teal-strong: #9a3412;
+  --brand-teal-soft: #ffedd5;
+  --brand-gold: #ffedd5;
+  --brand-gold-soft: #fff7ed;
+  --brand-gold-strong: #9a3412;
+  --accent-fill: #ea580c;
+  --accent-partner: #ea580c;
+  --accent-text: #9a3412;
+  --accent-soft: #ffedd5;
+  --pub-on-ink-accent: #fdba74;
+  --ring: #ea580c;
+}
+
+.theme-maroon,
+.theme-swatch-maroon {
+  --brand-teal: #e11d48;
+  --brand-teal-strong: #9f1239;
+  --brand-teal-soft: #ffe4e6;
+  --brand-gold: #ffe4e6;
+  --brand-gold-soft: #fff1f2;
+  --brand-gold-strong: #9f1239;
+  --accent-fill: #e11d48;
+  --accent-partner: #e11d48;
+  --accent-text: #9f1239;
+  --accent-soft: #ffe4e6;
+  --pub-on-ink-accent: #fda4af;
+  --ring: #e11d48;
+}
+:root:has(.theme-maroon) {
+  --brand-teal: #e11d48;
+  --brand-teal-strong: #9f1239;
+  --brand-teal-soft: #ffe4e6;
+  --brand-gold: #ffe4e6;
+  --brand-gold-soft: #fff1f2;
+  --brand-gold-strong: #9f1239;
+  --accent-fill: #e11d48;
+  --accent-partner: #e11d48;
+  --accent-text: #9f1239;
+  --accent-soft: #ffe4e6;
+  --pub-on-ink-accent: #fda4af;
+  --ring: #e11d48;
+}

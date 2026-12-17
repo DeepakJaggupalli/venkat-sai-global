@@ -83,6 +83,8 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
  * worker-privacy (People Portal privacy self-service), worker-home (People Portal home: next step, journey, tools) and
  * worker-calendar ("Add to calendar" files and links on /book pages and in the People Portal) follow it too.
  * They exist in LOCALES only (no Odia or Arabic files): public pages fall back to English for or/ar.
+ * form-fields holds the shared words of staff-defined extra questions on public forms (choose, yes, no, errors); the
+ * question wording itself is typed by staff per language (form_custom_fields). Same rule: server-side, LOCALES only.
  * worker-whatsapp holds the texts of WhatsApp messages that staff send (message templates with {placeholders}, read
  * raw, never through translate()).
  */
@@ -117,6 +119,7 @@ export const NAMESPACES = [
   "worker-privacy",
   "worker-home",
   "worker-calendar",
+  "form-fields",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

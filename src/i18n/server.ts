@@ -31,7 +31,7 @@ export async function getT(namespace: Namespace): Promise<TFunction> {
   const locale = await getLocale();
   const messages = MESSAGES[locale]?.[namespace] ?? {};
   const fallback = MESSAGES[DEFAULT_LOCALE][namespace] ?? {};
-  return (key, vars) => translate(messages, fallback, key, vars, locale);
+  return (await import("@/modules/public-text/runtime")).overrideT((key, vars) => translate(messages, fallback, key, vars, locale), namespace, locale);
 }
 
 /** Messages to hand to <I18nProvider> for client components (merged with English fallback). */

@@ -41,7 +41,7 @@ export const deleteTasksAction = createAction(z.object({ ids }), async (input) =
 
 export const runRecurringNowAction = createAction(z.object({ type: z.string().max(100) }), async ({ type }) => {
   await requireStaff("system.jobs");
-  const queued = await runRecurringNow(type);
+  const queued = await runRecurringNow(type, (await requireStaff("system.jobs")).user.id);
   refresh();
   return ok(undefined, queued ? "Queued. The worker picks it up within a minute." : "Already queued in the last minute");
 });

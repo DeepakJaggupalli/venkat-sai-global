@@ -48,7 +48,8 @@ export async function savePushSubscription(input: PushSubscribeInput, userId: st
         p256dh: values.p256dh,
         auth: values.auth,
         userId: sql`coalesce(excluded.user_id, ${pushSubscriptions.userId})`,
-        topics: values.topics,
+        // Public job alerts set "requirements"; any other topic the browser already has (a staff phone's "staff_alerts") stays.
+        topics: sql`array(select distinct t from unnest(excluded.topics || array_remove(${pushSubscriptions.topics}, 'requirements')) as t)`,
         trades: values.trades,
         countryCodes: values.countryCodes,
         locale: values.locale,
@@ -81,9 +82,10 @@ async function loadAlertPoster(entryId: string): Promise<AlertPoster | null> {
   return { slug: row.slug, title: row.title, countryCode: code, countryName, trades };
 }
 
-type SendOutcome = "sent" | "gone" | "failed";
+export type SendOutcome = "sent" | "gone" | "failed";
 
-async function sendOne(sub: typeof pushSubscriptions.$inferSelect, message: PushMessage): Promise<SendOutcome> {
+/** Send one message to one subscription (also used by staff phone alerts, staff-alerts.ts). */
+export async function sendOne(sub: typeof pushSubscriptions.$inferSelect, message: PushMessage): Promise<SendOutcome> {
   const webpush = (await import("web-push")).default;
   const e = env();
   try {

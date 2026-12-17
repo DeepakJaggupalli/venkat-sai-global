@@ -6,6 +6,7 @@ import { exportVisibility } from "@/modules/exports/people";
 import { CV_FILE_FILTER_LABELS, CV_SUBMISSION_SOURCE_LABELS, CV_SUBMISSION_STATUS_LABELS, cvSubmissionFiltersSchema } from "@/modules/operations/cv-submission-schemas";
 import { getCvRequirementTitle, listCvSubmissionsForExport, listCvSubmissionTrades, type CvSubmissionExportRow } from "@/modules/operations/cv-submissions";
 import { countryOptions } from "@/modules/taxonomy/queries";
+import { answerColumnsByCode } from "@/modules/form-fields/queries";
 
 /**
  * GET /admin/cv-submissions/export?<list filters> — Excel download of the CV submissions list (candidates.view).
@@ -52,13 +53,15 @@ export async function GET(request: NextRequest): Promise<Response> {
         filters.q ? `Search: "${filters.q}"` : null,
         filters.expiring ? "Passport expiring within 6 months" : null,
       ].filter((v): v is string => Boolean(v));
+      // Answers to the extra questions, one column each (forms.custom_fields_export; none while off).
+      const answerColumns = await answerColumnsByCode("cv", rows, (r) => r.code);
       return {
         title: filters.requirement ? `Applicants: ${requirementTitle ?? "requirement"}` : "Applicants and CVs",
         filters: labels,
         filterValues: filters,
         rows,
         total,
-        columns: cvSubmissionExportColumns(exportVisibility(ctx)),
+        columns: [...cvSubmissionExportColumns(exportVisibility(ctx)), ...answerColumns],
       };
     },
   });

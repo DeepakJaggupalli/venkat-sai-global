@@ -7,6 +7,7 @@ import { sp as pick, type SearchParams } from "@/lib/http";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { defaultPosterTitle, getDraftPosterUpload, POSTER_PERMISSIONS } from "@/modules/recruitment-posters/service";
 import { requireFeature } from "@/modules/settings/feature-gate";
+import { SharedDocumentCard, sharedDocumentErrorText, sharedDocumentForPage } from "@/components/admin/posters/shared-document-card";
 import { socialTickOptions } from "@/modules/social/choices";
 import { countryOptions } from "@/modules/taxonomy/queries";
 
@@ -25,6 +26,7 @@ export default async function NewPosterPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const fileId = pick(sp, "file");
   const shareError = pick(sp, "share_error");
+  const doc = await sharedDocumentForPage(ctx, pick(sp, "doc"));
   const [draft, countries] = await Promise.all([
     fileId && /^[0-9a-f-]{36}$/i.test(fileId) ? getDraftPosterUpload(ctx, fileId) : Promise.resolve(null),
     countryOptions(),
@@ -48,17 +50,18 @@ export default async function NewPosterPage({ searchParams }: { searchParams: Pr
         </Callout>
       ) : null}
       {shareError ? (
-        <Callout tone="warning" title="The shared image could not be used">
-          {shareError === "type" ? "Only JPG, PNG or WebP images can be posted. Choose the poster below instead." : "Choose the poster below instead."}
+        <Callout tone="warning" title={sharedDocumentErrorText(shareError) ? "The shared document could not be kept" : "The shared image could not be used"}>
+          {sharedDocumentErrorText(shareError) ?? (shareError === "type" ? "Only JPG, PNG or WebP images can be posted. Choose the poster below instead." : "Choose the poster below instead.")}
         </Callout>
       ) : null}
+      {doc ? <SharedDocumentCard ctx={ctx} doc={doc} /> : null}
       <PosterPublishForm
         countries={countries}
         defaultTitle={defaultPosterTitle()}
         canPublish={canPublish}
         draft={draft ? { id: draft.id, previewUrl: draft.previewUrl, name: draft.name } : null}
-        sharedTitle={draft?.sharedTitle ?? null}
-        sharedText={draft?.sharedText ?? null}
+        sharedTitle={draft?.sharedTitle ?? doc?.sharedTitle ?? null}
+        sharedText={draft?.sharedText ?? doc?.sharedText ?? null}
         socialTicks={socialTicks}
       />
     </div>

@@ -8,6 +8,7 @@ import { DateText } from "@/components/shared/date-text";
 import { MaskedValue } from "@/components/shared/masked-value";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
+import { CustomAnswersCard } from "@/components/admin/form-fields/custom-answers-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { revealCallbackPhoneAction } from "@/modules/callbacks/actions";
 import { getCallbackDetail } from "@/modules/callbacks/queries";
@@ -108,6 +109,7 @@ export default async function CallBackPage({ params }: { params: Promise<{ id: s
           </SectionCard>
         </div>
         <aside className="space-y-6" aria-label="Work on this request">
+          <CustomAnswersCard form="callback" recordId={detail.id} />
           <CallbackWork detail={detail} canSeeLeads={staffCan(ctx, "leads.manage")} />
         </aside>
       </div>

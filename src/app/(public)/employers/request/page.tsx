@@ -12,6 +12,7 @@ import { getOrgContext } from "@/modules/identity/authz";
 import { REQUIREMENT_INTERVIEW_METHOD_LABELS, REQUIREMENT_KIND_LABELS, REQUIREMENT_URGENCY_LABELS } from "@/modules/operations/constants";
 import { countryOptions, currencyOptions, industryOptions } from "@/modules/taxonomy/queries";
 import { requireFeature } from "@/modules/settings/feature-gate";
+import { customFieldsFor } from "@/modules/form-fields/read";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Submit a workforce requirement",
@@ -29,6 +30,8 @@ function labelled<T extends Record<string, string>>(labels: T) {
 
 export default async function RequirementRequestPage({ searchParams }: Props) {
   await requireFeature("site.employer_request");
+  // Staff-defined extra questions (forms.custom_fields_requirement; null while off or when there are none). English page.
+  const customFields = await settle("custom_fields", () => customFieldsFor("requirement", "en"), null);
   // Links to pages switched off in Settings, Modules are left out (breadcrumb, "Explore our services" after sending).
   const linkOn = await linkCheck();
   const params = await searchParams;
@@ -82,7 +85,7 @@ export default async function RequirementRequestPage({ searchParams }: Props) {
                 </div>
               </div>
             ) : (
-              <RequirementForm options={options} utm={utm} servicesLink={linkOn("/services")} />
+              <RequirementForm options={options} utm={utm} servicesLink={linkOn("/services")} customFields={customFields} />
             )}
           </div>
           <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start" aria-label="About this form">

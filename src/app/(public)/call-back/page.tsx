@@ -17,6 +17,7 @@ import { getSetting } from "@/modules/settings";
 import { filterLinks, requireFeature } from "@/modules/settings/feature-gate";
 
 import { CallbackForm } from "./_components/callback-form";
+import { customFieldsSlot } from "@/modules/form-fields/slot";
 
 type Props = { searchParams: Promise<SearchParams> };
 
@@ -74,6 +75,7 @@ export default async function CallBackPage({ searchParams }: Props) {
               sourcePage={sourcePage}
               defaultTopic={topic}
               defaultLanguage={locale}
+              customFields={await customFieldsSlot("callback", locale)}
             />
           </div>
 

@@ -134,12 +134,12 @@ export async function deleteTasks(ids: number[]): Promise<number> {
 }
 
 /** Enqueue a recurring task now (deduplicated per minute so double clicks do not queue twice). */
-export async function runRecurringNow(type: string): Promise<boolean> {
+export async function runRecurringNow(type: string, requestedByUserId: string | null = null): Promise<boolean> {
   const def = RECURRING_TASKS.find((t) => t.type === type);
   if (!def) throw new ActionError("Unknown recurring task.");
   if (!taskHandlers[type]) throw new ActionError("This task has no handler yet.");
   const bucket = Math.floor(Date.now() / 60_000);
-  const id = await enqueueTask(type, {}, { dedupeKey: `manual:${type}:${bucket}` });
+  const id = await enqueueTask(type, { manual: true, requestedByUserId }, { dedupeKey: `manual:${type}:${bucket}` });
   await audit({ action: "system.task_run_now", entityType: "background_job", entityId: id ? String(id) : null, metadata: { type, queued: Boolean(id) } });
   return Boolean(id);
 }

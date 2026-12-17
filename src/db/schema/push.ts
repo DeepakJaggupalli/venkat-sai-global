@@ -13,7 +13,8 @@ import { check, index, integer, pgTable, text, uniqueIndex, uuid } from "drizzle
 import { emptyTextArray, pk, timestamps, tstz } from "./_shared";
 import { users } from "./core";
 
-export const PUSH_TOPICS = ["requirements"] as const;
+/** "staff_alerts": a staff member's own phone for staff push alerts (notifications.staff_push; userId required, never public). */
+export const PUSH_TOPICS = ["requirements", "staff_alerts"] as const;
 export type PushTopic = (typeof PUSH_TOPICS)[number];
 
 export const pushSubscriptions = pgTable(

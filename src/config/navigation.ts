@@ -286,6 +286,7 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
         { title: "Executive dashboard", href: "/admin", icon: LayoutDashboard, permission: "dashboard.view", matchNested: false },
         { title: "Approval centre", href: "/admin/approvals", icon: ListChecks, permission: "approvals.view" },
         { title: "My tasks", href: "/admin/tasks", icon: ClipboardCheck, feature: "ops.staff_tasks" },
+        { title: "Phone alerts", href: "/admin/phone-alerts", icon: Bell, feature: "notifications.staff_push" },
         { title: "Office calendar", href: "/admin/calendar", icon: CalendarDays, feature: "ops.office_calendar" },
         { title: "Messages", href: "/admin/messages", icon: MessageSquare, feature: "messages.portal" },
         { title: "How to use", href: "/admin/help", icon: CircleHelp },
@@ -349,6 +350,8 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
       title: "Website",
       items: [
         { title: "Content", href: "/admin/content", icon: Newspaper, permission: "content.view" },
+        { title: "Website text", href: "/admin/content/text", icon: Languages, permission: "content.view", feature: "site.text_overrides" },
+        { title: "Website look", href: "/admin/content/look", icon: Sparkles, permission: "content.view", feature: "site.look_controls" },
         { title: "Requirement posters", href: "/admin/requirements/posters", icon: Megaphone, permission: "content.view", feature: "site.requirements" },
         { title: "Post everywhere", href: "/admin/social", icon: Share2, permission: "content.view", feature: "social.posting" },
         { title: "Job widget", href: "/admin/content/job-widget", icon: CodeXml, permission: "content.view", feature: "site.job_widget" },
@@ -375,9 +378,11 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
       title: "Administration",
       items: [
         { title: "Settings", href: "/admin/settings", icon: Settings, permission: "settings.view" },
+        { title: "Form fields", href: "/admin/settings/forms", icon: ClipboardList, permission: "settings.view", feature: "forms.custom_fields" },
         { title: "Search engines", href: "/admin/seo", icon: Search, permission: "settings.view" },
         { title: "Audit logs", href: "/admin/audit", icon: ScrollText, permission: "audit.view" },
         { title: "System", href: "/admin/system", icon: Gauge, permission: "system.jobs" },
+        { title: "Scheduled tasks", href: "/admin/system/schedule", icon: CalendarClock, permission: "system.jobs", feature: "system.task_panel" },
         { title: "Backup", href: "/admin/system/backup", icon: DatabaseBackup, permission: "settings.security" },
       ],
     },

@@ -625,6 +625,63 @@ parent of everything except the share kit). Nothing is posted until the owner co
   - **Cookie policy:** add `vsg_via` (which job site link was opened, site name only, up to `share_kit.link_days`
     days, used to count CVs per site) to the cookie policy page.
 
+## 3w. Admin power tools (website text, look, form questions, scheduled tasks, notification rules)
+
+Each tool has its own switch in Modules; switched off, the website and the office work exactly as before and nothing
+saved is deleted.
+
+- **Website text** (`/admin/content/text`, view `content.view`, save drafts `content.edit`, publish, revert and
+  discard `content.publish`; switch `site.text_overrides`): replace headings, intros and buttons of public pages in
+  English, Hindi and Telugu without a code change. Pick a page area, type the new text, **Save draft**, **Preview**
+  (switch `site.text_preview`: only you see your drafts on the real pages for `public_text.preview_minutes`, default
+  60), then **Publish**. **Revert** brings back the original text; **History** lists every change. Plain text only (no
+  HTML, at most 2000 characters), and a text must keep the same `{placeholders}` as the original. The no-fee lines of
+  the safety pages can be reworded but never left blank. Page headings and intros at the top of pages have their own
+  switch (`site.text_overrides_heroes`). Hindi and Telugu typed here are shown as typed by staff; have a fluent
+  speaker check them. Odia and Arabic pages keep the original text. Homepage hero and sections, pages and site
+  settings are still edited in Content.
+- **Website look** (`/admin/content/look`, view `content.view`, changes `content.publish`, a logo upload also
+  `media.manage`; switch `site.look_controls`): **Colour preset** (`site.theme_presets`; only sets whose computed
+  contrast passes WCAG AA can be chosen, the standard set is today's look), **Logo** (`site.custom_logo`; an image
+  from the media library with its text for screen readers; it cannot be deleted from the library while in use;
+  **Remove** goes back to the standard logo) and **Homepage layout** (`site.home_layout`; move sections up or down
+  and hide them; it never shows a section that a switch or Content > Homepage hides; the hero, latest requirements,
+  banners, destination rails and the closing and contact bands stay where they are).
+- **Form fields** (`/admin/settings/forms`, view `settings.view`, changes `settings.manage`; switch
+  `forms.custom_fields`, one switch per form: `forms.custom_fields_cv`, `_requirement`, `_callback`): add extra
+  questions (text, number, choice, date, yes/no; required or optional) to Send your CV, Request workers and Request a
+  call back (that form also in Hindi and Telugu, with wording typed by staff). At most
+  `custom_fields.max_per_form` (default 10) active questions per form. A question's kind and key never change;
+  questions are archived, never deleted. Questions about passport, Aadhaar, religion or caste are refused: never ask
+  for sensitive personal data. Answers are stored on the submission (deleted with it), show on the CV, requirement and
+  call-back pages in an **Extra questions** card (staff only, the record's own permission) and in Excel downloads
+  (`forms.custom_fields_export`: extra columns in the CV submissions download, and a download per form for requirement
+  and call-back answers). They are never sent in messages.
+- **Scheduled tasks** (`/admin/system/schedule`, `system.jobs`; switch `system.task_panel`; also a tab of System):
+  every background task with its switch or pause, last run and result, next run and the last 7 days. **Run now**
+  queues a run at once. **Pause** (needs `settings.flags` too) holds a task without a switch of its own for 1 to 30
+  days or until **Resume**; a task with a switch is turned off in Modules instead. Tasks that delete old personal data
+  can only be paused for days, at most `background_tasks.max_pause_days` (default 7), and resume by themselves.
+  **History** (`/admin/system/schedule/history`, switch `system.task_history`) lists each run (start, length, result,
+  first line of the error; never personal data), kept `background_tasks.history_days` (default 90) days.
+- **Notification rules** (`/admin/notifications/rules`, `notifications.templates`; the **Rules** tab of
+  Notifications): per message, each channel Standard / On / Off and which staff roles get staff alerts
+  (`notifications.event_rules`). Rules only narrow: they never reach someone who turned that kind of message off or a
+  channel switched off for the whole website, and required messages (security, legal, urgent help) are never switched
+  off. **Quiet hours** (`notifications.quiet_hours`, `notifications.quiet_hours_start` 21 and `_end` 8, office time):
+  SMS, WhatsApp and phone push of non-urgent messages wait until the end; in-app and email are not held. Same start and
+  end hour = no quiet hours.
+- **Phone alerts** (`/admin/phone-alerts`, any active staff for their own phones; switch `notifications.staff_push`,
+  needs the push keys): turn on push alerts on this phone and pick events (new CV, call-back request, help request,
+  requirement from the website, document uploaded); only events your permissions allow. The alert shows the event and
+  the reference code only, never a name or number. At most `staff_push.max_devices` (default 5) phones per person.
+  Turning off public job alerts in the same browser also stops its staff alerts; turn them on again here.
+- **Sharing a document to the app** (`site.share_documents_staff`): staff who may post requirement posters and share
+  a PDF or Word file (a demand letter) from WhatsApp or Files land on **Post requirement** with the file held privately
+  for 2 hours and the message filled in. The file is never posted or public. **Keep with a requirement**
+  (`requirements.manage`, `ops.employer_papers`) saves it as an employer paper (PDF or scans only; save Word files as
+  PDF first). Off: documents go to the visitor choice page as before.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,

@@ -25,6 +25,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { RelativeTime } from "@/components/shared/relative-time";
 import { ResponsiveDialog } from "@/components/shared/responsive-dialog";
 import { SectionCard } from "@/components/shared/section-card";
+import { CustomAnswersCard } from "@/components/admin/form-fields/custom-answers-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { SALARY_PERIODS } from "@/db/schema/_constants";
@@ -295,6 +296,7 @@ export default async function RequirementDetailPage({ params }: { params: Params
             />
           </SectionCard>
 
+          <CustomAnswersCard form="requirement" recordId={r.id} />
           <SectionCard title="Contact" description="Use these details only for this requirement.">
             <KeyValueList
               columns={2}

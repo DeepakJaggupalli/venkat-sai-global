@@ -33,6 +33,21 @@ export const pushEndpointSchema = z.string().trim().min(10).max(2048).refine(isA
 
 export const pushTopicSchema = z.enum(["requirements"] satisfies [PushTopic, ...PushTopic[]]);
 
+/**
+ * Staff phone alerts (notifications.staff_push, /admin/phone-alerts): the browser's subscription only. The topic
+ * ("staff_alerts") and the user come from the signed-in staff session, never from the request.
+ */
+export const staffPushSubscribeSchema = z.object({
+  subscription: z.object({
+    endpoint: pushEndpointSchema,
+    expirationTime: z.number().nullable().optional(),
+    keys: z.object({ p256dh: base64url(80, 100), auth: base64url(16, 32) }),
+  }),
+});
+export type StaffPushSubscribeInput = z.output<typeof staffPushSubscribeSchema>;
+export const staffPushEndpointSchema = z.object({ endpoint: pushEndpointSchema });
+export const staffPushDeviceSchema = z.object({ id: z.uuid() });
+
 export const pushSubscribeSchema = z.object({
   subscription: z.object({
     endpoint: pushEndpointSchema,

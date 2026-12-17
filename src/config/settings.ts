@@ -51,6 +51,17 @@ export type SocialCaptionTemplatesSetting = Partial<Record<string, string>>;
 export type SocialDefaultChannelsSetting = Partial<Record<string, ("facebook" | "instagram" | "telegram" | "google")[]>>;
 /** Share kit sites: overrides of the built-in sites and custom sites, by site key (^[a-z0-9_]{2,32}$). */
 export type ShareKitSitesSetting = Record<string, { name?: string; postUrl?: string; text?: string; image?: "square" | "story" | "landscape"; enabled?: boolean; order?: number }>;
+/**
+ * Homepage section order and visibility (site.home_layout; edited on /admin/content/look). `order`: homepage block keys
+ * in the order staff chose (unknown keys are ignored, blocks not listed follow in the standard order); `hidden`: block
+ * keys not shown. Empty = the standard homepage.
+ */
+export type HomeLayoutSetting = { order: string[]; hidden: string[] };
+/**
+ * Paused scheduled tasks (system.task_panel; edited on /admin/system/schedule), by task type. `until`: ISO time the
+ * pause ends by itself (always set for tasks that delete old personal data), null = until resumed.
+ */
+export type BackgroundTaskPausesSetting = Record<string, { until: string | null; byUserId: string; at: string }>;
 
 export const SETTINGS = {
   // Security
@@ -260,6 +271,24 @@ export const SETTINGS = {
   // Share kit (x5; edited on /admin/social/share-kit).
   "share_kit.sites": { default: {} as ShareKitSitesSetting, label: "Share kit sites and texts", group: "Share kit sites" },
   "share_kit.link_days": { default: 7, label: "Count a CV for a site when sent within this many days of opening its link", group: "Share kit" },
+  // Wave B: admin power tools.
+  // Website text (p1; edited on /admin/content/text): how long a staff preview of text drafts lasts.
+  "public_text.preview_minutes": { default: 60, label: "Website text: a preview of drafts lasts (minutes)", group: "Website text" },
+  // Website look (p2; edited on /admin/content/look). Preset keys are defined in src/modules/site-look (checked colour sets only).
+  "site.theme_preset": { default: "standard", label: "Public website colour preset", group: "Website look" },
+  "site.logo_media_id": { default: "", label: "Uploaded logo (media library item ID; blank = the standard logo)", group: "Website look" },
+  "site.logo_alt": { default: "", label: "Text alternative of the uploaded logo (blank = the business name)", group: "Website look" },
+  "site.home_layout": { default: { order: [], hidden: [] } as HomeLayoutSetting, label: "Homepage section order and visibility", group: "Homepage layout" },
+  // Form fields (p3; edited on /admin/settings/forms).
+  "custom_fields.max_per_form": { default: 10, label: "Extra questions per form (at most)", group: "Form fields" },
+  // Scheduled tasks (p4; edited on /admin/system/schedule).
+  "background_tasks.paused": { default: {} as BackgroundTaskPausesSetting, label: "Paused scheduled tasks", group: "Background task pauses" },
+  "background_tasks.history_days": { default: 90, label: "Keep the run history of scheduled tasks for (days)", group: "Background tasks" },
+  "background_tasks.max_pause_days": { default: 7, label: "Tasks that delete old personal data resume by themselves after (days)", group: "Background tasks" },
+  // Notification controls (p5; edited on /admin/notifications/rules). Office time zone hours, 0 to 23; the same hour twice = no quiet hours.
+  "notifications.quiet_hours_start": { default: 21, label: "Quiet hours start (hour, 24-hour clock, office time)", group: "Quiet hours" },
+  "notifications.quiet_hours_end": { default: 8, label: "Quiet hours end (hour, 24-hour clock, office time)", group: "Quiet hours" },
+  "staff_push.max_devices": { default: 5, label: "Phones per staff member for phone alerts", group: "Phone alerts" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;
