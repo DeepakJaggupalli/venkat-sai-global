@@ -279,6 +279,28 @@ export const FEATURES = {
   "brand.letterhead_packs": { default: true, name: "One letterhead on test and training day packs and employer shortlist PDFs (off = their previous header)", category: "Recruitment" },
   "brand.letterhead_reports": { default: true, name: "One letterhead on the weekly owner report PDF and training attendance sheets (off = their previous header)", category: "Reports" },
   "brand.email_refresh": { default: true, name: "Refreshed notification email template (logo, office contact line, footer line; off = the previous email layout)", category: "Notifications" },
+
+  // Wave 10: notices, pipeline board, expense book, worker money and photo tools, how it works.
+  // n1 Notice board (src/modules/notices; extends announcements).
+  "notices.board": { default: true, name: "Notice board: notice types (office closed, new drive, deadline) and Hindi and Telugu wording on announcements (off = announcements as before, English only)", category: "Website" },
+  "site.notice_languages": { default: true, name: "Website announcement bar and homepage banners in the visitor's language (Hindi or Telugu wording typed by staff; off = English)", category: "Website" },
+  "talent.notices": { default: true, name: "Notices on the People Portal home (announcements for the People Portal, in the worker's language)", category: "People Portal" },
+  "partner.notices": { default: true, name: "Notices on the Partner Portal home (announcements for recruitment partners)", category: "Partner Portal" },
+  // n2 Candidate pipeline board per requirement (src/modules/requirement-pipeline).
+  "ops.requirement_pipeline": { default: true, name: "Candidate pipeline board per requirement (/admin/requirements/<id>/pipeline: shortlisted, interviewed, selected, medical, visa, travelled; from shortlists, interview days, CVs and applications)", category: "Recruitment" },
+  "ops.requirement_pipeline_moves": { default: true, name: "Move people on the requirement pipeline board with the existing CV, interview result and application actions (off = view only)", category: "Recruitment" },
+  // n3 Office expense book (src/modules/office-expenses).
+  "commercial.office_expenses": { default: true, name: "Office expense book and petty cash (/admin/commercial/expenses: office running costs by category and currency, monthly totals per currency; owner only)", category: "Commercial" },
+  "commercial.office_expenses_receipts": { default: true, name: "Receipts in the office expense book (photo or PDF of the bill; off = no new uploads, earlier receipts stay)", category: "Commercial" },
+  "commercial.office_expenses_export": { default: true, name: "Excel download of the office expense book", category: "Commercial" },
+  // n4 Worker money and photo tools (src/modules/worker-money).
+  "site.savings_planner": { default: true, name: "Savings planner for workers (/tools/savings-planner: salary in a Gulf currency, monthly costs and a savings goal; rupee figures use the office exchange rates; nothing stored)", category: "Website" },
+  "site.photo_checker": { default: true, name: "Passport photo checker for workers (/tools/photo-checker: size, dimensions and file size checked in the browser; nothing uploaded or stored)", category: "Website" },
+  "site.photo_checker_scans": { default: true, name: "Photo checker: document scan check (passport pages, certificates; off = passport photo only)", category: "Website" },
+  // n5 How it works visual journey (src/modules/how-it-works).
+  "site.how_it_works": { default: true, name: "How it works page for workers (/how-it-works: apply, trade test, interview, medical, visa, travel, support abroad)", category: "Website" },
+  "site.how_it_works_home": { default: true, name: "Homepage: the seven-step journey timeline in the workers section (off = the previous five-step section)", category: "Website" },
+  "talent.how_it_works": { default: true, name: "People Portal home: the seven-step journey card for workers who have not sent a CV or applied yet", category: "People Portal" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

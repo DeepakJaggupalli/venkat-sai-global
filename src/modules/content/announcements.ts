@@ -15,6 +15,7 @@ import { orgCan, type OrgContext, type StaffContext } from "@/modules/identity/a
 import { onSocialSourcePublished } from "@/modules/social/publish-hooks";
 
 import { ANNOUNCEMENT_STATUS_VALUES } from "./constants";
+import { noticeColumns } from "@/modules/notices/service";
 import { assertStaff, rethrowConstraint } from "./internal";
 import type { AnnouncementInput, PartnerAnnouncementInput } from "./schemas";
 import type { ActiveAnnouncement, AdminAnnouncementItem, AnnouncementRow } from "./types";
@@ -83,7 +84,7 @@ export async function saveAnnouncement(ctx: StaffContext, input: AnnouncementInp
       if (!input.id) {
         const [row] = await tx
           .insert(announcements)
-          .values({ ...fields(input), isDismissible: input.isDismissible, status: "draft", sendNotification: false, createdByUserId: ctx.user.id, updatedByUserId: ctx.user.id })
+          .values({ ...fields(input), ...(await noticeColumns(input)), isDismissible: input.isDismissible, status: "draft", sendNotification: false, createdByUserId: ctx.user.id, updatedByUserId: ctx.user.id })
           .returning({ id: announcements.id });
         await audit({ action: "announcement.created", entityType: "announcement", entityId: row!.id, actorUserId: ctx.user.id, tx });
         return { id: row!.id, created: true };
@@ -102,6 +103,8 @@ export async function saveAnnouncement(ctx: StaffContext, input: AnnouncementInp
         .update(announcements)
         .set({
           ...next,
+          // Partner requests stay general and English only (the form sends no notice fields for them).
+          ...(current.organizationId ? {} : await noticeColumns(input)),
           isDismissible: input.isDismissible,
           status,
           publishedAt: status === "published" ? (current.publishedAt ?? now) : current.publishedAt,
@@ -371,7 +374,7 @@ export async function applyPartnerAnnouncementDecision(
  */
 export async function getActiveAnnouncements(opts: {
   audience: AnnouncementAudience;
-  placement: AnnouncementPlacement;
+  placement: AnnouncementPlacement | readonly AnnouncementPlacement[];
   limit?: number;
   now?: Date;
 }): Promise<ActiveAnnouncement[]> {
@@ -389,7 +392,7 @@ export async function getActiveAnnouncements(opts: {
           audiences.map((a) => sql`${a}`),
           sql`, `,
         )}]::text[]`,
-        sql`${announcements.placements} @> array[${opts.placement}]::text[]`,
+        typeof opts.placement === "string" ? sql`${announcements.placements} @> array[${opts.placement}]::text[]` : sql`${announcements.placements} && array[${sql.join(opts.placement.map((p) => sql`${p}`), sql`, `)}]::text[]`,
         // Announcements requested by demo organisations are never shown (src/lib/demo-accounts.ts).
         notDemoOrganizationRefSql(announcements.organizationId),
       ),
@@ -409,6 +412,8 @@ export async function getActiveAnnouncements(opts: {
     endsAt: a.endsAt,
     publishedAt: a.publishedAt,
     fromPartner: a.organizationId !== null,
+    kind: a.kind,
+    translations: a.translations,
   }));
 }
 

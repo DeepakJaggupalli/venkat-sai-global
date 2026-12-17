@@ -312,6 +312,18 @@ export const SETTINGS = {
   "letterhead.show_contact": { default: true, label: "Letterhead: show the office phone, email and website", group: "Letterhead" },
   "email_look.footer_line": { default: "", label: "Emails: extra footer line", group: "Email look" },
   "email_look.show_contact": { default: true, label: "Emails: show the office phone and WhatsApp in the footer", group: "Email look" },
+  // Wave 10: notices, pipeline board, expense book, worker tools.
+  // Notice board (n1; settings home): notices listed on the People Portal and Partner Portal homes.
+  "notices.portal_max": { default: 3, label: "Notice board: notices shown on a portal home page (at most)", group: "Notice board" },
+  // Requirement pipeline board (n2; settings home).
+  "requirement_pipeline.max_cards": { default: 300, label: "Requirement pipeline board: people shown on one board (at most)", group: "Requirement pipeline" },
+  // Office expense book (n3; edited on /admin/commercial/expenses, owner only).
+  "office_expenses.months_shown": { default: 12, label: "Office expenses: months in the monthly totals table", group: "Office expenses" },
+  // Photo checker (n4; settings home). The office's own guidance for photos and scans sent to us, never an official rule.
+  "photo_check.photo_min_px": { default: 600, label: "Photo checker: passport photo, smallest width and height (pixels)", group: "Photo checker" },
+  "photo_check.photo_max_kb": { default: 1024, label: "Photo checker: passport photo, largest file size (KB)", group: "Photo checker" },
+  "photo_check.scan_min_px": { default: 1000, label: "Photo checker: document scan, smallest short side (pixels)", group: "Photo checker" },
+  "photo_check.scan_max_kb": { default: 2048, label: "Photo checker: document scan, largest file size (KB)", group: "Photo checker" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

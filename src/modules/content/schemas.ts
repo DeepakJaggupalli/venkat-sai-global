@@ -8,6 +8,7 @@
 import { z } from "zod";
 
 import { f } from "@/lib/validation";
+import { noticeInputSchema } from "@/modules/notices/schemas";
 
 import {
   ANNOUNCEMENT_AUDIENCE_VALUES,
@@ -290,6 +291,8 @@ export const announcementSchema = z
     audience: z.preprocess((v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]), z.array(z.enum(ANNOUNCEMENT_AUDIENCE_VALUES)).min(1, "Choose who should see it")),
     placements: z.preprocess((v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]), z.array(z.enum(ANNOUNCEMENT_PLACEMENT_VALUES)).min(1, "Choose where it appears")),
     priority: z.preprocess((v) => (v === undefined || v === "" ? "normal" : v), z.enum(ANNOUNCEMENT_PRIORITY_VALUES)),
+    /** Notice board (`notice:json`, only while notices.board is on): kind + Hindi / Telugu wording. */
+    notice: noticeInputSchema.optional(),
     isDismissible: z.preprocess((v) => (v === undefined ? true : v), f.bool()),
   })
   .superRefine(announcementWindow);

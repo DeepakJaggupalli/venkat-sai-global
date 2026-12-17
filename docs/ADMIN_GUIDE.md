@@ -724,6 +724,57 @@ saved is deleted.
   letter** shows the letterhead as set now; the page also previews a sample email. Sign-in emails, the backup email,
   invoices, ID cards and merged CV or visa packs keep their own layout.
 
+## 3y. Notices, pipeline board, office expenses and more worker tools
+
+Each part has its own switch in Modules; switched off, the page, card or form is exactly as before and nothing saved
+is deleted.
+
+- **Notice board** (`/admin/announcements`, permission `announcements.manage`; switch `notices.board`): an
+  announcement gets a **type** (general, office closed, new drive, deadline; a "Type" column in the list) and optional
+  **Hindi and Telugu wording** typed by staff (title, text, link label; a missing field shows the English). Partner
+  requests stay general and English only. **Bar and banners in the visitor's language** (`site.notice_languages`):
+  off, English for everyone. **Notices card** on the People Portal home (`talent.notices`, in the worker's language)
+  and the Partner Portal home (`partner.notices`, English): published announcements for that portal (or Everyone)
+  placed as "Portal banner" or "Notification centre", most important first, at most `notices.portal_max` (Settings,
+  default 3, 1 to 10). People Portal notices are information, never marketing (minors use the portal); notices never
+  hold personal data.
+- **Pipeline board per requirement** (`/admin/requirements/<id>/pipeline`, reached from the "Pipeline board" card on
+  the requirement page; needs `requirements.view` + `candidates.view`; switch `ops.requirement_pipeline`): everyone
+  on the requirement in six columns, **Shortlisted, Interviewed, Selected, Medical, Visa, Travelled**, from employer
+  shortlists, interview days (needs `recruitment.assessments`), website CVs and applications to its jobs; one card per
+  person, the furthest column wins. Filters: name or code, trade, source, stage, stuck only, not going ahead. **Move
+  buttons** (`ops.requirement_pipeline_moves`; off = view only) use the existing actions: CV status
+  (`candidates.manage`) and application stage (`recruitment.manage`); the optional note replaces the note the worker
+  sees. Interview results are recorded on the interview day; medical, visa and travel of a placement on its
+  mobilisation record. A CV stage is the same for every requirement. Cards show no phone, email or documents. At most
+  `requirement_pipeline.max_cards` people (Settings, default 300, 50 to 1000), newest first.
+- **Office expense book** (`/admin/commercial/expenses`, Business menu and the Revenue & billing tab; permission
+  `commercial.office_expenses`, held only by the Super Admin until the owner grants it in Roles; switch
+  `commercial.office_expenses`): the office's own running costs (rent, power and water, internet and phone, staff
+  travel, printing, repairs, advertising, government fees, bank charges, refreshments, other) and **cash into petty
+  cash**. Per month: entries, spending by category and monthly totals with the petty cash balance, **always per
+  currency, never added across currencies**; `office_expenses.months_shown` (default 12, 1 to 36) on the same page.
+  Money spent for one requirement goes on that requirement (Costs and profit) so it counts once. **Receipts**
+  (`commercial.office_expenses_receipts`: photo or PDF, private) and **Download Excel**
+  (`commercial.office_expenses_export`, recorded in the audit trail). Removing an entry is soft and audited. Payments
+  from workers never belong here.
+- **Savings planner** (`/tools/savings-planner`, switch `site.savings_planner`; card on `/tools`): salary in one Gulf
+  currency, monthly costs, money sent home, a goal; shows the saving per month and the months to the goal. Rupee
+  figures are "about", at the exchange rates typed on `/admin/offer-check` with their date; with no rate set there is
+  no rupee figure. Nothing is pre-filled, stored or sent.
+- **Photo checker** (`/tools/photo-checker`, switch `site.photo_checker`; document scans `site.photo_checker_scans`;
+  card on `/tools`): checks a passport photo or scan for file type, pixel size, file size and orientation in the
+  worker's browser; nothing is uploaded. The limits are the office's own guidance (Settings, group "Photo checker":
+  `photo_check.photo_min_px` 600, `photo_check.photo_max_kb` 1024, `photo_check.scan_min_px` 1000,
+  `photo_check.scan_max_kb` 2048), never an official rule; the page links Passport Seva and eMigrate.
+- **How it works** (`/how-it-works`, switch `site.how_it_works`; footer link): seven steps from applying to support
+  abroad, each with what to keep ready and links to pages that are on. **On the homepage** (`site.how_it_works_home`):
+  the workers section shows the seven steps; off (or in Odia or Arabic), the previous five-step section. **On the
+  People Portal home** (`talent.how_it_works`): for adults who have not sent a CV or applied yet.
+- **Words:** the savings planner and photo checker (scope "Savings planner and photo checker") and the journey steps
+  (scope "How it works") are edited in Website text. The Hindi and Telugu of these tools, of the journey and of the
+  notice card labels were written by developers and need a native speaker's review.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,

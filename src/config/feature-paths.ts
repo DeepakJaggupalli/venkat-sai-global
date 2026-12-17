@@ -40,6 +40,10 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   // Wave 9: two more worker tools, each with its own switch (before /tools).
   ["/tools/english-for-work", "site.work_english"],
   ["/tools/time-converter", "site.time_converter"],
+  // Wave 10: worker money and photo tools (before /tools), and the how it works page.
+  ["/tools/savings-planner", "site.savings_planner"],
+  ["/tools/photo-checker", "site.photo_checker"],
+  ["/how-it-works", "site.how_it_works"],
   ["/tools", "site.worker_tools"],
   ["/resume-service", "services.resume_writing"],
   ["/blog", "content.blog"],

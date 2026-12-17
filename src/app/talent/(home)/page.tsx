@@ -12,6 +12,7 @@ import { BookingsCard, type HomeBookingItem } from "@/components/talent/home/boo
 import { JourneyTimeline } from "@/components/talent/home/journey-timeline";
 import { NextStepCard } from "@/components/talent/home/next-step-card";
 import { WorkerToolsCard } from "@/components/talent/home/worker-tools-card";
+import { PortalNoticesCard } from "@/components/notices/portal-notices-card";
 import { guideFor } from "@/config/portal-guides";
 import type { SlotBookingStatus } from "@/db/schema/bookings";
 import { getLocale, getT } from "@/i18n/server";
@@ -44,6 +45,7 @@ import { ContractCheckPrompt } from "../_components/contract-check-prompt";
 import { SalaryCheckHomeCard } from "@/components/salary-checks/home-card";
 import { ReferFriendHomeCard } from "@/components/referrals/home-card";
 import { StoryHomeCard } from "@/components/worker-stories/home-card";
+import { HowItWorksCard } from "@/components/talent/how-it-works-card";
 import { countOwnApplicationsByStatus } from "../applications/_lib/queries";
 import { stageLabel, stageTone } from "../applications/_lib/stage";
 import { loadNextStepFacts, NO_NEXT_STEP_FACTS } from "./_lib/next-step-facts";
@@ -599,11 +601,13 @@ export default async function TalentDashboardPage() {
   const sideCards = (
     <>
       <HowToUse portal="talent" steps={guideFor("talent").quickSteps.filter((step) => linkOn(step.href))} title={t("home.howToUse.title")} description={t("home.howToUse.description")} />
+      <PortalNoticesCard audience="talent" locale={locale} timeZone={timeZone} />
       {minor ? null : <FamilyContactsHomeCard submissions={cvs} />}
       {minor ? null : <ReturningWorkerHomeCard user={user} />}
       {minor ? null : <PartnerSafetyHomeCard user={user} />}
       {minor ? null : <ReferFriendHomeCard user={user} />}
       {minor ? null : <StoryHomeCard user={user} />}
+      {minor ? null : <HowItWorksCard started={cvs.length > 0 || Object.values(statusCounts).some((n) => n > 0)} locale={locale} />}
     </>
   );
 

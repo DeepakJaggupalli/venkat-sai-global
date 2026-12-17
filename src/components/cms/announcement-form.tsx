@@ -22,6 +22,7 @@ import {
   ANNOUNCEMENT_PRIORITY_VALUES,
 } from "@/modules/content/constants";
 import { CONTENT_ADMIN_PATHS } from "@/modules/content/links";
+import { NoticeKindFields, type NoticeFormValues } from "@/components/notices/notice-kind-fields";
 
 import { fromDatetimeLocal, toDatetimeLocal } from "./field-utils";
 
@@ -37,6 +38,9 @@ export type AnnouncementValues = {
   startsAt: string | null;
   endsAt: string | null;
   isDismissible: boolean;
+  /** Notice board: the stored kind and Hindi / Telugu wording (used while the `notices` prop is on). */
+  kind?: NoticeFormValues["kind"];
+  translations?: NoticeFormValues["translations"];
 };
 
 const PRIORITY_HINT: Record<AnnouncementPriority, string> = {
@@ -54,7 +58,7 @@ const PLACEMENT_HINT: Record<AnnouncementPlacement, string> = {
 };
 
 /** Create or edit a staff announcement with a live banner preview. Saving keeps it as a draft until published. */
-export function AnnouncementForm({ values, disabled }: { values: AnnouncementValues; disabled?: boolean }) {
+export function AnnouncementForm({ values, disabled, notices }: { values: AnnouncementValues; disabled?: boolean; notices?: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const router = useRouter();
   const [state, formAction] = useActionState(saveAnnouncementAction, null);
@@ -117,6 +121,8 @@ export function AnnouncementForm({ values, disabled }: { values: AnnouncementVal
           <Input value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} maxLength={60} placeholder="Read more" disabled={disabled} />
         </FormField>
       </div>
+
+      {notices ? <NoticeKindFields uid={uid} kind={values.kind ?? "general"} translations={values.translations ?? {}} hasLink={Boolean(linkUrl.trim())} disabled={disabled} fieldErrors={fieldErrors} /> : null}
 
       <fieldset className="space-y-2" disabled={disabled} aria-describedby={fieldErrors?.audience ? `${uid}-aud-err` : undefined}>
         <legend className="text-sm font-medium">

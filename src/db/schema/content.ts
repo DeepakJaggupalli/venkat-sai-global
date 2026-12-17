@@ -529,6 +529,23 @@ export const ANNOUNCEMENT_STATUSES = ["draft", "scheduled", "published", "expire
 export type AnnouncementStatus = (typeof ANNOUNCEMENT_STATUSES)[number];
 
 /**
+ * Notice board (notices.board): what a notice is about. "general" = every announcement made before the notice board
+ * (and partner requests). Labels and icons in src/modules/notices.
+ */
+export const NOTICE_KINDS = ["general", "office_closed", "new_drive", "deadline"] as const;
+export type NoticeKind = (typeof NOTICE_KINDS)[number];
+
+/** Languages staff may type a notice in besides English (the title/body/linkLabel columns hold the English text). */
+export const NOTICE_TRANSLATION_LOCALES = ["hi", "te"] as const;
+export type NoticeTranslationLocale = (typeof NOTICE_TRANSLATION_LOCALES)[number];
+export const NOTICE_TITLE_MAX = 160;
+export const NOTICE_BODY_MAX = 600;
+export const NOTICE_LINK_LABEL_MAX = 60;
+/** Staff-typed Hindi / Telugu wording of a notice; a missing language or field shows the English text. Plain text. */
+export type NoticeTranslation = { title: string; body?: string; linkLabel?: string };
+export type NoticeTranslations = Partial<Record<NoticeTranslationLocale, NoticeTranslation>>;
+
+/**
  * Banners, tickers and notification-centre posts for the public site and/or portals. Shown while status is
  * `published` and now is within [startsAt, endsAt). organizationId is set when a partner organisation requested
  * the announcement (approval type `partner_announcement`); null = Venkat Sai. Broadcasts are never fanned out as
@@ -562,6 +579,10 @@ export const announcements = pgTable(
     updatedByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
     publishedByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
     publishedAt: tstz(),
+    /** Notice board: what the notice is about (defaulted, so earlier rows are "general"). */
+    kind: text({ enum: NOTICE_KINDS }).notNull().default("general"),
+    /** Notice board: Hindi / Telugu wording typed by staff ({} = English only). Checked by the notices module. */
+    translations: jsonb().$type<NoticeTranslations>().notNull().default(emptyJsonObject),
     ...timestamps,
   },
   (t) => [
@@ -586,6 +607,7 @@ export const announcements = pgTable(
     ),
     check("announcements_link_label_chk", sql`${t.linkLabel} is null or ${t.linkUrl} is not null`),
     check("announcements_notification_chk", sql`${t.notificationSentAt} is null or ${t.sendNotification}`),
+    check("announcements_translations_chk", sql`jsonb_typeof(${t.translations}) = 'object'`),
   ],
 );
 

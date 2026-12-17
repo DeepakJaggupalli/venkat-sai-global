@@ -555,6 +555,21 @@ export const FILE_POLICIES: Record<FilePurpose, FilePolicy> = {
     upload: [{ kind: "staff", permissions: ["commercial.payments"] }],
     staffView: ["commercial.reports", "commercial.payments"],
   },
+  // Office expense book (src/modules/office-expenses): a bill or receipt for the office's own running costs or petty
+  // cash. Owner-only business record: uploaded and read only by staff with commercial.office_expenses (no standard
+  // role has it); never shared with organisations. Phone photos and PDFs.
+  office_expense_receipt: {
+    ...base,
+    purpose: "office_expense_receipt",
+    label: "Office expense receipt",
+    allowedMimeTypes: SCANS,
+    maxBytes: 10 * MB,
+    imageVariants: ["thumb"],
+    sensitive: true,
+    dataCategory: "payment",
+    upload: [{ kind: "staff", permissions: ["commercial.office_expenses"] }],
+    staffView: ["commercial.office_expenses"],
+  },
   social_image: {
     ...base,
     purpose: "social_image",

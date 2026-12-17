@@ -14,6 +14,7 @@ import { RequirementMoneySection } from "@/components/admin/requirement-costs/re
 import { RequirementDocumentRequestsCard } from "@/components/admin/document-requests/requirement-requests-card";
 import { RequirementShortlistsCard } from "@/components/admin/employer-shortlists/requirement-shortlists-card";
 import { RequirementScoresCard } from "@/components/admin/interview-scores/requirement-scores-card";
+import { RequirementPipelineLinkCard } from "@/components/admin/requirement-pipeline/requirement-pipeline-link-card";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
 import { Callout } from "@/components/shared/callout";
 import { DataTable } from "@/components/shared/data-table";
@@ -386,6 +387,7 @@ export default async function RequirementDetailPage({ params }: { params: Params
         </div>
 
         <aside className="space-y-6" aria-label="Requirement actions">
+          <RequirementPipelineLinkCard ctx={ctx} requirementId={r.id} />
           {matchCount != null ? (
             <SectionCard title={`Matching CVs (${matchCount})`} description="People who sent a CV or have a profile in these trades, best match first.">
               <Button asChild size="sm" variant="outline" className="w-full">

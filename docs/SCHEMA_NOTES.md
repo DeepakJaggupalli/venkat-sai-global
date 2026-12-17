@@ -933,3 +933,28 @@ Nothing dropped or altered.
   `time_tool.call_from_hour` / `_until_hour`, `letterhead.tagline`, `letterhead.registration_line`,
   `letterhead.footer_line`, `letterhead.show_contact`, `email_look.footer_line`, `email_look.show_contact`. English
   for work, the country guides, the time converter, the trade icons and the branded emails and PDFs store nothing.
+
+## 18. Notices and the office expense book (migration `0024_notices_pipeline_expenses`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 1 new table, 2 new columns on `announcements`, 4 foreign keys (currencies, files, users x2 set null),
+5 indexes and 5 CHECK constraints. Nothing dropped or altered.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 15 | content.ts | announcements (+ kind, translations) | `notices.board` (`site.notice_languages`, `talent.notices`, `partner.notices`) |
+| 57 | office-expenses.ts | office_expenses | `commercial.office_expenses` (`_receipts`, `_export`) |
+
+- **announcements:** `kind` text NOT NULL DEFAULT 'general' (text enum `NOTICE_KINDS`, TS only; every earlier row and
+  every partner request is general); `translations` jsonb NOT NULL DEFAULT '{}' with `announcements_translations_chk`
+  (`jsonb_typeof = 'object'`); field lengths (`NOTICE_TITLE_MAX` 160, `NOTICE_BODY_MAX` 600, `NOTICE_LINK_LABEL_MAX`
+  60) are checked by zod.
+- **office_expenses:** `_amount_chk` (amount_minor > 0), `_kind_fields_chk` (expense = category, method and paid_to
+  set; petty_cash_in = no category or method), `_paid_to_chk` (trimmed 1–120), `_note_chk` (≤ 500). Text enums
+  `OFFICE_EXPENSE_KINDS`, `OFFICE_EXPENSE_CATEGORIES`, `OFFICE_EXPENSE_METHODS` (TS only). Partial index on spent_on
+  (not deleted); indexes on currency, receipt_file_id and both staff FKs. Soft removal via `deleted_at`.
+- **TypeScript only (no SQL):** file purpose `office_expense_receipt` (policy in `src/modules/files/policies.ts`),
+  permission `commercial.office_expenses`, settings `notices.portal_max`, `requirement_pipeline.max_cards`,
+  `office_expenses.months_shown`, `photo_check.photo_min_px` / `_photo_max_kb` / `_scan_min_px` / `_scan_max_kb`. The
+  pipeline board is a read model over existing tables; the savings planner, photo checker and how it works page store
+  nothing.

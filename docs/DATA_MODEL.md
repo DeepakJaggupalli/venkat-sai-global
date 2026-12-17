@@ -260,3 +260,9 @@ Additive only: six new tables and one new column on three tables.
 ### Office holidays (layer 56, migration 0023)
 Additive only: one new table; no existing table changes.
 - **office_holidays** (layer 56, `src/modules/office-hours`, `site.office_hours`): the dates that differ from the weekly hours (setting `office.weekly_hours`): day (date in the office time zone, unique), name (1–80, e.g. "Sankranti", shown on `/contact`), kind (closed|special_hours), opensAt / closesAt ("HH:MM", set exactly for special_hours, opening before closing), note (≤ 200, public), createdByUserId / updatedByUserId (set null). Office text only, never personal data. Never seeded; past rows are kept.
+
+### Notices and the office expense book (layer 57, migration 0024)
+Additive only: one new table and two new columns on `announcements`.
+- **announcements.kind** (`src/modules/notices`, `notices.board`): general|office_closed|new_drive|deadline (default general; text enum `NOTICE_KINDS`, TS only).
+- **announcements.translations** (jsonb, default `{}`, CHECK a JSON object): `{ hi?: { title, body?, linkLabel? }, te?: {…} }` typed by staff (title ≤ 160, body ≤ 600, link label ≤ 60); a language is stored only with its title. Plain text, never personal data.
+- **office_expenses** (layer 57, `src/modules/office-expenses`, `commercial.office_expenses`, owner only): kind (expense|petty_cash_in), category and method (set exactly for expense; `OFFICE_EXPENSE_CATEGORIES`, `OFFICE_EXPENSE_METHODS`), amountMinor (> 0) + currency (FK currencies), spentOn (date), paidTo (≤ 120, required for expense), note (≤ 500), receiptFileId (FK files, purpose `office_expense_receipt`, private), createdByUserId / updatedByUserId (set null), deletedAt (soft removal). Totals are per currency, never added across currencies. Separate from `requirement_costs` (no FK).

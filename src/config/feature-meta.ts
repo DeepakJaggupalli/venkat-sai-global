@@ -104,6 +104,15 @@ const WAVE_9 = {
   workEnglish: "/admin/settings#group-english-for-work",
 } as const;
 
+/** Wave 10 (notices, pipeline board, expense book, worker tools, how it works) pages where these switches' numbers are edited. */
+const WAVE_10 = {
+  notices: "/admin/settings#group-notice-board",
+  pipeline: "/admin/settings#group-requirement-pipeline",
+  expenses: "/admin/commercial/expenses",
+  photoChecker: "/admin/settings#group-photo-checker",
+  rates: "/admin/offer-check",
+} as const;
+
 const TALENT = ["portal.talent"] as const;
 const EMPLOYER = ["portal.employer"] as const;
 const PARTNER = ["portal.recruiter"] as const;
@@ -392,6 +401,22 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "brand.letterhead_packs": { area: "recruitment", description: "Test and training day packs and employer shortlist PDFs use the one office letterhead. Off: their previous header.", parents: ["brand.look"], settingsHref: WAVE_9.branding },
   "brand.letterhead_reports": { area: "command_centre", description: "The weekly owner report PDF and training attendance sheets use the one office letterhead. Off: their previous header.", parents: ["brand.look"], settingsHref: WAVE_9.branding },
   "brand.email_refresh": { area: "notifications", description: "Notification emails use the refreshed template with the logo, the office contact line and the footer line. Off: the previous email layout.", parents: ["brand.look"], settingsHref: WAVE_9.branding },
+  // Wave 10: notices, pipeline board, expense book, worker money and photo tools, how it works.
+  "notices.board": { area: "website", description: "Announcements get a notice type (office closed, new drive, deadline, general) and optional Hindi and Telugu wording typed by staff. Off: announcements work as before, English only; the saved types and wording are kept.", settingsHref: WAVE_10.notices, controls: ["Notice type and Hindi and Telugu wording on the announcement form"] },
+  "site.notice_languages": { area: "website", description: "The announcement bar and homepage banners show the Hindi or Telugu wording to visitors reading in that language. Off: English for everyone.", parents: ["site.announcements", "notices.board"], controls: ["Announcement bar and homepage banners in Hindi and Telugu"] },
+  "talent.notices": { area: "talent", description: "Current notices for the People Portal on the worker's home page, in the worker's language. Off: the card is hidden.", parents: [...TALENT, "notices.board"], settingsHref: WAVE_10.notices, controls: ["People Portal home: notices card"] },
+  "partner.notices": { area: "partner", description: "Current notices for recruitment partners on the Partner Portal home. Off: the card is hidden.", parents: [...PARTNER, "notices.board"], settingsHref: WAVE_10.notices, controls: ["Partner Portal home: notices card"] },
+  "ops.requirement_pipeline": { area: "recruitment", description: "One board per requirement with the people on it by stage: shortlisted, interviewed, selected, medical, visa, travelled. Off: the board and its links are hidden.", settingsHref: WAVE_10.pipeline },
+  "ops.requirement_pipeline_moves": { area: "recruitment", description: "Move buttons on the requirement pipeline board, using the existing CV status, interview result and application stage actions. Off: the board is view only.", parents: ["ops.requirement_pipeline"], controls: ["Move buttons on the requirement pipeline board"] },
+  "commercial.office_expenses": { area: "commercial", description: "The owner's book of office running costs and petty cash, with monthly totals per currency. Money spent for one requirement stays in Costs and profit. Off: the page and its link are hidden; entries are kept.", settingsHref: WAVE_10.expenses },
+  "commercial.office_expenses_receipts": { area: "commercial", description: "A photo or PDF of the bill on each office expense. Off: no new uploads; earlier receipts stay with their entries.", parents: ["commercial.office_expenses"], controls: ["Receipt upload in the office expense book"] },
+  "commercial.office_expenses_export": { area: "commercial", description: "Download the office expense book as an Excel file. Off: the button is hidden.", parents: ["commercial.office_expenses"], controls: ["Excel download of office expenses"] },
+  "site.savings_planner": { area: "website", description: "Workers plan their savings from a Gulf salary: monthly costs, money sent home and a goal. Rupee figures use the exchange rates the office typed. Nothing is stored. Off: the page and its card are hidden.", settingsHref: WAVE_10.rates },
+  "site.photo_checker": { area: "website", description: "Workers check a passport photo's size, dimensions and file size in the browser before they send it. Nothing is uploaded or stored. Off: the page and its card are hidden.", settingsHref: WAVE_10.photoChecker },
+  "site.photo_checker_scans": { area: "website", description: "The photo checker also checks document scans (passport pages, certificates). Off: passport photo only.", parents: ["site.photo_checker"], settingsHref: WAVE_10.photoChecker, controls: ["Document scan check on the photo checker"] },
+  "site.how_it_works": { area: "website", description: "A page with the seven steps from applying to support abroad. Off: the page and its links are hidden." },
+  "site.how_it_works_home": { area: "website", description: "The workers section of the homepage shows the seven-step journey timeline. Off: the previous five-step section.", controls: ["Homepage: journey timeline in the workers section"] },
+  "talent.how_it_works": { area: "talent", description: "Workers who have not sent a CV or applied yet see the seven-step journey on their People Portal home. Off: the card is hidden.", parents: TALENT, controls: ["People Portal home: how it works card"] },
 };
 
 /** Pages that never sit behind a switch (core, legal and identity). */

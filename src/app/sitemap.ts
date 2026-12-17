@@ -44,6 +44,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: PRACTICE_TESTS_PATH, priority: 0.6, changeFrequency: "monthly" },
   ...PRACTICE_TESTS.map((t) => ({ path: practiceTestPath(t.slug), priority: 0.5, changeFrequency: "monthly" as const })),
   { path: "/prepare", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/how-it-works", priority: 0.6, changeFrequency: "monthly" },
   { path: "/refer", priority: 0.5, changeFrequency: "monthly" },
   { path: "/about", priority: 0.7, changeFrequency: "monthly" },
   { path: "/success-stories", priority: 0.6, changeFrequency: "weekly" },
@@ -63,6 +64,8 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/tools/english-for-work", priority: 0.5, changeFrequency: "monthly" },
   { path: "/tools/currency-converter", priority: 0.5, changeFrequency: "monthly" },
   { path: "/tools/time-converter", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/tools/savings-planner", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/tools/photo-checker", priority: 0.5, changeFrequency: "monthly" },
   { path: "/grievance", priority: 0.3, changeFrequency: "yearly" },
 ];
 

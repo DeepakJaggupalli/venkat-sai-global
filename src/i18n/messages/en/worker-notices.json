@@ -1,0 +1,9 @@
+{
+  "card.title": "Notices",
+  "card.description": "Current updates from the Venkat Sai office.",
+  "card.until": "Until {date}",
+  "card.open": "Read more",
+  "kind.office_closed": "Office closed",
+  "kind.new_drive": "New drive",
+  "kind.deadline": "Deadline"
+}

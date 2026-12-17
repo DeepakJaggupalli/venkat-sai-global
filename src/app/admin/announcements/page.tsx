@@ -15,6 +15,9 @@ import { requireStaff } from "@/modules/identity/authz";
 import { ANNOUNCEMENT_PLACEMENT_LABELS, ANNOUNCEMENT_PRIORITY_LABELS, ANNOUNCEMENT_STATUS_LABELS, ANNOUNCEMENT_STATUS_VALUES } from "@/modules/content/constants";
 import { CONTENT_ADMIN_PATHS } from "@/modules/content/links";
 import { listAnnouncements } from "@/modules/content/queries";
+import { NoticeKindBadge } from "@/components/notices/notice-kind-badge";
+import { noticeKindsFor } from "@/modules/notices/queries";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Announcements" };
 
@@ -33,6 +36,8 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   const page = parsePage(sp, { defaultSize: 25 });
   const result = await listAnnouncements(ctx, { status, fromPartners, q }, page);
   const base = CONTENT_ADMIN_PATHS.announcements;
+  // Notice board: a "Type" column while notices.board is on.
+  const kinds = (await featureOn("notices.board")) ? await noticeKindsFor(result.items.map((r) => r.id)) : null;
 
   return (
     <div className="space-y-6">
@@ -79,6 +84,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
                   </div>
                 ),
               },
+              ...(kinds ? [{ id: "kind", header: "Type", hideOnMobile: true, cell: (r: (typeof result.items)[number]) => <NoticeKindBadge kind={kinds.get(r.id) ?? "general"} /> }] : []),
               { id: "status", header: "Status", cell: (r) => <StatusBadge tone={STATUS_TONE[r.status]} size="sm">{ANNOUNCEMENT_STATUS_LABELS[r.status]}</StatusBadge> },
               { id: "priority", header: "Priority", hideOnMobile: true, cell: (r) => <StatusBadge tone={r.priority === "critical" ? "danger" : r.priority === "high" ? "gold" : "neutral"} size="sm">{ANNOUNCEMENT_PRIORITY_LABELS[r.priority]}</StatusBadge> },
               {

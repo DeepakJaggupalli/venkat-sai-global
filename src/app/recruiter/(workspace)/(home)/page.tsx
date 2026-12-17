@@ -17,6 +17,7 @@ import { requireOrgMember } from "@/modules/identity/authz";
 import { CHART_WEEKS, loadPartnerDashboard } from "../_lib/dashboard";
 import { balanceColumns, daysFromToday, EMPTY_ROWS, expiringLicences, hiringFunnel, needsSetup, partnerQuickActions, partnerSetupChecklist, submissionStages, submitCandidateHref, summarizeSettlements, weeklySeries } from "../_lib/dashboard-model";
 import { viewerTimeZone } from "../_lib/page-utils";
+import { PortalNoticesCard } from "@/components/notices/portal-notices-card";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -302,6 +303,8 @@ export default async function RecruiterDashboardPage() {
       {checklist && needsSetup(checklist) ? <GettingStarted items={checklist} title="Set up your agency" description="Finish these steps to receive requirements and get paid for placements." /> : null}
 
       <HowToUse portal="recruiter" steps={guideFor("recruiter", ctx.permissions).quickSteps.filter((step) => linkOn(step.href))} />
+
+      <PortalNoticesCard audience="recruiter" locale="en" timeZone={timeZone} />
 
       {actions.work.length + actions.agency.length <= 6 ? (
         // Small roles (finance, custom roles): one short row instead of two half-empty sections.

@@ -113,6 +113,8 @@ export const FILE_PURPOSES = [
   "invoice",
   /** Bill or receipt for money the office spent on a client requirement (costs and profit); staff-only, sensitive. */
   "cost_receipt",
+  /** Bill or receipt in the office expense book (office running costs and petty cash); owner only (commercial.office_expenses), sensitive. */
+  "office_expense_receipt",
   /** Post everywhere: our poster made into a public JPEG in the size a channel accepts (4:5 feed, 9:16 story); system-made, never people's photos. */
   "social_image",
   "data_export",

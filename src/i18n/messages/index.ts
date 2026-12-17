@@ -35,6 +35,9 @@ import en_form_fields from "./en/form-fields.json";
 import en_worker_english from "./en/worker-english.json";
 import en_country_guides from "./en/country-guides.json";
 import en_worker_time from "./en/worker-time.json";
+import en_worker_notices from "./en/worker-notices.json";
+import en_worker_money from "./en/worker-money.json";
+import en_worker_journey from "./en/worker-journey.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -69,6 +72,9 @@ import hi_form_fields from "./hi/form-fields.json";
 import hi_worker_english from "./hi/worker-english.json";
 import hi_country_guides from "./hi/country-guides.json";
 import hi_worker_time from "./hi/worker-time.json";
+import hi_worker_notices from "./hi/worker-notices.json";
+import hi_worker_money from "./hi/worker-money.json";
+import hi_worker_journey from "./hi/worker-journey.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -103,6 +109,9 @@ import te_form_fields from "./te/form-fields.json";
 import te_worker_english from "./te/worker-english.json";
 import te_country_guides from "./te/country-guides.json";
 import te_worker_time from "./te/worker-time.json";
+import te_worker_notices from "./te/worker-notices.json";
+import te_worker_money from "./te/worker-money.json";
+import te_worker_journey from "./te/worker-journey.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -144,6 +153,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-english": en_worker_english as Messages,
     "country-guides": en_country_guides as Messages,
     "worker-time": en_worker_time as Messages,
+    "worker-notices": en_worker_notices as Messages,
+    "worker-money": en_worker_money as Messages,
+    "worker-journey": en_worker_journey as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -180,6 +192,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-english": hi_worker_english as Messages,
     "country-guides": hi_country_guides as Messages,
     "worker-time": hi_worker_time as Messages,
+    "worker-notices": hi_worker_notices as Messages,
+    "worker-money": hi_worker_money as Messages,
+    "worker-journey": hi_worker_journey as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -216,6 +231,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-english": te_worker_english as Messages,
     "country-guides": te_country_guides as Messages,
     "worker-time": te_worker_time as Messages,
+    "worker-notices": te_worker_notices as Messages,
+    "worker-money": te_worker_money as Messages,
+    "worker-journey": te_worker_journey as Messages,
   },
 };
 

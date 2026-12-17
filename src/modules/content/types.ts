@@ -7,6 +7,8 @@ import type {
   AnnouncementPlacement,
   AnnouncementPriority,
   AnnouncementStatus,
+  NoticeKind,
+  NoticeTranslations,
   cmsEntries,
   CmsCollection,
   CmsEntryStatus,
@@ -130,6 +132,10 @@ export type ActiveAnnouncement = {
   publishedAt: Date | null;
   /** True for announcements requested by a partner organisation. */
   fromPartner: boolean;
+  /** Notice board: what it is about ("general" for every earlier announcement). */
+  kind: NoticeKind;
+  /** Notice board: Hindi / Telugu wording typed by staff ({} = English only; see src/modules/notices/localize.ts). */
+  translations: NoticeTranslations;
 };
 
 export type PublicMetric = {

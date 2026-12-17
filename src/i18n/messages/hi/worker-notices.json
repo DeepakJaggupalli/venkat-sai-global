@@ -1,0 +1,9 @@
+{
+  "card.title": "सूचनाएँ",
+  "card.description": "वेंकट साई ऑफ़िस की ताज़ा जानकारी।",
+  "card.until": "{date} तक",
+  "card.open": "और पढ़ें",
+  "kind.office_closed": "ऑफ़िस बंद",
+  "kind.new_drive": "नई भर्ती ड्राइव",
+  "kind.deadline": "आख़िरी तारीख़"
+}

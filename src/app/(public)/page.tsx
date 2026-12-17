@@ -12,6 +12,7 @@ import { HomeFaqSection } from "@/components/public/home/faq";
 import { FeaturedServicesSection } from "@/components/public/home/featured-services";
 import { HomeHero, usableHeroCta, withoutSendCv, withoutSwitchedOff, type HeroCta } from "@/components/public/home/hero";
 import { EmployerBand, HowItWorksSection, TrainingTeaser } from "@/components/public/home/journey";
+import { HomeJourneySection, isJourneyLocale } from "@/components/public/how-it-works/home-journey-section";
 import { ManpowerSection } from "@/components/public/home/manpower";
 import { DestinationMarquees } from "@/components/public/home/marquees";
 import { MetricsSection } from "@/components/public/home/metrics";
@@ -130,7 +131,7 @@ export default async function HomePage({ searchParams }: Props) {
   const jobsOn = on.has("site.job_board");
   const coursesOn = on.has("talent.training");
   const [banners, settings, metrics, about, services, industries, destinations, stories, news, homepageJobs, latestJobs, internships, courses, countries, faqs, posters, reviewCount] = await Promise.all([
-    on.has("site.announcements") ? getHomepageBanners() : Promise.resolve([]),
+    on.has("site.announcements") ? getHomepageBanners(sp.lang) : Promise.resolve([]),
     getSiteSettings(),
     has("metrics") ? settle("metrics", () => getPublicMetrics(), []) : Promise.resolve([]),
     has("about") ? settle("about", () => getSingletonData("about"), null) : Promise.resolve(null),
@@ -196,7 +197,7 @@ export default async function HomePage({ searchParams }: Props) {
     blocks.push({ key: "path_finder", render: (tone) => <PathFinderSection key="path_finder" tone={tone} t={t} canApply={on.has("site.quick_apply")} linkOn={linkOn} newLook={newLook} /> });
   if (servicesSection) blocks.push({ key: "services", render: (tone) => <FeaturedServicesSection key="services" tone={tone} services={serviceList} assets={assets} heading={servicesSection.heading} intro={servicesSection.intro} t={t} /> });
   if (on.has("site.home_manpower")) blocks.push({ key: "manpower", render: (tone) => <ManpowerSection key="manpower" tone={tone} t={t} linkOn={linkOn} /> });
-  if (candidatesSection) blocks.push({ key: "candidates", render: (tone) => <HowItWorksSection key="candidates" tone={tone} heading={candidatesSection.heading} intro={candidatesSection.intro} t={t} /> });
+  if (candidatesSection) blocks.push({ key: "candidates", render: (tone) => (on.has("site.how_it_works_home") && isJourneyLocale(t.locale) ? <HomeJourneySection key="candidates" tone={tone} heading={candidatesSection.heading} intro={candidatesSection.intro} locale={t.locale} linkOn={linkOn} /> : <HowItWorksSection key="candidates" tone={tone} heading={candidatesSection.heading} intro={candidatesSection.intro} t={t} />) });
   if (on.has("site.home_training")) blocks.push({ key: "training", render: (tone) => <TrainingTeaser key="training" tone={tone} t={t} canBook={on.has("site.bookings")} linkOn={linkOn} /> });
   // Approved reviews from placed workers (with their permission); nothing renders until one is approved.
   if (reviewCount > 0)

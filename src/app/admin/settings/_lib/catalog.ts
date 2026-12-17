@@ -53,6 +53,8 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   "Office hours": { href: "/admin/settings/office-hours", label: "Office hours" },
   Letterhead: { href: "/admin/settings/branding", label: "Letterhead and emails" },
   "Email look": { href: "/admin/settings/branding", label: "Letterhead and emails" },
+  // Wave 10: the office expense book page (owner only) edits its own number.
+  "Office expenses": { href: "/admin/commercial/expenses", label: "Office expenses" },
 };
 
 /** Groups holding encrypted secrets: written only by their own page's service (never by the settings group form, never audited with values). */
@@ -215,6 +217,14 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   },
   "letterhead.footer_line": { maxLength: 200, hint: "Printed at the foot of every page with the letterhead. Blank = the office address only." },
   "email_look.footer_line": { maxLength: 200, hint: "Added to the footer of every notification email. Blank = none." },
+  // Wave 10: notices, pipeline board, expense book, worker tools.
+  "notices.portal_max": { min: 1, max: 10, hint: "Current notices for that portal, most important first. The website bar and homepage banners are not affected." },
+  "requirement_pipeline.max_cards": { min: 50, max: 1000, hint: "A larger requirement shows the newest people first and asks you to filter." },
+  "office_expenses.months_shown": { min: 1, max: 36, hint: "Totals are per currency per month; different currencies are never added." },
+  "photo_check.photo_min_px": { min: 100, max: 4000, hint: "The office's own guidance for photos sent to us. Official portals state their own sizes; the page tells workers to follow them." },
+  "photo_check.photo_max_kb": { min: 20, max: 10240, hint: "Photos larger than this are flagged as too big to send. Nothing is uploaded: the check runs on the worker's phone." },
+  "photo_check.scan_min_px": { min: 300, max: 6000, hint: "Scans with a shorter side below this are flagged as hard to read." },
+  "photo_check.scan_max_kb": { min: 50, max: 20480, hint: "Scans larger than this are flagged as too big to send." },
 };
 
 function baseKind(value: unknown): SettingInputKind {

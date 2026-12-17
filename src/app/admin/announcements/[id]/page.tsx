@@ -15,6 +15,7 @@ import { requireStaff } from "@/modules/identity/authz";
 import { ANNOUNCEMENT_STATUS_LABELS } from "@/modules/content/constants";
 import { CONTENT_ADMIN_PATHS } from "@/modules/content/links";
 import { getAnnouncement } from "@/modules/content/queries";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Announcement" };
 
@@ -50,6 +51,8 @@ export default async function AnnouncementPage({ params }: { params: Params }) {
         <SectionCard title="Content and targeting">
           <AnnouncementForm
             disabled={!editable}
+            // Partner requests stay general and English only (notice board rule).
+            notices={a.organizationId ? false : await featureOn("notices.board")}
             values={{
               id: a.id,
               title: a.title,
@@ -62,6 +65,8 @@ export default async function AnnouncementPage({ params }: { params: Params }) {
               startsAt: a.startsAt?.toISOString() ?? null,
               endsAt: a.endsAt?.toISOString() ?? null,
               isDismissible: a.isDismissible,
+              kind: a.kind,
+              translations: a.translations,
             }}
           />
           {!editable && <p className="mt-4 text-sm text-muted-foreground">Restore it as a draft to edit it again.</p>}

@@ -93,6 +93,7 @@ const FOOTER_TOOLS: readonly { feature: FeatureKey; href: string; label: string;
   { feature: "site.practice_tests", href: "/practice-tests", label: "Free practice tests for trades", testId: "footer-practice-tests" },
   { feature: "site.prep_guide", href: "/prepare", label: "Interview and trade test guide", testId: "footer-prep-guide" },
   { feature: "site.offer_check", href: "/check-my-offer", label: "Check your job offer before you sign", testId: "footer-offer-check" },
+  { feature: "site.how_it_works", href: "/how-it-works", label: "How it works, from applying to travel", testId: "footer-how-it-works" },
   { feature: "site.worker_tools", href: "/tools", label: "All free tools for workers", testId: "footer-worker-tools" },
 ];
 

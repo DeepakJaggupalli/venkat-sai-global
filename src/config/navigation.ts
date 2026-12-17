@@ -371,6 +371,7 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
         { title: "Invoices", href: "/admin/commercial/invoices", icon: Receipt, permission: "commercial.view" },
         { title: "Worker invoices", href: "/admin/commercial/worker-invoices", icon: FileText, permission: "commercial.view", feature: "ops.worker_invoices" },
         { title: "Costs and profit", href: "/admin/commercial/profit", icon: BarChart3, permission: "commercial.view", feature: "commercial.requirement_costs" },
+        { title: "Office expenses", href: "/admin/commercial/expenses", icon: Wallet, permission: "commercial.office_expenses", feature: "commercial.office_expenses" },
         { title: "Notifications", href: "/admin/notifications", icon: Bell, permission: "notifications.templates" },
       ],
     },

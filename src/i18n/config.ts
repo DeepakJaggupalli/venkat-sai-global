@@ -90,6 +90,9 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
  * Wave 9: worker-english (/tools/english-for-work page words around the word lists), country-guides (the practical
  * guide section of /jobs-abroad/<country>) and worker-time (/tools/time-converter) follow the worker-tools rule:
  * server-side, LOCALES only (Odia and Arabic visitors see English), client labels as props.
+ * Wave 10: worker-notices (notice cards on the People Portal home and notice-type words), worker-money
+ * (/tools/savings-planner and /tools/photo-checker) and worker-journey (/how-it-works, the homepage journey timeline and
+ * the People Portal how it works card) follow the same rule.
  */
 export const NAMESPACES = [
   "common",
@@ -126,6 +129,9 @@ export const NAMESPACES = [
   "worker-english",
   "country-guides",
   "worker-time",
+  "worker-notices",
+  "worker-money",
+  "worker-journey",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

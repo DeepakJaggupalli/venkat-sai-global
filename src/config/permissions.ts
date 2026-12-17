@@ -86,6 +86,8 @@ export const PLATFORM_PERMISSIONS = [
     ["commercial.payments", "Record offline payments", true],
     ["commercial.refunds", "Process refunds and disputes", true],
     ["commercial.reports", "View revenue reports"],
+    // Owner only by default: no standard role has it (Super Admin has every permission).
+    ["commercial.office_expenses", "Record and view office expenses and petty cash (owner only unless given)", true],
   ]),
   ...def("Support", [
     ["support.view", "View support tickets"],
@@ -222,7 +224,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
     key: "administrator",
     name: "Administrator",
     description: "Runs day-to-day operations across every module (cannot change roles or security policy).",
-    permissions: without(allPlatform, ["users.roles", "settings.roles", "settings.security"]),
+    permissions: without(allPlatform, ["users.roles", "settings.roles", "settings.security", "commercial.office_expenses"]),
   },
   {
     scope: "platform",

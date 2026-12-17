@@ -59,3 +59,4 @@ export * from "./form-custom-fields"; // 53 (custom fields for the CV, requireme
 export * from "./task-runs"; // 54 (run history of scheduled background tasks)
 export * from "./notification-rules"; // 55 (notification rules per event and staff phone push choices)
 export * from "./office-hours"; // 56 (office holidays and special hours: contact page Open now, /admin/settings/office-hours)
+export * from "./office-expenses"; // 57 (office expense book and petty cash: /admin/commercial/expenses, owner only)

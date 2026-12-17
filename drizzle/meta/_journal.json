@@ -169,6 +169,13 @@
       "when": 1797512794842,
       "tag": "0023_worker_guides_branding",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797514973052,
+      "tag": "0024_notices_pipeline_expenses",
+      "breakpoints": true
     }
   ]
 }

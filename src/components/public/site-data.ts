@@ -6,6 +6,7 @@ import type { FooterColumn, FooterContact, FooterLink, PublicNavItem, SocialLink
 import { BRAND } from "@/config/site";
 import type { NavigationData, SiteSettingsData } from "@/modules/content/collections";
 import { getActiveAnnouncements, getSingletonData, toBannerAnnouncement } from "@/modules/content/queries";
+import { localizePublicNotices } from "@/modules/notices/queries";
 
 import { settle } from "./server";
 
@@ -105,11 +106,11 @@ export function legalEntityName(settings: SiteSettingsData | null): string {
 
 /** The ticker announcement shown in the header bar on every public page (highest priority first). */
 export async function getTickerAnnouncement() {
-  const [first] = await settle("announcements.ticker", () => getActiveAnnouncements({ audience: "public", placement: "ticker", limit: 1 }), []);
+  const [first] = await settle("announcements.ticker", async () => localizePublicNotices(await getActiveAnnouncements({ audience: "public", placement: "ticker", limit: 1 })), []);
   return first ? toBannerAnnouncement(first) : null;
 }
 
 /** Homepage banner announcements (rendered by the homepage itself, not by the layout). */
-export async function getHomepageBanners() {
-  return settle("announcements.homepage_banner", () => getActiveAnnouncements({ audience: "public", placement: "homepage_banner", limit: 3 }), []);
+export async function getHomepageBanners(lang?: string | string[]) {
+  return settle("announcements.homepage_banner", async () => localizePublicNotices(await getActiveAnnouncements({ audience: "public", placement: "homepage_banner", limit: 3 }), lang), []);
 }
