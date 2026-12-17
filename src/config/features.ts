@@ -203,6 +203,25 @@ export const FEATURES = {
   // Search engines
   "seo.indexnow": { default: true, name: "Tell Bing and other search engines about new pages at once (IndexNow)", category: "Search engines" },
 
+  // Post everywhere (src/modules/social; Command Centre, Post everywhere). Channels stay "not connected" until the owner connects them.
+  "social.posting": { default: true, name: "Post everywhere (social accounts, posting queue and the Posted to log; off = nothing is posted and the pages are hidden)", category: "Post everywhere" },
+  "social.facebook": { default: true, name: "Post to our Facebook Page (photo post with the apply link; needs the Page connected)", category: "Post everywhere" },
+  "social.instagram": { default: true, name: "Post to our Instagram professional account (feed post; at most 50 posts in 24 hours; needs Instagram connected)", category: "Post everywhere" },
+  "social.instagram_story": { default: true, name: "Also post an Instagram story with each Instagram feed post", category: "Post everywhere" },
+  "social.telegram": { default: true, name: "Post to our Telegram channel (needs the bot connected)", category: "Post everywhere" },
+  "social.google_indexing": { default: true, name: "Tell Google about new and removed job pages (Google Indexing API; job pages only; needs the service account connected)", category: "Post everywhere" },
+  "social.failure_alerts": { default: true, name: "Tell staff when a post fails after every retry (in-app)", category: "Post everywhere" },
+  "social.publish_ticks": { default: true, name: "Also post to ticks on publishing screens and the Posted to card on each item's page", category: "Post everywhere" },
+  "social.post_requirements": { default: true, name: "Post new requirement posters (also from Share from phone and approvals)", category: "Post everywhere" },
+  "social.post_news": { default: true, name: "Post new news and blog posts", category: "Post everywhere" },
+  "social.post_events": { default: true, name: "Post new events, hiring drives and job fairs", category: "Post everywhere" },
+  "social.post_notices": { default: true, name: "Post new public notices (announcements for the public website; never partner requests)", category: "Post everywhere" },
+  "social.post_stories": { default: true, name: "Post approved worker stories (trade, country and link only; never the name, words or photo)", category: "Post everywhere" },
+  "social.post_training": { default: true, name: "Post training batches when enrolment opens", category: "Post everywhere" },
+  "social.post_jobs": { default: true, name: "Tell Google when a job on /jobs is published or closed (Google only)", category: "Post everywhere" },
+  "social.share_kit": { default: true, name: "Share kit for job sites without an API (poster sizes and ready text for Naukri, Indeed, Apna, LinkedIn, WhatsApp and more)", category: "Post everywhere" },
+  "social.share_kit_links": { default: true, name: "Share kit tracking links (/go/ links count visits and CVs per site; numbers only)", category: "Post everywhere" },
+
   // Content
   "content.blog": { default: true, name: "Blog and industry insights", category: "Content" },
   "content.events": { default: true, name: "Events, hiring drives and job fairs", category: "Content" },

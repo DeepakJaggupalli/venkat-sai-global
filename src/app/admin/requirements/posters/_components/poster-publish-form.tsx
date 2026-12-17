@@ -10,6 +10,7 @@ import { ShareToWhatsApp } from "@/components/public/requirements/share-to-whats
 import { FormErrorAlert, FormField, fieldErrorsFor } from "@/components/shared/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { PostToTicks, type SocialTickOption } from "@/components/admin/social/post-to-ticks";
 import type { ActionState } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 import type { QuickPosterResult } from "@/modules/recruitment-posters/service";
@@ -56,6 +57,8 @@ type FormProps = {
   draft: Draft | null;
   sharedTitle: string | null;
   sharedText: string | null;
+  /** "Also post to" ticks (empty while social.publish_ticks or the poster switch is off). */
+  socialTicks?: SocialTickOption[];
 };
 
 /** "Post another" remounts the form (fresh action state) and drops a ?file= share prefill from the URL. */
@@ -78,7 +81,7 @@ export function PosterPublishForm(props: FormProps) {
   );
 }
 
-function PosterForm({ countries, defaultTitle, canPublish, draft, sharedTitle, sharedText, onReset }: FormProps & { onReset: () => void }) {
+function PosterForm({ countries, defaultTitle, canPublish, draft, sharedTitle, sharedText, socialTicks, onReset }: FormProps & { onReset: () => void }) {
   const [state, formAction, pending] = useActionState<ActionState<QuickPosterResult>, FormData>(quickPublishPosterAction, null);
   const [uploaded, setUploaded] = useState<Draft | null>(draft);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -225,6 +228,8 @@ function PosterForm({ countries, defaultTitle, canPublish, draft, sharedTitle, s
           </FormField>
         </div>
       </details>
+
+      {socialTicks?.length ? <PostToTicks options={socialTicks} idPrefix="poster-social" /> : null}
 
       <button
         type="submit"

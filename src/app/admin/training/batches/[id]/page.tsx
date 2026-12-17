@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { KeyValueList } from "@/components/shared/key-value-list";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
+import { SocialPostedToCard } from "@/components/admin/social/posted-to-card";
 import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
@@ -212,6 +213,7 @@ export default async function BatchDetailPage({ params }: { params: Promise<{ id
         </div>
 
         <div className="min-w-0 space-y-6">
+          {isOwn ? <SocialPostedToCard source={{ type: "training_batch", id: batch.id }} canChoose={canManage} /> : null}
           <SectionCard title="Details">
             <KeyValueList
               items={[

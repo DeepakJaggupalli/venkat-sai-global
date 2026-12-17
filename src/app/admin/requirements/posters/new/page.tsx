@@ -7,6 +7,7 @@ import { sp as pick, type SearchParams } from "@/lib/http";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { defaultPosterTitle, getDraftPosterUpload, POSTER_PERMISSIONS } from "@/modules/recruitment-posters/service";
 import { requireFeature } from "@/modules/settings/feature-gate";
+import { socialTickOptions } from "@/modules/social/choices";
 import { countryOptions } from "@/modules/taxonomy/queries";
 
 import { PosterPublishForm } from "../_components/poster-publish-form";
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: "Post requirement" };
 export default async function NewPosterPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff([...POSTER_PERMISSIONS]);
   await requireFeature("site.requirements");
+  const socialTicks = await socialTickOptions("requirement_post");
   const sp = await searchParams;
   const fileId = pick(sp, "file");
   const shareError = pick(sp, "share_error");
@@ -57,6 +59,7 @@ export default async function NewPosterPage({ searchParams }: { searchParams: Pr
         draft={draft ? { id: draft.id, previewUrl: draft.previewUrl, name: draft.name } : null}
         sharedTitle={draft?.sharedTitle ?? null}
         sharedText={draft?.sharedText ?? null}
+        socialTicks={socialTicks}
       />
     </div>
   );

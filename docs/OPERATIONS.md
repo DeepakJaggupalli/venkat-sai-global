@@ -174,6 +174,8 @@ processor. Recurring tasks are listed in `src/server/tasks/schedule.ts`:
 | `backup.daily_email` | daily (first tick after 00:00 UTC = 05:30 IST) | Email the Excel backup of the business data to the business inbox (§8.1) |
 | `staff_tasks.morning_summary` | 1 h | One counts-only morning summary per staff member at the hour in Settings, in their own time zone (needs `ops.staff_tasks` and `ops.staff_tasks_summary`) |
 | `staff_tasks.cleanup`, `document_requests.daily`, `owner_report.weekly_email`, `worker_stories.daily`, `callbacks.daily`, `interview_scores.daily` | daily | Delete finished staff tasks, expire document request links (reminders only while `ops.document_requests` is on), email the weekly owner report on Mondays (off by default), close unanswered story wording changes, close and delete old call-backs, delete old interview scores. Retention deletes run while a feature is switched off too |
+| `social.send_queued` | 5 min | Send waiting posts to Facebook, Instagram, Telegram and Google within each account's 24-hour limit and retry failed ones (needs `social.posting`; ADMIN_GUIDE §3v) |
+| `social.cleanup` | daily | Delete Posted to log rows older than `social.keep_days` with their prepared pictures (runs while switched off too) |
 
 Plus one-off tasks queued by the app (`notifications.dispatch`, `files.process`, `privacy.export`, …). A failed
 task retries with increasing delay up to 5 attempts (3 for recurring ones), then becomes **dead**.

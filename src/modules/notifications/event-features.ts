@@ -53,6 +53,7 @@ export const EVENT_FEATURES: Partial<Record<NotificationEvent, FeatureKey>> = {
   "partner_trust.money_reported": "ops.partner_trust",
   "interview_scores.submitted": "ops.interview_scores",
   "callback.requested": "site.callbacks",
+  "social.post_failed": "social.failure_alerts",
   "booking.received": "site.bookings",
   "resume.requested": "services.resume_writing",
 };

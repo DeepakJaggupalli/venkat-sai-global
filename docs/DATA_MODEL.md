@@ -45,6 +45,9 @@ A schema file may import **only from files in earlier layers** (and `_shared.ts`
 | 46 | `worker-stories.ts` | feature | worker_stories |
 | 47 | `callback-requests.ts` | feature | callback_requests |
 | 48 | `travel-steps.ts` | feature | cv_travel_steps |
+| 49 | `social-posts.ts` | feature | social_posts |
+| 50 | `social-post-choices.ts` | feature | social_post_choices |
+| 51 | `share-kit.ts` | feature | share_kit_visits |
 
 If a table needs a reference to a LATER layer, store a soft reference (`uuid()` without `.references()`) and document it in a comment.
 
@@ -236,3 +239,10 @@ Additive only: five new tables, and `tasks` gains four columns (operations.ts ab
 Additive only: two new tables; no existing table changes.
 - **callback_requests** (layer 47, `src/modules/callbacks`, `site.callbacks`): code (VSG-CBK-…, unique), name (≤ 120), phone (E.164, masked until a logged reveal), timeWindow (morning|afternoon|evening|any, India time), language (en|hi|te|other), topic (job_abroad|trade_test|training|employer|other), status (open|closed; closedAt set exactly when closed), dueAt / dueBy (the window to call in), lastOutcome (reached|no_answer|wrong_number|not_interested|follow_up), attempts, lastCalledAt / lastCalledByUserId, assignedToUserId, closedByUserId, staffNote (≤ 1000, never shown to the person), cvSubmissionId / taskId / leadId made from the request (set null), consentToContact (must be true), privacyNoticeVersion, locale, sourcePage, ipHash. Closed requests are deleted after `callbacks.keep_days`.
 - **cv_travel_steps** (layer 48, `src/modules/travel-steps`, `ops.medical_visa_tracker`): one row per CV (cascade, unique), the CV-track twin of the mobilisation columns: currentStep (medical|visa|stamping|emigration|ticket|ready) and stepChangedAt (drives the "stuck" warning, `medical_visa.stuck_days`), medical status (pending|scheduled|fit|unfit|repeat|not_required; the result only, never a diagnosis), centre and dates, visa status and dates, visaNumberEncrypted + visaNumberLast4 (set together), stamping status and dates, emigration status (the mobilisation clearance statuses) with its eMigrate reference and date, ticket status, travelOn and flightDetails, notes (internal), updatedByUserId. The worker sees the current step and its dates only.
+
+### Post everywhere and the share kit (layers 49–51, migration 0021)
+Additive only: three new tables and one new column on `cv_submissions`.
+- **social_posts** (layer 49, `src/modules/social`, `social.posting`): the posting queue and the Posted to log. channel (facebook|instagram|instagram_story|telegram|google), action (post; Google only: url_updated|url_deleted), sourceType (requirement_post|news|blog_post|event|notice|worker_story|training_batch|job|test; job is Google only) and sourceId (soft reference, null only for test posts), title (≤ 300), url, caption, imageFileId (file purpose `social_image`, set null), status (queued|sending|posted|failed|skipped|cancelled; postedAt set exactly when posted), attempts, nextAttemptAt, externalId / externalUrl (the post on the channel), error (≤ 1000, plain English, never a token), createdByUserId. One post per item per channel (partial unique index on channel, sourceType, sourceId where action = post). Never candidate data. Deleted after `social.keep_days`.
+- **social_post_choices** (layer 50, `social.publish_ticks`): the "Also post to" ticks per item: sourceType + sourceId (unique), channels text[] (facebook|instagram|telegram|google), chosenByUserId. No row = the type's defaults (`social.default_channels`).
+- **share_kit_visits** (layer 51, `src/modules/share-kit`, `social.share_kit_links`): numbers only: entryId (requirement poster, cascade), siteKey (`^[a-z0-9_]{2,32}$`), day (India date), visits; unique per entry, site and day. No IP, cookie or visitor data.
+- **cv_submissions.share_site**: the share kit site key from the `vsg_via` cookie when the CV was sent within `share_kit.link_days` of opening a `/go/` link (same pattern as share_kit_visits.siteKey).

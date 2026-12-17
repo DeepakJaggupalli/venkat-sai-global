@@ -12,7 +12,7 @@ import { staffCan } from "@/modules/identity/authz";
 import { setSetting } from "@/modules/settings";
 import { countryOptions, currencyOptions } from "@/modules/taxonomy/queries";
 
-import { displayValue, mergeSellerDetails, parseSettingValues, sameValue, settingMeta } from "./catalog";
+import { displayValue, mergeSellerDetails, parseSettingValues, sameValue, SECRET_GROUPS, settingMeta } from "./catalog";
 
 export type SettingState = { key: SettingKey; value: unknown; isDefault: boolean; updatedAt: Date | null; updatedBy: string | null };
 
@@ -61,7 +61,7 @@ export function editPermissionFor(group: string) {
  */
 export async function saveSettingGroup(ctx: StaffContext, group: string, input: Record<string, unknown>): Promise<{ changed: SettingKey[] }> {
   const keys = (Object.keys(SETTINGS) as SettingKey[]).filter((k) => SETTINGS[k].group === group);
-  if (!keys.length) throw new ActionError("Unknown settings group.");
+  if (!keys.length || SECRET_GROUPS.has(group)) throw new ActionError("Unknown settings group.");
   if (!staffCan(ctx, editPermissionFor(group))) throw new ActionError("You do not have permission to change these settings.");
 
   const needsCurrencies = keys.some((k) => settingMeta(k).kind === "currency");

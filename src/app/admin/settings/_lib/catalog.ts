@@ -31,7 +31,18 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   "Offer checker": { href: "/admin/offer-check", label: "Offer checker" },
   "Owner report": { href: "/admin/reports/weekly/email", label: "Weekly report email" },
   Modules: { href: "/admin/settings/modules", label: "Modules and feature flags" },
+  // Post everywhere (src/app/admin/social).
+  "Social accounts": { href: "/admin/social/accounts", label: "Social accounts" },
+  "Social account secrets": { href: "/admin/social/accounts", label: "Social accounts" },
+  "Social captions": { href: "/admin/social/captions", label: "Social captions" },
+  "Social caption templates": { href: "/admin/social/captions", label: "Social captions" },
+  "Post everywhere defaults": { href: "/admin/social/defaults", label: "Post everywhere defaults" },
+  "Share kit": { href: "/admin/social/share-kit", label: "Share kit sites" },
+  "Share kit sites": { href: "/admin/social/share-kit", label: "Share kit sites" },
 };
+
+/** Groups holding encrypted secrets: written only by their own page's service (never by the settings group form, never audited with values). */
+export const SECRET_GROUPS: ReadonlySet<string> = new Set(["Social account secrets"]);
 
 /** Validation bounds and hints. Anything not listed gets the defaults derived from its type. */
 const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
@@ -149,6 +160,23 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "site.home_requirements_count": { min: 3, max: 12, hint: "The newest published requirement posters on the homepage. All of them stay on /requirements." },
   "site.home_reviews_count": { min: 3, max: 12, hint: "Approved worker reviews on the homepage. Nothing shows until a review is approved." },
   "today_board.item_limit": { min: 3, max: 20, hint: "Each Today board block lists this many items, then a See all link to the full list." },
+  // Post everywhere (x1 social accounts, x2 captions, x5 share kit).
+  "social.facebook_daily_limit": { min: 1, max: 100, hint: "Posts to the Facebook Page in any 24 hours. More wait in the queue for the next free slot." },
+  "social.instagram_daily_limit": { min: 1, max: 50, hint: "Instagram allows 50 posts made through its API in a rolling 24 hours. Stories count too. More wait in the queue." },
+  "social.telegram_daily_limit": { min: 1, max: 500, hint: "Posts to the Telegram channel in any 24 hours. More wait in the queue." },
+  "social.google_daily_limit": { min: 1, max: 200, hint: "Google's standard Indexing API quota is 200 notices a day. More wait in the queue." },
+  "social.max_attempts": { min: 1, max: 10, hint: "A post that still fails is marked Failed in the Posted to log, with the reason and a Retry button." },
+  "social.retry_minutes": { min: 5, max: 1440, hint: "Waiting helps with short outages and channel limits." },
+  "social.keep_days": { min: 30, max: 1095, hint: "Older rows of the Posted to log and their prepared pictures are deleted every day. The posts on Facebook, Instagram and Telegram stay." },
+  "social.registration_line": {
+    maxLength: 200,
+    hint: "For example our recruiting agent registration as shown on eMigrate. Only a registration we hold and have checked. Blank = no line.",
+  },
+  "social.no_fee_line": { maxLength: 200, hint: "Always added to every post. Keep it clear: candidates never pay a placement fee." },
+  "social.hashtags": { maxLength: 300, hint: "Separated by spaces, for example #GulfJobs. Blank = none." },
+  "social.extra_line": { maxLength: 300, hint: "Optional line in Telugu or Hindi added after the English text. Blank = none." },
+  "social.image_background": { maxLength: 7, hint: "A colour like #ffffff. Fills the space around the poster so it fits the 4:5 feed and 9:16 story sizes." },
+  "share_kit.link_days": { min: 1, max: 30, hint: "A CV sent from the same phone within this many days of opening a site's link counts for that site." },
 };
 
 function baseKind(value: unknown): SettingInputKind {

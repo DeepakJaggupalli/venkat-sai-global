@@ -15,6 +15,7 @@ import { createEntry, createMediaAsset, publishEntry, requestPublication, restor
 import type { PublishOutcome } from "@/modules/content/types";
 import { fileUrl, getFile, requireUploadedFile, storeFile, type FileRow } from "@/modules/files";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
+import { saveSocialChoiceQuietly } from "@/modules/social/choices";
 
 import { parseLines, parseTradeLines, type QuickPosterInput } from "./schemas";
 import { countryByCode, countryPath, JOBS_ABROAD_PATH } from "@/modules/seo-landing/registry";
@@ -173,6 +174,8 @@ export async function quickPublishPoster(ctx: StaffContext, input: QuickPosterIn
   });
 
   const [file] = await db.select().from(files).where(eq(files.id, input.fileId)).limit(1);
+  // "Also post to" ticks: saved before publishing or the approval request, so the publish hook uses them.
+  if (input.socialChoice) await saveSocialChoiceQuietly({ type: "requirement_post", id: entry.id }, input.socialChannels ?? [], ctx.user.id);
   const share = { title, details: posterShareDetails(countryName, trades.map((t) => t.trade)), publicUrl: absoluteUrl(`/requirements/${entry.slug}`), imageUrl: file && !file.deletedAt ? fileUrl(file) : null };
   try {
     const outcome = staffCan(ctx, "content.publish") ? await publishEntry(ctx, { id: entry.id }) : await requestPublication(ctx, { id: entry.id });

@@ -9,6 +9,7 @@ import { DateText } from "@/components/shared/date-text";
 import { KeyValueList } from "@/components/shared/key-value-list";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
+import { SocialPostedToCard } from "@/components/admin/social/posted-to-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { requireStaff } from "@/modules/identity/authz";
 import { ANNOUNCEMENT_STATUS_LABELS } from "@/modules/content/constants";
@@ -81,6 +82,7 @@ export default async function AnnouncementPage({ params }: { params: Params }) {
               <AnnouncementActions id={a.id} status={a.status} everPublished={a.publishedAt !== null} startsInFuture={isFuture(a.startsAt)} />
             </div>
           </SectionCard>
+          <SocialPostedToCard source={{ type: "notice", id: a.id }} canChoose />
         </aside>
       </div>
     </div>

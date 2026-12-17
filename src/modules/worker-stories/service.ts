@@ -15,6 +15,7 @@ import { fileUrl, softDeleteFile } from "@/modules/files";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
 import { notify } from "@/modules/notifications";
 import { whatsappChatHref } from "@/modules/operations/cv-matching";
+import { onSocialSourcePublished } from "@/modules/social/publish-hooks";
 import { mentionsContactDetails } from "@/modules/worker-reviews/schemas";
 import { whatsappOptedOut } from "@/modules/whatsapp-batches/opt-outs";
 
@@ -239,6 +240,7 @@ export async function decideStory(ctx: StaffContext, input: StoryDecisionInput):
         .set({ status: next, ...placement, ...note, reviewedByUserId: ctx.user.id, reviewedAt: now, ...(firstPublication ? { publishedAt: now } : {}) })
         .where(eq(workerStories.id, row.id));
       if (firstPublication && row.authorUserId) await notifyPublished(tx, row.authorUserId, row.id);
+      if (firstPublication) await onSocialSourcePublished({ type: "worker_story", id: row.id }, tx, { actorUserId: ctx.user.id });
       await audit({ action: "worker_story.approved", entityType: "worker_story", entityId: row.id, actorUserId: ctx.user.id, metadata: { from: row.status, ...placement }, tx });
       return { status: next, paths: union(storyPagePaths(row), storyPagePaths(after)) };
     }
@@ -330,6 +332,7 @@ export async function setStoryPlacement(ctx: StaffContext, input: StoryPlacement
       .set({ ...placement, ...(firstPublication ? { publishedAt: now } : {}) })
       .where(eq(workerStories.id, row.id));
     if (firstPublication && row.authorUserId) await notifyPublished(tx, row.authorUserId, row.id);
+    if (firstPublication) await onSocialSourcePublished({ type: "worker_story", id: row.id }, tx, { actorUserId: ctx.user.id });
     await audit({ action: "worker_story.placement_changed", entityType: "worker_story", entityId: row.id, actorUserId: ctx.user.id, metadata: { ...placement }, tx });
     return { paths: union(storyPagePaths(row), storyPagePaths(after)) };
   });

@@ -166,6 +166,9 @@ export const NOTIFICATION_EVENTS = {
   // Request a call back (src/modules/callbacks). Staff (candidates.manage, in-app): someone asked us to phone them;
   // reference, topic, time window and language only, never the name or the number.
   "callback.requested": e("Someone asked for a call back (staff)", "recruitment", ["in_app"]),
+  // Post everywhere (src/modules/social). Staff (content.publish, in-app): a post failed after every try; title, channel
+  // and reason only, never a token.
+  "social.post_failed": e("A post to Facebook, Instagram, Telegram or Google failed (staff)", "approvals", ["in_app"]),
 
   // Recruitment partners
   "partner.assignment_created": e("New requirement assigned", "recruitment", ["in_app", "email"]),

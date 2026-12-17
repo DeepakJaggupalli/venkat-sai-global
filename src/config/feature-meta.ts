@@ -21,6 +21,7 @@ export const FEATURE_AREA_IDS = [
   "recruitment",
   "training",
   "commercial",
+  "social",
   "notifications",
   "analytics",
   "sign_in",
@@ -43,6 +44,7 @@ export const FEATURE_AREAS: Record<FeatureAreaId, { label: string; description: 
   recruitment: { label: "Recruitment operations", description: "Staff tools for requirements, interview and test days, CVs and workers abroad." },
   training: { label: "Training and certificates", description: "Certificates, letters, training batches and online tests." },
   commercial: { label: "Commercial and payments", description: "Plans, payments and costs. Candidates never pay placement fees." },
+  social: { label: "Post everywhere", description: "Posting to Facebook, Instagram, Telegram and Google, the Posted to log and the share kit for job sites." },
   notifications: { label: "Notifications and background work", description: "Email, SMS, WhatsApp and push messages, reminders and daily alerts." },
   analytics: { label: "Analytics and search engines", description: "Consent-based visitor analytics and search engine updates." },
   sign_in: { label: "Sign-in", description: "Ways people can sign in. Email and password sign-in always stays on." },
@@ -76,6 +78,14 @@ const SET = {
   commandCentre: "/admin/settings#group-command-centre",
   integrations: "/admin/settings/integrations",
 } as const;
+
+/** Post everywhere settings pages (src/app/admin/social). */
+const SOCIAL = {
+  accounts: "/admin/social/accounts",
+  defaults: "/admin/social/defaults",
+  shareKit: "/admin/social/share-kit",
+} as const;
+const SOCIAL_PARENT = ["social.posting"] as const;
 
 const TALENT = ["portal.talent"] as const;
 const EMPLOYER = ["portal.employer"] as const;
@@ -254,6 +264,25 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "analytics.clarity": { area: "analytics", description: "Microsoft Clarity session insights, only with explicit consent. Needs the Clarity project ID.", settingsHref: SET.analytics },
   "analytics.ga4": { area: "analytics", description: "Google Analytics 4 in consent mode. Needs the measurement ID.", settingsHref: SET.analytics },
   "seo.indexnow": { area: "analytics", description: "Tells Bing and other search engines about new pages at once. Off: they find pages on their own schedule.", settingsHref: "/admin/seo" },
+
+  // Post everywhere (src/modules/social)
+  "social.posting": { area: "social", description: "Social accounts, the posting queue and the Posted to log. Off: nothing is posted, the queue waits and the pages are hidden.", settingsHref: SOCIAL.accounts },
+  "social.facebook": { area: "social", description: "Photo posts with the apply link on our Facebook Page. Off or not connected: nothing goes to Facebook.", parents: SOCIAL_PARENT, settingsHref: SOCIAL.accounts },
+  "social.instagram": { area: "social", description: "Feed posts on our Instagram professional account, at most the daily limit set in admin (Instagram allows 50 in 24 hours). Off or not connected: nothing goes to Instagram.", parents: SOCIAL_PARENT, settingsHref: SOCIAL.accounts },
+  "social.instagram_story": { area: "social", description: "A story with each Instagram feed post. Off: feed posts only.", parents: ["social.instagram"], settingsHref: SOCIAL.accounts },
+  "social.telegram": { area: "social", description: "Posts with the apply link in our Telegram channel. Off or not connected: nothing goes to Telegram.", parents: SOCIAL_PARENT, settingsHref: SOCIAL.accounts },
+  "social.google_indexing": { area: "social", description: "Tells Google when a job page is published or removed (Indexing API, job pages only). Off or not connected: Google finds the pages on its own schedule.", parents: SOCIAL_PARENT, settingsHref: SOCIAL.accounts },
+  "social.failure_alerts": { area: "social", description: "An in-app message to staff when a post still fails after every retry. Off: failures show only in the Posted to log.", parents: SOCIAL_PARENT },
+  "social.publish_ticks": { area: "social", description: "Also post to ticks on publishing screens and the Posted to card on each item's page. Off: items post to the default channels of their type.", parents: SOCIAL_PARENT, settingsHref: SOCIAL.defaults, controls: ["Also post to ticks", "Posted to card"] },
+  "social.post_requirements": { area: "social", description: "New requirement posters are posted, also from Share from phone and after approval. Off: posters are not posted.", parents: [...SOCIAL_PARENT, "site.requirements"], settingsHref: SOCIAL.defaults },
+  "social.post_news": { area: "social", description: "New news and blog posts are posted. Off: they are not posted.", parents: SOCIAL_PARENT, settingsHref: SOCIAL.defaults },
+  "social.post_events": { area: "social", description: "New events, hiring drives and job fairs are posted. Off: they are not posted.", parents: [...SOCIAL_PARENT, "content.events"], settingsHref: SOCIAL.defaults },
+  "social.post_notices": { area: "social", description: "New public notices are posted (never partner requests or portal-only notices). Off: they are not posted.", parents: SOCIAL_PARENT, settingsHref: SOCIAL.defaults },
+  "social.post_stories": { area: "social", description: "Approved worker stories are posted with the trade, country and link only, never the name, words or photo. Off: they are not posted.", parents: [...SOCIAL_PARENT, "site.worker_stories"], settingsHref: SOCIAL.defaults },
+  "social.post_training": { area: "social", description: "Training batches are posted when enrolment opens. Off: they are not posted.", parents: [...SOCIAL_PARENT, "talent.training"], settingsHref: SOCIAL.defaults },
+  "social.post_jobs": { area: "social", description: "Google is told when a job on /jobs is published or closed. Off: Google finds job pages on its own schedule.", parents: ["social.google_indexing", "site.job_board"] },
+  "social.share_kit": { area: "social", description: "Share kit on each published requirement poster: poster sizes to download and ready text for job sites without an API. Off: the share kit is hidden.", parents: ["site.requirements"], settingsHref: SOCIAL.shareKit, controls: ["Share kit button on requirement posters"] },
+  "social.share_kit_links": { area: "social", description: "Tracking links (/go/) in the share kit count visits and CVs per site, as numbers only. Off: the share kit uses plain links and nothing is counted.", parents: ["social.share_kit"], settingsHref: SOCIAL.shareKit },
 
   // Recruitment operations
   "ops.interview_days": { area: "recruitment", description: "Employer interview days with booking, results and selection letters. Off: the pages and links are hidden." },

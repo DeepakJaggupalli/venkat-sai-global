@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 
+import { SOCIAL_TICK_CHANNELS } from "@/db/schema/social-posts";
 import { f } from "@/lib/validation";
 
 const optionalBlank = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v === "" || v === null ? undefined : v), schema.optional());
@@ -23,6 +24,9 @@ export const quickPosterSchema = z.object({
   benefits: f.optionalText(3000),
   description: f.optionalText(2000),
   applyBy: optionalBlank(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date")),
+  /** "Also post to" ticks (social.publish_ticks): "1" when the ticks were shown, so nothing ticked saves an empty list. */
+  socialChoice: f.bool().optional(),
+  socialChannels: z.array(z.enum(SOCIAL_TICK_CHANNELS)).max(4).optional(),
 });
 export type QuickPosterInput = z.output<typeof quickPosterSchema>;
 

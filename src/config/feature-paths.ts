@@ -67,6 +67,8 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/news", "content.news"],
   ["/success-stories", "content.success_stories"],
   ["/faqs", "content.faqs"],
+  // Post everywhere: share kit tracking links (/go/<site>/<poster slug>; x5).
+  ["/go/", "social.share_kit_links"],
 ];
 
 /** The public path prefixes a switch controls (Settings, Modules lists them under each switch). */

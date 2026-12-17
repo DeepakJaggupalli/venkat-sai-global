@@ -8,6 +8,7 @@ import { nextCode } from "@/lib/codes";
 import { audit } from "@/modules/audit";
 import { notify } from "@/modules/notifications";
 import { forbiddenError, invalidStateError, notFoundError, validationError, withConstraintMessages } from "@/modules/organizations/errors";
+import { onSocialSourcePublished } from "@/modules/social/publish-hooks";
 
 import { isInstitutionActor, loadBatchForActor, loadCourseForActor, trainingActorUserId, type BatchRow, type TrainingActor } from "./access";
 import { candidateIdentities } from "./candidate";
@@ -108,6 +109,8 @@ export async function openBatch(actor: TrainingActor, batchId: string): Promise<
     if (closed) throw invalidStateError(closed);
     return {};
   });
+  // Post everywhere: enrolment opened (only our own batches of a published course; never blocks opening).
+  if (!updated.organizationId) await onSocialSourcePublished({ type: "training_batch", id: updated.id }, undefined, { actorUserId: trainingActorUserId(actor) });
   if (updated.capacity !== null && updated.enrolledCount >= updated.capacity) {
     const [full] = await db.update(batches).set({ status: "full" }).where(and(eq(batches.id, updated.id), eq(batches.status, "open"))).returning();
     return full ?? updated;

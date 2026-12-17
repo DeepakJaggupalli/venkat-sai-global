@@ -12,6 +12,7 @@ import { paginated, type PageQuery, type Paginated } from "@/lib/http";
 import { cancelApprovalsForEntity, submitForApproval } from "@/modules/approvals/service";
 import { audit } from "@/modules/audit";
 import { orgCan, type OrgContext, type StaffContext } from "@/modules/identity/authz";
+import { onSocialSourcePublished } from "@/modules/social/publish-hooks";
 
 import { ANNOUNCEMENT_STATUS_VALUES } from "./constants";
 import { assertStaff, rethrowConstraint } from "./internal";
@@ -124,6 +125,7 @@ export async function publishAnnouncement(ctx: StaffContext, id: string): Promis
       if (row.status === "archived") throw new ActionError("Restore this announcement before publishing it.");
       const live = goLive(row, ctx.user.id, new Date());
       await tx.update(announcements).set({ ...live, updatedByUserId: ctx.user.id }).where(eq(announcements.id, id));
+      if (live.status === "published") await onSocialSourcePublished({ type: "notice", id }, tx, { actorUserId: ctx.user.id, firstPublication: !row.publishedAt });
       if (row.organizationId) await cancelApprovalsForEntity("partner_announcement", id, ctx.user.id, "Published by staff", tx);
       await audit({ action: `announcement.${live.status}`, entityType: "announcement", entityId: id, organizationId: row.organizationId, actorUserId: ctx.user.id, tx });
       return { status: live.status };
@@ -444,6 +446,7 @@ export async function processAnnouncementSchedule(now: Date = new Date()): Promi
       .returning({ id: announcements.id, organizationId: announcements.organizationId });
     for (const row of started) {
       await audit({ action: "announcement.published", entityType: "announcement", entityId: row.id, organizationId: row.organizationId, actorType: "system", metadata: { scheduled: true }, tx });
+      if (!row.organizationId) await onSocialSourcePublished({ type: "notice", id: row.id }, tx);
     }
     for (const row of expired) {
       await audit({ action: "announcement.expired", entityType: "announcement", entityId: row.id, organizationId: row.organizationId, actorType: "system", tx });

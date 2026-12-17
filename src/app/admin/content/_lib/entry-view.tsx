@@ -8,6 +8,7 @@ import { Callout } from "@/components/shared/callout";
 import { DateText } from "@/components/shared/date-text";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
+import { CmsEntryPostedToCard } from "@/components/admin/social/posted-to-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { CONTENT_CONSENT_STATUS_LABELS, CONTENT_LOCALE_LABELS } from "@/modules/content/constants";
 import { updateEntryConsentAction } from "@/modules/content/actions";
@@ -102,6 +103,8 @@ export function EntryEditorView({ data, title, breadcrumbs }: { data: EditorPage
       </SectionCard>
 
       {data.mediaUsageCount > 0 && <p className="px-1 text-xs text-muted-foreground">Uses {data.mediaUsageCount} media {data.mediaUsageCount === 1 ? "item" : "items"} from the library.</p>}
+
+      {!entry.deleted && <CmsEntryPostedToCard collection={entry.collection} entryId={entry.id} canChoose={data.can.edit} />}
     </>
   );
 

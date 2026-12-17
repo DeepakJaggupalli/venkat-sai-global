@@ -565,6 +565,66 @@ all on** and **Turn all off** (asks first).
 - Changing switches needs **Toggle modules and feature flags** (`settings.flags`); anyone with `settings.view` can
   look.
 
+## 3v. Post everywhere (`/admin/social`)
+
+When something is published on the website, it can also be posted to our **Facebook Page**, **Instagram**
+(feed, and a story with each feed post), our **Telegram channel**, and **Google** is told about new and removed job
+pages. Job sites without an API (Naukri, Naukrigulf, Indeed, Apna, WorkIndia, Shine, foundit, LinkedIn, Facebook
+groups, WhatsApp) get a **share kit** instead. Switches: Modules, area **Post everywhere** (`social.posting` is the
+parent of everything except the share kit). Nothing is posted until the owner connects an account.
+
+- **Posted to** (`/admin/social`, `content.view`): every post the website sent or tried to send, with its status
+  (Queued, Sending, Posted, Failed, Skipped, Cancelled), the reason and a link to the post. Filter by channel, status
+  and item. **Retry** and **Cancel** need `content.publish`. Waiting posts are sent every 5 minutes
+  (`social.send_queued`) within each account's 24-hour limit; a failed post is tried again
+  `social.max_attempts` times, `social.retry_minutes` apart, then staff with `content.publish` get the in-app alert
+  **A post failed** (switch `social.failure_alerts`). Rows older than `social.keep_days` (default 365) are deleted
+  daily; the posts on Facebook, Instagram and Telegram stay.
+- **One post per item per channel.** Publishing again, unarchiving or approving again never posts twice; use Retry on
+  the same row. Posting never blocks or undoes publishing.
+- **Social accounts** (`/admin/social/accounts`, view `settings.view`; connect, test, disconnect and test post
+  `settings.integrations`): connect each account, **Test connection**, **Send a test post**, and the limits (Facebook
+  25, Instagram 50 (Instagram's own limit, stories count), Telegram 50, Google 200 a day). Tokens and keys are
+  encrypted, never shown again, never logged; they cannot be changed from the general Settings page. A channel that is
+  switched on but not connected is logged as Skipped with the reason.
+- **Social captions** (`/admin/social/captions`, `settings.manage`): one template per kind of item, plus lines added
+  to every post: the **no placement fee line** (always added), our **registration line** (only a registration we hold
+  and have checked; blank = none), hashtags, an extra Telugu or Hindi line, and the background colour around the poster
+  picture. Salaries are shown exactly as written, with their currency.
+- **Also post to** ticks (switch `social.publish_ticks`): on the requirement poster form and on the page of each news
+  or blog post, event, public notice, worker story and our own training batch, before it goes live; afterwards a
+  **Posted to** card shows each channel's status. **Defaults** (`/admin/social/defaults`, `settings.manage`) set which
+  channels are ticked for each kind of item. Off: no ticks or card, and items post to their defaults. Each kind has
+  its own switch (`social.post_requirements`, `_news`, `_events`, `_notices`, `_stories`, `_training`). Worker stories
+  start with no channels and are posted with the trade, country and link only, never the name, words or photo.
+  Partner announcements are never posted.
+- **Google job ping** (`social.google_indexing`, `social.post_jobs`): job pages are sent to Google's Indexing API when
+  published (`url_updated`) and when closed or archived (`url_deleted`). IndexNow and the sitemap work as before.
+- **Share kit** (`social.share_kit`): **Share kit** button on each published requirement poster
+  (`/admin/requirements/posters/<id>/share-kit`, `content.view`): the poster in square, story and landscape sizes
+  (padded, never cropped; made on download, not stored) and a ready text per site with **Copy** and **Open site**.
+  **Share kit sites** (`/admin/social/share-kit`, `settings.manage`): switch sites on or off, edit names, posting
+  pages, texts and picture sizes, add our own sites. Built-in sites can only be switched off. The no-fee line and the
+  link are always in the text.
+- **Tracking links** (`social.share_kit_links`): each site gets `/go/<site>/<poster>`, which counts visits per poster,
+  site and day (numbers only, once per visitor an hour, link previews not counted), remembers the site in the
+  `vsg_via` cookie (the site key only, `share_kit.link_days` days, default 7) and opens the requirement page. A CV sent
+  in that time records the site (`cv_submissions.share_site`), so the kit shows visits and CVs per site. Off: plain
+  links, nothing counted, `/go/` is not found.
+- **Owner setup** (once; full steps in `src/modules/social/adapters/README.md`):
+  - **Facebook and Instagram:** be an admin of the Page; make Instagram a professional account linked to the Page;
+    create a Meta app (Business) with Facebook Login for Business and Instagram; get a long-lived Page token with
+    `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`, `instagram_basic`,
+    `instagram_content_publish`; save the Page ID, Page token and Instagram account id, then Test connection. Until
+    Meta's app review and Live mode, only the app's admins can post.
+  - **Telegram:** create a bot with @BotFather, add it to the channel as an admin who can post, save the token and the
+    channel (`@name` or `-100…`), then Test connection.
+  - **Google:** verify the site in Search Console, turn on the Web Search Indexing API in a Google Cloud project, make
+    a service account and download its JSON key, add its email as an **Owner** in Search Console, upload the key,
+    then Test connection.
+  - **Cookie policy:** add `vsg_via` (which job site link was opened, site name only, up to `share_kit.link_days`
+    days, used to count CVs per site) to the cookie policy page.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,

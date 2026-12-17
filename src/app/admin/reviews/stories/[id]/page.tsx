@@ -10,6 +10,7 @@ import { Callout } from "@/components/shared/callout";
 import { DateText } from "@/components/shared/date-text";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
+import { SocialPostedToCard } from "@/components/admin/social/posted-to-card";
 import type { WorkerStoryLocale, WorkerStoryText } from "@/db/schema/worker-stories";
 import { env } from "@/lib/env";
 import { isUuid } from "@/modules/files/keys";
@@ -189,6 +190,7 @@ export default async function WorkerStoryAdminPage({ params }: { params: Promise
         </div>
 
         <aside className="space-y-6" aria-label="About this story">
+          <SocialPostedToCard source={{ type: "worker_story", id: story.id }} canChoose />
           {story.photoUrl ? (
             <SectionCard title="Photo" description={story.showPhoto ? "The worker chose to show it." : "The worker chose not to show it."}>
               <div className="space-y-3">

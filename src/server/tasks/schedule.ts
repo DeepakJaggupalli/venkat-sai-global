@@ -48,4 +48,6 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "walkin_queue.daily", everyMinutes: 1440, description: "Close token queues left open after their day and clear first names and phone numbers on old tokens" },
   { type: "interview_scores.daily", everyMinutes: 1440, description: "Delete interview scores, notes and interviewer names older than the months set in Settings (applied results stay on the booking)" },
   { type: "seo.indexnow", everyMinutes: 1440, description: "Tell search engines (IndexNow) about new requirements, jobs and the landing pages that list them", feature: "seo.indexnow" },
+  { type: "social.send_queued", everyMinutes: 5, description: "Send waiting posts to Facebook, Instagram, Telegram and Google within each account's 24-hour limit, and try failed posts again", feature: "social.posting" },
+  { type: "social.cleanup", everyMinutes: 1440, description: "Delete rows of the Posted to log older than the days set in Social accounts, with their prepared pictures" },
 ];

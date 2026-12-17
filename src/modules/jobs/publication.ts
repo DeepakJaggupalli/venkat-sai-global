@@ -9,6 +9,7 @@ import { ActionError } from "@/lib/actions";
 import { formatSalaryRange, humanize } from "@/lib/format";
 import { excerpt } from "@/lib/sanitize";
 import { audit } from "@/modules/audit";
+import { queueGoogleJobNotice } from "@/modules/social/google-jobs";
 import { consumeEntitlement, EntitlementError } from "@/modules/commercial/entitlements";
 import { notify, notifyOrganization, type NotificationEvent } from "@/modules/notifications";
 import { getSetting } from "@/modules/settings";
@@ -106,6 +107,7 @@ export async function applyPublication(
   }
 
   const live = updated!.publishedAt! <= now;
+  if (live) await queueGoogleJobNotice(updated!, "url_updated", tx);
   await notifyJobOwner(
     updated!,
     "job.approved",

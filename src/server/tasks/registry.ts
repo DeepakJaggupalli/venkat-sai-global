@@ -33,6 +33,7 @@ import { tasks as walkinQueueTasks } from "@/modules/walkin-queue/tasks";
 import { tasks as whatsappBatchesTasks } from "@/modules/whatsapp-batches/tasks";
 import { tasks as workerStoriesTasks } from "@/modules/worker-stories/tasks";
 import { tasks as callbacksTasks } from "@/modules/callbacks/tasks";
+import { tasks as socialTasks } from "@/modules/social/tasks";
 
 import { tasks as systemTasks } from "./system-tasks";
 import type { TaskHandlers } from "./types";
@@ -64,6 +65,7 @@ export const taskHandlers: TaskHandlers = {
   ...walkinQueueTasks,
   ...workerStoriesTasks,
   ...callbacksTasks,
+  ...socialTasks,
   ...commercialTasks,
   ...notificationsTasks,
   ...ownerReportTasks,

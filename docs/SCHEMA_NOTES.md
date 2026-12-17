@@ -852,3 +852,34 @@ constraints. Nothing touches an existing table.
   stamping; `_text_chk` (notes ≤ 2000, centre ≤ 200).
 - **Wave 8 (privacy self-service, Today board, People Portal home, day badges, employer guided form):** no schema
   change; they reuse `data_requests`, `data_access_logs` and `requirement_requests` (`status = 'draft'`).
+
+## 15. Post everywhere and the share kit (migration `0021_post_everywhere`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 3 new tables, 1 new nullable column (`cv_submissions.share_site`), 4 foreign keys, 12 indexes (3
+unique, 2 partial) and 11 CHECK constraints.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 49 | social-posts.ts | social_posts | `social.posting` |
+| 50 | social-post-choices.ts | social_post_choices | `social.publish_ticks` |
+| 51 | share-kit.ts | share_kit_visits | `social.share_kit_links` |
+
+- **social_posts:** text enums from `SOCIAL_CHANNELS`, `SOCIAL_POST_ACTIONS`, `SOCIAL_POST_STATUSES`,
+  `SOCIAL_SOURCE_TYPES` (validated in TS, not in SQL). Checks: `_source_chk` (source id null ⇔ test post),
+  `_google_action_chk` (Google rows use url_updated / url_deleted, every other channel `post`), `_job_google_chk`
+  (job rows go to Google only), `_title_chk` (not blank, ≤ 300), `_posted_chk` (posted ⇔ `posted_at`),
+  `_attempts_chk`, `_error_chk` (≤ 1000). `social_posts_one_post_uq` (channel, source type, source id where action =
+  post) makes "one post per item per channel"; Google notices may repeat. `source_id` is a soft reference (items live
+  in several tables). Image and creator FKs set null. Indexes for the sender (`status, next_attempt_at`), the item card
+  (`source_type, source_id`) and the 24-hour limits (`channel, posted_at`).
+- **social_post_choices:** one row per item (`social_post_choices_source_uq`); `_type_chk` refuses test rows.
+- **share_kit_visits:** one row per poster, site and India day (`share_kit_visits_entry_site_day_uq`), cascade with
+  the CMS entry; `_site_chk` (`SHARE_SITE_KEY_RE`), `_visits_chk` (≥ 0).
+- **cv_submissions.share_site:** `cv_submissions_share_site_chk` (null or a site key); partial index
+  `cv_submissions_share_site_idx` (requirement entry, site) for CVs per site.
+- **File purpose** `social_image` (public JPEG made by the system, ≤ 8 MB) is TypeScript only (`FILE_PURPOSES`,
+  `FILE_POLICIES`); no SQL change.
+- **Settings** (no SQL): encrypted account secrets in the group "Social account secrets" (refused by the generic
+  settings form, `SECRET_GROUPS`), limits, captions, `social.default_channels`, `share_kit.sites`,
+  `share_kit.link_days`.

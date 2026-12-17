@@ -6,6 +6,7 @@ import { getRequestMeta, isSameOrigin } from "@/lib/request";
 import { CV_MAX_BYTES, cvSubmissionSchema, type CvSubmissionResult } from "@/modules/operations/cv-submission-schemas";
 import { submitCvSubmission } from "@/modules/operations/cv-submissions";
 import { featureOff } from "@/modules/settings/feature-gate";
+import { shareSiteForCv } from "@/modules/share-kit/service";
 
 /**
  * POST /send-cv/submit — the public quick apply / "Send your CV" form (multipart: fields + an optional `cv` file, or
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   try {
     const meta = await getRequestMeta();
     const upload = hasFile ? { data: new Uint8Array(await cv.arrayBuffer()), name: cv.name, type: cv.type || null } : sharedToken ? { sharedToken } : null;
-    const result = await submitCvSubmission(parsed.data, upload, { ipHash: meta.ipHash, sourcePage: "/send-cv" });
+    const result = await submitCvSubmission(parsed.data, upload, { ipHash: meta.ipHash, sourcePage: "/send-cv", shareSite: await shareSiteForCv(request.cookies) });
     return respond(request, 200, { ok: true, data: result, message: result.hasCv ? "Thank you. We have received your CV." : "Thank you. We have received your application." });
   } catch (error) {
     if (error instanceof ActionError) {

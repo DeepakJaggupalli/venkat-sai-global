@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, ExternalLink, ImageIcon, Megaphone, Plus, Trash2, UserCheck, Users } from "lucide-react";
+import { Archive, ArchiveRestore, ExternalLink, ImageIcon, Megaphone, Plus, Share2, Trash2, UserCheck, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
@@ -43,6 +43,7 @@ export default async function PostersPage({ searchParams }: { searchParams: Prom
   const canPost = staffCan(ctx, [...POSTER_PERMISSIONS]);
   const canPublish = staffCan(ctx, "content.publish");
   const canEdit = staffCan(ctx, "content.edit");
+  const shareKitOn = await featureOn("social.share_kit");
   const canMatch = staffCan(ctx, "candidates.view");
   const matchOn = canMatch && (await featureOn("ops.cv_matching"));
   const [matches, applicants] = canMatch
@@ -139,6 +140,14 @@ export default async function PostersPage({ searchParams }: { searchParams: Prom
                     url={absoluteUrl(p.publicPath)}
                     label="Share to WhatsApp channel"
                   />
+                ) : null}
+                {p.status === "published" && shareKitOn ? (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={`/admin/requirements/posters/${p.id}/share-kit`} data-testid="poster-share-kit">
+                      <Share2 aria-hidden="true" />
+                      Share kit
+                    </Link>
+                  </Button>
                 ) : null}
                 {matches ? (
                   <Button asChild variant="outline" size="sm">

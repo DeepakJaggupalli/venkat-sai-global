@@ -1,0 +1,156 @@
+import "server-only";
+
+import { eq } from "drizzle-orm";
+
+import type { SocialAccountStatusSetting } from "@/config/settings";
+import { db } from "@/db";
+import { platformSettings } from "@/db/schema";
+import { ActionError } from "@/lib/actions";
+import { logger } from "@/lib/logger";
+import { audit } from "@/modules/audit";
+import { staffCan, type StaffContext } from "@/modules/identity/authz";
+import { getSetting, isFeatureEnabled, setSetting } from "@/modules/settings";
+
+import { SOCIAL_ADAPTERS } from "./adapters";
+import { accountConnected, clearSocialCredentials, loadSocialCredentials, saveSocialCredentials } from "./credentials";
+import { SOCIAL_ACCOUNT_LABELS, SOCIAL_ACCOUNT_SWITCH, SOCIAL_ACCOUNTS, type SocialAccount } from "./rules";
+import type { SocialConnectInput } from "./schemas";
+import type { SocialCredentials, SocialVerifyResult } from "./types";
+
+/**
+ * Social accounts: connect (save encrypted, then test), test connection, disconnect and the status shown per card.
+ * Callers authorise (settings.integrations); this file re-checks the permission and the posting switch.
+ */
+
+export type SocialAccountState = "switched_off" | "not_connected" | "connected" | "error";
+
+export type SocialAccountOverview = {
+  account: SocialAccount;
+  label: string;
+  state: SocialAccountState;
+  /** Page, account or channel name from the last successful check. */
+  name: string | null;
+  checkedAt: Date | null;
+  error: string | null;
+  /** Saved values exist (shown as "saved", never sent to the browser). */
+  saved: boolean;
+  /** Instagram only: Facebook must be connected first. */
+  needsFacebook: boolean;
+};
+
+type StatusEntry = NonNullable<SocialAccountStatusSetting[SocialAccount]>;
+
+function assertCanConnect(ctx: StaffContext): void {
+  if (!staffCan(ctx, "settings.integrations")) throw new ActionError("You do not have permission to connect social accounts.");
+}
+
+async function assertPostingOn(): Promise<void> {
+  if (!(await isFeatureEnabled("social.posting"))) throw new ActionError("Post everywhere is switched off in Modules.");
+}
+
+/**
+ * Store the last check of one account (Test connection, connect, or a send that found the account broken). Reads the
+ * stored value fresh (not the per-request settings memo), so a second write in the same run keeps the first one.
+ */
+export async function setSocialAccountStatus(account: SocialAccount, entry: StatusEntry): Promise<void> {
+  const [row] = await db.select({ value: platformSettings.value }).from(platformSettings).where(eq(platformSettings.key, "social.account_status")).limit(1);
+  const current = (row?.value ?? {}) as SocialAccountStatusSetting;
+  const error = entry.error ? entry.error.slice(0, 300) : undefined;
+  await setSetting("social.account_status", { ...current, [account]: { ...entry, error } }, null);
+}
+
+/** Plain-English status of every account for the Social accounts page (no secrets). */
+export async function getSocialAccountsOverview(): Promise<SocialAccountOverview[]> {
+  const [credentials, status, ...switches] = await Promise.all([
+    loadSocialCredentials(),
+    getSetting("social.account_status"),
+    ...SOCIAL_ACCOUNTS.map((account) => isFeatureEnabled(SOCIAL_ACCOUNT_SWITCH[account])),
+  ]);
+  return SOCIAL_ACCOUNTS.map((account, i): SocialAccountOverview => {
+    const entry = status[account];
+    const saved = Boolean(credentials[account]);
+    const connected = accountConnected(credentials, account);
+    const state: SocialAccountState = !switches[i] ? "switched_off" : !connected ? "not_connected" : entry?.state === "error" ? "error" : "connected";
+    const checkedAt = entry?.checkedAt ? new Date(entry.checkedAt) : null;
+    return {
+      account,
+      label: SOCIAL_ACCOUNT_LABELS[account],
+      state,
+      name: connected ? (entry?.name ?? null) : null,
+      checkedAt: checkedAt && !Number.isNaN(checkedAt.getTime()) ? checkedAt : null,
+      error: state === "error" ? (entry?.error ?? "The last check failed.") : null,
+      saved,
+      needsFacebook: account === "instagram" && !credentials.facebook,
+    };
+  });
+}
+
+/** The adapter's check, with any unexpected throw turned into a plain message (never the raw error, which may hold a token). */
+async function verify(account: SocialAccount, credentials: SocialCredentials): Promise<SocialVerifyResult> {
+  try {
+    return await SOCIAL_ADAPTERS[account].verify(credentials);
+  } catch (error) {
+    logger.warn("Social account check failed unexpectedly", { account, errorName: error instanceof Error ? error.name : "unknown" });
+    return { ok: false, error: "The check could not finish. Try again in a few minutes." };
+  }
+}
+
+async function recordCheck(account: SocialAccount, result: SocialVerifyResult): Promise<void> {
+  const checkedAt = new Date().toISOString();
+  await setSocialAccountStatus(
+    account,
+    result.ok ? { state: "connected", name: result.name.slice(0, 120), checkedAt } : { state: "error", checkedAt, error: result.error },
+  );
+  await audit({ action: "social.account_tested", entityType: "social_account", metadata: { channel: account, ok: result.ok } });
+}
+
+/** Save the values (encrypted), then test them with the channel. The values stay saved when the test fails. */
+export async function connectSocialAccount(ctx: StaffContext, input: SocialConnectInput): Promise<SocialVerifyResult> {
+  assertCanConnect(ctx);
+  await assertPostingOn();
+  // The test uses the values just typed: settings reads are memoised per request, so they are not read back.
+  const credentials = await loadSocialCredentials();
+  if (input.account === "instagram" && !credentials.facebook) throw new ActionError("Connect the Facebook Page first: Instagram posts through it.");
+  switch (input.account) {
+    case "facebook":
+      credentials.facebook = { pageId: input.pageId, pageToken: input.pageToken };
+      await saveSocialCredentials("facebook", credentials.facebook, ctx.user.id);
+      break;
+    case "instagram":
+      credentials.instagram = { igUserId: input.igUserId };
+      await saveSocialCredentials("instagram", credentials.instagram, ctx.user.id);
+      break;
+    case "telegram":
+      credentials.telegram = { botToken: input.botToken, channel: input.channel };
+      await saveSocialCredentials("telegram", credentials.telegram, ctx.user.id);
+      break;
+    case "google":
+      credentials.google = input.serviceAccountJson;
+      await saveSocialCredentials("google", credentials.google, ctx.user.id);
+      break;
+  }
+  await audit({ action: "social.account_connected", entityType: "social_account", metadata: { channel: input.account } });
+  const result = await verify(input.account, credentials);
+  await recordCheck(input.account, result);
+  return result;
+}
+
+export async function testSocialAccount(ctx: StaffContext, account: SocialAccount): Promise<SocialVerifyResult> {
+  assertCanConnect(ctx);
+  await assertPostingOn();
+  const credentials = await loadSocialCredentials();
+  if (!accountConnected(credentials, account)) {
+    throw new ActionError(account === "instagram" && !credentials.facebook ? "Connect the Facebook Page first: Instagram posts through it." : `${SOCIAL_ACCOUNT_LABELS[account]} is not connected.`);
+  }
+  const result = await verify(account, credentials);
+  await recordCheck(account, result);
+  return result;
+}
+
+/** Forget the saved values. Waiting posts of this account are skipped when their turn comes. */
+export async function disconnectSocialAccount(ctx: StaffContext, account: SocialAccount): Promise<void> {
+  assertCanConnect(ctx);
+  await clearSocialCredentials(account, ctx.user.id);
+  await setSocialAccountStatus(account, { state: "not_connected", checkedAt: new Date().toISOString() });
+  await audit({ action: "social.account_disconnected", entityType: "social_account", metadata: { channel: account } });
+}

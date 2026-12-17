@@ -9,6 +9,7 @@ import { ActionError } from "@/lib/actions";
 import { env } from "@/lib/env";
 import { cancelApprovalsForEntity, getOpenApprovalForEntity } from "@/modules/approvals/service";
 import { audit } from "@/modules/audit";
+import { queueGoogleJobNotice } from "@/modules/social/google-jobs";
 import { checkEntitlement } from "@/modules/commercial/entitlements";
 import { staffCan } from "@/modules/identity/authz";
 import { isFeatureEnabled } from "@/modules/settings";
@@ -170,6 +171,7 @@ export async function closeJob(actor: JobActor, jobId: string, reason: Exclude<J
       .where(eq(jobs.id, job.id))
       .returning();
     await audit({ action: "job.closed", entityType: "job", entityId: job.id, organizationId: job.organizationId, metadata: { reason }, ...actorAudit(actor), tx });
+    await queueGoogleJobNotice(updated!, "url_deleted", tx);
     return updated!;
   });
 }

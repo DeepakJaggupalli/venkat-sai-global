@@ -520,6 +520,12 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Open call-backs",
     sample: { code: "VSG-CBK-000123", topic: "Job abroad", window: "Morning (9:00 to 12:00, India time)", language: "Telugu" },
   },
+  "social.post_failed": {
+    subject: "Post to {{channel}} failed: {{title}}",
+    body: "A post could not be sent after every try.\n\n- Item: {{title}}\n- Channel: {{channel}}\n- Reason: {{reason}}\n\nOpen the Posted to log in the Command Centre to try it again or cancel it (sign-in required).",
+    cta: "Open Posted to",
+    sample: { title: "Requirement poster: Welders for Qatar", channel: "Facebook", reason: "The Page access token has expired" },
+  },
   "resume.requested": {
     subject: "Resume request {{code}}{{#name}} - {{name}}{{/name}}",
     body: "A candidate asked us to prepare their resume{{#name}}: **{{name}}**{{/name}}.\n\n- Reference: {{code}}{{#post}}\n- Post applied for: {{post}}{{/post}}{{#phone}}\n- Mobile / WhatsApp: {{phone}}{{/phone}}\n- Price: {{price}}\n- Status: {{statusLabel}}\n\nContact the candidate to collect the payment, then mark it paid in the Command Centre (sign-in required).",

@@ -38,6 +38,19 @@ export type OfferCheckRatesSetting = Partial<Record<"AED" | "SAR" | "QAR" | "OMR
 export type DocumentSignatorySetting = { name: string; title: string; place: string };
 /** Wording per certificate or letter kind (edited on /admin/documents/wording). A missing kind uses the standard wording. */
 export type DocumentTemplatesSetting = Record<string, { title?: string; body?: string }>;
+/**
+ * Post everywhere (src/modules/social): last connection check per account, written by Test connection and by the
+ * posting task. state: not_connected | connected | error. name = Page, account or channel name shown to staff.
+ */
+export type SocialAccountStatusSetting = Partial<
+  Record<"facebook" | "instagram" | "telegram" | "google", { state: "not_connected" | "connected" | "error"; name?: string; checkedAt?: string; error?: string }>
+>;
+/** Caption template per content type (requirement_post, news, ...); a missing type uses the built-in template. Placeholders in {braces}. */
+export type SocialCaptionTemplatesSetting = Partial<Record<string, string>>;
+/** "Also post to" defaults per content type: the channels ticked when staff open a publishing screen (and used when nobody chose). */
+export type SocialDefaultChannelsSetting = Partial<Record<string, ("facebook" | "instagram" | "telegram" | "google")[]>>;
+/** Share kit sites: overrides of the built-in sites and custom sites, by site key (^[a-z0-9_]{2,32}$). */
+export type ShareKitSitesSetting = Record<string, { name?: string; postUrl?: string; text?: string; image?: "square" | "story" | "landscape"; enabled?: boolean; order?: number }>;
 
 export const SETTINGS = {
   // Security
@@ -209,6 +222,44 @@ export const SETTINGS = {
   "site.home_reviews_count": { default: 6, label: "Homepage: worker reviews to show", group: "Website" },
   // Command Centre Today board (src/modules/today-board): items per block before "See all".
   "today_board.item_limit": { default: 5, label: "Today board: items per block before See all", group: "Command Centre" },
+  // Post everywhere (src/modules/social). Social accounts (x1; edited on /admin/social/accounts only): each *_credentials
+  // value is encryptField(JSON) or "" (not connected); never shown, logged or sent to the browser.
+  "social.facebook_credentials": { default: "", label: "Facebook Page connection (encrypted)", group: "Social account secrets" },
+  "social.instagram_credentials": { default: "", label: "Instagram account connection (encrypted)", group: "Social account secrets" },
+  "social.telegram_credentials": { default: "", label: "Telegram channel connection (encrypted)", group: "Social account secrets" },
+  "social.google_credentials": { default: "", label: "Google Indexing API service account (encrypted)", group: "Social account secrets" },
+  "social.account_status": { default: {} as SocialAccountStatusSetting, label: "Social accounts: last check per account", group: "Social account secrets" },
+  "social.facebook_daily_limit": { default: 25, label: "Facebook: posts per rolling 24 hours", group: "Social accounts" },
+  "social.instagram_daily_limit": { default: 50, label: "Instagram: posts per rolling 24 hours (feed and stories)", group: "Social accounts" },
+  "social.telegram_daily_limit": { default: 50, label: "Telegram: posts per rolling 24 hours", group: "Social accounts" },
+  "social.google_daily_limit": { default: 200, label: "Google: job page notices per rolling 24 hours", group: "Social accounts" },
+  "social.max_attempts": { default: 3, label: "Tries per post before it is marked failed", group: "Social accounts" },
+  "social.retry_minutes": { default: 30, label: "Wait before trying a failed post again (minutes)", group: "Social accounts" },
+  "social.keep_days": { default: 365, label: "Keep the Posted to log for (days)", group: "Social accounts" },
+  // Captions and pictures (x2; edited on /admin/social/captions).
+  "social.caption_templates": { default: {} as SocialCaptionTemplatesSetting, label: "Caption template per content type", group: "Social caption templates" },
+  "social.registration_line": { default: "", label: "Our registration line in every post", group: "Social captions" },
+  "social.no_fee_line": { default: "We never charge candidates any placement fee.", label: "No placement fee line in every post", group: "Social captions" },
+  "social.hashtags": { default: "", label: "Hashtags at the end of posts", group: "Social captions" },
+  "social.extra_line": { default: "", label: "Extra line in Telugu or Hindi", group: "Social captions" },
+  "social.image_background": { default: "#ffffff", label: "Background colour around the poster in feed and story pictures", group: "Social captions" },
+  // "Also post to" defaults (x4; edited on /admin/social/defaults).
+  "social.default_channels": {
+    default: {
+      requirement_post: ["facebook", "instagram", "telegram", "google"],
+      news: ["facebook", "telegram"],
+      blog_post: ["facebook", "telegram"],
+      event: ["facebook", "instagram", "telegram"],
+      notice: ["facebook", "telegram"],
+      worker_story: [],
+      training_batch: ["facebook", "telegram"],
+    } as SocialDefaultChannelsSetting,
+    label: "Also post to: channels ticked by default per content type",
+    group: "Post everywhere defaults",
+  },
+  // Share kit (x5; edited on /admin/social/share-kit).
+  "share_kit.sites": { default: {} as ShareKitSitesSetting, label: "Share kit sites and texts", group: "Share kit sites" },
+  "share_kit.link_days": { default: 7, label: "Count a CV for a site when sent within this many days of opening its link", group: "Share kit" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

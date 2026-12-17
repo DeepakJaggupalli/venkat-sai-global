@@ -59,6 +59,7 @@ import {
   ScrollText,
   Search,
   Settings,
+  Share2,
   Shield,
   ShieldAlert,
   ShieldCheck,
@@ -349,6 +350,7 @@ export const NAVIGATION: Record<PortalKey, NavSection[]> = {
       items: [
         { title: "Content", href: "/admin/content", icon: Newspaper, permission: "content.view" },
         { title: "Requirement posters", href: "/admin/requirements/posters", icon: Megaphone, permission: "content.view", feature: "site.requirements" },
+        { title: "Post everywhere", href: "/admin/social", icon: Share2, permission: "content.view", feature: "social.posting" },
         { title: "Job widget", href: "/admin/content/job-widget", icon: CodeXml, permission: "content.view", feature: "site.job_widget" },
         { title: "Practice test translations", href: "/admin/content/practice-tests", icon: Languages, permission: "content.view", feature: "site.practice_tests" },
         { title: "Interview guide translations", href: "/admin/content/prep-guide", icon: Languages, permission: "content.view", feature: "site.prep_guide" },

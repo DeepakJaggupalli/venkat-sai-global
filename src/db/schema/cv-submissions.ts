@@ -98,6 +98,8 @@ export const cvSubmissions = pgTable(
     importBatchId: uuid().references(() => cvImportBatches.id, { onDelete: "set null" }),
     /** Referral code from a "refer a friend" link (/send-cv?ref=CODE), upper-cased; resolved by the referrals module. */
     referralCode: text(),
+    /** Share kit site key (naukri, indeed, ...) from a /go/<site>/<poster> link (vsg_via cookie); src/db/schema/share-kit.ts. */
+    shareSite: text(),
     /** Travel agency / company the worker was supplied to (set by staff; used for per-worker invoices). */
     placedOrganizationId: uuid().references(() => organizations.id, { onDelete: "set null" }),
     /** Requirement poster (cms_entries, collection requirement_posts) the candidate applied from. */
@@ -157,6 +159,8 @@ export const cvSubmissions = pgTable(
     index("cv_submissions_import_batch_idx").on(t.importBatchId),
     index("cv_submissions_placed_org_idx").on(t.placedOrganizationId),
     index("cv_submissions_source_idx").on(t.source, t.createdAt),
+    check("cv_submissions_share_site_chk", sql`${t.shareSite} is null or ${t.shareSite} ~ '^[a-z0-9_]{2,32}$'`),
+    index("cv_submissions_share_site_idx").on(t.requirementEntryId, t.shareSite).where(sql`${t.shareSite} is not null`),
   ],
 );
 

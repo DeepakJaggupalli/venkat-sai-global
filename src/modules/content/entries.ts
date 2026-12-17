@@ -9,6 +9,7 @@ import { cancelApprovalsForEntity, submitForApproval } from "@/modules/approvals
 import { audit } from "@/modules/audit";
 import type { StaffContext } from "@/modules/identity/authz";
 import { queueRequirementAlert } from "@/modules/push/queue";
+import { onSocialSourceOffline, onSocialSourcePublished, socialTypeForCollection } from "@/modules/social/publish-hooks";
 
 import { fixedSlugFor, getCollection, publicPathFor } from "./collections";
 import { isSingletonCollection } from "./constants";
@@ -105,6 +106,7 @@ function entryLabel(entry: Pick<CmsEntryRow, "collection" | "title">): string {
 
 /** Row update that takes an entry offline (unpublish → draft, archive → archived): the row mirrors the latest version again. */
 async function takeOffline(entry: CmsEntryRow, status: CmsEntryStatus, actorUserId: string | null, tx: Tx): Promise<void> {
+  if (entry.status === "published" && entry.collection === "requirement_posts") await onSocialSourceOffline({ type: "requirement_post", id: entry.id }, tx, { actorUserId });
   const latest = versionContent(await getVersionRow(entry.id, entry.currentVersion, tx));
   if (latest.slug !== entry.slug) await claimSlug(entry.collection, entry.locale, latest.slug, entry.id, tx);
   await tx
@@ -274,6 +276,9 @@ export async function publishVersionInTx(entry: CmsEntryRow, version: number, ac
   });
   // First publication of a requirement poster: phone alerts to subscribers (queued in a savepoint, never blocking).
   if (entry.collection === "requirement_posts" && !entry.publishedAt) await queueRequirementAlert(entry.id, tx);
+  // Post everywhere: queue the "Also post to" channels (social posts on the first publication; savepoint, never blocking).
+  const socialType = socialTypeForCollection(entry.collection);
+  if (socialType) await onSocialSourcePublished({ type: socialType, id: entry.id }, tx, { actorUserId, firstPublication: !entry.publishedAt });
 }
 
 /** Pin `version` for publication at `publishAt` on the locked entry (callers authorise). */
