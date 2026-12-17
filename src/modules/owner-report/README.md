@@ -82,23 +82,3 @@ called once for the period and once for the period before (`fromFeature` in `que
   `node scripts/test-db.mjs vsg_test_owner_report`, then
   `DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/vsg_test_owner_report npx vitest run --project integration src/modules/owner-report`,
   then `node scripts/test-db.mjs vsg_test_owner_report --drop`
-
-## Docs to add
-
-**ADMIN_GUIDE.md**, before "## 4. Approval centre": `## 3j. Weekly owner report (/admin/reports/weekly)` (renumber if
-3j is taken):
-
-> The weekly report shows one week (Monday to Sunday) or one month, in India time, with each figure next to the same
-> figure for the period before and the change. Open it from the menu (Weekly report) or the Owner overview. It opens on
-> the last full week; use Week or Month, Previous and Next to choose another period (up to 24 months back). The current
-> week or month shows "so far" and is compared with the same days of the period before.
->
-> Numbers come only from our own records. Money is shown per currency and never added together. You see only the
-> sections whose lists you can open, and figures of switched-off features are left out. Click a figure to open the list
-> it comes from. Use Print (only the report is printed) or Download PDF.
->
-> Monday email: on Weekly report, Email settings (administrators with settings access), switch on "Email the weekly
-> report every Monday" and tick up to 20 staff who can see the report. Each person gets the main counts of the sections
-> they can open, by email and in their notifications, with a link to the report. The email never has money amounts or
-> names. "Send me a test copy now" sends last week's email to you only. Staff can switch the email off for themselves
-> under their notification settings.

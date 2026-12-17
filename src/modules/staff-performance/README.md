@@ -69,26 +69,6 @@ whole list, and Tasks done is not linked.
   actor type `staff`); today only the call-backs module writes it (a CV made from a call-back), so "CVs added" is
   mostly Excel imports.
 
-## Docs to add (ADMIN_GUIDE: Reports, Staff performance)
-
-> **Staff performance** (`/admin/reports/staff`, menu: Staff performance). For managers with the team view
-> (`tasks.team`) and the dashboard (`dashboard.view`). Choose Week or Month; Previous and Next move one period; the
-> current period shows "so far" and is compared with the same days of the period before. Each row is an active staff
-> member; each cell shows this period, the period before in brackets, and the change. Press a column heading to sort.
-> Press a number to open the list it comes from (only lists you can open are linked). Print prints only the report.
->
-> What each number counts: CVs moved to a new stage (different CVs the person moved; the arrival stage is not
-> counted); CVs added (their Excel imports plus CVs they added one by one); bookings made (bookings the person made
-> for someone, not cancelled); call-backs handled (call-backs where they saved the outcome of a call); tasks done;
-> tasks overdue now (open tasks assigned to them past the due time, no comparison); interviews arranged (Employer Portal
-> interviews they scheduled); CVs moved to Selected; selected at interview days (results they recorded; never added to
-> the CV line); CVs moved to Departed; help requests closed; WhatsApp chats opened (first opening in a batch).
->
-> Not counted: CVs people or partners sent themselves, stages the system set, People Portal placements that departed
-> (no record of who marked them), and phone calls or WhatsApp messages outside a batch. The numbers show activity, not
-> the quality of anyone's work: use them to talk about workload, never as targets or rankings. Switched-off features
-> are not shown. Each opening of the page is written to the audit log (the period only).
-
 ## Translations
 
 Command Centre only (English). No worker-facing text, so no Hindi or Telugu strings to review.

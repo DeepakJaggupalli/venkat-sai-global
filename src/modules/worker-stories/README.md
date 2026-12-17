@@ -101,21 +101,3 @@ node scripts/test-db.mjs vsg_test_worker_stories
 DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/vsg_test_worker_stories npx vitest run --project integration src/modules/worker-stories
 node scripts/test-db.mjs vsg_test_worker_stories --drop
 ```
-
-## Docs to add
-
-- `docs/ADMIN_GUIDE.md`, "Worker stories": ask a departed worker from the CV page (WhatsApp, check-in link), the five
-  tabs, approve with pages and pin, reject with a private note, fix spelling only, suggest a change and ask the
-  worker to confirm, remove a photo, what happens when a worker withdraws. Settings `stories.confirm_days` and
-  `stories.closed_keep_days` (Settings, Worker stories).
-- `docs/USER_GUIDE.md` (People Portal): "My story": who can write, languages, name style and photo, review before
-  publication, suggested changes, withdrawing at any time.
-- `docs/DATA_MODEL.md`: `worker_stories` (layer 46), its checks and the partial unique index; file purpose
-  `worker_story_photo`.
-- `docs/DPDP.md`: consent purpose `testimonial_publication` (version `2026-12`), erasure on withdrawal and on account
-  erasure (also the stories of CVs with the account's verified phone), data export section `workerStories` (the same
-  stories, no staff notes), retention (`closed_keep_days`, orphan photos after a day), photos served only through the
-  gated route and only after the malware scan, minors refused, WhatsApp opt-out and access log, withdrawal open while
-  the switches are off.
-- `docs/OPERATIONS.md`: daily task `worker_stories.daily`; notifications `story.received`, `story.withdrawn`
-  (staff, in-app), `story.confirm_wording` (in-app and email), `story.published` (in-app).

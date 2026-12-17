@@ -63,25 +63,3 @@ staff performance report, do not rename), `callback.closed` (`{ outcome, autoClo
 `src/i18n/messages/hi/worker-callback.json` and `src/i18n/messages/te/worker-callback.json` were written without a
 native-speaker check. Please have every string reviewed, especially `form.consent`, `form.minor`, `done.when` (the
 day and window are filled in) and `done.retry`.
-
-## Docs to add
-
-**ADMIN_GUIDE, Call-backs queue.** Command Centre, Engagement, Call-backs (needs candidates.manage; switch
-Website, Request a call back). People who pressed Request a call back on the website wait here with the time and
-language they chose (India time, Monday to Saturday). Due now lists who to call in their window, Overdue those whose
-window ended without a call; New are not due yet and Called, next try later are waiting for their next window. Press
-Assign to me so nobody calls twice. Open a request and press Reveal to see the number (needs contact details
-permission; every view is logged). After the call choose what happened: Reached, Wrong number and Not interested
-close it; No answer moves it to the next window and closes it after three calls; Follow-up call planned asks for the
-day and time of the next call. Make a task for me adds it to your task list; Make or link a CV (only when the person agreed on the
-call that we keep their details for jobs) links the CV that has the same number or makes a new one with the trade
-you type. Employer enquiries also create a lead (Leads &
-enquiries). Closed requests are deleted after the days set in Settings, Recruitment (Call-back requests: keep closed
-requests for).
-
-**USER_GUIDE, Ask us to call you back.** On any page, press Request a call back (at the bottom of the page, on the
-contact page, or on a job or requirement). Type your name and mobile number (with the country code if it is not an
-Indian number), choose when we should call (India time, Monday to Saturday), the language and what the call is about,
-tick the box and press Request a call back. You get a reference number and the day and time we plan to call. It is
-free and you do not need an account. If we cannot reach you we try again later, up to three times. Our staff always
-say their name and that they are calling from Venkat Sai Global.

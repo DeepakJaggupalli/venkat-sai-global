@@ -94,7 +94,7 @@ export function PageHero({
     (visual ?? null)
   );
   return (
-    <section className={cn("relative border-b border-border bg-white", className)}>
+    <section className={cn("pub-hero relative bg-white", className)}>
       <div
         className={cn(
           "container-page grid gap-10 pt-10 pb-14 sm:pt-12 sm:pb-16 lg:items-center lg:pt-16 lg:pb-20",

@@ -66,23 +66,3 @@ Namespace `worker-travel-steps` (en/hi/te, server-only). eMigrate, ECR, GCC and 
 - `src/modules/office-calendar/rules.test.ts` ("who sees what"): `cv_travel_step` (candidates.view + switch) now shows
   for every role with candidates.view, so the expected lists for training_coordinator, support_agent and
   compliance_officer need `"cv_travel_step"` after `"cv_departure"` (tests were not edited or run this wave).
-
-## Docs to add
-
-**ADMIN_GUIDE §7 Mobilisation, "Medical and visa tracker"**: Website CVs at Selected to Ticket have a Medical and visa
-card on the CV page. Press Start tracking (or Edit steps) and save each step as it happens: medical centre,
-appointment and result (fit, unfit or repeat; never a diagnosis), visa applied and decided with the visa number
-(stored encrypted; Show needs the documents permission and is logged), visa stamping, emigration clearance on
-eMigrate with its reference, and the ticket with the travel date and flight. The card shows the current step, a red
-Blocked badge for an unfit medical or a rejected visa, and a Stuck warning when the step has not moved for the days
-set in Settings → Recruitment. When the steps are ahead of the CV stage, a Move CV to … button changes the stage
-(it never changes by itself). Medical and visa (Recruitment menu, or the button on Mobilisation) lists every website
-CV at Selected to Ticket and every placement still being prepared, with filters for employer, requirement, step and
-stuck only; placements are edited on their mobilisation record. Medical appointments and travel dates also show in
-the office calendar under Travel. Switch: Website controls → Recruitment → Medical and visa tracker.
-
-**USER_GUIDE, "Your travel steps"**: When you are selected through a CV you sent on our website, the Travel documents
-page shows your travel steps: medical test, visa, visa stamping, emigration clearance (eMigrate) and ticket. Each step
-says Done, Now or Later, with your medical appointment, the medical centre and your travel date when our office has
-them. If there is a problem with a step, our office will call you. Venkat Sai never charges a placement fee: if anyone
-asks you for money for a visa or a ticket, call our office first.

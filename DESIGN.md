@@ -37,8 +37,8 @@ are mapped onto this palette in `src/app/globals.css`. White text only on the ne
 `#0369A1`; never on `#0EA5E9`.
 
 **Public website tokens** (`--pub-*`, public pages only; the portals and the Command Centre never
-read them). The public layout root carries `.pub-site`, which re-tints two tokens for public pages
-only: `--surface-subtle` becomes steel `#F2F4F6` and `--border` becomes `#E3E6EA`.
+read them). The public layout root carries `.pub-site` while the switch `site.new_look` (Settings,
+Modules) is on, which re-tints two tokens for public pages only: `--surface-subtle` becomes steel `#F2F4F6` and `--border` becomes `#E3E6EA`.
 
 | Role | Token | Value | Use |
 |---|---|---|---|
@@ -139,7 +139,9 @@ spec rows; one card style (`.pub-card`, 16px) across services, training, opportu
 landing benefits; pills step on hover and press on click; the closing call to action is a
 near-black block; footer labels, a single pill row for the free worker tools, an ink bar for the
 active header link. No text, link, switch, test id or language changed; the portals and the
-Command Centre look the same. Rollback: revert these files (the look has no switch).
+Command Centre look the same. Switch `site.new_look` off: no `.pub-site` scope (every look-only rule
+in globals.css is scoped to it), and the homepage hero, the closing call to action and the footer
+render their previous look.
 
 ## 8. Responsive Behavior
 

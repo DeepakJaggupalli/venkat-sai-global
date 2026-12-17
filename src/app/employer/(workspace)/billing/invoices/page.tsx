@@ -7,6 +7,7 @@ import { logger } from "@/lib/logger";
 import { getOrgBillingOverview } from "@/modules/commercial/queries";
 import type { MoneyByCurrency } from "@/modules/commercial/types";
 import { requireOrgMember, type OrgContext } from "@/modules/identity/authz";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { WorkerInvoicesSection } from "../_components/worker-invoices-section";
 
@@ -45,7 +46,7 @@ export default async function BillingInvoicesPage({ searchParams }: PageProps) {
       searchParams={await searchParams}
       intro={
         <>
-          <AmountDueStrip ctx={ctx} />
+          {(await featureOn("employer.new_look")) ? <AmountDueStrip ctx={ctx} /> : null}
           <WorkerInvoicesSection ctx={ctx} />
         </>
       }

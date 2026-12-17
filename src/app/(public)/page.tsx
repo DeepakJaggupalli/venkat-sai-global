@@ -245,9 +245,9 @@ export default async function HomePage({ searchParams }: Props) {
     <div {...publicLocaleProps(t.locale)}>
       {detail?.preview ? null : <JsonLd data={organization} />}
       <PreviewRibbon show={Boolean(detail?.preview)} />
-      {/* pub-counted: the section labels below the hero are numbered 01, 02 … (CSS counter, see globals.css). */}
+      {/* pub-counted: the section labels below the hero are numbered 01, 02 … while site.new_look is on (CSS counter, see globals.css). */}
       <RevealScope className="pub-counted">
-        <HomeHero hero={home?.hero} openRequirements={posters.total} posters={on.has("site.hero_slideshow") ? posters.items : []} canApply={on.has("site.quick_apply")} t={t} />
+        <HomeHero hero={home?.hero} openRequirements={posters.total} posters={on.has("site.hero_slideshow") ? posters.items : []} canApply={on.has("site.quick_apply")} newLook={on.has("site.new_look")} t={t} />
         <RequirementsSection posters={posters.items} showRefer={on.has("site.referrals")} canApply={on.has("site.quick_apply")} gridClassName="xl:grid-cols-3" sizes="(min-width: 768px) 33vw, (min-width: 480px) 50vw, 100vw" priorityCount={0} t={t} />
         {banners.length ? (
           <div className="border-y border-border bg-teal-soft/60" data-testid="homepage-banners">

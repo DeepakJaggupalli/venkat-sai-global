@@ -335,44 +335,6 @@ editor rules, titles, schemas), `src/components/admin/staff-tasks/record-tasks-c
 organisations, visibility, repeats, snooze, the reminder lead time, the morning summary, cleanup, record lists and
 stats.
 
-### Docs to add (merged by the integration step)
-
-**ADMIN_GUIDE.md, new section "Tasks and follow-ups":**
-
-> My tasks (`/admin/tasks`) has Today, Overdue, Upcoming, Done and Created by me. Team leads (permission "See,
-> reassign and close everyone's tasks", given to administrators and operations managers) also have Team, with each
-> person's open and overdue tasks; choose a person to see their list and reassign their tasks.
->
-> On a CV, employer, requirement, booking (test, training or interview day) or help request page, the card "Tasks and
-> follow-ups" lists the open tasks on that record. Press Tomorrow, In 3 days or Next week to remind yourself at the
-> morning hour, or More options to set the time, the person, the priority and a repeat. Use reference codes in task
-> titles; do not write phone numbers, passport numbers or health details.
->
-> Snooze (In 1 hour, Tomorrow morning, Next Monday morning, Pick a time) moves the due time. The team sees how often a
-> task was snoozed and when it was first due. Repeating tasks (every day, Monday to Saturday, every week, every month)
-> make the next task when one is marked done; set Repeat to "Does not repeat" to stop.
->
-> You see your own tasks, the tasks you created and the tasks on records you can open. Only the creator, the assignee
-> and team leads can change a task. Every morning (Settings: "Morning task summary", default 9:00 in your own time
-> zone) staff with tasks due today or overdue, or lead follow-ups due today or overdue, get one message with the
-> numbers only. It is part of "Approvals and assigned work" in Account, Notifications, Preferences; there is no
-> separate switch, so turning that off also stops messages about assigned work, due tasks and approvals. Reminders
-> come before the due time (Settings, default 60 minutes). Finished and cancelled tasks are deleted after the keep period (default 365
-> days). Switches: "Staff tasks and follow-ups" and "Morning task summary" in Settings, Features.
-
-**DATA_MODEL.md** (layer 9, `tasks`): `recurrence` (none, daily, mon_sat, weekly, monthly; needs `dueAt`),
-`repeated_from_task_id` (self FK `tasks_repeated_from_fk`, set null; unique `tasks_repeated_from_uq`),
-`snooze_count` (>= 0), `first_due_at` (set by the first snooze, cleared by a due-time edit). `related_type` also
-takes `cv_submission`, `booking_slot` and `help_request`.
-
-**SCHEMA_NOTES.md §13** (0019): the four `tasks` columns, `tasks_recurrence_due_chk`, `tasks_snooze_count_chk`, the
-self FK and unique index (they make the next repeating task idempotent), and the `tasks.team` grant to the
-administrator and operations_manager platform roles.
-
-**DPDP data map**, row "staff tasks": staff working notes about records already held; never shown outside the
-Command Centre; finished and cancelled tasks and their notes deleted after `staff_tasks.keep_done_days` (default
-365); the morning summary carries counts only.
-
 ## Send your CV: documents and packs
 
 - `cv-submissions.ts`: public `submitCvSubmission` (quick apply: name, phone and trade required; email, experience

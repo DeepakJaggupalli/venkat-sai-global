@@ -83,12 +83,6 @@ route ignores `lang` and serves the original English file. `buildIcs` gained an 
 `bookingCalendarPath(slotCode, bookingCode, lang)` (rules.ts) builds the link. Links: the booking confirmation (saved
 language), the entry pass page (switch on) and the People Portal home (rendered by the talent pages).
 
-### Docs to add
+### Translations
 
-- Staff guide, bookings: "Print day badges (PDF)" on a booking date, the one-person "Badge" link, cutting along the
-  crop marks, photos only from the person's own profile, hand-written names for Telugu or Hindi script, scanning the
-  QR at the desk, prints logged.
-- Worker guide: "Add to calendar" on the confirmation, the entry pass and the People Portal home saves the date in the
-  phone calendar in English, Hindi or Telugu.
-- Modules list: `ops.day_badges` (Recruitment) and `site.booking_calendar` (Website).
-- Hindi and Telugu strings of `worker-calendar` need native-speaker review.
+The Hindi and Telugu strings of `worker-calendar` need a native-speaker review.

@@ -102,16 +102,10 @@ work exactly as before (legal duties are never switched off).
 `/account/privacy` (every signed-in user), `/admin/privacy`, `/admin/privacy/[id]`, and the People Portal's
 `/talent/privacy` (thin adapter `_lib/data-requests.ts` over `createDataRequest`) and `/talent/privacy/my-data`.
 
-## Docs to add (owner guide / staff guide)
+## Translations
 
-- People Portal guide, Privacy & data: "See what we hold about you" opens a summary you can print; "Download as a file"
-  gives the same data as JSON. To fix details you cannot edit (legal name, date of birth, passport, trade test result,
-  a certificate we issued, a CV sent to the office), pick them on the correction form and say what is wrong.
-- Staff guide, Privacy requests: correction requests show the picked details as chips; deletion requests show "What
-  we must keep" and prefill the records-kept text; due date = `privacy.data_request_sla_days` (default 30).
-- Settings guide: switch "Privacy self-service extras" (`privacy.self_service`) turns off only the extras above.
-- Native review needed: every Hindi and Telugu string in `src/i18n/messages/{hi,te}/worker-privacy.json`
-  (especially `holds.*`, `correction.*`, `grievance.officer.notPublished` and the consent purpose names).
+Native review needed: every Hindi and Telugu string in `src/i18n/messages/{hi,te}/worker-privacy.json` (especially
+`holds.*`, `correction.*`, `grievance.officer.notPublished` and the consent purpose names).
 
 ## Open items
 

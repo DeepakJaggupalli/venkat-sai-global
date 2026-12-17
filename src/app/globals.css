@@ -480,6 +480,8 @@
  * the scope re-tints two of them for public pages only. "Industrial" comes from structure, not decoration: a firmer
  * type scale, hairline rules with a short ink tick, numbered section labels, spec-sheet rows with tabular figures,
  * steel-grey bands and near-black blocks for calls to action.
+ * Switch `site.new_look` (Settings, Modules): the public layout root has `.pub-site` only while it is on, and every
+ * rule here that changes the look is scoped to `.pub-site`, so switched off the pages keep the previous look.
  */
 :root {
   --pub-ink: #0a0a0b; /* 19.8:1 with white */
@@ -520,11 +522,11 @@
   }
 
   /* Spec-sheet rule above a heading block: a hairline across the column with a short ink tick at its start. */
-  .pub-rule {
+  .pub-site .pub-rule {
     position: relative;
     border-top: 1px solid var(--border);
   }
-  .pub-rule::before {
+  .pub-site .pub-rule::before {
     content: "";
     position: absolute;
     top: -1px;
@@ -535,13 +537,13 @@
   }
 
   /* Numbered section labels on the homepage: inside .pub-counted the label's dot becomes 01, 02 … (hidden from screen readers). */
-  .pub-counted {
+  .pub-site .pub-counted {
     counter-reset: pub-section;
   }
-  .pub-counted .pub-eyebrow {
+  .pub-site .pub-counted .pub-eyebrow {
     counter-increment: pub-section;
   }
-  .pub-counted .pub-eyebrow::before {
+  .pub-site .pub-counted .pub-eyebrow::before {
     content: counter(pub-section, decimal-leading-zero);
     content: counter(pub-section, decimal-leading-zero) / "";
     width: auto;
@@ -555,17 +557,30 @@
     letter-spacing: 0.04em;
   }
 
-  /* Spec-sheet rows: label left, value right in tabular figures, a hairline between rows. */
+  /* Spec-sheet rows: label left, value right in tabular figures, a hairline between rows (switched off: label and
+     value side by side, rows 4px apart, as before). */
   .pub-spec > * {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
+    column-gap: 0.5rem;
+  }
+  .pub-spec > * + * {
+    margin-top: 0.25rem;
+  }
+  .pub-site .pub-spec > * {
     justify-content: space-between;
     column-gap: 0.75rem;
+    margin-top: 0;
     padding-block: 0.4375rem;
     border-top: 1px solid var(--border);
   }
-  .pub-spec > :last-child {
+  .pub-site .pub-spec > :last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Hairline under a page hero (homepage and inner pages). */
+  .pub-site .pub-hero {
     border-bottom: 1px solid var(--border);
   }
   .pub-figure {

@@ -40,12 +40,3 @@ Book a trade test date, New task, New requirement (poster), WhatsApp batch (`ops
 
 UI: `src/components/admin/today/{today-board,today-quick-actions,number-tiles}.tsx`, `config.ts`. Page:
 `src/app/admin/(dashboard)/page.tsx` and its `loading.tsx`.
-
-## Docs to add
-
-Command Centre guide (portal-guides, admin, "Home"): "The home page opens with Today: your tasks due today and
-overdue, today's interviews, trade tests and training, the token queue, call-backs to make, open help requests,
-salary and contract problems, documents to review and stuck medical or visa steps. You see only the lists your role
-can open. Every line opens the page where the work is done. The quick actions row starts the everyday jobs; all the
-numbers are below the board. Settings, Modules, 'Today board' switches the board off (the page then shows the
-numbers first)."

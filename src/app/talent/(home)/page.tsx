@@ -93,8 +93,8 @@ function todayIn(now: Date, timeZone: string): string {
 
 /**
  * People Portal home for job seekers, worker first: "Your next step" (the one most important action from their own
- * records) and the journey from applying to working abroad (talent.home_next_step; off = the earlier CV journey
- * card), then help and problem cards, documents, bookings with "Add to calendar", the free worker tools, requirement
+ * records) and the journey from applying to working abroad (talent.home_next_step; off = the previous home layout
+ * with the CV journey card), then help and problem cards, documents, bookings with "Add to calendar", the free worker tools, requirement
  * posters and jobs, and below them counts, every main button, the profile checklist, applications, training,
  * messages and notifications. Live data only; every block fails soft with an honest empty state. Minors (who reach
  * this page only with a guardian consent) see the consent state and no overseas recruitment blocks.
@@ -134,7 +134,7 @@ export default async function TalentDashboardPage() {
       safe("threads", () => listThreads({ kind: "user", user }, {}, FIRST_PAGE(4)), null),
       safe("unreadThreads", () => unreadThreadCount({ kind: "user", user }), 0),
       safe("notifications", () => listNotifications(user.id, { filter: "all" }, FIRST_PAGE(5)), null),
-      !minor && on.has("site.currency_converter") ? safe("rates", () => getPublicRates(), []) : Promise.resolve([]),
+      nextOn && !minor && on.has("site.currency_converter") ? safe("rates", () => getPublicRates(), []) : Promise.resolve([]),
     ]);
   const facts = nextOn && !minor ? await loadNextStepFacts(session, cvs, on) : NO_NEXT_STEP_FACTS;
 
@@ -388,8 +388,8 @@ export default async function TalentDashboardPage() {
     />
   );
 
-  return (
-    <div className="space-y-6 lg:space-y-8">
+  const header = (
+    <>
       <DashboardHeader name={user.displayName} eyebrow={t("home.eyebrow")} subtitle={t("home.subtitle")} actions={headerActions} timeZone={timeZone} now={now}>
         <StatusBadge tone="success" size="sm" icon={<ShieldCheck aria-hidden="true" />}>
           {t("home.free")}
@@ -411,6 +411,235 @@ export default async function TalentDashboardPage() {
           {t("home.minorNote")}
         </Callout>
       ) : null}
+    </>
+  );
+
+  const helpCards = (
+    <>
+      <UrgentHelpCard user={user} minor={minor} />
+      {minor ? null : (
+        <div id="contract-check" className="scroll-mt-24 empty:hidden">
+          <ContractCheckPrompt user={user} />
+        </div>
+      )}
+      {minor ? null : <SalaryCheckHomeCard user={user} />}
+    </>
+  );
+
+  const documentsCard = (
+    <DocumentsCard
+      reminders={reminders}
+      counts={summary ? summary.documents : null}
+      askPassportExpiry={!minor && !candidate.passportExpiry}
+      today={today}
+      formatIsoDate={(iso) => formatDate(iso, { timeZone: "UTC", locale: loc })}
+      labels={{
+        title: t("home.documents.title"),
+        manage: t("viewAll"),
+        allGood: t("home.documents.allGood"),
+        allGoodDescription: t("home.documents.allGoodDescription"),
+        noPassport: t("home.documents.noPassport"),
+        expired: (date) => t("home.documents.expired", { date }),
+        soon: (date) => t("home.documents.soon", { date }),
+        daysLeft: (count) => t("home.documents.daysLeft", { count }),
+        update: t("home.documents.update"),
+        rejected: (count) => t("home.documents.rejected", { count }),
+        pending: (count) => t("home.documents.pending", { count }),
+        verified: (count) => t("home.documents.verified", { count }),
+        name: (r) => (r.kind === "passport" ? t("home.docType.passport") : (r.title ?? t(`home.docType.${r.type ?? "other"}`))),
+      }}
+    />
+  );
+  const travelCards = minor ? null : (
+    <>
+      <TravelDocumentsHomeCard user={user} candidate={candidate} />
+      <DocumentRequestsHomeCard user={user} candidate={candidate} />
+    </>
+  );
+
+  // Trade tests are for jobs abroad: a child only sees bookings made earlier (for training), never an invite.
+  const bookingsCard =
+    minor && bookingItems.length === 0 ? null : (
+      <BookingsCard
+        title={t("home.bookings.title")}
+        items={bookingItems}
+        viewAll={bookTestHref ? { label: t("home.bookings.bookAnother"), href: bookTestHref } : undefined}
+        empty={{
+          title: t("home.bookings.empty"),
+          description: t("home.bookings.emptyDescription"),
+          action: bookTestHref ? { label: t("home.bookings.book"), href: bookTestHref } : undefined,
+        }}
+      />
+    );
+
+  const postersAndJobs = (
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      {minor ? null : (
+        <RecentList
+          title={posters.matched ? t("home.requirements.title") : t("home.requirements.latestTitle")}
+          description={t("home.requirements.description")}
+          icon={Megaphone}
+          items={posterItems}
+          limit={4}
+          viewAll={{ label: t("home.requirements.viewAll"), href: "/requirements" }}
+          empty={{ title: t("home.requirements.empty"), description: t("home.requirements.emptyDescription"), action: { label: t("home.requirements.alerts"), href: "/talent/alerts" }, icon: Megaphone }}
+        />
+      )}
+      <RecentList
+        title={t("home.jobs.title")}
+        description={t("home.jobs.description")}
+        icon={Sparkles}
+        items={jobItems}
+        limit={4}
+        viewAll={{ label: t("home.jobs.viewAll"), href: "/talent/jobs" }}
+        empty={{ title: t("recommended.empty"), description: t("recommended.emptyDescription"), action: { label: t("action.editProfile"), href: "/talent/profile" }, icon: Briefcase }}
+      />
+      {minor ? trainingCard : null}
+    </div>
+  );
+
+  const stats = (
+    <StatGrid label={t("home.stats.label")}>
+      <StatTile
+        label={t("home.stats.profile")}
+        value={summary?.profileCompleteness ?? null}
+        unit="%"
+        hint={summary && summary.profileCompleteness < 100 ? t("home.stats.profileHint") : undefined}
+        tone={summary?.profileCompleteness === 100 ? "positive" : "default"}
+        href="/talent/profile"
+        icon={UserCircle}
+      />
+      <StatTile label={t("home.stats.applications")} value={statusCounts.active ?? 0} hint={t("home.stats.applicationsHint")} href="/talent/applications" icon={ClipboardList} />
+      <StatTile
+        label={t("home.stats.interviews")}
+        value={upcomingInterviews.length + bookings.upcoming}
+        hint={t("home.stats.interviewsHint")}
+        href={upcomingInterviews.length > 0 || bookings.upcoming === 0 ? "/talent/interviews" : "#my-tests"}
+        icon={CalendarClock}
+      />
+      <StatTile
+        label={t("home.stats.messages")}
+        value={unreadThreads}
+        hint={t("home.stats.messagesHint")}
+        tone="attention"
+        attentionLabel={t("home.stats.new")}
+        href="/talent/messages"
+        icon={MessageSquare}
+      />
+    </StatGrid>
+  );
+
+  const quickActionsCard = <QuickActions title={t("home.actions.title")} description={t("home.actions.description")} items={quickActions} />;
+
+  const checklistCard = showChecklist ? (
+    <GettingStarted
+      title={t("home.checklist.title")}
+      description={t("home.checklist.description", { done: checklist.filter((c) => c.done).length, total: checklist.length })}
+      items={checklist.map((c) => ({ id: c.key, label: t(`home.checklist.${c.key}`), description: t(`home.checklist.${c.key}.hint`), done: c.done, href: c.href }))}
+    />
+  ) : null;
+
+  const applicationsCard = (
+    <RecentList
+      title={t("home.applications.title")}
+      icon={ClipboardList}
+      items={applicationItems}
+      limit={5}
+      viewAll={{ label: t("viewAll"), href: "/talent/applications" }}
+      empty={{ title: t("home.applications.empty"), description: t("home.applications.emptyDescription"), action: { label: t("action.findJobs"), href: "/talent/jobs" }, icon: ClipboardList }}
+    />
+  );
+
+  const sideCards = (
+    <>
+      <HowToUse portal="talent" title={t("home.howToUse.title")} description={t("home.howToUse.description")} />
+      {minor ? null : <FamilyContactsHomeCard submissions={cvs} />}
+      {minor ? null : <ReturningWorkerHomeCard user={user} />}
+      {minor ? null : <PartnerSafetyHomeCard user={user} />}
+      {minor ? null : <ReferFriendHomeCard user={user} />}
+      {minor ? null : <StoryHomeCard user={user} />}
+    </>
+  );
+
+  const chartCard = (className?: string) => (
+    <ChartCard
+      className={className}
+      title={t("home.chart.title")}
+      description={t("home.chart.description")}
+      data={chartData}
+      unit={t("home.chart.unit")}
+      link={{ label: t("viewAll"), href: "/talent/applications" }}
+      emptyTitle={t("home.chart.emptyTitle")}
+      emptyDescription={t("home.chart.emptyDescription")}
+    />
+  );
+
+  const messagesAndNotifications = (
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <RecentList
+        title={t("home.messages.title")}
+        icon={MessageSquare}
+        items={threadItems}
+        limit={4}
+        viewAll={{ label: t("viewAll"), href: "/talent/messages" }}
+        empty={{ title: t("home.messages.empty"), description: t("home.messages.emptyDescription"), action: { label: t("home.messages.ask"), href: "/talent/support/new" }, icon: MessageSquare }}
+      />
+      <RecentList
+        title={t("home.notifications.title")}
+        icon={Bell}
+        items={notificationItems}
+        limit={5}
+        viewAll={{ label: t("viewAll"), href: "/talent/notifications" }}
+        empty={{ title: t("home.notifications.empty"), description: t("home.notifications.emptyDescription"), icon: Bell }}
+      />
+    </div>
+  );
+
+  // Switch talent.home_next_step off: the previous home layout (counts and buttons first, the CV journey card).
+  if (!nextOn) {
+    return (
+      <div className="space-y-8">
+        {header}
+        {helpCards}
+        {stats}
+        {quickActionsCard}
+
+        <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            {checklistCard}
+            {travelCards}
+            {minor ? documentsCard : journeyBlock}
+          </div>
+          <div className="space-y-6">
+            {sideCards}
+            {minor ? null : documentsCard}
+          </div>
+        </div>
+
+        {postersAndJobs}
+
+        <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="min-w-0 lg:col-span-2">{applicationsCard}</div>
+          {chartCard()}
+        </div>
+
+        {minor ? (
+          bookingsCard
+        ) : (
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            {bookingsCard}
+            {trainingCard}
+          </div>
+        )}
+
+        {messagesAndNotifications}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 lg:space-y-8">
+      {header}
 
       {nextStep && nextView ? (
         <NextStepCard
@@ -430,174 +659,39 @@ export default async function TalentDashboardPage() {
       ) : null}
       {journeyBlock}
 
-      <UrgentHelpCard user={user} minor={minor} />
-      {minor ? null : (
-        <div id="contract-check" className="scroll-mt-24 empty:hidden">
-          <ContractCheckPrompt user={user} />
-        </div>
-      )}
-      {minor ? null : <SalaryCheckHomeCard user={user} />}
+      {helpCards}
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="space-y-6">
-          <DocumentsCard
-            reminders={reminders}
-            counts={summary ? summary.documents : null}
-            askPassportExpiry={!minor && !candidate.passportExpiry}
-            today={today}
-            formatIsoDate={(iso) => formatDate(iso, { timeZone: "UTC", locale: loc })}
-            labels={{
-              title: t("home.documents.title"),
-              manage: t("viewAll"),
-              allGood: t("home.documents.allGood"),
-              allGoodDescription: t("home.documents.allGoodDescription"),
-              noPassport: t("home.documents.noPassport"),
-              expired: (date) => t("home.documents.expired", { date }),
-              soon: (date) => t("home.documents.soon", { date }),
-              daysLeft: (count) => t("home.documents.daysLeft", { count }),
-              update: t("home.documents.update"),
-              rejected: (count) => t("home.documents.rejected", { count }),
-              pending: (count) => t("home.documents.pending", { count }),
-              verified: (count) => t("home.documents.verified", { count }),
-              name: (r) => (r.kind === "passport" ? t("home.docType.passport") : (r.title ?? t(`home.docType.${r.type ?? "other"}`))),
-            }}
-          />
-          {minor ? null : <TravelDocumentsHomeCard user={user} candidate={candidate} />}
-          {minor ? null : <DocumentRequestsHomeCard user={user} candidate={candidate} />}
+          {documentsCard}
+          {travelCards}
         </div>
         <div className="space-y-6">
-          {/* Trade tests are for jobs abroad: a child only sees bookings made earlier (for training), never an invite. */}
-          {minor && bookingItems.length === 0 ? null : (
-            <BookingsCard
-              title={t("home.bookings.title")}
-              items={bookingItems}
-              viewAll={bookTestHref ? { label: t("home.bookings.bookAnother"), href: bookTestHref } : undefined}
-              empty={{
-                title: t("home.bookings.empty"),
-                description: t("home.bookings.emptyDescription"),
-                action: bookTestHref ? { label: t("home.bookings.book"), href: bookTestHref } : undefined,
-              }}
-            />
-          )}
+          {bookingsCard}
           <WorkerToolsCard title={tw("tools.title")} description={tw("tools.description")} items={tools.map((tool) => ({ href: tool.href, icon: tool.icon, label: tw(`tools.${tool.id}`) }))} />
         </div>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        {minor ? null : (
-          <RecentList
-            title={posters.matched ? t("home.requirements.title") : t("home.requirements.latestTitle")}
-            description={t("home.requirements.description")}
-            icon={Megaphone}
-            items={posterItems}
-            limit={4}
-            viewAll={{ label: t("home.requirements.viewAll"), href: "/requirements" }}
-            empty={{ title: t("home.requirements.empty"), description: t("home.requirements.emptyDescription"), action: { label: t("home.requirements.alerts"), href: "/talent/alerts" }, icon: Megaphone }}
-          />
-        )}
-        <RecentList
-          title={t("home.jobs.title")}
-          description={t("home.jobs.description")}
-          icon={Sparkles}
-          items={jobItems}
-          limit={4}
-          viewAll={{ label: t("home.jobs.viewAll"), href: "/talent/jobs" }}
-          empty={{ title: t("recommended.empty"), description: t("recommended.emptyDescription"), action: { label: t("action.editProfile"), href: "/talent/profile" }, icon: Briefcase }}
-        />
-        {minor ? trainingCard : null}
-      </div>
+      {postersAndJobs}
 
-      <StatGrid label={t("home.stats.label")}>
-        <StatTile
-          label={t("home.stats.profile")}
-          value={summary?.profileCompleteness ?? null}
-          unit="%"
-          hint={summary && summary.profileCompleteness < 100 ? t("home.stats.profileHint") : undefined}
-          tone={summary?.profileCompleteness === 100 ? "positive" : "default"}
-          href="/talent/profile"
-          icon={UserCircle}
-        />
-        <StatTile label={t("home.stats.applications")} value={statusCounts.active ?? 0} hint={t("home.stats.applicationsHint")} href="/talent/applications" icon={ClipboardList} />
-        <StatTile
-          label={t("home.stats.interviews")}
-          value={upcomingInterviews.length + bookings.upcoming}
-          hint={t("home.stats.interviewsHint")}
-          href={upcomingInterviews.length > 0 || bookings.upcoming === 0 ? "/talent/interviews" : "#my-tests"}
-          icon={CalendarClock}
-        />
-        <StatTile
-          label={t("home.stats.messages")}
-          value={unreadThreads}
-          hint={t("home.stats.messagesHint")}
-          tone="attention"
-          attentionLabel={t("home.stats.new")}
-          href="/talent/messages"
-          icon={MessageSquare}
-        />
-      </StatGrid>
+      {stats}
 
-      <QuickActions title={t("home.actions.title")} description={t("home.actions.description")} items={quickActions} />
+      {quickActionsCard}
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          {showChecklist ? (
-            <GettingStarted
-              title={t("home.checklist.title")}
-              description={t("home.checklist.description", { done: checklist.filter((c) => c.done).length, total: checklist.length })}
-              items={checklist.map((c) => ({ id: c.key, label: t(`home.checklist.${c.key}`), description: t(`home.checklist.${c.key}.hint`), done: c.done, href: c.href }))}
-            />
-          ) : null}
-          <RecentList
-            title={t("home.applications.title")}
-            icon={ClipboardList}
-            items={applicationItems}
-            limit={5}
-            viewAll={{ label: t("viewAll"), href: "/talent/applications" }}
-            empty={{ title: t("home.applications.empty"), description: t("home.applications.emptyDescription"), action: { label: t("action.findJobs"), href: "/talent/jobs" }, icon: ClipboardList }}
-          />
+          {checklistCard}
+          {applicationsCard}
         </div>
-        <div className="space-y-6">
-          <HowToUse portal="talent" title={t("home.howToUse.title")} description={t("home.howToUse.description")} />
-          {minor ? null : <FamilyContactsHomeCard submissions={cvs} />}
-          {minor ? null : <ReturningWorkerHomeCard user={user} />}
-          {minor ? null : <PartnerSafetyHomeCard user={user} />}
-          {minor ? null : <ReferFriendHomeCard user={user} />}
-          {minor ? null : <StoryHomeCard user={user} />}
-        </div>
+        <div className="space-y-6">{sideCards}</div>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <ChartCard
-          className={minor ? "lg:col-span-2" : undefined}
-          title={t("home.chart.title")}
-          description={t("home.chart.description")}
-          data={chartData}
-          unit={t("home.chart.unit")}
-          link={{ label: t("viewAll"), href: "/talent/applications" }}
-          emptyTitle={t("home.chart.emptyTitle")}
-          emptyDescription={t("home.chart.emptyDescription")}
-        />
+        {chartCard(minor ? "lg:col-span-2" : undefined)}
         {minor ? null : trainingCard}
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <RecentList
-          title={t("home.messages.title")}
-          icon={MessageSquare}
-          items={threadItems}
-          limit={4}
-          viewAll={{ label: t("viewAll"), href: "/talent/messages" }}
-          empty={{ title: t("home.messages.empty"), description: t("home.messages.emptyDescription"), action: { label: t("home.messages.ask"), href: "/talent/support/new" }, icon: MessageSquare }}
-        />
-        <RecentList
-          title={t("home.notifications.title")}
-          icon={Bell}
-          items={notificationItems}
-          limit={5}
-          viewAll={{ label: t("viewAll"), href: "/talent/notifications" }}
-          empty={{ title: t("home.notifications.empty"), description: t("home.notifications.emptyDescription"), icon: Bell }}
-        />
-      </div>
+      {messagesAndNotifications}
     </div>
   );
 }

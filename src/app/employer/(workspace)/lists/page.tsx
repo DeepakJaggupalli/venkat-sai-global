@@ -15,6 +15,7 @@ import { orgCan, requireOrgMember } from "@/modules/identity/authz";
 import { asEmployer } from "@/modules/recruitment/actors";
 import { listTalentLists } from "@/modules/recruitment/queries";
 import type { TalentListSummary } from "@/modules/recruitment/types";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { orgJobOptions } from "./_lib/queries";
 
@@ -24,7 +25,8 @@ export default async function TalentListsPage({ searchParams }: { searchParams: 
   const ctx = await requireOrgMember("employer", "employer.candidates.lists");
   const sp = await searchParams;
   const showArchived = sp.archived === "1";
-  const [all, jobs] = await Promise.all([listTalentLists(asEmployer(ctx), { includeArchived: true }), orgJobOptions(ctx)]);
+  // newLook: the figures at the top (Employer Portal new look, switch employer.new_look).
+  const [all, jobs, newLook] = await Promise.all([listTalentLists(asEmployer(ctx), { includeArchived: true }), orgJobOptions(ctx), featureOn("employer.new_look")]);
   const rows = all.filter((l) => (showArchived ? l.archivedAt !== null : l.archivedAt === null));
   const archivedCount = all.filter((l) => l.archivedAt !== null).length;
   const canSearch = orgCan(ctx, "employer.candidates.search");
@@ -37,7 +39,7 @@ export default async function TalentListsPage({ searchParams }: { searchParams: 
         description="Shortlists, saved candidates and hiring projects. Notes on lists stay inside your organisation."
         actions={<ListFormDialog jobs={jobs} />}
       />
-      {all.length ? (
+      {all.length && newLook ? (
         <FigureStrip
           label="Talent lists at a glance"
           items={[

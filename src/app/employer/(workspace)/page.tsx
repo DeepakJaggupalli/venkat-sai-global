@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CalendarClock, ClipboardList, HardHat, ListTodo, Plane, Receipt } from "lucide-react";
 
-import { DashboardHeader, GettingStarted, HowToUse, QuickActions, RecentList, type RecentItem } from "@/components/dashboard";
+import { DashboardHeader, GettingStarted, HowToUse, QuickActions, RecentList, StatGrid, StatTile, type RecentItem } from "@/components/dashboard";
 import { ChartCard } from "@/components/dashboard/chart-card";
 import { FigureStrip } from "@/components/employer/look/figure-strip";
 import { LookSection } from "@/components/employer/look/look-section";
@@ -24,6 +24,7 @@ import { getOrganizationOverview } from "@/modules/organizations/queries";
 import { getEmployerPipelineOverview } from "@/modules/recruitment/application-queries";
 import { listInterviewsForEmployer, listPlacementsForEmployer } from "@/modules/recruitment/queries";
 import { formatInTimeZone } from "@/modules/recruitment/timezone";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { BulkOrderCard } from "./_components/bulk-order-card";
 import { VerificationNextStep } from "./_components/verification-next-step";
@@ -94,7 +95,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
   };
   const week = weekRange(now, timeZone);
 
-  const [overview, requirementSummary, recentRequirements, jobCounts, pipeline, interviewsThisWeek, upcoming, offerCounts, placementCounts, recentPlacements, billing, unpaid, workerInvoices, unread, tickets] =
+  const [overview, requirementSummary, recentRequirements, jobCounts, pipeline, interviewsThisWeek, upcoming, offerCounts, placementCounts, recentPlacements, billing, unpaid, workerInvoices, unread, tickets, newLook] =
     await Promise.all([
       optional(true, () => getOrganizationOverview(ctx, orgId, now), "overview"),
       optional(can.requirementsView, () => getRequirementSummary(ctx), "requirement-summary"),
@@ -111,6 +112,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
       optional(can.billing, () => listOrgWorkerInvoices(ctx, { page: 1, pageSize: 4, offset: 0 }), "worker-invoices"),
       optional(true, () => unreadThreadCount({ kind: "org", ctx }), "unread"),
       optional(true, () => listMyTickets(ctx.user, { status: "open", organizationId: orgId }, { page: 1, pageSize: 1, offset: 0 }), "tickets"),
+      featureOn("employer.new_look"),
     ]);
 
   const org = overview?.organization ?? ctx.organization;
@@ -268,7 +270,22 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
         </div>
       ) : null}
 
-      {showTiles ? (
+      {showTiles && !newLook ? (
+        // Switch employer.new_look off: the previous overview tiles.
+        <section aria-labelledby="overview-heading" className="space-y-4">
+          <div>
+            <h2 id="overview-heading" className="font-heading text-xl font-bold text-foreground">
+              {copy.overviewTitle}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">{copy.overviewDescription}</p>
+          </div>
+          <StatGrid columns={4}>
+            {employerStatTiles(kind, permissions, facts).map(({ key, ...tile }) => (
+              <StatTile key={key} {...tile} />
+            ))}
+          </StatGrid>
+        </section>
+      ) : showTiles ? (
         <LookSection id="overview" title={copy.overviewTitle} description={copy.overviewDescription}>
           <FigureStrip
             label={copy.overviewTitle}

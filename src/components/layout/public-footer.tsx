@@ -32,6 +32,8 @@ export type PublicFooterProps = {
   showJobsAbroad?: boolean;
   /** Link to the before-you-fly checklist (its own switch in Modules). */
   showBeforeYouFly?: boolean;
+  /** Public website new look (switch site.new_look); off = the previous footer look. */
+  newLook?: boolean;
 };
 
 const SOCIAL_LABEL: Record<SocialPlatform, string> = {
@@ -75,6 +77,11 @@ const HEADING_CLASS = "border-b border-border pb-3 text-xs font-semibold trackin
 const PILL_CLASS =
   "group inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground transition-[border-color,transform] duration-150 hover:-translate-y-px hover:border-[var(--pub-line-strong)] motion-reduce:hover:translate-y-0";
 
+/** The previous footer look (switch site.new_look off): plain column headings and text links for the free tools. */
+const CLASSIC_LINK_CLASS = "inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground";
+const CLASSIC_HEADING_CLASS = "text-sm font-semibold text-foreground";
+const CLASSIC_TOOL_CLASS = "inline-flex min-h-11 items-center rounded-sm pe-4 font-semibold text-teal-strong hover:underline";
+
 /** Always offered next to the legal links: CC BY photographs must be credited. */
 const IMAGE_CREDITS_LINK: FooterLink = { title: "Image credits", href: "/legal/image-credits" };
 
@@ -83,7 +90,9 @@ const IMAGE_CREDITS_LINK: FooterLink = { title: "Image credits", href: "/legal/i
  * the CMS group link), link columns, every phone number and email, the Google Map, legal links (always with
  * "Image credits") and copyright. Nothing is invented: contact details come from the business config / CMS.
  */
-export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resolveContact(null), social = [], legalEntity = BRAND.legalEntity, legalLinks = DEFAULT_LEGAL_LINKS, showInstallApp = true, showJobsAbroad = true, showBeforeYouFly = true }: PublicFooterProps) {
+export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resolveContact(null), social = [], legalEntity = BRAND.legalEntity, legalLinks = DEFAULT_LEGAL_LINKS, showInstallApp = true, showJobsAbroad = true, showBeforeYouFly = true, newLook = true }: PublicFooterProps) {
+  const headingClass = newLook ? HEADING_CLASS : CLASSIC_HEADING_CLASS;
+  const toolClass = newLook ? PILL_CLASS : CLASSIC_TOOL_CLASS;
   const safeColumns = columns.map((column) => ({ title: column.title, links: sanitizeFooterLinks(column.links) })).filter((column) => column.links.length > 0);
   const safeSocial = social.map((link) => ({ ...link, href: sanitizeHref(link.href) })).filter((link): link is SocialLink => !!link.href && isExternalHref(link.href));
   const safeLegal = sanitizeFooterLinks(legalLinks);
@@ -146,11 +155,11 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
             <div className={cn("grid grid-cols-2 gap-x-6 gap-y-10", safeColumns.length >= 3 && "sm:grid-cols-3")}>
               {safeColumns.map((column) => (
                 <div key={column.title} className="min-w-0">
-                  <h3 className={HEADING_CLASS}>{column.title}</h3>
+                  <h3 className={headingClass}>{column.title}</h3>
                   <ul role="list" className="mt-4 space-y-3">
                     {column.links.map((link) => (
                       <li key={`${column.title}:${link.href}`}>
-                        <FooterAnchor link={link} className={LINK_CLASS} />
+                        <FooterAnchor link={link} className={newLook ? LINK_CLASS : CLASSIC_LINK_CLASS} />
                       </li>
                     ))}
                   </ul>
@@ -161,7 +170,7 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
         )}
 
         <div className="min-w-0 lg:col-span-4">
-          <h3 className={HEADING_CLASS}>Contact</h3>
+          <h3 className={headingClass}>Contact</h3>
           <ContactList contact={contact} className="mt-4" />
           <IfFeature feature="site.callbacks">
             <Link href="/call-back" className={cn(PILL_CLASS, "mt-4")} data-testid="footer-call-back">
@@ -173,7 +182,7 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
         </div>
       </div>
 
-      {showJobsAbroad ? <JobsAbroadLinks showBeforeYouFly={showBeforeYouFly} /> : null}
+      {showJobsAbroad ? <JobsAbroadLinks showBeforeYouFly={showBeforeYouFly} titleClass={newLook ? "text-xs font-semibold tracking-[0.12em] text-foreground uppercase" : CLASSIC_HEADING_CLASS} /> : null}
 
       {/*
         Free worker tools, one row of pills. Each link follows only its own switch (not the jobs abroad pages); the row
@@ -183,28 +192,28 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
         <ul role="list" aria-label="Free tools for workers" className="container-page flex flex-wrap gap-2 py-6">
           <IfFeature feature="site.practice_tests">
             <li>
-              <Link href="/practice-tests" className={PILL_CLASS} data-testid="footer-practice-tests">
+              <Link href="/practice-tests" className={toolClass} data-testid="footer-practice-tests">
                 Free practice tests for trades
               </Link>
             </li>
           </IfFeature>
           <IfFeature feature="site.prep_guide">
             <li>
-              <Link href="/prepare" className={PILL_CLASS} data-testid="footer-prep-guide">
+              <Link href="/prepare" className={toolClass} data-testid="footer-prep-guide">
                 Interview and trade test guide
               </Link>
             </li>
           </IfFeature>
           <IfFeature feature="site.offer_check">
             <li>
-              <Link href="/check-my-offer" className={PILL_CLASS} data-testid="footer-offer-check">
+              <Link href="/check-my-offer" className={toolClass} data-testid="footer-offer-check">
                 Check your job offer before you sign
               </Link>
             </li>
           </IfFeature>
           <IfFeature feature="site.worker_tools">
             <li>
-              <Link href="/tools" className={PILL_CLASS} data-testid="footer-worker-tools">
+              <Link href="/tools" className={toolClass} data-testid="footer-worker-tools">
                 All free tools for workers
               </Link>
             </li>
@@ -250,7 +259,7 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
 }
 
 /** "Jobs abroad" row: the country, city and trade landing pages (fixed links; the columns above come from the CMS). */
-function JobsAbroadLinks({ showBeforeYouFly }: { showBeforeYouFly: boolean }) {
+function JobsAbroadLinks({ showBeforeYouFly, titleClass }: { showBeforeYouFly: boolean; titleClass: string }) {
   const groups = [
     { title: "Jobs by country", links: COUNTRIES.filter((c) => GULF_SLUGS.has(c.slug)).map((c) => ({ href: countryPath(c.slug), label: `Jobs in ${c.name}` })) },
     { title: "Gulf cities", links: CITIES.map((c) => ({ href: countryPath(c.slug), label: `Jobs in ${c.name}` })) },
@@ -261,7 +270,7 @@ function JobsAbroadLinks({ showBeforeYouFly }: { showBeforeYouFly: boolean }) {
       <div className="container-page grid gap-6 py-8 md:grid-cols-3">
         {groups.map((g) => (
           <div key={g.title}>
-            <p className="text-xs font-semibold tracking-[0.12em] text-foreground uppercase">{g.title}</p>
+            <p className={titleClass}>{g.title}</p>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
               {g.links.map((l) => (
                 <li key={l.href}>

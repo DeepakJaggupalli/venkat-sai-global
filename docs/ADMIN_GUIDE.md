@@ -366,6 +366,170 @@ also needs `ops.walkin_queue_self_service`). Nothing is sent by SMS, email or Wh
    are closed by the daily task. First names, phone numbers and network hashes are cleared after
    `walkin_queue.keep_days` (default 30); numbers and statuses stay for the counts.
 
+## 3j. Command Centre home: the Today board (`/admin`)
+
+The home page opens with **Today**: your tasks due today and overdue, today's interviews, trade tests and training,
+the token queue, call-backs to make, open help requests, salary and contract problems, documents to review and stuck
+medical or visa steps. You see only the lists your role can open, and each block follows its own feature switch.
+Every line opens the page where the work is done; a slot line also has **Badges** when day badges are on. The quick
+actions row starts the everyday jobs; all the numbers and every shortcut are below the board. Switch
+`ops.today_board` off and the home shows the previous tiles-first page.
+
+## 3k. Weekly owner report (`/admin/reports/weekly`)
+
+One week (Monday to Sunday) or one month, in India time, with each figure next to the same figure for the period
+before and the change. Open it from the menu (Weekly report) or the Owner overview (needs `dashboard.view`; switch
+`reports.owner_weekly`). It opens on the last full week; **Week** or **Month**, **Previous** and **Next** choose another
+period (up to 24 months back). The current week or month shows "so far" and is compared with the same days of the
+period before.
+
+- Numbers come only from our own records. Money is shown per currency and never added together. You see only the
+  sections whose lists you can open; figures of switched-off features (document requests, interview scores, worker
+  stories, staff tasks) are left out. Click a figure to open its list. **Print** prints only the report;
+  **Download PDF** saves it.
+- **Monday email:** Weekly report, **Email settings** (needs `settings.manage`; also the "Owner report" group in
+  Settings): switch on "Email the weekly report every Monday" and tick up to 20 staff who can see the report. Each
+  person gets the main counts of the sections they can open, by email and in their notifications, with a link. The
+  email never has money amounts or names. **Send me a test copy now** sends last week's email to you only. Staff can
+  switch the email off for themselves in their notification settings. Off by default.
+
+## 3l. Staff performance (`/admin/reports/staff`)
+
+For managers with the team view (`tasks.team`) and `dashboard.view`; switch `reports.staff_performance`. Choose Week
+or Month; Previous and Next move one period; the current period shows "so far" and is compared with the same days of
+the period before. Each row is an active staff member; each cell shows this period, the period before in brackets and
+the change. Press a column heading to sort, a number to open its list (only lists you can open are linked).
+
+- What is counted: CVs moved to a new stage (different CVs the person moved; arrival is not counted); CVs added
+  (Excel imports plus CVs added one by one); bookings made for someone (not cancelled); call-backs handled (an outcome
+  saved); tasks done; tasks overdue now (no comparison); Employer Portal interviews arranged; CVs moved to Selected;
+  results recorded at interview days; CVs moved to Departed; help requests closed; WhatsApp chats opened in a batch.
+- Not counted: CVs people or partners sent themselves, stages the system set, People Portal placements that departed,
+  and calls or WhatsApp messages outside a batch. The numbers show activity, not the quality of anyone's work: use
+  them to talk about workload, never as targets or rankings. Each opening of the page is written to the audit log.
+
+## 3m. Tasks and follow-ups (`/admin/tasks`)
+
+My tasks has **Today**, **Overdue**, **Upcoming**, **Done** and **Created by me**. Team leads (`tasks.team`, given to
+administrators and operations managers) also have **Team**: each person's open and overdue tasks, their list and
+reassigning. Switches `ops.staff_tasks` and `ops.staff_tasks_summary` (the morning summary).
+
+- On a CV, employer, requirement, booking date or help request page, the card **Tasks and follow-ups** lists the open
+  tasks on that record. **Tomorrow**, **In 3 days** or **Next week** reminds you at the morning hour; **More options**
+  sets the time, the person, the priority and a repeat. Use reference codes in titles; never write phone numbers,
+  passport numbers or health details.
+- **Snooze** (In 1 hour, Tomorrow morning, Next Monday morning, Pick a time) moves the due time; the team sees how
+  often a task was snoozed and when it was first due. A repeating task (every day, Monday to Saturday, every week,
+  every month) makes the next one when it is marked done; choose "Does not repeat" to stop.
+- You see your own tasks, the tasks you created and the tasks on records you can open. Only the creator, the assignee
+  and team leads can change a task. Every morning (Settings, Recruitment: `staff_tasks.summary_hour`, default 9:00 in
+  your own time zone) staff with tasks or lead follow-ups due today or overdue get one message with the numbers only;
+  it is part of "Approvals and assigned work" in their notification preferences. Reminders come
+  `staff_tasks.remind_minutes_before` (default 60) minutes before the due time. Finished and cancelled tasks are
+  deleted after `staff_tasks.keep_done_days` (default 365).
+
+## 3n. Ask a worker for documents (`/admin/document-requests`)
+
+Needs `candidates.manage`; switch `ops.document_requests`. On a CV or candidate page, the **Document requests** card
+asks for the papers still missing (passport pages, photo, certificates, licences, experience letter, medical report,
+police clearance and others): tick them, add a short note, choose English, Hindi or Telugu, then send it with the
+WhatsApp button (the number is revealed and logged) or **Copy the link**. From a requirement, **Ask for documents**
+asks everyone on its employer shortlists; the interview score results link to it for each selected person.
+
+- The person opens a private link (no account needed; People Portal users also see it at
+  `/talent/document-requests`) and uploads each paper. Review each upload: **Accept** (it is added to the CV or
+  profile documents), **Ask again** with a reason, or **Not needed**. **New link** ends the old one; **Stop link** ends
+  it now. One open request per person; children are refused.
+- Settings, Recruitment: `document_requests.link_days` (14), `reminder_days` (3), `max_reminders` (2; People Portal
+  accounts only) and `keep_days` (180; closed requests and never-accepted uploads are then deleted).
+
+## 3o. Employer interview score sheets (`/admin/bookings/<id>/scores`)
+
+Needs the bookings permission; switch `ops.interview_scores`.
+
+1. Open the interview day in Bookings and press **Set up score sheet**. Tick what the employer scores, add up to three
+   of your own, order them and save. Once anyone is scored the criteria are locked.
+2. **Share link**, then **Copy link** (or Send on WhatsApp to the requirement's contact). It works until the end of the
+   interview day plus `interview_scores.link_days_after` (default 3). **Share again** makes a new link and stops the
+   old one; **Stop link** stops it at once. Employer Portal members of the requirement's company who manage
+   requirements can also score from their requirement page while the link works.
+3. Paper: **Print blank sheets** (one person per page, plus spares), then **Type in scores** next to each person.
+4. Results: each person's scores, average, the employer's decision, note and interviewer. **Apply** sets the booking
+   result (for Selected, tick "Also move CV … to Selected"). "Changed since applied" means the employer changed their
+   decision afterwards.
+5. Group bookings are never on the sheet: add each worker as an individual booking at the desk. People under 18 are
+   never shown to the employer. Scores are never shown to the worker and are deleted after
+   `interview_scores.keep_months` (default 24); the applied result stays on the booking.
+
+## 3p. Worker stories (`/admin/reviews/stories`)
+
+Needs `candidates.manage`; switch `site.worker_stories`. Placed workers share their own story from the People Portal
+(**My story**) or their check-in link; ask a departed worker from the CV page (WhatsApp or check-in link).
+
+- Tabs: To approve, Waiting for worker, On the website, Approved not shown, Not shown. **Approve** and tick where it
+  shows (Worker stories page, the trade page, the country page; **Pin** puts it first), or **Reject** with a private
+  note. Fix spelling only; to change wording, **Suggest a change** and the worker confirms or keeps their words
+  (unanswered after `stories.confirm_days`, default 21, it closes as "no answer"). You can remove a photo.
+- A story is public only after the worker's consent and your approval, with their first name or initials only. When
+  the worker withdraws it, it comes off the website at once and its name, text and photo are erased. Rejected and
+  withdrawn stories are deleted after `stories.closed_keep_days` (default 90). Never write or invent a story.
+
+## 3q. Call-backs (`/admin/call-backs`)
+
+Needs `candidates.manage`; switch `site.callbacks`. People who pressed **Request a call back** on the website (footer,
+contact page, a job or requirement page; English, Hindi or Telugu, no account) wait here with the time window and
+language they chose (India time, Monday to Saturday). **Due now** lists who to call in their window, **Overdue** those
+whose window ended without a call; New are not due yet and "Called, next try later" wait for their next window.
+
+- **Assign to me** so nobody calls twice. **Reveal** shows the number (also needs `candidates.view_contact`; every
+  view is logged). After the call choose what happened: Reached, Wrong number and Not interested close it; No answer
+  moves it to the next window and closes it after three calls; Follow-up call planned asks for the next day and time.
+- **Make a task for me** adds it to your tasks; **Make or link a CV** (only when the person agreed on the call that we
+  keep their details for jobs) links the CV with the same number or makes one with the trade you type. Employer
+  enquiries also create or join a lead (`leads.manage`). Closed requests are deleted after `callbacks.keep_days`
+  (default 90). Staff always say their name and that they call from Venkat Sai Global; the call is free.
+
+## 3r. Medical and visa tracker (`/admin/medical-visa`)
+
+Needs `recruitment.mobilisation`; switch `ops.medical_visa_tracker`. Website CVs at Selected to Ticket have a
+**Medical and visa** card on the CV page. **Start tracking** (or **Edit steps**) and save each step as it happens:
+medical centre, appointment and result (fit, unfit or repeat; never a diagnosis), visa applied and decided with the
+visa number (stored encrypted; **Show** needs `candidates.view_documents` and is logged), visa stamping, emigration
+clearance on eMigrate with its reference, and the ticket with the travel date and flight.
+
+- The card shows the current step, a red **Blocked** badge for an unfit medical or a rejected visa, and **Stuck** when
+  the step has not moved for `medical_visa.stuck_days` (default 10). When the steps are ahead of the CV stage,
+  **Move CV to …** changes the stage (never by itself).
+- The board (Recruitment menu, or the button on Mobilisation) lists every website CV at Selected to Ticket and every
+  placement still being prepared, with filters for employer, requirement, step and stuck only; placements are edited
+  on their mobilisation record. Medical appointments and travel dates also show in the office calendar under Travel.
+- Workers see their travel steps (Done, Now, Later) with the appointment, centre and travel date on their Travel
+  documents page, never staff notes, plus the reminder that Venkat Sai never charges a placement fee.
+
+## 3s. Day badges and calendar files (`/admin/bookings/<id>`)
+
+- **Print day badges (PDF)** on a booking date (switch `ops.day_badges`; needs `recruitment.assessments`, photos also
+  `candidates.view`, two-factor sign-in): one badge per booked person, cut along the crop marks; the one-person
+  **Badge** link prints a single badge. Photos come only from the person's own profile; write Telugu or Hindi names
+  by hand. The QR opens the staff check-in page (it carries the booking code only and works until 2 days after the
+  date). Every print is logged.
+- **Add to calendar** (switch `site.booking_calendar`): on the booking confirmation, the entry pass and the People
+  Portal home, workers save the date in their phone calendar in English, Hindi or Telugu, with the venue time in India
+  time and the address. Off, only the English file on the confirmation stays.
+
+## 3t. Free worker tools and look switches (Settings, Modules)
+
+- **Worker tools page** (`site.worker_tools`, `/tools` and its header and footer links) lists every free tool for
+  workers in English, Hindi and Telugu; each card follows its own switch. **Do I need emigration clearance (ECR)?**
+  (`site.ecr_checker`) answers three questions in plain words with links to the official eMigrate and Ministry of
+  External Affairs pages, and says "check on eMigrate" when unsure. **Gulf currency to rupees** (`site.currency_converter`)
+  uses the exchange rates typed on the offer letter checker (`/admin/offer-check`); while no rate is set the page is
+  not found, and a rate older than 30 days shows an "old rate" warning. Nothing the worker types is saved.
+- Look switches keep the previous look when off: **Public website new look** (`site.new_look`), **People Portal home
+  new look** (`talent.home_next_step`), **Employer Portal new look** (`employer.new_look`) and the **Today board**
+  (`ops.today_board`). **Guided Post a requirement form** (`employer.guided_requirement`) gives employers the form in
+  steps with a review and drafts; off, the one-page form.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,
@@ -431,6 +595,13 @@ you checked), **Start**, then **Queue export** (a private download the person ge
 the account and deletes profile data but keeps what the law requires (invoices, placement and emigration
 records, certificates, the grievance register, consent and audit logs) — the exceptions are written on the
 request. Staff cannot process their own request, and staff accounts are not erased this way.
+
+Privacy self-service extras (switch `privacy.self_service`; the legal requests above stay on when it is off): People
+Portal users see **What we hold about you** (a printable summary), **Download as a file** (the same data as JSON), a
+correction form for details they cannot edit themselves (legal name, date of birth, passport, trade test result, a
+certificate we issued, a CV sent to the office), what we must keep before a deletion, and the grievance officer.
+On the request page, correction requests show the picked details as chips; deletion requests show **What we must
+keep** (worked out live) and prefill the records-kept text.
 
 ## 7. Requirements and the recruitment pipeline
 

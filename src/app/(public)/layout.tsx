@@ -9,6 +9,7 @@ import { PushServiceWorker } from "@/components/public/push/job-alerts";
 import { getNavigation, getSiteSettings, getTickerAnnouncement, legalEntityName, toFooterColumns, toLegalLinks, toNavItems, toSocialLinks } from "@/components/public/site-data";
 import { WhatsAppFloat } from "@/components/public/whatsapp-float";
 import { featureForPath } from "@/config/feature-paths";
+import { cn } from "@/lib/utils";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
 
 /**
@@ -33,13 +34,15 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   const navItems = on.has("site.worker_tools") && !savedNav.some((item) => item.href === "/tools") ? [...savedNav, { title: "Worker tools", href: "/tools" }] : savedNav;
   const columns = (toFooterColumns(navigation) ?? DEFAULT_FOOTER_COLUMNS).map((c) => ({ ...c, links: c.links.filter((l) => allowed(l.href)) })).filter((c) => c.links.length > 0);
   const legalLinks = toLegalLinks(navigation)?.filter((l) => allowed(l.href));
+  const newLook = on.has("site.new_look");
   return (
-    <div lang="en" className="pub-site flex min-h-dvh flex-col bg-background">
+    // The public website look follows its own switch: off, the layout root has no .pub-site scope (globals.css) and the pages keep the previous look.
+    <div lang="en" className={cn(newLook && "pub-site", "flex min-h-dvh flex-col bg-background")}>
       <PublicHeader account={account} navItems={navItems} announcement={announcement} showSendCv={on.has("site.quick_apply")} />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
-      <PublicFooter columns={columns} contact={contact} social={toSocialLinks(settings)} legalEntity={legalEntityName(settings)} legalLinks={legalLinks} showInstallApp={on.has("site.install_app")} showJobsAbroad={on.has("site.landing_pages")} showBeforeYouFly={on.has("site.before_you_fly")} />
+      <PublicFooter columns={columns} contact={contact} social={toSocialLinks(settings)} legalEntity={legalEntityName(settings)} legalLinks={legalLinks} showInstallApp={on.has("site.install_app")} showJobsAbroad={on.has("site.landing_pages")} showBeforeYouFly={on.has("site.before_you_fly")} newLook={newLook} />
       {on.has("site.whatsapp_button") ? <WhatsAppFloat e164={contact.whatsapp.e164} /> : null}
       {on.has("site.push_alerts") ? <PushServiceWorker /> : null}
     </div>

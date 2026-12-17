@@ -137,8 +137,9 @@ export function CmsCta({ cta, id, location, variant = "primary", fallback }: { c
 /**
  * Closing statement: a near-black block inside the container (`.pub-ink-block`) with very large white type, one muted
  * line and the two pills (white for the main action, white outline for the second), centred on the band's tone.
+ * Switch site.new_look off: the previous look, very large black type, one grey line and the two pills on the band.
  */
-export function CtaBand({
+export async function CtaBand({
   heading,
   body,
   primary,
@@ -157,27 +158,41 @@ export function CtaBand({
   headingId?: string;
   tone?: "white" | "subtle";
 }) {
+  // Loaded on use, so the other blocks in this file stay importable without the settings module (unit tests render them).
+  const { featureOn } = await import("@/modules/settings/feature-gate");
+  const fresh = await featureOn("site.new_look");
+  const content = (
+    <>
+      {eyebrow ? <Eyebrow className="justify-center">{eyebrow}</Eyebrow> : null}
+      <h2 id={headingId} className={cn("mt-5 max-w-4xl text-balance font-display", fresh ? "pub-h2-block text-white" : "text-[2.75rem] text-foreground sm:text-6xl lg:text-[5rem]")}>
+        {heading}
+      </h2>
+      {body ? <p className={cn("mt-6 max-w-xl text-pretty text-lg leading-relaxed", fresh ? "text-[var(--pub-on-ink-muted)]" : "text-muted-foreground")}>{body}</p> : null}
+      <div className="mt-10 flex flex-wrap justify-center gap-3">
+        <CtaLink href={primary.href} cta={primary.id} location={location} variant={fresh ? "inverse" : "primary"} arrow className="min-h-12 px-6 text-[15px]">
+          {primary.label}
+        </CtaLink>
+        {secondary ? (
+          <CtaLink href={secondary.href} cta={secondary.id} location={location} variant={fresh ? "outlineInverse" : "outline"} className="min-h-12 px-6 text-[15px]">
+            {secondary.label}
+          </CtaLink>
+        ) : null}
+      </div>
+    </>
+  );
   return (
-    <section aria-labelledby={headingId} className={cn("py-12 sm:py-16 lg:py-20", tone === "subtle" ? "bg-surface-subtle" : "bg-white")} data-testid="cta-band">
-      <div className="container-page">
-        <div className="pub-ink-block flex flex-col items-center px-6 py-16 text-center sm:px-12 sm:py-20 lg:px-20 lg:py-24" data-reveal>
-          {eyebrow ? <Eyebrow className="justify-center">{eyebrow}</Eyebrow> : null}
-          <h2 id={headingId} className="pub-h2-block mt-5 max-w-4xl text-balance font-display text-white">
-            {heading}
-          </h2>
-          {body ? <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-[var(--pub-on-ink-muted)]">{body}</p> : null}
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <CtaLink href={primary.href} cta={primary.id} location={location} variant="inverse" arrow className="min-h-12 px-6 text-[15px]">
-              {primary.label}
-            </CtaLink>
-            {secondary ? (
-              <CtaLink href={secondary.href} cta={secondary.id} location={location} variant="outlineInverse" className="min-h-12 px-6 text-[15px]">
-                {secondary.label}
-              </CtaLink>
-            ) : null}
+    <section aria-labelledby={headingId} className={cn(fresh ? "py-12 sm:py-16 lg:py-20" : "py-20 sm:py-28 lg:py-36", tone === "subtle" ? "bg-surface-subtle" : "bg-white")} data-testid="cta-band">
+      {fresh ? (
+        <div className="container-page">
+          <div className="pub-ink-block flex flex-col items-center px-6 py-16 text-center sm:px-12 sm:py-20 lg:px-20 lg:py-24" data-reveal>
+            {content}
           </div>
         </div>
-      </div>
+      ) : (
+        <div className="container-page flex flex-col items-center text-center" data-reveal>
+          {content}
+        </div>
+      )}
     </section>
   );
 }

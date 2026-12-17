@@ -24,7 +24,7 @@ export const FEATURES = {
   "talent.overseas": { default: true, name: "Overseas opportunities", category: "People Portal" },
   "talent.refer_friend": { default: true, name: "Refer a friend for workers (personal link in the People Portal and on check-in links, list of friends who applied; no rewards shown; needs Refer a friend on)", category: "People Portal" },
   "privacy.self_service": { default: true, name: "Privacy self-service extras (readable “What we hold” summary and a fuller data download, correction requests for fields people cannot edit, what we must keep before a deletion, grievance officer contact; the legal privacy requests stay on when this is off)", category: "People Portal" },
-  "talent.home_next_step": { default: true, name: "Your next step card and journey timeline on the People Portal home (one most important next action from the worker's own records; steps from applied to working abroad)", category: "People Portal" },
+  "talent.home_next_step": { default: true, name: "People Portal home new look: your next step card, journey timeline, bookings with Add to calendar and free tools first (one most important next action from the worker's own records; steps from applied to working abroad; off = the previous home layout)", category: "People Portal" },
   "services.resume_writing": { default: true, name: "Paid “Prepare my resume” service (/resume-service)", category: "People Portal" },
   "services.resume_online_payments": { default: false, name: "Online payment for the resume service (also needs Razorpay keys and online payments on)", category: "Commercial" },
 
@@ -33,6 +33,7 @@ export const FEATURES = {
   "employer.candidate_search": { default: true, name: "Candidate database search", category: "Employer Portal" },
   "employer.bulk_requirements": { default: true, name: "Bulk manpower requirements", category: "Employer Portal" },
   "employer.guided_requirement": { default: true, name: "Guided Post a requirement form in steps (job and trade, workers, place, salary and benefits, contract, interview, documents, review; save as draft; off = the one-page form)", category: "Employer Portal" },
+  "employer.new_look": { default: true, name: "Employer Portal new look (figure strips on the overview, requirements, talent lists and invoices; requirement pages as spec sheets; off = the previous cards and tiles)", category: "Employer Portal" },
 
   // Commercial
   "commercial.subscriptions": { default: true, name: "Plans and subscriptions", category: "Commercial" },
@@ -77,6 +78,7 @@ export const FEATURES = {
   "site.ecr_checker": { default: true, name: "Do I need emigration clearance (ECR)? checker for workers (/tools/emigration-clearance; official eMigrate and MEA sources only; nothing stored)", category: "Website" },
   "site.currency_converter": { default: true, name: "Gulf currency to rupees converter (/tools/currency-converter; uses the offer checker exchange rates and is hidden while none are set; nothing stored)", category: "Website" },
   "site.booking_calendar": { default: true, name: "Add to calendar files for bookings in English, Hindi and Telugu (booking confirmation, entry pass and People Portal home; venue time, address and a link to the interview guide; off = the English file on the confirmation only)", category: "Website" },
+  "site.new_look": { default: true, name: "Public website new look (steel-grey bands, numbered homepage sections, ruled headings, dark call-to-action blocks, spec-sheet trade rows; off = the previous look)", category: "Website" },
   "site.whatsapp_button": { default: true, name: "Floating WhatsApp button", category: "Website" },
   "site.install_app": { default: true, name: "Install-the-app button", category: "Website" },
   "site.google_review_prompts": { default: true, name: "Ask for Google reviews (after every worker review and on the certificates page; needs the review link)", category: "Website" },

@@ -590,6 +590,8 @@ Items 1–4 of the integration list are resolved (see §8). Remaining:
 5. `worker_salary_checks` and `whatsapp_batch_recipients` are not yet in the privacy export or listed in account
    erasure; today they go only when their CV, profile or booking is deleted (cascade) or by retention (§11).
 6. `referral_attributions` and `partner_conduct_acceptances` are not yet in the privacy export (§12).
+7. `document_requests`, `interview_scores`, `callback_requests` and `cv_travel_steps` are not yet in the privacy
+   export (worker stories are); they go with their CV, profile or booking, or by retention (§13, §14).
 
 ## 8. Stage 1 service-layer changes (migration `0001_stage1_domain_services`)
 
@@ -783,3 +785,67 @@ no foreign keys between them:
   `offer_check.purge` clears the contact details and the worker's text of closed `offer_check` tickets
   `offer_check.keep_days` (default 180) after close. Referral attributions live as long as their CV.
   `referral_attributions` and `partner_conduct_acceptances` are not yet in the privacy export (open item 6).
+
+## 13. Document requests, interview score sheets, worker stories and staff tasks (migration `0019_docs_reports_tasks`)
+
+Generated with `drizzle-kit generate`. Additive only: 5 new tables, 4 new columns on `tasks`, 26 foreign keys (3
+named explicitly: `document_request_items_cv_document_fk`, `document_request_items_candidate_document_fk`,
+`tasks_repeated_from_fk`), 37 indexes (10 unique, 8 partial) and 33 CHECK constraints. No DROP, RENAME or ALTER
+COLUMN. The longest identifier is 59 bytes and every new foreign key column has an index.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 44 | document-requests.ts | document_requests, document_request_items | `ops.document_requests` |
+| 45 | interview-scores.ts | interview_score_sheets, interview_scores | `ops.interview_scores` |
+| 46 | worker-stories.ts | worker_stories | `site.worker_stories` |
+| 9 | operations.ts (`tasks` columns) | — | `ops.staff_tasks`, `ops.staff_tasks_summary` |
+
+- **`tasks`, ADD only:** `recurrence` (NOT NULL DEFAULT `'none'`), `snooze_count` (NOT NULL DEFAULT 0),
+  `repeated_from_task_id` and `first_due_at` (nullable); safe on a table with rows. `tasks_recurrence_due_chk` (a
+  repeating task needs `due_at`) and `tasks_snooze_count_chk`. The self FK `tasks_repeated_from_fk` (set null) with
+  the unique index `tasks_repeated_from_uq` makes "done → next task" idempotent: a task makes at most one next task.
+  `related_type` is text, so the new values `cv_submission`, `booking_slot` and `help_request` need no SQL.
+- **Data statement:** 0019 ends with an idempotent grant of `tasks.team` ("See, reassign and close everyone's
+  tasks") to the `administrator` and `operations_manager` platform roles (`array_append … where not … = any`).
+- **Document requests:** `document_requests_person_chk` (exactly one of CV or profile), `_closed_chk` (status open ⇔
+  `closed_at` null), partial unique `document_requests_open_cv_uq` / `_open_candidate_uq` (one open request per
+  person: catch 23505). Items: `_position_chk` (1–20), `_file_chk` (uploaded or accepted needs a file),
+  `_upload_count_chk` (0–20) and the expression unique index on (request, kind, `coalesce(lower(title), '')`).
+- **Interview scores:** `interview_scores_scores_chk` uses `jsonb_path_exists` without vars (immutable) to require
+  whole numbers 1 to 5; `interview_scores_scored_chk` sets `scored_at` and `source` together and a decision needs
+  `scored_at`; `interview_scores_applied_chk` sets `applied_decision` and `applied_at` together. One sheet per slot
+  (`interview_score_sheets_slot_uq`) and one score row per booking (`interview_scores_booking_uq`).
+- **Worker stories:** `worker_stories_withdrawn_chk`: a withdrawn story has `withdrawn_at` and no name, text, photo,
+  original text or page tick. `_consent_chk` (consent unless withdrawn), `_proposal_chk` (awaiting_worker ⇔
+  `proposed_text`), `_photo_chk`, `_trade_page_chk`, `_country_page_chk`; partial unique `worker_stories_active_cv_uq`.
+- **Deletes and retention:** requests, sheets, scores and stories cascade with their CV, profile, slot or booking;
+  user references set null. `document_requests.daily` deletes closed requests after `document_requests.keep_days`
+  (default 180) with their never-accepted uploads; `interview_scores.daily` deletes sheets after
+  `interview_scores.keep_months` (default 24; the applied result stays on the booking); `worker_stories.daily` deletes
+  rejected and withdrawn stories after `stories.closed_keep_days` (default 90) and unused story photos;
+  `staff_tasks.cleanup` deletes finished and cancelled tasks after `staff_tasks.keep_done_days` (default 365). These
+  run while the switches are off too. Account erasure deletes the person's document requests and withdraws their
+  stories.
+
+## 14. Call-backs and the medical and visa tracker (migration `0020_callbacks_tracker_tools`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 2 new tables, 8 foreign keys (all on the new tables), 14 indexes (2 unique, 2 partial) and 11 CHECK
+constraints. Nothing touches an existing table.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 47 | callback-requests.ts | callback_requests | `site.callbacks` |
+| 48 | travel-steps.ts | cv_travel_steps | `ops.medical_visa_tracker` |
+
+- **Call-backs:** `callback_requests_consent_chk` (consent must be true), `_closed_chk` (closed ⇔ `closed_at`),
+  `_due_chk` (`due_by` ≥ `due_at`), `_attempts_chk`, `_name_chk` (≤ 120), `_note_chk` (≤ 1000). Code unique
+  (`callback_requests_code_uq`). The made CV, task and lead are set null when deleted. Stored on the call-back
+  (`task_id`), so `RELATED_ENTITY_TYPES` did not change. `callbacks.daily` closes requests left open for more than 30
+  days and deletes closed ones after `callbacks.keep_days` (default 90).
+- **Travel steps:** one row per CV (`cv_travel_steps_cv_uq`, cascade with the CV). `mobilisation_records.placement_id`
+  is NOT NULL, so website CVs get this twin table with the same vocabulary (`EMIGRATION_CLEARANCE_STATUSES`).
+  `_visa_number_chk` sets the encrypted visa number and its last 4 together; date order checks for visa and
+  stamping; `_text_chk` (notes ≤ 2000, centre ≤ 200).
+- **Wave 8 (privacy self-service, Today board, People Portal home, day badges, employer guided form):** no schema
+  change; they reuse `data_requests`, `data_access_logs` and `requirement_requests` (`status = 'draft'`).

@@ -32,6 +32,7 @@ import { featureOn } from "@/modules/settings/feature-gate";
 import { countryOptions } from "@/modules/taxonomy/queries";
 
 import { loadEntityTimeline } from "../../jobs/_lib/timeline";
+import { ClassicRequirementCards } from "../_components/classic-requirement-cards";
 import { RequirementActions } from "../_components/requirement-actions";
 import { TradeLines } from "../_components/trade-lines";
 import { loadRequirementAttachments, loadRequirementSubmitBlock } from "../_lib/form-data";
@@ -55,7 +56,7 @@ export default async function EmployerRequirementDetailPage({ params }: { params
   const canViewJobs = orgCan(ctx, "employer.jobs.view");
   const isDraft = r.status === "draft";
 
-  const [events, attachments, contactName, submitBlockedReason, countries, guidedForm] = await Promise.all([
+  const [events, attachments, contactName, submitBlockedReason, countries, guidedForm, newLook] = await Promise.all([
     loadEntityTimeline({
       organizationId: ctx.organization.id,
       entityType: "requirement_request",
@@ -68,6 +69,7 @@ export default async function EmployerRequirementDetailPage({ params }: { params
     isDraft ? loadRequirementSubmitBlock(ctx) : Promise.resolve(null),
     r.countryCode ? countryOptions() : Promise.resolve([]),
     isDraft ? featureOn("employer.guided_requirement") : Promise.resolve(false),
+    featureOn("employer.new_look"),
   ]);
 
   const timeline: TimelineItem[] = events.map((e) => {
@@ -129,7 +131,8 @@ export default async function EmployerRequirementDetailPage({ params }: { params
         backLink={{ href: "/employer/requirements", label: "Back to requirements" }}
         meta={
           <span className="text-sm text-muted-foreground">
-            {REQUIREMENT_KIND_LABELS[r.kind]} · {REQUIREMENT_URGENCY_LABELS[r.urgency]} urgency
+            {REQUIREMENT_KIND_LABELS[r.kind]}
+            {newLook ? null : ` · ${r.totalPositions} position${r.totalPositions === 1 ? "" : "s"}`} · {REQUIREMENT_URGENCY_LABELS[r.urgency]} urgency
           </span>
         }
       />
@@ -153,54 +156,63 @@ export default async function EmployerRequirementDetailPage({ params }: { params
         </Callout>
       ) : null}
 
-      <FigureStrip
-        label="Requirement at a glance"
-        items={[
-          { key: "workers", label: "Workers needed", value: r.totalPositions },
-          { key: "filled", label: "Filled", value: `${filled} of ${r.totalPositions}` },
-          { key: "trades", label: "Trades", value: r.lines.length },
-          { key: "joining", label: "Joining by", value: r.joiningBy ? <DateText value={r.joiningBy} dateOnly /> : null },
-          { key: "country", label: "Country", value: r.countryCode, hint: countryName ?? undefined },
-        ]}
-      />
+      {/* Switch employer.new_look: figures and spec-sheet sections, or (off) the previous cards. */}
+      {newLook ? (
+        <FigureStrip
+          label="Requirement at a glance"
+          items={[
+            { key: "workers", label: "Workers needed", value: r.totalPositions },
+            { key: "filled", label: "Filled", value: `${filled} of ${r.totalPositions}` },
+            { key: "trades", label: "Trades", value: r.lines.length },
+            { key: "joining", label: "Joining by", value: r.joiningBy ? <DateText value={r.joiningBy} dateOnly /> : null },
+            { key: "country", label: "Country", value: r.countryCode, hint: countryName ?? undefined },
+          ]}
+        />
+      ) : null}
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="min-w-0 space-y-8 lg:col-span-2">
-          <LookSection id="trades" title="Trades and pay" description="Each salary is shown in its own currency.">
-            <TradeLines lines={r.lines} canViewJobs={canViewJobs} />
-          </LookSection>
+          {newLook ? (
+            <>
+              <LookSection id="trades" title="Trades and pay" description="Each salary is shown in its own currency.">
+                <TradeLines lines={r.lines} canViewJobs={canViewJobs} />
+              </LookSection>
 
-          <LookSection id="conditions" title="Work and conditions">
-            <SpecRows
-              rows={[
-                { key: "country", label: "Country of work", value: place },
-                { key: "sites", label: "Cities or work sites", value: r.locations },
-                { key: "contract", label: "Contract length", value: r.contractDurationMonths ? `${r.contractDurationMonths} ${r.contractDurationMonths === 1 ? "month" : "months"}` : null },
-                { key: "hours", label: "Working hours", value: r.workingHours },
-                { key: "accommodation", label: "Accommodation", value: provided(r.accommodationProvided) },
-                { key: "food", label: "Food", value: provided(r.foodProvided) },
-                { key: "transport", label: "Transport", value: provided(r.transportProvided) },
-                { key: "benefits", label: "Benefits", value: r.benefits.length ? r.benefits.map(benefitLabel).join(", ") : null },
-                { key: "languages", label: "Languages", value: r.languageRequirements },
-              ]}
-            />
-          </LookSection>
+              <LookSection id="conditions" title="Work and conditions">
+                <SpecRows
+                  rows={[
+                    { key: "country", label: "Country of work", value: place },
+                    { key: "sites", label: "Cities or work sites", value: r.locations },
+                    { key: "contract", label: "Contract length", value: r.contractDurationMonths ? `${r.contractDurationMonths} ${r.contractDurationMonths === 1 ? "month" : "months"}` : null },
+                    { key: "hours", label: "Working hours", value: r.workingHours },
+                    { key: "accommodation", label: "Accommodation", value: provided(r.accommodationProvided) },
+                    { key: "food", label: "Food", value: provided(r.foodProvided) },
+                    { key: "transport", label: "Transport", value: provided(r.transportProvided) },
+                    { key: "benefits", label: "Benefits", value: r.benefits.length ? r.benefits.map(benefitLabel).join(", ") : null },
+                    { key: "languages", label: "Languages", value: r.languageRequirements },
+                  ]}
+                />
+              </LookSection>
 
-          <LookSection id="selection" title="Selection and documents">
-            <SpecRows
-              rows={[
-                { key: "interview", label: "Interview", value: r.interviewMethod ? REQUIREMENT_INTERVIEW_METHOD_LABELS[r.interviewMethod] : null, hint: r.interviewDetails ?? undefined },
-                { key: "test", label: "Trade test", value: r.assessmentRequired ? "Required" : "Not required", hint: r.assessmentRequired ? (r.assessmentDetails ?? undefined) : undefined },
-                { key: "documents", label: "Documents candidates need", value: r.documentationRequirements ? <span className="whitespace-pre-line">{r.documentationRequirements}</span> : null },
-              ]}
-            />
-            {r.description ? (
-              <div className="space-y-1 rounded-2xl bg-surface-subtle p-4 sm:p-5">
-                <h3 className="text-sm font-medium text-muted-foreground">Description</h3>
-                <p className="text-sm whitespace-pre-line text-foreground">{r.description}</p>
-              </div>
-            ) : null}
-          </LookSection>
+              <LookSection id="selection" title="Selection and documents">
+                <SpecRows
+                  rows={[
+                    { key: "interview", label: "Interview", value: r.interviewMethod ? REQUIREMENT_INTERVIEW_METHOD_LABELS[r.interviewMethod] : null, hint: r.interviewDetails ?? undefined },
+                    { key: "test", label: "Trade test", value: r.assessmentRequired ? "Required" : "Not required", hint: r.assessmentRequired ? (r.assessmentDetails ?? undefined) : undefined },
+                    { key: "documents", label: "Documents candidates need", value: r.documentationRequirements ? <span className="whitespace-pre-line">{r.documentationRequirements}</span> : null },
+                  ]}
+                />
+                {r.description ? (
+                  <div className="space-y-1 rounded-2xl bg-surface-subtle p-4 sm:p-5">
+                    <h3 className="text-sm font-medium text-muted-foreground">Description</h3>
+                    <p className="text-sm whitespace-pre-line text-foreground">{r.description}</p>
+                  </div>
+                ) : null}
+              </LookSection>
+            </>
+          ) : (
+            <ClassicRequirementCards requirement={r} canViewJobs={canViewJobs} />
+          )}
 
           <InterviewScoresCard ctx={ctx} requirementId={r.id} timeZone={timeZone} />
 
@@ -217,6 +229,7 @@ export default async function EmployerRequirementDetailPage({ params }: { params
               items={[
                 { label: "Status", value: <RequirementStatusBadge status={r.status} /> },
                 { label: "Your Venkat Sai contact", value: contactName ?? "The Venkat Sai recruitment team", hint: "Message us from Messages for questions about this requirement." },
+                ...(newLook ? [] : [{ label: "Positions filled", value: `${filled} of ${r.totalPositions}` }]),
                 { label: "Linked jobs", value: linkedJobs.length || null },
                 { label: "Submitted", value: r.submittedAt ? <DateText value={r.submittedAt} timeZone={timeZone} /> : null },
                 { label: "Approved", value: r.approvedAt ? <DateText value={r.approvedAt} timeZone={timeZone} /> : null },

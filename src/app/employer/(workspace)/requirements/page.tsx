@@ -16,6 +16,7 @@ import { requireOrgMember } from "@/modules/identity/authz";
 import { employerKindOf } from "@/modules/organizations/employer-kind";
 import { REQUIREMENT_KIND_LABELS, REQUIREMENT_STATUS_VALUES, REQUIREMENT_URGENCY_LABELS } from "@/modules/operations/constants";
 import { listOrgRequirements } from "@/modules/operations/queries";
+import { featureOn } from "@/modules/settings/feature-gate";
 import type { EmployerRequirementListItem } from "@/modules/operations/types";
 
 import { getRequirementSummary } from "../_lib/dashboard-queries";
@@ -31,7 +32,9 @@ export default async function EmployerRequirementsPage({ searchParams }: { searc
   const raw = readParam(sp, "status") ?? "open";
   const status: StatusFilter = raw === "all" ? undefined : raw === "open" ? "open" : (REQUIREMENT_STATUS_VALUES as readonly string[]).includes(raw) ? (raw as StatusFilter) : "open";
   const page = parsePage(sp, { defaultSize: 20, maxSize: 50 });
-  const [result, summary] = await Promise.all([listOrgRequirements(ctx, { status }, page), getRequirementSummary(ctx).catch(() => null)]);
+  // The figures at the top are part of the Employer Portal new look (switch employer.new_look).
+  const newLook = await featureOn("employer.new_look");
+  const [result, summary] = await Promise.all([listOrgRequirements(ctx, { status }, page), newLook ? getRequirementSummary(ctx).catch(() => null) : Promise.resolve(null)]);
   // The Travel Agency Portal calls these manpower requests, made for its clients (its menu says so too).
   const agency = employerKindOf(ctx.organization) === "travel_agency";
   const activeHref = raw === "all" ? "/employer/requirements?status=all" : status === "open" ? "/employer/requirements" : `/employer/requirements?status=${status}`;
