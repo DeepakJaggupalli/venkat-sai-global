@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { listStaffOptions, userNames } from "@/components/admin/queries";
+import { MedicalVisaBoardLink } from "@/components/admin/travel-steps/board-link";
 import { Callout } from "@/components/shared/callout";
 import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -68,6 +69,7 @@ export default async function MobilisationPage({ searchParams }: { searchParams:
         title="Mobilisation"
         description="Overseas joining: documents, medical, visa, emigration clearance, PDOT (Pre-Departure Orientation Training) and travel."
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Mobilisation" }]}
+        actions={<MedicalVisaBoardLink />}
       />
       <LinkTabs
         label="View"

@@ -36,7 +36,7 @@ export function PublicHero({
       <div className="container-page pt-10 pb-12 sm:pt-12 sm:pb-16 lg:pb-20">
         {crumbs ? <PageBreadcrumbs items={crumbs} className="mb-8" /> : null}
         {eyebrow ? <p className="label-dot">{eyebrow}</p> : null}
-        <h1 className="mt-4 max-w-4xl font-display text-[2.5rem] text-balance text-foreground sm:text-5xl lg:text-6xl">
+        <h1 className="pub-h1 mt-4 max-w-4xl font-display text-balance text-foreground">
           {title}
         </h1>
         {description ? <div className="mt-5 max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">{description}</div> : null}
@@ -84,7 +84,7 @@ export function PublicSection({
   return (
     <section id={id} aria-labelledby={title ? headingId : undefined} className={cn("py-10 sm:py-14", className)}>
       {title ? (
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div className="pub-rule mb-6 flex flex-wrap items-end justify-between gap-3 pt-5">
           <div className="max-w-3xl">
             <Heading id={headingId} className="font-display text-[1.75rem] text-foreground sm:text-[2.125rem]">
               {title}

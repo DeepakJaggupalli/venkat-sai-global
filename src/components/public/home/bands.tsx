@@ -31,7 +31,7 @@ export function WhatsAppGroupBand({
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="card-surface lift group flex items-center gap-4 rounded-2xl p-5 focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-6"
+        className="pub-card lift group flex items-center gap-4 p-5 focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-6"
       >
         <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#e7f6ec] text-green-strong">
           <WhatsAppIcon className="size-6" />

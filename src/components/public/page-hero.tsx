@@ -12,6 +12,9 @@ import { StockImage } from "./stock-image";
 
 export type Crumb = { label: string; href?: string };
 
+/** Photo frame on the right of the hero: the public block radius, a hairline and the soft card shadow. */
+const FRAME = "relative aspect-[4/3] overflow-hidden rounded-[var(--pub-radius-block)] border border-border bg-surface-subtle shadow-card";
+
 /** Visible breadcrumb trail (the last item is the current page). */
 export function Breadcrumbs({ items, className }: { items: readonly Crumb[]; /** @deprecated no dark bands any more */ onDark?: boolean; className?: string }) {
   if (!items.length) return null;
@@ -79,11 +82,11 @@ export function PageHero({
 }) {
   const image = media && media.kind === "image" ? media : null;
   const side = image ? (
-    <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-surface-subtle shadow-card">
+    <div className={FRAME}>
       <CmsImage asset={image} priority className="absolute inset-0" sizes="(min-width: 1024px) 40vw, 100vw" />
     </div>
   ) : photo ? (
-    <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-surface-subtle shadow-card">
+    <div className={FRAME}>
       <StockImage photo={photo} priority sizes="(min-width: 1024px) 40vw, 100vw" />
       {photoBadge ? <div className="absolute bottom-4 start-4">{photoBadge}</div> : null}
     </div>
@@ -91,7 +94,7 @@ export function PageHero({
     (visual ?? null)
   );
   return (
-    <section className={cn("relative bg-white", className)}>
+    <section className={cn("relative border-b border-border bg-white", className)}>
       <div
         className={cn(
           "container-page grid gap-10 pt-10 pb-14 sm:pt-12 sm:pb-16 lg:items-center lg:pt-16 lg:pb-20",
@@ -101,7 +104,7 @@ export function PageHero({
         <div className="min-w-0">
           {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} className="mb-8" /> : null}
           {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-          <h1 className={cn("mt-4 text-balance font-display text-[2.75rem] text-foreground sm:text-6xl", side ? "lg:text-[4rem]" : "max-w-4xl lg:text-[4.5rem]")}>{title}</h1>
+          <h1 className={cn("pub-h1 mt-4 text-balance font-display text-foreground", !side && "max-w-4xl")}>{title}</h1>
           {intro ? <div className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">{intro}</div> : null}
           {meta ? <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">{meta}</div> : null}
           {actions ? <div className="mt-9 flex flex-wrap gap-3">{actions}</div> : null}

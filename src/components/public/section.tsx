@@ -8,12 +8,15 @@ import { cn } from "@/lib/utils";
  */
 export type SectionTone = "white" | "subtle" | "navy" | "teal" | "yellow";
 
+/** Grey bands are steel-grey on the public pages (`.pub-site` re-tints the surface token). */
+const SUBTLE = "bg-surface-subtle";
+
 const TONE: Record<SectionTone, string> = {
   white: "bg-white",
-  subtle: "bg-surface-subtle",
-  navy: "bg-surface-subtle",
-  yellow: "bg-surface-subtle",
-  teal: "bg-surface-subtle",
+  subtle: SUBTLE,
+  navy: SUBTLE,
+  yellow: SUBTLE,
+  teal: SUBTLE,
 };
 
 /**
@@ -45,9 +48,12 @@ export function Section({
   );
 }
 
-/** Small uppercase label with the accent dot, above a heading (accent TEXT colour, AA on white and grey). */
-export function Eyebrow({ children, className }: { children: ReactNode; /** @deprecated no dark bands any more */ onDark?: boolean; className?: string }) {
-  return <p className={cn("label-dot", className)}>{children}</p>;
+/**
+ * Small uppercase label with the accent dot, above a heading (accent TEXT colour, AA on white and grey). `numbered`
+ * marks a section label: inside a `.pub-counted` scope (the homepage) its dot becomes the section number.
+ */
+export function Eyebrow({ children, className, numbered = false }: { children: ReactNode; /** @deprecated no dark bands any more */ onDark?: boolean; numbered?: boolean; className?: string }) {
+  return <p className={cn("label-dot", numbered && "pub-eyebrow", className)}>{children}</p>;
 }
 
 export function SectionHeading({
@@ -72,10 +78,20 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-6", align === "center" ? "items-center text-center" : "md:flex-row md:items-end md:justify-between", className)}>
+    <div
+      className={cn(
+        "flex flex-col gap-6",
+        align === "center" ? "items-center text-center" : "pub-rule pt-6 sm:pt-8 md:flex-row md:items-end md:justify-between",
+        className,
+      )}
+    >
       <div className={cn("max-w-3xl", align === "center" && "mx-auto")}>
-        {eyebrow ? <Eyebrow className={align === "center" ? "justify-center" : undefined}>{eyebrow}</Eyebrow> : null}
-        <Heading id={id} className="mt-4 scroll-mt-24 text-balance font-display text-[2rem] text-foreground sm:text-[2.75rem] lg:text-[3.25rem]">
+        {eyebrow ? (
+          <Eyebrow numbered className={align === "center" ? "justify-center" : undefined}>
+            {eyebrow}
+          </Eyebrow>
+        ) : null}
+        <Heading id={id} className="pub-h2 mt-4 scroll-mt-24 text-balance font-display text-foreground">
           {title}
         </Heading>
         {intro ? (

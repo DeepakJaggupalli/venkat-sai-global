@@ -190,6 +190,10 @@ export const SETTINGS = {
   "staff_tasks.summary_hour": { default: 9, label: "Morning task summary: send at this hour (24-hour clock, each person's own time zone)", group: "Recruitment" },
   "staff_tasks.remind_minutes_before": { default: 60, label: "Remind the assignee this many minutes before a task is due", group: "Recruitment" },
   "staff_tasks.keep_done_days": { default: 365, label: "Keep finished and cancelled tasks for (days)", group: "Recruitment" },
+  // Call-back requests (src/modules/callbacks): how long closed requests (name and number) are kept.
+  "callbacks.keep_days": { default: 90, label: "Call-back requests: keep closed requests for (days)", group: "Recruitment" },
+  // Medical and visa tracker (src/modules/travel-steps): warn staff when a CV's current step has not moved for this many days.
+  "medical_visa.stuck_days": { default: 10, label: "Medical and visa tracker: warn when a step has not moved for (days)", group: "Recruitment" },
   // Worker stories (src/modules/worker-stories): time a worker has to answer a suggested wording change, and when closed stories are deleted.
   "stories.confirm_days": { default: 21, label: "Days a worker has to agree to a suggested wording change", group: "Worker stories" },
   "stories.closed_keep_days": { default: 90, label: "Delete rejected and withdrawn stories after (days)", group: "Worker stories" },

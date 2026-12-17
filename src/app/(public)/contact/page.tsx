@@ -2,8 +2,10 @@ import { Building2, FileText, Handshake, LifeBuoy, MapPin, Phone, ShieldAlert, S
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CallbackLink } from "@/components/public/callback/callback-link";
 import { ContactList, DEFAULT_WHATSAPP_MESSAGE, MapEmbed, WhatsAppIcon } from "@/components/public/contact-links";
 import { loadSiteContact } from "@/components/public/services/contact-data";
+import { IfFeature } from "@/components/shared/if-feature";
 import { telHref, whatsappHref } from "@/config/contact";
 import { BRAND } from "@/config/site";
 
@@ -84,6 +86,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
             Open in Google Maps
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
+          <IfFeature feature="site.callbacks">
+            <CallbackLink from="/contact" />
+          </IfFeature>
         </div>
       </PublicHero>
 

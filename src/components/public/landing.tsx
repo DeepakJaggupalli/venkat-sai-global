@@ -169,7 +169,7 @@ async function AudienceFaqs({ audience, eyebrow, title }: { audience: Audience; 
   );
 }
 
-/** Benefit cards with an icon each: they lift, tint and wiggle their icon on hover, and rise in as they scroll in. */
+/** Benefit cards with an icon and a spec-sheet number each: they lift 2px on hover and rise in as they scroll in. */
 function BenefitCards({ items, icons }: { items: TitledItem[]; icons: LucideIcon[] }) {
   const list = items.filter((i) => i.title?.trim());
   return (
@@ -180,17 +180,13 @@ function BenefitCards({ items, icons }: { items: TitledItem[]; icons: LucideIcon
           <li
             key={`${item.title}-${i}`}
             data-reveal={String((i % 3) + 1)}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-white p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-teal/60 hover:shadow-[0_22px_45px_-28px_rgb(13_148_136/0.7)] sm:p-7"
+            className="pub-card lift group relative overflow-hidden p-6 sm:p-7"
           >
-            <span aria-hidden="true" className="absolute -end-10 -top-10 size-28 rounded-full bg-teal-soft opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             <div className="relative flex items-start justify-between">
-              <span
-                aria-hidden="true"
-                className="flex size-12 items-center justify-center rounded-2xl bg-teal-soft text-teal-strong transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-teal group-hover:text-white"
-              >
+              <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-xl bg-teal-soft text-teal-strong">
                 <Icon className="size-6" />
               </span>
-              <span aria-hidden="true" className="font-heading text-sm font-bold text-border transition-colors group-hover:text-teal">
+              <span aria-hidden="true" className="font-heading text-sm font-bold text-[var(--pub-line-strong)] tabular-nums transition-colors group-hover:text-foreground">
                 {String(i + 1).padStart(2, "0")}
               </span>
             </div>
@@ -251,7 +247,7 @@ export function LandingPage({ copy, children, afterSteps, heroAfter }: { copy: L
         photo={photo}
         photoBadge={
           steps.length ? (
-            <span className="vsg-float inline-flex items-center gap-2 rounded-2xl bg-white/95 px-4 py-3 text-sm font-semibold text-navy shadow-lg backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold text-foreground shadow-card">
               <Rocket aria-hidden="true" className="size-4 text-teal-strong" />
               {fill(l.stepsBadge ?? "{n} simple steps to start", { n: steps.length })}
             </span>

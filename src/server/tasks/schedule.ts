@@ -40,6 +40,7 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "employer_papers.expiry_alerts", everyMinutes: 1440, description: "Tell staff about employer papers (demand letters, powers of attorney, contracts) that expire soon or have just expired" },
   { type: "returning_workers.daily", everyMinutes: 1440, description: "Remind workers abroad before their contract ends to tell us about their next job, and close or delete old returning-worker records" },
   { type: "worker_stories.daily", everyMinutes: 1440, description: "Close wording changes workers did not answer, delete old rejected and withdrawn worker stories and unused story photos" },
+  { type: "callbacks.daily", everyMinutes: 1440, description: "Delete closed call-back requests after the days set in Settings and close requests left open for more than 30 days" },
   { type: "salary_checks.daily", everyMinutes: 1440, description: "Ask workers abroad about last month’s salary on the day set in Settings, close unanswered months and delete old salary checks" },
   { type: "walkin_queue.daily", everyMinutes: 1440, description: "Close token queues left open after their day and clear first names and phone numbers on old tokens" },
   { type: "interview_scores.daily", everyMinutes: 1440, description: "Delete interview scores, notes and interviewer names older than the months set in Settings (applied results stay on the booking)" },

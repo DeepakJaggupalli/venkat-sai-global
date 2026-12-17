@@ -149,13 +149,11 @@ export function StepWalkthrough({
         role="tabpanel"
         id={`${baseId}-panel`}
         aria-labelledby={`${baseId}-tab-${active}`}
-        className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-teal-soft via-white to-white p-7 sm:p-9"
+        className="pub-card relative overflow-hidden p-7 sm:p-9"
       >
-        <span aria-hidden="true" className="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-teal/10 blur-2xl" />
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-20 -start-10 size-48 rounded-full bg-teal/5 blur-2xl" />
         <div key={active} className="relative animate-in fade-in slide-in-from-bottom-3 duration-500">
           <div className="flex items-center gap-4">
-            <span aria-hidden="true" className="vsg-float flex size-16 items-center justify-center rounded-2xl bg-white text-teal-strong shadow-[0_12px_30px_-14px_rgb(13_148_136/0.6)] [&_svg]:size-8">
+            <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-xl border border-border bg-surface-subtle text-teal-strong [&_svg]:size-8">
               {step.icon}
             </span>
             <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-teal-strong ring-1 ring-teal/30">

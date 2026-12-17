@@ -163,6 +163,9 @@ export const NOTIFICATION_EVENTS = {
   // To the worker's own account. Category "account" on purpose (as referral.friend_applied).
   "story.confirm_wording": e("Please check a small change to your story", "account", ["in_app", "email"]),
   "story.published": e("Your story is on our website", "account", ["in_app"]),
+  // Request a call back (src/modules/callbacks). Staff (candidates.manage, in-app): someone asked us to phone them;
+  // reference, topic, time window and language only, never the name or the number.
+  "callback.requested": e("Someone asked for a call back (staff)", "recruitment", ["in_app"]),
 
   // Recruitment partners
   "partner.assignment_created": e("New requirement assigned", "recruitment", ["in_app", "email"]),

@@ -87,7 +87,7 @@ export function FeaturedServicesSection({
           const image = entry ? pickAsset(assets, entry.heroAssetId) : null;
           return (
             <li key={service.key} data-reveal={String(i + 2)}>
-              <article className="card-surface lift group relative flex h-full flex-col overflow-hidden rounded-3xl">
+              <article className="pub-card lift group relative flex h-full flex-col overflow-hidden">
                 <div className="relative aspect-[16/10] overflow-hidden bg-surface-subtle">
                   {image && image.kind === "image" ? (
                     <CmsImage asset={image} size="md" sizes="(min-width: 768px) 33vw, 100vw" className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />

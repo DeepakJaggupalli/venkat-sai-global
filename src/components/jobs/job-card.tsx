@@ -90,6 +90,8 @@ export function jobLocationText(job: Pick<JobCard, "location" | "workMode">, t: 
 /**
  * Job card used by every job list (public search, People Portal discovery, saved jobs, dashboard).
  * The title link covers the card; the save button stays independently clickable above it.
+ * `job-card` is a style hook: inside the public layout (`.pub-site`, globals.css) the card takes the public radius,
+ * shadow and hover lift; the People Portal lists keep this look unchanged.
  */
 export function JobCardView({ job, t, locale, href, viewer, headingLevel = "h3", reasons, showSave = true, now = new Date(), className }: JobCardViewProps) {
   const Heading = headingLevel;
@@ -102,7 +104,7 @@ export function JobCardView({ job, t, locale, href, viewer, headingLevel = "h3",
   return (
     <article
       className={cn(
-        "group relative flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs transition-colors duration-200 hover:border-teal/60 focus-within:border-teal/60 sm:p-5",
+        "job-card group relative flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs transition-colors duration-200 hover:border-teal/60 focus-within:border-teal/60 sm:p-5",
         className,
       )}
       data-testid="job-card"

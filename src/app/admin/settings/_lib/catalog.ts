@@ -91,6 +91,8 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   },
   "staff_tasks.remind_minutes_before": { min: 0, max: 1440, hint: "Reminders are checked every 30 minutes, so they can arrive up to 30 minutes early. 0 = at the due time." },
   "staff_tasks.keep_done_days": { min: 30, max: 1825, hint: "Older finished tasks and their notes are deleted every day. Open tasks are never deleted." },
+  "callbacks.keep_days": { min: 30, max: 730, hint: "Counted from when the request was closed. Open requests are never deleted. A CV or task made from a request stays." },
+  "medical_visa.stuck_days": { min: 2, max: 60, hint: "The tracker board and the CV card show a warning when the current step (medical, visa, stamping, emigration clearance or ticket) has not changed for this many days." },
   "stories.confirm_days": { min: 7, max: 60, hint: "After this, the suggestion closes and the story goes back to To approve with the worker's own words." },
   "stories.closed_keep_days": { min: 30, max: 730, hint: "Rejected stories (text and photo) and withdrawn stories are deleted after this many days." },
   "security.lockout_minutes": { min: 1, max: 1440 },

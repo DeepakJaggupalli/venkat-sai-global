@@ -106,9 +106,9 @@ describe("who sees what", () => {
     operations_manager: CALENDAR_SOURCE_KEYS.filter((k) => k !== "cms_event"),
     recruiter: CALENDAR_SOURCE_KEYS.filter((k) => k !== "cms_event" && k !== "lead_follow_up"),
     content_manager: ["staff_task", "cms_event"],
-    training_coordinator: ["booking_slot", "skill_assessment", "cv_departure", "cv_passport", "staff_task"],
-    support_agent: ["cv_departure", "cv_passport", "staff_task"],
-    compliance_officer: ["cv_departure", "cv_passport", "staff_task"],
+    training_coordinator: ["booking_slot", "skill_assessment", "cv_departure", "cv_travel_step", "cv_passport", "staff_task"],
+    support_agent: ["cv_departure", "cv_travel_step", "cv_passport", "staff_task"],
+    compliance_officer: ["cv_departure", "cv_travel_step", "cv_passport", "staff_task"],
     analyst: ["interview", "skill_assessment", "mobilisation", "staff_task"],
     finance: ["staff_task"],
   };

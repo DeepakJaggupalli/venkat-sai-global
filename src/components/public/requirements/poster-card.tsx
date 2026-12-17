@@ -52,7 +52,7 @@ export function PosterCard({
   const [postedBefore, postedAfter] = splitAround(t("card.posted"), "time");
   return (
     <article
-      className="card-surface lift group relative flex w-full min-w-0 flex-col overflow-hidden rounded-2xl has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring"
+      className="pub-card lift group relative flex w-full min-w-0 flex-col overflow-hidden has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring"
       data-testid="poster-card"
       data-variant={image ? "poster" : "text"}
     >
@@ -95,11 +95,12 @@ export function PosterCard({
           </Link>
         </Heading>
         {trades.length ? (
-          <ul className="mt-2 space-y-1 text-sm text-foreground" aria-label={t("card.trades")}>
+          // Spec-sheet rows: the trade on the left, its pay (as staff typed it, with its currency) on the right.
+          <ul className="pub-spec mt-3 text-sm text-foreground" aria-label={t("card.trades")}>
             {trades.map((trade, i) => (
-              <li key={`${trade.trade}-${i}`} className="flex flex-wrap gap-x-2">
-                <bdi className="font-medium">{trade.trade}</bdi>
-                {trade.pay ? <bdi className="text-muted-foreground tabular-nums">{trade.pay}</bdi> : null}
+              <li key={`${trade.trade}-${i}`}>
+                <bdi className="min-w-0 font-medium">{trade.trade}</bdi>
+                {trade.pay ? <bdi className="pub-figure text-end text-muted-foreground">{trade.pay}</bdi> : null}
               </li>
             ))}
             {moreTrades > 0 ? <li className="text-muted-foreground">{t("card.moreTrades", { count: moreTrades })}</li> : null}

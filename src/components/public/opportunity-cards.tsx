@@ -52,7 +52,7 @@ export function JobMiniCard({
 }) {
   const closes = showDeadline ? shortDate(job.closesAt) : null;
   return (
-    <article className="card-surface lift group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl p-5" data-testid="job-mini-card">
+    <article className="pub-card lift group relative flex h-full min-w-0 flex-col overflow-hidden p-5" data-testid="job-mini-card">
       <div className="flex flex-wrap gap-1.5">
         {job.isFeatured ? <Chip tone="gold">Featured</Chip> : null}
         {job.isOverseas ? (
@@ -104,7 +104,7 @@ export function CourseMiniCard({ course, headingLevel: Heading = "h3" }: { cours
   const starts = course.nextBatch?.startsOn ? shortDate(new Date(`${course.nextBatch.startsOn}T00:00:00Z`)) : null;
   const duration = course.durationWeeks ? `${course.durationWeeks} week${course.durationWeeks === 1 ? "" : "s"}` : course.durationHours ? `${course.durationHours} hours` : null;
   return (
-    <article className="card-surface lift group relative flex h-full min-w-0 gap-4 overflow-hidden rounded-2xl p-4 sm:p-5" data-testid="course-mini-card">
+    <article className="pub-card lift group relative flex h-full min-w-0 gap-4 overflow-hidden p-4 sm:p-5" data-testid="course-mini-card">
       <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-teal-soft sm:size-24">
         <CourseCover course={course} sizes="96px" />
       </div>

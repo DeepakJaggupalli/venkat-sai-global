@@ -12,13 +12,13 @@ import { WhatsAppIcon } from "../contact-links";
  */
 
 const BASE =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_svg]:size-5 [&_svg]:shrink-0";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 [&_svg]:size-5 [&_svg]:shrink-0";
 
-const OUTLINE = `${BASE} border border-border bg-white text-foreground hover:border-[#c9cdd5] hover:bg-surface-subtle`;
+const OUTLINE = `${BASE} border border-border bg-white text-foreground hover:border-[var(--pub-line-strong)] hover:bg-surface-subtle`;
 
 export const CONTACT_BUTTON_STYLES = {
   whatsapp: OUTLINE,
-  call: `${BASE} bg-foreground text-white hover:bg-[#26262b]`,
+  call: `${BASE} bg-[var(--pub-ink)] text-white hover:bg-[var(--pub-ink-hover)]`,
   email: OUTLINE,
   outline: OUTLINE,
 } as const;

@@ -28,11 +28,13 @@ export default async function PublicLayout({ children }: { children: ReactNode }
     const key = featureForPath(href);
     return !key || on.has(key);
   };
-  const navItems = (toNavItems(navigation) ?? DEFAULT_PUBLIC_NAV).filter((item) => allowed(item.href)).map((item) => (item.children ? { ...item, children: item.children.filter((c) => allowed(c.href)) } : item));
+  const savedNav = (toNavItems(navigation) ?? DEFAULT_PUBLIC_NAV).filter((item) => allowed(item.href)).map((item) => (item.children ? { ...item, children: item.children.filter((c) => allowed(c.href)) } : item));
+  // The worker tools page is always in the header while its switch is on, even when the navigation saved in Content has no link to it.
+  const navItems = on.has("site.worker_tools") && !savedNav.some((item) => item.href === "/tools") ? [...savedNav, { title: "Worker tools", href: "/tools" }] : savedNav;
   const columns = (toFooterColumns(navigation) ?? DEFAULT_FOOTER_COLUMNS).map((c) => ({ ...c, links: c.links.filter((l) => allowed(l.href)) })).filter((c) => c.links.length > 0);
   const legalLinks = toLegalLinks(navigation)?.filter((l) => allowed(l.href));
   return (
-    <div lang="en" className="flex min-h-dvh flex-col bg-background">
+    <div lang="en" className="pub-site flex min-h-dvh flex-col bg-background">
       <PublicHeader account={account} navItems={navItems} announcement={announcement} showSendCv={on.has("site.quick_apply")} />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}

@@ -25,7 +25,7 @@ export function FeaturedServiceCard({ entry, assets, className }: { entry: Publi
   const highlights = (entry.data.whatWeProvide ?? []).map((i) => i.title?.trim()).filter((t): t is string => Boolean(t)).slice(0, 4);
   const media = entryMedia(entry, assets);
   return (
-    <article className={cn("card-surface lift group relative flex h-full flex-col overflow-hidden rounded-3xl", className)}>
+    <article className={cn("pub-card lift group relative flex h-full flex-col overflow-hidden", className)}>
       <ServiceMedia
         asset={media?.kind === "image" ? media : null}
         iconName={entry.data.iconName}

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CallbackLink } from "@/components/public/callback/callback-link";
 import { CmsImage } from "@/components/public/cms-media";
 import { Flag } from "@/components/public/flag";
 import { JsonLd } from "@/components/public/json-ld";
@@ -15,6 +16,7 @@ import { LatestRequirements } from "@/components/public/requirements/latest-requ
 import { ShareToWhatsApp } from "@/components/public/requirements/share-to-whatsapp";
 import { buildPageMetadata, previewTokenFrom } from "@/components/public/server";
 import { DateText } from "@/components/shared/date-text";
+import { IfFeature } from "@/components/shared/if-feature";
 import { CONTACT } from "@/config/contact";
 import { absoluteUrl } from "@/lib/env";
 import type { SearchParams } from "@/lib/http";
@@ -124,6 +126,9 @@ export default async function RequirementPage({ params, searchParams }: Props) {
                 label="Share"
                 ariaLabel="Share this requirement with a friend"
               />
+              <IfFeature feature="site.callbacks">
+                <CallbackLink from={card.href} topic="job_abroad" />
+              </IfFeature>
             </div>
 
             {card.trades.length ? (

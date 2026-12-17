@@ -40,7 +40,7 @@ export function ManpowerSection({ tone = "white", t = EN_MARKETING }: { tone?: S
       <ul className="mt-12 grid gap-6 md:grid-cols-2">
         {CARDS.map((card, i) => (
           <li key={card.key} data-reveal={String(i + 2)} data-testid={card.testId}>
-            <article className="card-surface flex h-full flex-col rounded-3xl p-6 sm:p-8">
+            <article className="pub-card flex h-full flex-col p-6 sm:p-8">
               <h3 className="font-display text-2xl text-foreground sm:text-[1.75rem]">{t(`manpower.${card.key}.title`)}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{t(`manpower.${card.key}.body`)}</p>
               <p className="mt-6 text-sm font-medium text-foreground">{t("manpower.contact", { name: contact.name })}</p>

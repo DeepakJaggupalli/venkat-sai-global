@@ -8,6 +8,7 @@ import { CALENDAR_SOURCES, CALENDAR_TYPES, compareItems, sourcesFor, visibleSour
 import type { CalendarItem, CalendarSourceKey, CalendarType, SourceQuery, SourceResult } from "../types";
 import { loadEmployerPapers, loadEvents, loadLeadFollowUps, loadMyTasks, loadRequirementJoining } from "./office";
 import { loadBookingSlots, loadCvDepartures, loadInterviews, loadMobilisations, loadSkillAssessments } from "./recruitment";
+import { loadTravelSteps } from "./travel-steps";
 import { loadContractEnds, loadHelpRequests, loadPassports } from "./workers";
 
 /** One read-only loader per source (adding a source: one loader here plus one CALENDAR_SOURCES entry). */
@@ -17,6 +18,7 @@ export const SOURCE_LOADERS: Record<CalendarSourceKey, (q: SourceQuery) => Promi
   skill_assessment: loadSkillAssessments,
   mobilisation: loadMobilisations,
   cv_departure: loadCvDepartures,
+  cv_travel_step: loadTravelSteps,
   requirement_joining: loadRequirementJoining,
   employer_paper: loadEmployerPapers,
   contract_end: loadContractEnds,

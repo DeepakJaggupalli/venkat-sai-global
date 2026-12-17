@@ -74,6 +74,7 @@ export const CALENDAR_SOURCE_KEYS = [
   "skill_assessment",
   "mobilisation",
   "cv_departure",
+  "cv_travel_step",
   "requirement_joining",
   "employer_paper",
   "contract_end",
@@ -108,6 +109,8 @@ export const CALENDAR_SOURCES = {
   skill_assessment: { types: ["trade_test"], permissions: ["recruitment.assessments", "recruitment.view"], mode: "any", inFeed: true, path: "/admin/assessments/[id]" },
   mobilisation: { types: ["travel"], permissions: ["recruitment.mobilisation", "recruitment.view"], mode: "any", inFeed: true, path: "/admin/mobilisation/[id]" },
   cv_departure: { types: ["travel"], permissions: ["candidates.view"], mode: "all", inFeed: true, path: "/admin/cv-submissions/[id]" },
+  // Medical appointments and planned travel dates of the medical and visa tracker (the CV page's card).
+  cv_travel_step: { types: ["travel"], permissions: ["candidates.view"], mode: "all", feature: "ops.medical_visa_tracker", inFeed: true, path: "/admin/cv-submissions/[id]" },
   requirement_joining: { types: ["requirement"], permissions: ["requirements.view"], mode: "all", inFeed: true, path: "/admin/requirements/[id]" },
   employer_paper: { types: ["requirement"], permissions: ["requirements.view"], mode: "all", feature: "ops.employer_papers", inFeed: true, path: "/admin/requirements/[id]" },
   contract_end: {

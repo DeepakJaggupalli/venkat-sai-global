@@ -134,18 +134,18 @@ export function HomeHero({
   const [titleLead, titleAccent, titleRest] = splitAccent(t("hero.title"));
 
   return (
-    <section aria-labelledby="home-hero-title" className="relative overflow-hidden bg-white" data-testid="home-hero">
+    <section aria-labelledby="home-hero-title" className="relative overflow-hidden border-b border-border bg-white" data-testid="home-hero">
       <div className="container-page grid items-center gap-10 pt-10 pb-12 sm:gap-12 sm:pt-16 sm:pb-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16 lg:pt-20 lg:pb-16">
         <div className="min-w-0">
           <p className="label-dot motion-safe:animate-[vsg-enter_0.7s_cubic-bezier(0.22,1,0.36,1)_both]">{t("hero.eyebrow")}</p>
           <h1
             id="home-hero-title"
-            className="mt-6 text-balance font-display text-[2.875rem] leading-[1.02] text-foreground motion-safe:animate-[vsg-enter_0.8s_cubic-bezier(0.22,1,0.36,1)_60ms_both] sm:text-7xl lg:text-[5.25rem] xl:text-[5.75rem]"
+            className="pub-display mt-6 text-balance font-display leading-[1.02] text-foreground motion-safe:animate-[vsg-enter_0.8s_cubic-bezier(0.22,1,0.36,1)_60ms_both]"
           >
             {heading ?? (
               <>
                 {titleLead}
-                {titleAccent ? <span className="bg-gradient-to-r from-[#0284c7] to-[#0891b2] bg-clip-text text-transparent">{titleAccent}</span> : null}
+                {titleAccent ? <span className="text-accent-text">{titleAccent}</span> : null}
                 {titleRest}
               </>
             )}
@@ -161,10 +161,14 @@ export function HomeHero({
               {second.label}
             </CtaLink>
           </div>
-          <ul className="mt-8 flex flex-col gap-3 text-sm font-medium text-foreground motion-safe:animate-[vsg-enter_0.8s_cubic-bezier(0.22,1,0.36,1)_240ms_both] sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-x-6">
+          {/* Trust strip: three ruled cells (stacked rows on phones), like the header row of a spec sheet. */}
+          <ul
+            className="mt-8 grid border-y border-border text-sm font-medium text-foreground motion-safe:animate-[vsg-enter_0.8s_cubic-bezier(0.22,1,0.36,1)_240ms_both] max-sm:divide-y max-sm:divide-border sm:mt-10 sm:grid-cols-3 sm:divide-x sm:divide-border"
+            data-testid="hero-trust"
+          >
             {TRUST.map((key) => (
-              <li key={key} className="flex items-center gap-2">
-                <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-teal-soft text-teal-strong">
+              <li key={key} className="flex items-center gap-2.5 py-3 sm:px-4 sm:py-4 sm:first:ps-0">
+                <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-md bg-[var(--pub-ink)] text-white">
                   <Check className="size-3" strokeWidth={3} />
                 </span>
                 {t(key)}
@@ -183,7 +187,8 @@ export function HomeHero({
         </div>
 
         <div className="relative min-w-0 motion-safe:animate-[vsg-enter_0.9s_cubic-bezier(0.22,1,0.36,1)_200ms_both] lg:ps-4">
-          <div aria-hidden="true" className="absolute -inset-x-6 -inset-y-8 -z-0 rounded-[2.5rem] bg-gradient-to-br from-[#f0f9ff] via-white to-[#ecfeff] lg:-inset-x-10" />
+          {/* A steel-grey mat behind the card (flat, no gradient). */}
+          <div aria-hidden="true" className="absolute -inset-x-4 -inset-y-6 -z-0 rounded-[2.25rem] border border-border bg-surface-subtle lg:-inset-x-8" />
           <div className="relative">
             <HeroCard posters={posters} t={t} canApply={canApply} />
           </div>

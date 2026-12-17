@@ -69,6 +69,10 @@ export const FEATURES = {
   "site.certificate_check": { default: true, name: "Public certificate and letter check (/verify-certificate)", category: "Website" },
   "site.staff_check": { default: true, name: "Verify our staff and report a fake job or agent (/verify-staff)", category: "Website" },
   "site.offer_check": { default: true, name: "Offer letter checker and take-home converter for workers (/check-my-offer)", category: "Website" },
+  "site.callbacks": { default: true, name: "Request a call back (public form in English, Hindi and Telugu, linked from the contact, job and requirement pages and the footer; staff Call-backs queue with logged number reveal and call outcomes)", category: "Website" },
+  "site.worker_tools": { default: true, name: "Worker tools page (/tools: every free tool for workers on one page; each card follows its own switch; header and footer link)", category: "Website" },
+  "site.ecr_checker": { default: true, name: "Do I need emigration clearance (ECR)? checker for workers (/tools/emigration-clearance; official eMigrate and MEA sources only; nothing stored)", category: "Website" },
+  "site.currency_converter": { default: true, name: "Gulf currency to rupees converter (/tools/currency-converter; uses the offer checker exchange rates and is hidden while none are set; nothing stored)", category: "Website" },
   "site.whatsapp_button": { default: true, name: "Floating WhatsApp button", category: "Website" },
   "site.install_app": { default: true, name: "Install-the-app button", category: "Website" },
   "site.google_review_prompts": { default: true, name: "Ask for Google reviews (after every worker review and on the certificates page; needs the review link)", category: "Website" },
@@ -93,6 +97,7 @@ export const FEATURES = {
   "ops.contract_checks": { default: true, name: "Contract check after arrival (check-ins ask if the job and pay match the contract; needs safety check-ins on)", category: "Recruitment" },
   "ops.returning_workers": { default: true, name: "Returning workers (workers back from abroad ask for a new job; staff list with their history; first in CV matching; contract-end reminders)", category: "Recruitment" },
   "ops.salary_checks": { default: true, name: "Monthly salary check for workers abroad (asks each month whether last month’s salary came in full and on time; needs safety check-ins on)", category: "Recruitment" },
+  "ops.medical_visa_tracker": { default: true, name: "Medical and visa tracker for selected workers (medical, visa, stamping, emigration clearance and ticket per CV; one staff board with stuck-step warnings; workers see their current step in the People Portal)", category: "Recruitment" },
   "ops.travel_documents": { default: true, name: "Travel documents checklist for selected workers (People Portal page and home card; travel file summary on CV pages)", category: "Recruitment" },
   "ops.document_requests": { default: true, name: "Document request links (ask a worker for specific documents with one private link in English, Hindi or Telugu; upload on a phone without an account; staff accept or ask again; reminders)", category: "Recruitment" },
   "ops.whatsapp_batches": { default: true, name: "WhatsApp templates and send to many (a queue of prefilled WhatsApp chats for staff; nothing is sent automatically)", category: "Recruitment" },
@@ -107,6 +112,8 @@ export const FEATURES = {
 
   // Reports
   "reports.owner_weekly": { default: true, name: "Weekly owner report (week or month compared with the one before, from our own records only; print and PDF; optional Monday email chosen on the report's email page)", category: "Reports" },
+
+  "reports.staff_performance": { default: true, name: "Staff performance (per person counts for a week or month compared with the one before, from our own records only; managers with the team view only)", category: "Reports" },
 
   // Training and certificates
   "documents.enabled": { default: true, name: "Certificates and letters (whole module)", category: "Certificates and training" },

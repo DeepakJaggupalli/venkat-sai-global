@@ -133,7 +133,7 @@ export function PathFinder({ paths, labels, location }: { paths: readonly Finder
           <div className="relative hidden min-h-[20rem] lg:block">
             {path.photo}
             <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy/50 via-transparent to-transparent" />
-            <span className="vsg-float absolute bottom-6 start-6 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-navy shadow-lg [&_svg]:size-4 [&_svg]:text-teal-strong">
+            <span className="absolute bottom-6 start-6 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-foreground shadow-card [&_svg]:size-4 [&_svg]:text-teal-strong">
               {path.icon}
               {path.label}
             </span>

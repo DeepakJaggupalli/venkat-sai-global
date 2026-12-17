@@ -25,6 +25,9 @@ import en_walkin_queue from "./en/walkin-queue.json";
 import en_offer_check from "./en/offer-check.json";
 import en_worker_documents from "./en/worker-documents.json";
 import en_worker_story from "./en/worker-story.json";
+import en_worker_callback from "./en/worker-callback.json";
+import en_worker_travel_steps from "./en/worker-travel-steps.json";
+import en_worker_tools from "./en/worker-tools.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -49,6 +52,9 @@ import hi_walkin_queue from "./hi/walkin-queue.json";
 import hi_offer_check from "./hi/offer-check.json";
 import hi_worker_documents from "./hi/worker-documents.json";
 import hi_worker_story from "./hi/worker-story.json";
+import hi_worker_callback from "./hi/worker-callback.json";
+import hi_worker_travel_steps from "./hi/worker-travel-steps.json";
+import hi_worker_tools from "./hi/worker-tools.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -73,6 +79,9 @@ import te_walkin_queue from "./te/walkin-queue.json";
 import te_offer_check from "./te/offer-check.json";
 import te_worker_documents from "./te/worker-documents.json";
 import te_worker_story from "./te/worker-story.json";
+import te_worker_callback from "./te/worker-callback.json";
+import te_worker_travel_steps from "./te/worker-travel-steps.json";
+import te_worker_tools from "./te/worker-tools.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -104,6 +113,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "offer-check": en_offer_check as Messages,
     "worker-documents": en_worker_documents as Messages,
     "worker-story": en_worker_story as Messages,
+    "worker-callback": en_worker_callback as Messages,
+    "worker-travel-steps": en_worker_travel_steps as Messages,
+    "worker-tools": en_worker_tools as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -130,6 +142,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "offer-check": hi_offer_check as Messages,
     "worker-documents": hi_worker_documents as Messages,
     "worker-story": hi_worker_story as Messages,
+    "worker-callback": hi_worker_callback as Messages,
+    "worker-travel-steps": hi_worker_travel_steps as Messages,
+    "worker-tools": hi_worker_tools as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -156,6 +171,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "offer-check": te_offer_check as Messages,
     "worker-documents": te_worker_documents as Messages,
     "worker-story": te_worker_story as Messages,
+    "worker-callback": te_worker_callback as Messages,
+    "worker-travel-steps": te_worker_travel_steps as Messages,
+    "worker-tools": te_worker_tools as Messages,
   },
 };
 

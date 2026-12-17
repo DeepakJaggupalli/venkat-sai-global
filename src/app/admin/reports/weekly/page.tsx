@@ -13,7 +13,8 @@ import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { reportHref, reportParamsSchema, reportRange } from "@/modules/owner-report/periods";
 import { getOwnerReport } from "@/modules/owner-report/queries";
 import { OWNER_REPORT_EMAIL_PATH, OWNER_REPORT_PDF_PATH, OWNER_REPORT_PERMISSION, OWNER_REPORT_SETTINGS_PERMISSION } from "@/modules/owner-report/schemas";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
+import { STAFF_PERFORMANCE_PATH } from "@/modules/staff-performance/metrics";
 
 export const metadata: Metadata = { title: "Weekly report" };
 
@@ -50,6 +51,7 @@ export default async function OwnerWeeklyReportPage({ searchParams }: { searchPa
     <PrintReportButton key="print" />,
   ];
   if (staffCan(ctx, OWNER_REPORT_SETTINGS_PERMISSION)) actions.push({ label: "Email settings", href: OWNER_REPORT_EMAIL_PATH, variant: "outline" });
+  if (staffCan(ctx, "tasks.team") && (await featureOn("reports.staff_performance"))) actions.push({ label: "Staff performance", href: STAFF_PERFORMANCE_PATH, variant: "outline" });
   actions.push({ label: "Owner overview", href: "/admin/overview", variant: "outline" });
 
   return (

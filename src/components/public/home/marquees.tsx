@@ -221,8 +221,8 @@ export function DestinationMarquees({
         </div>
       </PausableRails>
       <div className="container-page mt-12 text-center sm:mt-14" data-reveal>
-        <p className="label-dot justify-center">{t("where.eyebrow")}</p>
-        <h2 id="home-where-title" className="mx-auto mt-4 max-w-3xl text-balance font-display text-[2rem] text-foreground sm:text-[2.75rem] lg:text-[3.25rem]">
+        <p className="label-dot pub-eyebrow justify-center">{t("where.eyebrow")}</p>
+        <h2 id="home-where-title" className="pub-h2 mx-auto mt-4 max-w-3xl text-balance font-display text-foreground">
           {heading || t("where.title")}
         </h2>
         <p className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">

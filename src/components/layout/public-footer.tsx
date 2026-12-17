@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, PhoneCall } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -68,14 +68,18 @@ function FooterAnchor({ link, className, children }: { link: FooterLink; classNa
   );
 }
 
-const LINK_CLASS = "inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground";
-const HEADING_CLASS = "text-sm font-semibold text-foreground";
+const LINK_CLASS = "inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline";
+/** Column headings: small uppercase labels over a hairline, like the headings of a spec sheet. */
+const HEADING_CLASS = "border-b border-border pb-3 text-xs font-semibold tracking-[0.12em] text-foreground uppercase";
+/** White pill with a hairline (WhatsApp channel, call back, the free tools row). */
+const PILL_CLASS =
+  "group inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground transition-[border-color,transform] duration-150 hover:-translate-y-px hover:border-[var(--pub-line-strong)] motion-reduce:hover:translate-y-0";
 
 /** Always offered next to the legal links: CC BY photographs must be credited. */
 const IMAGE_CREDITS_LINK: FooterLink = { title: "Image credits", href: "/legal/image-credits" };
 
 /**
- * Public website footer: calm light-grey band with the brand, quick contact buttons, the WhatsApp channel (or
+ * Public website footer: steel-grey band (uppercase column labels over hairlines) with the brand, quick contact buttons, the WhatsApp channel (or
  * the CMS group link), link columns, every phone number and email, the Google Map, legal links (always with
  * "Image credits") and copyright. Nothing is invented: contact details come from the business config / CMS.
  */
@@ -108,7 +112,7 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
               href={channelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-[#c9cdd5]"
+              className={cn(PILL_CLASS, "mt-6")}
               data-testid="footer-whatsapp-group"
             >
               <WhatsAppIcon className="size-5 shrink-0 text-green-strong" />
@@ -159,40 +163,54 @@ export function PublicFooter({ columns = DEFAULT_FOOTER_COLUMNS, contact = resol
         <div className="min-w-0 lg:col-span-4">
           <h3 className={HEADING_CLASS}>Contact</h3>
           <ContactList contact={contact} className="mt-4" />
+          <IfFeature feature="site.callbacks">
+            <Link href="/call-back" className={cn(PILL_CLASS, "mt-4")} data-testid="footer-call-back">
+              <PhoneCall aria-hidden="true" className="size-4 shrink-0 text-teal-strong" />
+              Request a call back
+            </Link>
+          </IfFeature>
           <MapEmbed contact={contact} className="mt-6 bg-white" frameClassName="aspect-[16/9] sm:aspect-[16/9]" />
         </div>
       </div>
 
       {showJobsAbroad ? <JobsAbroadLinks showBeforeYouFly={showBeforeYouFly} /> : null}
 
-      {/* Each of these rows follows only its own switch (not the jobs abroad pages). */}
-      <IfFeature feature="site.practice_tests">
-        <div className="border-t border-border">
-          <div className="container-page py-6 text-sm">
-            <Link href="/practice-tests" className="font-semibold text-teal-strong hover:underline" data-testid="footer-practice-tests">
-              Free practice tests for trades
-            </Link>
-          </div>
-        </div>
-      </IfFeature>
-      <IfFeature feature="site.prep_guide">
-        <div className="border-t border-border">
-          <div className="container-page py-6 text-sm">
-            <Link href="/prepare" className="font-semibold text-teal-strong hover:underline" data-testid="footer-prep-guide">
-              Interview and trade test guide
-            </Link>
-          </div>
-        </div>
-      </IfFeature>
-      <IfFeature feature="site.offer_check">
-        <div className="border-t border-border">
-          <div className="container-page py-6 text-sm">
-            <Link href="/check-my-offer" className="font-semibold text-teal-strong hover:underline" data-testid="footer-offer-check">
-              Check your job offer before you sign
-            </Link>
-          </div>
-        </div>
-      </IfFeature>
+      {/*
+        Free worker tools, one row of pills. Each link follows only its own switch (not the jobs abroad pages); the row
+        hides itself (CSS :has) while every one of them is off.
+      */}
+      <div className="hidden border-t border-border has-[a]:block">
+        <ul role="list" aria-label="Free tools for workers" className="container-page flex flex-wrap gap-2 py-6">
+          <IfFeature feature="site.practice_tests">
+            <li>
+              <Link href="/practice-tests" className={PILL_CLASS} data-testid="footer-practice-tests">
+                Free practice tests for trades
+              </Link>
+            </li>
+          </IfFeature>
+          <IfFeature feature="site.prep_guide">
+            <li>
+              <Link href="/prepare" className={PILL_CLASS} data-testid="footer-prep-guide">
+                Interview and trade test guide
+              </Link>
+            </li>
+          </IfFeature>
+          <IfFeature feature="site.offer_check">
+            <li>
+              <Link href="/check-my-offer" className={PILL_CLASS} data-testid="footer-offer-check">
+                Check your job offer before you sign
+              </Link>
+            </li>
+          </IfFeature>
+          <IfFeature feature="site.worker_tools">
+            <li>
+              <Link href="/tools" className={PILL_CLASS} data-testid="footer-worker-tools">
+                All free tools for workers
+              </Link>
+            </li>
+          </IfFeature>
+        </ul>
+      </div>
 
       <div className="border-t border-border">
         {/* Extra bottom padding on phones keeps the legal links clear of the floating WhatsApp button. */}
@@ -243,7 +261,7 @@ function JobsAbroadLinks({ showBeforeYouFly }: { showBeforeYouFly: boolean }) {
       <div className="container-page grid gap-6 py-8 md:grid-cols-3">
         {groups.map((g) => (
           <div key={g.title}>
-            <p className="text-sm font-semibold text-foreground">{g.title}</p>
+            <p className="text-xs font-semibold tracking-[0.12em] text-foreground uppercase">{g.title}</p>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
               {g.links.map((l) => (
                 <li key={l.href}>

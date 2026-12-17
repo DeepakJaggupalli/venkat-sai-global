@@ -33,6 +33,11 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/verify-certificate", "site.certificate_check"],
   ["/verify-staff", "site.staff_check"],
   ["/check-my-offer", "site.offer_check"],
+  ["/call-back", "site.callbacks"],
+  // The two tools before /tools: each follows its own switch, not the tools page.
+  ["/tools/emigration-clearance", "site.ecr_checker"],
+  ["/tools/currency-converter", "site.currency_converter"],
+  ["/tools", "site.worker_tools"],
   ["/resume-service", "services.resume_writing"],
   ["/blog", "content.blog"],
   ["/events", "content.events"],

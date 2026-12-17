@@ -6,6 +6,8 @@ import { ChevronLeft } from "lucide-react";
 import { JobDetailView } from "@/components/jobs/job-detail";
 import { applyCtaFor, jobPostingScript, loadJobDetail, viewerTimeZone } from "@/components/jobs/job-detail-data";
 import { TrackEvent } from "@/components/jobs/track-event";
+import { CallbackLink } from "@/components/public/callback/callback-link";
+import { IfFeature } from "@/components/shared/if-feature";
 import { getLocale, getT } from "@/i18n/server";
 import { absoluteUrl } from "@/lib/env";
 import { getCandidateByUserId } from "@/modules/candidates/guard";
@@ -60,6 +62,9 @@ export default async function PublicJobPage({ params }: PageProps) {
           viewer={{ signedIn: !!user, returnTo: path }}
           timeZone={viewerTimeZone(user)}
         />
+        <IfFeature feature="site.callbacks">
+          <CallbackLink variant="prompt" from={path} topic={job.isOverseas ? "job_abroad" : undefined} locale={locale} />
+        </IfFeature>
       </div>
     </div>
   );

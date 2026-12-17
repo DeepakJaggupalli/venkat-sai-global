@@ -22,6 +22,7 @@ import { CvTravelCard } from "./_components/cv-travel-card";
 import { MobilisationCard } from "./_components/mobilisation-card";
 import { OfficialLinks } from "./_components/official-links";
 import { ProfileDocumentsCard } from "./_components/profile-documents-card";
+import { WorkerTravelSteps } from "@/components/talent/travel-steps/worker-step-card";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT("worker-travel");
@@ -118,6 +119,7 @@ export default async function TalentTravelPage() {
               formatIsoDate={formatIsoDate}
             />
           ))}
+          <WorkerTravelSteps cvs={overview.cvs} formatIsoDate={formatIsoDate} formatDay={formatDay} />
           {verifyPhone}
         </div>
         <aside className="min-w-0 space-y-6">

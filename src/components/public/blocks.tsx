@@ -28,7 +28,7 @@ export function FeatureGrid({ items, columns = 3, className, icon }: { items: re
   return (
     <ul className={cn("grid gap-4 sm:grid-cols-2", columns === 3 && "lg:grid-cols-3", columns === 4 && "lg:grid-cols-4", className)}>
       {list.map((item, i) => (
-        <li key={`${item.title}-${i}`} className="card-surface relative rounded-2xl p-6 sm:p-7">
+        <li key={`${item.title}-${i}`} className="pub-card relative p-6 sm:p-7">
           {icon ? <div className="mb-5 flex size-10 items-center justify-center rounded-xl bg-teal-soft text-teal-strong [&_svg]:size-5">{icon}</div> : null}
           <h3 className="font-heading text-lg font-bold tracking-tight text-foreground">{item.title}</h3>
           {item.description ? <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{item.description}</p> : null}
@@ -134,7 +134,10 @@ export function CmsCta({ cta, id, location, variant = "primary", fallback }: { c
   );
 }
 
-/** Closing statement: very large black type, one grey line and the two pills, centred on white. */
+/**
+ * Closing statement: a near-black block inside the container (`.pub-ink-block`) with very large white type, one muted
+ * line and the two pills (white for the main action, white outline for the second), centred on the band's tone.
+ */
 export function CtaBand({
   heading,
   body,
@@ -155,22 +158,24 @@ export function CtaBand({
   tone?: "white" | "subtle";
 }) {
   return (
-    <section aria-labelledby={headingId} className={cn("py-20 sm:py-28 lg:py-36", tone === "subtle" ? "bg-surface-subtle" : "bg-white")} data-testid="cta-band">
-      <div className="container-page flex flex-col items-center text-center" data-reveal>
-        {eyebrow ? <Eyebrow className="justify-center">{eyebrow}</Eyebrow> : null}
-        <h2 id={headingId} className="mt-5 max-w-4xl text-balance font-display text-[2.75rem] text-foreground sm:text-6xl lg:text-[5rem]">
-          {heading}
-        </h2>
-        {body ? <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">{body}</p> : null}
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <CtaLink href={primary.href} cta={primary.id} location={location} variant="primary" arrow className="min-h-12 px-6 text-[15px]">
-            {primary.label}
-          </CtaLink>
-          {secondary ? (
-            <CtaLink href={secondary.href} cta={secondary.id} location={location} variant="outline" className="min-h-12 px-6 text-[15px]">
-              {secondary.label}
+    <section aria-labelledby={headingId} className={cn("py-12 sm:py-16 lg:py-20", tone === "subtle" ? "bg-surface-subtle" : "bg-white")} data-testid="cta-band">
+      <div className="container-page">
+        <div className="pub-ink-block flex flex-col items-center px-6 py-16 text-center sm:px-12 sm:py-20 lg:px-20 lg:py-24" data-reveal>
+          {eyebrow ? <Eyebrow className="justify-center">{eyebrow}</Eyebrow> : null}
+          <h2 id={headingId} className="pub-h2-block mt-5 max-w-4xl text-balance font-display text-white">
+            {heading}
+          </h2>
+          {body ? <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-[var(--pub-on-ink-muted)]">{body}</p> : null}
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <CtaLink href={primary.href} cta={primary.id} location={location} variant="inverse" arrow className="min-h-12 px-6 text-[15px]">
+              {primary.label}
             </CtaLink>
-          ) : null}
+            {secondary ? (
+              <CtaLink href={secondary.href} cta={secondary.id} location={location} variant="outlineInverse" className="min-h-12 px-6 text-[15px]">
+                {secondary.label}
+              </CtaLink>
+            ) : null}
+          </div>
         </div>
       </div>
     </section>
@@ -200,7 +205,7 @@ export function EntryCard({
   footer?: ReactNode;
 }) {
   return (
-    <article className={cn("card-surface lift group relative flex h-full flex-col overflow-hidden rounded-2xl", className)}>
+    <article className={cn("pub-card lift group relative flex h-full flex-col overflow-hidden", className)}>
       {image && image.kind === "image" ? (
         <div className="aspect-[16/10] overflow-hidden bg-surface-subtle">
           <CmsImage asset={image} size="md" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />

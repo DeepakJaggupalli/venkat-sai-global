@@ -514,6 +514,12 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "See my story",
     sample: { recipientName: S.recipientName },
   },
+  "callback.requested": {
+    subject: "Call-back request {{code}}: {{topic}}",
+    body: "Someone asked us to phone them back from the website.\n\n- Reference: {{code}}\n- Topic: {{topic}}\n- Best time: {{window}}\n- Language: {{language}}\n\nOpen the Call-backs queue in the Command Centre to see the request and log the call (sign-in required).",
+    cta: "Open call-backs",
+    sample: { code: "VSG-CBK-000123", topic: "Job abroad", window: "Morning (9:00 to 12:00, India time)", language: "Telugu" },
+  },
   "resume.requested": {
     subject: "Resume request {{code}}{{#name}} - {{name}}{{/name}}",
     body: "A candidate asked us to prepare their resume{{#name}}: **{{name}}**{{/name}}.\n\n- Reference: {{code}}{{#post}}\n- Post applied for: {{post}}{{/post}}{{#phone}}\n- Mobile / WhatsApp: {{phone}}{{/phone}}\n- Price: {{price}}\n- Status: {{statusLabel}}\n\nContact the candidate to collect the payment, then mark it paid in the Command Centre (sign-in required).",

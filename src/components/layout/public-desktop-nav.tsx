@@ -28,13 +28,13 @@ const TOP_LEVEL =
 const CONTENT_LINK_FOCUS =
   "focus-visible:outline-solid! focus-visible:outline-2! focus-visible:outline-ring! focus-visible:-outline-offset-2!";
 
-/** Small accent dot under the section that contains the current page (the text also turns near-black). */
+/** Short ink bar under the section that contains the current page (the text also turns near-black). */
 function ActiveIndicator({ active }: { active: boolean }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "pointer-events-none absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-teal transition-opacity duration-200",
+        "pointer-events-none absolute -bottom-0.5 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-[var(--pub-ink)] transition-opacity duration-200",
         active ? "opacity-100" : "opacity-0",
       )}
     />

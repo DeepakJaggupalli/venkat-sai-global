@@ -24,6 +24,7 @@ import {
 } from "@/modules/operations/cv-submission-schemas";
 import { listCvSubmissionDocuments } from "@/modules/operations/cv-submission-documents";
 import { CvTravelFileSummary } from "@/components/admin/travel-documents/cv-travel-file-summary";
+import { CvTravelStepsCard } from "@/components/admin/travel-steps/cv-travel-steps-card";
 import { RecordTasksCard } from "@/components/admin/staff-tasks/record-tasks-card";
 import { getCvSubmission } from "@/modules/operations/cv-submissions";
 import { feedbackForCv } from "@/modules/employer-feedback/service";
@@ -391,6 +392,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
         </div>
       </div>
       <CvTravelFileSummary submissionId={s.id} status={s.status} />
+      <CvTravelStepsCard cvSubmissionId={s.id} status={s.status} />
       <DocumentsCard submissionId={s.id} code={s.code} name={s.name} phone={s.phone} documents={documents} canManage={canManage} />
     </div>
   );

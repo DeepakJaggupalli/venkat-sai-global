@@ -55,7 +55,7 @@ export function AudienceCards({
           const k = `audiences.${audience}`;
           return (
             <li key={audience} data-testid={`home-${audience}`}>
-              <article className="card-surface flex h-full flex-col overflow-hidden rounded-3xl">
+              <article className="pub-card flex h-full flex-col overflow-hidden">
                 {photo ? (
                   <div className="relative aspect-[16/9] bg-surface-subtle">
                     <StockImage photo={photo} decorative sizes="(min-width: 768px) 50vw, 100vw" />

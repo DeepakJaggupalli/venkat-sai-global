@@ -32,7 +32,7 @@ export function CourseFamilyGrid({
         const media = entryMedia(f, assets);
         return (
           <li key={f.id}>
-            <article className="card-surface lift group relative flex h-full flex-col overflow-hidden rounded-2xl">
+            <article className="pub-card lift group relative flex h-full flex-col overflow-hidden">
               <ServiceMedia
                 asset={media?.kind === "image" ? media : null}
                 iconName={f.data.iconName}
