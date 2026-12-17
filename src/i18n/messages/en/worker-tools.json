@@ -23,6 +23,8 @@
   "tool.ecr.text": "Answer three questions to see if you need emigration clearance on eMigrate before you travel for a job.",
   "tool.offer_check.title": "Check my job offer",
   "tool.offer_check.text": "Go through what a job offer should say, spot the warning signs and work out your monthly take-home pay.",
+  "tool.compare_offers.title": "Compare two job offers",
+  "tool.compare_offers.text": "Put two offers side by side: take-home pay, pay for each hour, contract total, leave and what each offer leaves out.",
   "tool.verify_staff.title": "Is this really Venkat Sai staff?",
   "tool.verify_staff.text": "Check if a person who called or messaged you really works for Venkat Sai.",
   "tool.currency.title": "Gulf money to rupees",

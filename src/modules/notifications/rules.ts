@@ -48,6 +48,7 @@ export const STAFF_ROLE_EVENTS = [
   "message.received",
   "mobilisation.document_submitted",
   "offer.responded",
+  "question.received",
   "org.orphaned",
   "partner.settlement_updated",
   "partner.submission_received",

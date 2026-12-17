@@ -2,12 +2,18 @@ import { isValidElement, type ReactNode } from "react";
 
 import { withParams, type SearchParams } from "@/lib/http";
 
-import type { ColumnAlign, DataTableColumn, SortDirection, StackBreakpoint } from "./types";
+import type { ColumnAlign, DataTableColumn, SortDirection, StackBreakpoint, TableDensity } from "./types";
 
 /**
  * Pure DataTable helpers (client-safe, unit-tested): column visibility, mobile card layout,
  * alignment classes and sort links/state.
  */
+
+/** Columns left after a staff member's hidden choice (the primary column and `hideable: false` columns always show). */
+export function visibleColumns<T>(columns: DataTableColumn<T>[], hidden: readonly string[] | undefined): DataTableColumn<T>[] {
+  if (!hidden?.length) return columns;
+  return columns.filter((c) => c.primary || c.hideable === false || !hidden.includes(c.id));
+}
 
 /** Columns shown in the wide table. */
 export function desktopColumns<T>(columns: DataTableColumn<T>[]): DataTableColumn<T>[] {
@@ -36,6 +42,18 @@ export function alignClass(align: ColumnAlign | undefined): string {
 export function justifyClass(align: ColumnAlign | undefined): string {
   return align === "right" ? "justify-end" : align === "center" ? "justify-center" : "justify-start";
 }
+
+/** Header height and cell padding per row density (comfortable is the standard look). */
+export const DENSITY_CLASSES: Record<TableDensity, { head: string; cell: string }> = {
+  comfortable: { head: "h-10", cell: "py-3" },
+  compact: { head: "h-8", cell: "py-1.5" },
+};
+
+/** Sticky headings: the table scrolls inside its own container and the heading cells stay on top (opaque). */
+export const STICKY_CLASSES = {
+  scroll: "[&_[data-slot=table-container]]:max-h-[calc(100dvh-14rem)] [&_[data-slot=table-container]]:overflow-y-auto",
+  head: "sticky top-0 z-20 bg-surface-subtle shadow-[inset_0_-1px_0_var(--color-border)]",
+} as const;
 
 /** Static class strings per breakpoint (Tailwind must see full class names). */
 export const STACK_CLASSES: Record<StackBreakpoint, { table: string; cards: string }> = {

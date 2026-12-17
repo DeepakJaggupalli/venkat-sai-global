@@ -225,6 +225,15 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "photo_check.photo_max_kb": { min: 20, max: 10240, hint: "Photos larger than this are flagged as too big to send. Nothing is uploaded: the check runs on the worker's phone." },
   "photo_check.scan_min_px": { min: 300, max: 6000, hint: "Scans with a shorter side below this are flagged as hard to read." },
   "photo_check.scan_max_kb": { min: 50, max: 20480, hint: "Scans larger than this are flagged as too big to send." },
+  // Wave 11: worker questions, job cards, accessibility bar, Command Centre tables.
+  "worker_questions.max_open": { min: 1, max: 10, hint: "A worker can ask again once staff answer. Personal problems go to Urgent help or Support, not here." },
+  "worker_questions.keep_days": { min: 30, max: 1095, hint: "The worker's own words are cleared by a daily task; published public copies are written by staff and stay." },
+  "job_cards.max_trades": { min: 1, max: 12, hint: "Trades and pay are shown exactly as written on the poster. More trades than this show as \"and more on the website\"." },
+  "job_cards.footer_line": { maxLength: 120, hint: "For example our phone number or office address. No claims we cannot prove. The no-fee line is always on the card." },
+  "a11y.largest_text_percent": { min: 110, max: 150, hint: "The Larger text choice uses this size; Large is half way between. Pages are built to work up to 150%." },
+  "a11y.remember_days": { min: 30, max: 730, hint: "Kept in a preference cookie on the visitor's device only. Nothing is stored on our side." },
+  "table_tools.saved_filters_max": { min: 1, max: 30, hint: "Each staff member's own saved filters on one list. They hold filter choices only, never records." },
+  "table_tools.compact_default": { hint: "Each staff member can still choose comfortable or compact rows on each list." },
 };
 
 function baseKind(value: unknown): SettingInputKind {

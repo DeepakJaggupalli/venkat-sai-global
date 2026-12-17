@@ -28,7 +28,12 @@ export type DataTableColumn<T> = {
   headerClassName?: string;
   /** Keep cell content on one line (default true for numbers/right-aligned). */
   nowrap?: boolean;
+  /** May a staff member hide this column (table tools)? Default true; the primary column always shows. */
+  hideable?: boolean;
 };
+
+/** Row density of a table (table tools). Comfortable is the standard look. */
+export type TableDensity = "comfortable" | "compact";
 
 export type DataTableSortState = {
   /** Current sort key (already validated by the page against its whitelist). */

@@ -775,6 +775,57 @@ is deleted.
   (scope "How it works") are edited in Website text. The Hindi and Telugu of these tools, of the journey and of the
   notice card labels were written by developers and need a native speaker's review.
 
+## 3z. Compare offers, worker questions, job cards, accessibility bar and table tools
+
+Each part has its own switch in Modules; switched off, the page, card, bar or list is exactly as before and nothing
+saved is deleted.
+
+- **Compare two job offers** (`/tools/compare-offers`, switch `site.compare_offers`; card on `/tools`; rupee rows
+  `site.compare_offers_rupees`): a worker types two offers (country, Gulf currency, pay, fixed allowances, own costs,
+  hours, contract months, leave and six yes / no / not written questions) and sees them side by side in a table.
+  "Higher" is marked only when both offers use the same currency; amounts in two currencies are never added or ranked.
+  Rupee figures are "about", one per offer, at the dated rates typed on `/admin/offer-check` (no rate, no rupee row).
+  The page never calls an offer genuine or safe and links to the offer checker. Nothing is stored or sent; print and a
+  WhatsApp text (never the typed offer names) work in the browser. **Compare saved jobs** (`/talent/saved/compare`,
+  switch `talent.compare_saved_jobs`): from Saved jobs, a worker with two or more open saved jobs picks two and sees
+  them as the public job pages show them. Words: Website text scope "worker-compare".
+- **Worker questions** (`/admin/questions`, Website menu; switch `ops.worker_questions`): workers ask a general question
+  in the People Portal ("Ask a question", `/talent/questions`, switch `talent.worker_questions`; at most
+  `worker_questions.max_open` waiting per worker, default 3, 1 to 10). The queue shows the topic, never the name;
+  opening a question is logged. `support.manage` answers privately (the worker gets an in-app note with the topic only)
+  or declines (the worker is asked to use Support); personal problems belong in Urgent help or Support. With
+  `content.publish`, an answered question may be **published** on `/faqs/workers` (switch `site.worker_questions`; a
+  card on `/faqs` and a footer link): staff type a rewritten question and answer in English, optional Hindi and Telugu
+  (labelled as typed by our staff), and tick "I removed names, numbers and personal details". Take down hides it again.
+  `candidates.view` shows the asker's account name on the detail page. Staff alert `question.received` has its own
+  switch `ops.worker_questions_alerts`. The worker may Remove a question at any time; the daily task
+  `worker_questions.purge` (runs even while switched off) clears the worker's own words from unpublished questions
+  after `worker_questions.keep_days` (default 365, 30 to 1095) and deletes empty rows 30 days later. Words: Website
+  text scope "worker-questions".
+- **Job cards** (`/admin/requirements/posters/<id>/cards`, permission `content.view`; switch `social.job_cards`, story
+  size `social.job_cards_story`, QR code `social.job_cards_qr`): a designed square (1080 x 1080) or story
+  (1080 x 1920) picture of a published requirement poster for WhatsApp, Facebook, Instagram and job groups, with a QR
+  code to the poster page or a share kit link. "Job cards" button on Requirement posters (published posters) and on the
+  share kit page. Pay is shown exactly as written on the poster, the no placement fee line (Post everywhere defaults)
+  is always on the card, and an apply-by date that has passed is left off. Settings, group "Job cards":
+  `job_cards.max_trades` (default 6, 1 to 12) and `job_cards.footer_line` (blank = the website address). The card is
+  English with a Latin font; the page warns when a poster field has other script. Pictures are not stored.
+- **Accessibility bar** (switch `a11y.bar`; public website `site.a11y_bar`, People Portal `talent.a11y_bar`; each
+  choice `a11y.text_size`, `a11y.high_contrast`, `a11y.simple_reading`): larger text, high contrast and simple reading,
+  in English, Hindi or Telugu. The choice is kept only on the visitor's device in the `vsg_a11y` preference cookie
+  (`a11y.remember_days`, default 365, 30 to 730); "Larger" text is `a11y.largest_text_percent` (default 125, 110 to
+  150). Off, or with no choice made, the site looks exactly as before. **Cookie policy:** add `vsg_a11y` (accessibility
+  choice only, strictly necessary preference, up to `a11y.remember_days` days) to the cookie policy page.
+- **Command Centre table tools** (switch `admin.table_tools`; parts `admin.table_sticky_headers`,
+  `admin.table_columns`, `admin.table_density`, `admin.table_saved_filters`): on Applicants and CVs, Candidates,
+  Workforce requirements (table view), Jobs and Leads, a **View** menu next to the filters chooses columns and row
+  density (comfortable or compact; `table_tools.compact_default` sets the office default), headings stay in view while
+  scrolling, and **Saved filters** keep the current filters under a name (up to `table_tools.saved_filters_max` per
+  list, default 10, 1 to 30). Each staff member's choices are their own; only filter settings are saved, never rows.
+  Each list keeps its own view permission.
+- **Words:** the Hindi and Telugu of the compare tool, worker questions and the accessibility bar were written by
+  developers and need a native speaker's review.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,

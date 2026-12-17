@@ -169,6 +169,10 @@ export const NOTIFICATION_EVENTS = {
   // Post everywhere (src/modules/social). Staff (content.publish, in-app): a post failed after every try; title, channel
   // and reason only, never a token.
   "social.post_failed": e("A post to Facebook, Instagram, Telegram or Google failed (staff)", "approvals", ["in_app"]),
+  // Worker questions (src/modules/worker-questions). Staff (support.view, in-app): a worker asked a question; topic only,
+  // never the question or the name. To the worker's own account (category "account", as story.published): the answer is ready.
+  "question.received": e("A worker asked a question (staff)", "support", ["in_app"]),
+  "question.answered": e("Our office answered your question", "account", ["in_app"]),
 
   // Recruitment partners
   "partner.assignment_created": e("New requirement assigned", "recruitment", ["in_app", "email"]),

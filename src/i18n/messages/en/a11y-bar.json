@@ -1,0 +1,14 @@
+{
+  "region": "Accessibility options",
+  "toggle": "Accessibility",
+  "text.legend": "Text size",
+  "text.standard": "Standard",
+  "text.large": "Large",
+  "text.larger": "Larger",
+  "contrast": "High contrast",
+  "reading": "Simple reading",
+  "reset": "Reset",
+  "note": "Saved on this device only",
+  "announce.saved": "Saved on this device.",
+  "announce.reset": "Back to the standard look."
+}

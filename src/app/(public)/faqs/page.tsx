@@ -9,6 +9,7 @@ import { FAQ_AUDIENCE_OPTIONS } from "@/modules/content/collections";
 import { getPublishedEntries, resolvePreviewTarget } from "@/modules/content/queries";
 import type { PublishedEntry } from "@/modules/content/types";
 import { requireFeature } from "@/modules/settings/feature-gate";
+import { WorkerQuestionsFaqCard } from "@/components/worker-questions/faqs-card";
 
 import { Prose } from "../news/_components/article-parts";
 import { JsonLd } from "../news/_components/json-ld";
@@ -131,6 +132,7 @@ export default async function FaqsPage({ searchParams }: { searchParams: PageSea
               secondaryAction={audience ? { label: "All questions", href: "/faqs", variant: "outline" } : linkOn("/support") ? { label: "Get support", href: "/support", variant: "outline" } : undefined}
             />
           )}
+          {linkOn("/faqs/workers") ? <WorkerQuestionsFaqCard /> : null}
           <div className="mt-12 flex flex-col gap-4 rounded-xl border border-border/80 bg-surface-subtle p-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <LifeBuoy className="mt-0.5 size-5 text-teal" aria-hidden="true" />

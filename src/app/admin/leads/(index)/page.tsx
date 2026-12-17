@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { ActionForm } from "@/components/admin/action-form";
 import { listStaffOptions } from "@/components/admin/queries";
+import { TableViewMenu } from "@/components/admin/table-views/table-view-menu";
 import { DataTable } from "@/components/shared/data-table";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -26,6 +27,7 @@ import {
   LEAD_TYPE_LABELS,
 } from "@/modules/operations/constants";
 import { enquiryCounts, leadPipelineCounts, listEnquiries, listLeads } from "@/modules/operations/queries";
+import { getTableView } from "@/modules/table-views/queries";
 import { countryOptions, currencyOptions } from "@/modules/taxonomy/queries";
 
 import { LEAD_STATUS_TONE } from "../_lib/tones";
@@ -104,11 +106,19 @@ type TabProps = {
 async function LeadsTab({ sp, f, page, me, ctx, assigneeOptions }: TabProps) {
   const status = f.status === "open" || (f.status && f.status in LEAD_STATUS_LABELS) ? (f.status as keyof typeof LEAD_STATUS_LABELS | "open") : undefined;
   const type = f.type && f.type in LEAD_TYPE_LABELS ? (f.type as keyof typeof LEAD_TYPE_LABELS) : undefined;
-  const [result, counts] = await Promise.all([
+  const [result, counts, view] = await Promise.all([
     listLeads(ctx, { status, type, source: f.source, assignedTo: assignedTo(f.assignee, me), followUpDue: f.due === "1" || undefined, q: f.q }, page),
     leadPipelineCounts(ctx),
+    getTableView(ctx, "leads"),
   ]);
   const statusOptions = [{ value: "open", label: "All open" }, ...opts(LEAD_STATUS_LABELS)];
+  const chipSources = [
+    { param: "status", label: "Status", options: statusOptions },
+    { param: "type", label: "Type", options: opts(LEAD_TYPE_LABELS) },
+    { param: "source", label: "Source", options: opts(LEAD_SOURCE_LABELS) },
+    { param: "assignee", label: "Owner", options: assigneeOptions },
+    { param: "due", label: "Follow-up", options: [{ value: "1", label: "Due" }] },
+  ];
   return (
     <div className="space-y-6">
       <nav aria-label="Lead pipeline" className="-mx-1 overflow-x-auto px-1">
@@ -128,22 +138,18 @@ async function LeadsTab({ sp, f, page, me, ctx, assigneeOptions }: TabProps) {
         </ol>
       </nav>
       <FilterScope>
-        <FilterBar paramKeys={["q", "status", "type", "source", "assignee", "due"]} search={<SearchInput label="Search leads by name, company, email or code" />}>
+        <FilterBar
+          paramKeys={["q", "status", "type", "source", "assignee", "due"]}
+          search={<SearchInput label="Search leads by name, company, email or code" />}
+          actions={view ? <TableViewMenu view={view} chips={chipSources} /> : undefined}
+        >
           <FilterSelect param="status" label="Status" allLabel="Any status" options={statusOptions} />
           <FilterSelect param="type" label="Type" allLabel="All types" options={opts(LEAD_TYPE_LABELS)} />
           <FilterSelect param="source" label="Source" allLabel="All sources" options={opts(LEAD_SOURCE_LABELS)} />
           <FilterSelect param="assignee" label="Owner" allLabel="Anyone" options={assigneeOptions} />
           <FilterSelect param="due" label="Follow-up" allLabel="Any" options={[{ value: "1", label: "Follow-up due" }]} />
         </FilterBar>
-        <FilterChips
-          filters={[
-            { param: "status", label: "Status", options: statusOptions },
-            { param: "type", label: "Type", options: opts(LEAD_TYPE_LABELS) },
-            { param: "source", label: "Source", options: opts(LEAD_SOURCE_LABELS) },
-            { param: "assignee", label: "Owner", options: assigneeOptions },
-            { param: "due", label: "Follow-up", options: [{ value: "1", label: "Due" }] },
-          ]}
-        />
+        <FilterChips filters={chipSources} />
         <FilterPendingRegion>
           <DataTable
             caption="Leads"
@@ -185,6 +191,9 @@ async function LeadsTab({ sp, f, page, me, ctx, assigneeOptions }: TabProps) {
               { id: "created", header: "Created", hideOnMobile: true, cell: (l) => <RelativeTime value={l.createdAt} /> },
             ]}
             empty={<EmptyState icon={<Users />} title="No leads match" description="Leads arrive from employer, partner and institution enquiries, or add one yourself." />}
+            hiddenColumns={view?.hiddenColumns}
+            density={view?.density ?? undefined}
+            stickyHeader={view?.sticky}
             footer={<Pagination pathname="/admin/leads" searchParams={sp} page={result.page} pageCount={result.pageCount} total={result.total} pageSize={result.pageSize} itemLabel="leads" />}
           />
         </FilterPendingRegion>

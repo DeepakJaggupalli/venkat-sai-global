@@ -324,6 +324,19 @@ export const SETTINGS = {
   "photo_check.photo_max_kb": { default: 1024, label: "Photo checker: passport photo, largest file size (KB)", group: "Photo checker" },
   "photo_check.scan_min_px": { default: 1000, label: "Photo checker: document scan, smallest short side (pixels)", group: "Photo checker" },
   "photo_check.scan_max_kb": { default: 2048, label: "Photo checker: document scan, largest file size (KB)", group: "Photo checker" },
+  // Wave 11: worker questions, job cards, accessibility bar, Command Centre tables (settings home). o1 uses the offer checker rates.
+  // Worker questions (o2).
+  "worker_questions.max_open": { default: 3, label: "Worker questions: questions one worker may have waiting at a time", group: "Worker questions" },
+  "worker_questions.keep_days": { default: 365, label: "Worker questions: clear the worker's own words this many days after an unpublished question is answered or declined", group: "Worker questions" },
+  // Job cards (o3). The no-fee line comes from Post everywhere defaults (social.no_fee_line).
+  "job_cards.max_trades": { default: 6, label: "Job cards: trades listed on one card (at most)", group: "Job cards" },
+  "job_cards.footer_line": { default: "", label: "Job cards: line at the foot of the card (blank = our website address)", group: "Job cards" },
+  // Accessibility bar (o4).
+  "a11y.largest_text_percent": { default: 125, label: "Accessibility bar: largest text size (percent of the standard size)", group: "Accessibility bar" },
+  "a11y.remember_days": { default: 365, label: "Accessibility bar: remember a visitor's choice on their device for (days)", group: "Accessibility bar" },
+  // Command Centre tables (o5).
+  "table_tools.saved_filters_max": { default: 10, label: "Command Centre tables: saved filters per staff member per list (at most)", group: "Command Centre tables" },
+  "table_tools.compact_default": { default: false, label: "Command Centre tables: compact rows unless a staff member chooses otherwise", group: "Command Centre tables" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

@@ -526,6 +526,18 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Open Posted to",
     sample: { title: "Requirement poster: Welders for Qatar", channel: "Facebook", reason: "The Page access token has expired" },
   },
+  "question.received": {
+    subject: "A worker asked a question: {{topic}}",
+    body: "A worker asked a general question in the People Portal.\n\n- Topic: {{topic}}\n\nOpen Worker questions in the Command Centre to read it and answer (sign-in required).",
+    cta: "Open the question",
+    sample: { topic: "Medical and visa" },
+  },
+  "question.answered": {
+    subject: "Our office answered your question",
+    body: `${HELLO}\n\nOur office answered your question (topic: {{topic}}). Read the answer in your account under Ask a question.\n\nWe never charge workers for a job.`,
+    cta: "Read the answer",
+    sample: { recipientName: S.recipientName, topic: "Medical and visa" },
+  },
   "resume.requested": {
     subject: "Resume request {{code}}{{#name}} - {{name}}{{/name}}",
     body: "A candidate asked us to prepare their resume{{#name}}: **{{name}}**{{/name}}.\n\n- Reference: {{code}}{{#post}}\n- Post applied for: {{post}}{{/post}}{{#phone}}\n- Mobile / WhatsApp: {{phone}}{{/phone}}\n- Price: {{price}}\n- Status: {{statusLabel}}\n\nContact the candidate to collect the payment, then mark it paid in the Command Centre (sign-in required).",

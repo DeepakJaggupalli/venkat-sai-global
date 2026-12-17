@@ -54,6 +54,8 @@ export const EVENT_FEATURES: Partial<Record<NotificationEvent, FeatureKey>> = {
   "interview_scores.submitted": "ops.interview_scores",
   "callback.requested": "site.callbacks",
   "social.post_failed": "social.failure_alerts",
+  "question.received": "ops.worker_questions_alerts",
+  "question.answered": "talent.worker_questions",
   "booking.received": "site.bookings",
   "resume.requested": "services.resume_writing",
 };

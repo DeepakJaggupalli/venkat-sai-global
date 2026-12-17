@@ -958,3 +958,29 @@ Additive only: 1 new table, 2 new columns on `announcements`, 4 foreign keys (cu
   `office_expenses.months_shown`, `photo_check.photo_min_px` / `_photo_max_kb` / `_scan_min_px` / `_scan_max_kb`. The
   pipeline board is a read model over existing tables; the savings planner, photo checker and how it works page store
   nothing.
+
+## 19. Worker questions and Command Centre table views (migration `0025_offers_qa_social`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 2 new tables, 4 foreign keys to users (3 set null, 1 cascade), 6 indexes (1 partial) and 9 CHECK
+constraints. Nothing dropped or altered.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 58 | worker-questions.ts | worker_questions | `ops.worker_questions` (`talent.worker_questions`, `site.worker_questions`, `ops.worker_questions_alerts`) |
+| 59 | staff-table-views.ts | staff_table_views | `admin.table_tools` (`_sticky_headers`, `_columns`, `_density`, `_saved_filters`) |
+
+- **worker_questions:** `_question_chk` (null or trimmed 1–600), `_answer_chk` (≤ 2000), `_answered_chk` (answered =
+  answer set), `_public_question_chk` (≤ 300), `_public_answer_chk` (≤ 3000), `_published_chk` (published = answered
+  with both public texts), `_translations_chk` (`jsonb_typeof = 'object'`). Text enums `WORKER_QUESTION_TOPICS`,
+  `WORKER_QUESTION_STATUSES`, `WORKER_QUESTION_LOCALES` (TS only). Indexes on (status, created_at), each user FK, and a
+  partial index on (topic, published_at) where published. The question column is nullable so Remove, erasure and the
+  purge task can clear the worker's words while a published staff copy stays.
+- **staff_table_views:** primary key (user_id, table_key); `_saved_filters_chk` (`jsonb_typeof = 'array'`),
+  `_hidden_columns_chk` (cardinality ≤ 40). Text enums `STAFF_TABLE_KEYS`, `STAFF_TABLE_DENSITIES` (TS only); saved
+  filter name ≤ 60 and query ≤ 1000 are checked by zod. Index on table_key.
+- **TypeScript only (no SQL):** notification events `question.received` (staff) and `question.answered` (worker),
+  scheduled task `worker_questions.purge`, settings `worker_questions.max_open` / `_keep_days`, `job_cards.max_trades`
+  / `_footer_line`, `a11y.largest_text_percent` / `_remember_days`, `table_tools.saved_filters_max` /
+  `_compact_default`. The offer comparison, job cards and accessibility bar store nothing in the database (the bar uses
+  the `vsg_a11y` cookie on the device).

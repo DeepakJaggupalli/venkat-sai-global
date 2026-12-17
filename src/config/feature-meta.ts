@@ -113,6 +113,15 @@ const WAVE_10 = {
   rates: "/admin/offer-check",
 } as const;
 
+/** Wave 11 (compare offers, worker questions, job cards, accessibility bar, tables) pages where these switches' numbers and texts are edited. */
+const WAVE_11 = {
+  rates: "/admin/offer-check",
+  questions: "/admin/settings#group-worker-questions",
+  jobCards: "/admin/settings#group-job-cards",
+  a11y: "/admin/settings#group-accessibility-bar",
+  tables: "/admin/settings#group-command-centre-tables",
+} as const;
+
 const TALENT = ["portal.talent"] as const;
 const EMPLOYER = ["portal.employer"] as const;
 const PARTNER = ["portal.recruiter"] as const;
@@ -417,6 +426,28 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "site.how_it_works": { area: "website", description: "A page with the seven steps from applying to support abroad. Off: the page and its links are hidden." },
   "site.how_it_works_home": { area: "website", description: "The workers section of the homepage shows the seven-step journey timeline. Off: the previous five-step section.", controls: ["Homepage: journey timeline in the workers section"] },
   "talent.how_it_works": { area: "talent", description: "Workers who have not sent a CV or applied yet see the seven-step journey on their People Portal home. Off: the card is hidden.", parents: TALENT, controls: ["People Portal home: how it works card"] },
+  // Wave 11
+  "site.compare_offers": { area: "website", description: "Workers put two job offers side by side: pay, allowances, own costs, hours, contract and benefits, each in its own currency. Worked out in the browser; nothing is stored. Off: the page and its card are hidden.", settingsHref: WAVE_11.rates },
+  "site.compare_offers_rupees": { area: "website", description: "An approximate rupee figure for each offer at the exchange rates the office typed, with their date. Off: each offer shows its own currency only.", parents: ["site.compare_offers"], settingsHref: WAVE_11.rates, controls: ["Rupee estimate on Compare two job offers"] },
+  "talent.compare_saved_jobs": { area: "talent", description: "Workers choose two saved jobs and see them side by side. Off: the compare form and page are hidden; saved jobs work as before.", parents: [...TALENT, "talent.saved_jobs"], controls: ["Compare form on Saved jobs"] },
+  "ops.worker_questions": { area: "recruitment", description: "Workers ask general questions; staff answer them privately and may publish a rewritten copy. Off: asking, the staff queue and the public page are hidden; saved questions are kept.", settingsHref: WAVE_11.questions },
+  "talent.worker_questions": { area: "talent", description: "An Ask a question page in the People Portal where workers ask and read the office's answers. Off: the page and its menu link are hidden.", parents: [...TALENT, "ops.worker_questions"], settingsHref: WAVE_11.questions },
+  "site.worker_questions": { area: "website", description: "Answers staff approved, shown by topic in English, Hindi and Telugu on /faqs/workers, with a link on the questions page. Off: the page and the link are hidden.", parents: ["content.faqs", "ops.worker_questions"], controls: ["Questions from workers link on /faqs"] },
+  "ops.worker_questions_alerts": { area: "notifications", description: "Staff get an in-app alert when a worker asks a question (topic only). Off: no alert; the queue still fills.", parents: ["ops.worker_questions"] },
+  "social.job_cards": { area: "social", description: "A designed picture of each published requirement poster (title, country, trades and pay as written, the no-fee line) to download or share. Off: the page and its links are hidden.", parents: ["site.requirements"], settingsHref: WAVE_11.jobCards, controls: ["Job cards button on Requirement posters and the share kit"] },
+  "social.job_cards_story": { area: "social", description: "Job cards also in story size (1080 x 1920). Off: square only.", parents: ["social.job_cards"], controls: ["Story size job card"] },
+  "social.job_cards_qr": { area: "social", description: "A QR code on job cards that opens the requirement page (or a share kit link). Off: the web address only.", parents: ["social.job_cards"], controls: ["QR code on job cards"] },
+  "a11y.bar": { area: "website", description: "A small bar where visitors choose larger text, high contrast or simple reading; the choice is remembered on their device. Off: no bar anywhere and the standard look.", settingsHref: WAVE_11.a11y },
+  "site.a11y_bar": { area: "website", description: "The accessibility bar at the top of every public page. Off: hidden on the website.", parents: ["a11y.bar"], controls: ["Accessibility bar on the website"] },
+  "talent.a11y_bar": { area: "talent", description: "The accessibility bar at the top of People Portal pages. Off: hidden in the People Portal.", parents: [...TALENT, "a11y.bar"], controls: ["Accessibility bar in the People Portal"] },
+  "a11y.text_size": { area: "website", description: "Larger text choice on the accessibility bar. Off: the choice is hidden and text is the standard size.", parents: ["a11y.bar"], settingsHref: WAVE_11.a11y, controls: ["Text size on the accessibility bar"] },
+  "a11y.high_contrast": { area: "website", description: "High contrast choice on the accessibility bar. Off: the choice is hidden and colours are standard.", parents: ["a11y.bar"], controls: ["High contrast on the accessibility bar"] },
+  "a11y.simple_reading": { area: "website", description: "Simple reading choice on the accessibility bar: no moving or decorative parts, wider line spacing, underlined links. Off: the choice is hidden.", parents: ["a11y.bar"], controls: ["Simple reading on the accessibility bar"] },
+  "admin.table_tools": { area: "command_centre", description: "Table tools on the main Command Centre lists (CV submissions, candidates, requirements, jobs, leads). Off: the tables look and work exactly as before; saved choices are kept.", settingsHref: WAVE_11.tables },
+  "admin.table_sticky_headers": { area: "command_centre", description: "Column headings stay in view while scrolling a long list. Off: they scroll away as before.", parents: ["admin.table_tools"], controls: ["Sticky column headings"] },
+  "admin.table_columns": { area: "command_centre", description: "Each staff member chooses which columns a list shows. Off: every column shows.", parents: ["admin.table_tools"], controls: ["Columns menu on the main lists"] },
+  "admin.table_density": { area: "command_centre", description: "Comfortable or compact rows per staff member. Off: the standard row height.", parents: ["admin.table_tools"], settingsHref: WAVE_11.tables, controls: ["Row density menu on the main lists"] },
+  "admin.table_saved_filters": { area: "command_centre", description: "Staff name and reuse a set of filters on a list (their own, not shared). Off: the saved filters menu is hidden; saved filters are kept.", parents: ["admin.table_tools"], settingsHref: WAVE_11.tables, controls: ["Saved filters menu on the main lists"] },
 };
 
 /** Pages that never sit behind a switch (core, legal and identity). */

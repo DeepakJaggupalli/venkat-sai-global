@@ -22,6 +22,7 @@ import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { countMatches, posterCriteriaFromList } from "@/modules/operations/cv-matching";
 import { countApplicantsByPoster, posterApplicantsPath } from "@/modules/operations/cv-submissions";
 import { posterShareDetails } from "@/modules/recruitment-posters/share";
+import { JobCardsButton } from "@/components/admin/job-cards/job-cards-button";
 import { listPosters, POSTER_PERMISSIONS } from "@/modules/recruitment-posters/service";
 import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
@@ -44,6 +45,7 @@ export default async function PostersPage({ searchParams }: { searchParams: Prom
   const canPublish = staffCan(ctx, "content.publish");
   const canEdit = staffCan(ctx, "content.edit");
   const shareKitOn = await featureOn("social.share_kit");
+  const jobCardsOn = await featureOn("social.job_cards");
   const canMatch = staffCan(ctx, "candidates.view");
   const matchOn = canMatch && (await featureOn("ops.cv_matching"));
   const [matches, applicants] = canMatch
@@ -149,6 +151,7 @@ export default async function PostersPage({ searchParams }: { searchParams: Prom
                     </Link>
                   </Button>
                 ) : null}
+                {p.status === "published" && jobCardsOn ? <JobCardsButton posterId={p.id} /> : null}
                 {matches ? (
                   <Button asChild variant="outline" size="sm">
                     <Link href={`/admin/requirements/posters/${p.id}/matches`} data-testid="poster-matches">

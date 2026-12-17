@@ -17,7 +17,7 @@ import { PUBLIC_TEXT_LOCALES, PUBLIC_TEXT_SCOPE_RE, type PublicTextLocale } from
 
 export const PUBLIC_TEXT_ADMIN_PATH = "/admin/content/text";
 
-export const EDITABLE_NAMESPACES = ["public-marketing", "public-safety", "staff-check", "worker-callback", "worker-tools", "offer-check", "talent-jobs", "talent-training", "worker-english", "country-guides", "worker-time", "worker-money", "worker-journey"] as const;
+export const EDITABLE_NAMESPACES = ["public-marketing", "public-safety", "staff-check", "worker-callback", "worker-tools", "offer-check", "talent-jobs", "talent-training", "worker-english", "country-guides", "worker-time", "worker-money", "worker-journey", "worker-compare", "worker-questions"] as const;
 export type EditableNamespace = (typeof EDITABLE_NAMESPACES)[number];
 
 export const HERO_KEYS = ["hero.eyebrow", "hero.title", "hero.intro"] as const;
@@ -55,6 +55,9 @@ export const NAMESPACE_SCOPES: readonly NamespaceScope[] = [
   // Wave 10: worker money and photo tools, and the how it works journey (each translator wraps its code text with overrideT).
   { kind: "namespace", scope: "worker-money", label: "Savings planner and photo checker", path: "/tools/savings-planner", paths: ["/tools/savings-planner", "/tools/photo-checker"], note: "The exchange rates are set on Offer checker and the photo sizes in Settings, not here." },
   { kind: "namespace", scope: "worker-journey", label: "How it works (journey steps)", path: "/how-it-works", paths: ["/how-it-works", "/"], note: "The same steps show on the homepage workers section and on the People Portal home. Odia and Arabic visitors see English." },
+  // Wave 11: compare two job offers and questions from workers (each translator wraps its code text with overrideT).
+  { kind: "namespace", scope: "worker-compare", label: "Compare two job offers", path: "/tools/compare-offers", paths: ["/tools/compare-offers"], note: "The exchange rates are set on Offer checker. The same words show on Compare saved jobs in the People Portal. Odia and Arabic visitors see English." },
+  { kind: "namespace", scope: "worker-questions", label: "Questions from workers (page words)", path: "/faqs/workers", paths: ["/faqs/workers"], note: "The page words around the questions. The questions and answers themselves are written by staff on Worker questions. Odia and Arabic visitors see English." },
 ];
 
 function hero(path: string, label: string, original: Partial<Record<HeroKey, string>>): HeroScope {

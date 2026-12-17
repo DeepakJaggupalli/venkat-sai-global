@@ -301,6 +301,33 @@ export const FEATURES = {
   "site.how_it_works": { default: true, name: "How it works page for workers (/how-it-works: apply, trade test, interview, medical, visa, travel, support abroad)", category: "Website" },
   "site.how_it_works_home": { default: true, name: "Homepage: the seven-step journey timeline in the workers section (off = the previous five-step section)", category: "Website" },
   "talent.how_it_works": { default: true, name: "People Portal home: the seven-step journey card for workers who have not sent a CV or applied yet", category: "People Portal" },
+  // Wave 11: compare offers, worker questions, job cards, accessibility bar, Command Centre tables.
+  // o1 Compare two job offers (src/modules/offer-compare; reuses the offer checker rules and rates).
+  "site.compare_offers": { default: true, name: "Compare two job offers side by side (/tools/compare-offers: pay, allowances, own costs, hours, contract and benefits of two offers; worked out in the browser, nothing stored)", category: "Website" },
+  "site.compare_offers_rupees": { default: true, name: "Compare two job offers: approximate rupee figure for each offer at the office exchange rates (off = amounts in each offer's own currency only)", category: "Website" },
+  "talent.compare_saved_jobs": { default: true, name: "People Portal: compare two saved jobs side by side (/talent/saved/compare)", category: "People Portal" },
+  // o2 Moderated worker questions (src/modules/worker-questions; extends the FAQs).
+  "ops.worker_questions": { default: true, name: "Worker questions: workers ask, staff answer (/admin/questions; off = asking, the queue and the public page are hidden; saved questions are kept)", category: "Content" },
+  "talent.worker_questions": { default: true, name: "People Portal: Ask a question page (/talent/questions: ask a general question and read the office's answers)", category: "People Portal" },
+  "site.worker_questions": { default: true, name: "Questions from workers on the website (/faqs/workers by topic in English, Hindi and Telugu, and its link on /faqs; only answers staff approved)", category: "Website" },
+  "ops.worker_questions_alerts": { default: true, name: "Tell staff when a worker asks a question (in-app; topic only, never the question or the name)", category: "Notifications" },
+  // o3 Social media job cards (src/modules/job-cards; extends requirement posters and the share kit).
+  "social.job_cards": { default: true, name: "Job cards for social media (/admin/requirements/posters/<id>/cards: a designed picture of a published requirement poster to download or share)", category: "Post everywhere" },
+  "social.job_cards_story": { default: true, name: "Job cards in story size (1080 x 1920 for WhatsApp status and Instagram stories; off = square only)", category: "Post everywhere" },
+  "social.job_cards_qr": { default: true, name: "QR code on job cards (opens the requirement page or the share kit link of the chosen site; off = the web address only)", category: "Post everywhere" },
+  // o4 Accessibility bar (src/modules/accessibility; remembered per device in a preference cookie).
+  "a11y.bar": { default: true, name: "Accessibility bar (larger text, high contrast and simple reading mode, remembered on the device; off = no bar and the standard look everywhere)", category: "Website" },
+  "site.a11y_bar": { default: true, name: "Accessibility bar on the public website", category: "Website" },
+  "talent.a11y_bar": { default: true, name: "Accessibility bar in the People Portal", category: "People Portal" },
+  "a11y.text_size": { default: true, name: "Accessibility bar: larger text choice", category: "Website" },
+  "a11y.high_contrast": { default: true, name: "Accessibility bar: high contrast choice", category: "Website" },
+  "a11y.simple_reading": { default: true, name: "Accessibility bar: simple reading mode (no moving or decorative parts, wider line spacing, underlined links)", category: "Website" },
+  // o5 Command Centre tables refresh (src/components/shared/data-table, src/modules/table-views).
+  "admin.table_tools": { default: true, name: "Command Centre tables: table tools on the main lists (CV submissions, candidates, requirements, jobs, leads; off = the tables exactly as before)", category: "Command Centre" },
+  "admin.table_sticky_headers": { default: true, name: "Command Centre tables: column headings stay in view while scrolling", category: "Command Centre" },
+  "admin.table_columns": { default: true, name: "Command Centre tables: choose which columns to show (remembered per staff member)", category: "Command Centre" },
+  "admin.table_density": { default: true, name: "Command Centre tables: comfortable or compact rows (remembered per staff member)", category: "Command Centre" },
+  "admin.table_saved_filters": { default: true, name: "Command Centre tables: saved filters (name and reuse a set of filters; per staff member)", category: "Command Centre" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

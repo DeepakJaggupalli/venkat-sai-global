@@ -93,6 +93,9 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
  * Wave 10: worker-notices (notice cards on the People Portal home and notice-type words), worker-money
  * (/tools/savings-planner and /tools/photo-checker) and worker-journey (/how-it-works, the homepage journey timeline and
  * the People Portal how it works card) follow the same rule.
+ * Wave 11: worker-compare (/tools/compare-offers and /talent/saved/compare), worker-questions (/talent/questions and
+ * /faqs/workers page words; the questions and answers themselves are typed by staff per language) and a11y-bar (the
+ * accessibility bar on the public website and in the People Portal) follow the same rule.
  */
 export const NAMESPACES = [
   "common",
@@ -132,6 +135,9 @@ export const NAMESPACES = [
   "worker-notices",
   "worker-money",
   "worker-journey",
+  "worker-compare",
+  "worker-questions",
+  "a11y-bar",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

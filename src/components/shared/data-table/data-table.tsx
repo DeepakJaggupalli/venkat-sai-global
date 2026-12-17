@@ -6,11 +6,12 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { cn } from "@/lib/utils";
 
 import { EmptyState } from "../empty-state";
-import type { DataTableColumn, DataTableSortState, MobileLayout, RowLink, StackBreakpoint } from "./types";
+import type { DataTableColumn, DataTableSortState, MobileLayout, RowLink, StackBreakpoint, TableDensity } from "./types";
 import {
   alignClass,
   ariaSort,
   columnLabel,
+  DENSITY_CLASSES,
   desktopColumns,
   isBlank,
   justifyClass,
@@ -19,6 +20,8 @@ import {
   resolveSortKey,
   sortHref,
   STACK_CLASSES,
+  STICKY_CLASSES,
+  visibleColumns,
 } from "./utils";
 
 /** A narrow leading cell (selection checkbox, drag handle). Shown first in the table and at the start of each mobile card. */
@@ -56,6 +59,12 @@ export type DataTableProps<T> = {
   leading?: DataTableLeading<T>;
   /** Marks rows as selected (adds data-state="selected" styling). */
   isRowSelected?: (row: T) => boolean;
+  /** Column ids a staff member chose to hide (table tools). The primary column and `hideable: false` columns always show. */
+  hiddenColumns?: readonly string[];
+  /** Row density of the wide table (table tools). Default: the standard (comfortable) rows. Cards ignore it. */
+  density?: TableDensity;
+  /** Keep the column headings in view while the wide table scrolls inside its own container (table tools). */
+  stickyHeader?: boolean;
   className?: string;
 };
 
@@ -94,6 +103,9 @@ export function DataTable<T>({
   footer,
   leading,
   isRowSelected,
+  hiddenColumns,
+  density = "comfortable",
+  stickyHeader = false,
   className,
 }: DataTableProps<T>) {
   const frame = cn("min-w-0 overflow-hidden", bordered && "rounded-xl border border-border bg-card shadow-xs", className);
@@ -114,20 +126,23 @@ export function DataTable<T>({
     );
   }
 
-  const tableCols = desktopColumns(columns);
-  const { primary, fields } = mobileCardColumns(columns);
+  const shown = visibleColumns(columns, hiddenColumns);
+  const tableCols = desktopColumns(shown);
+  const { primary, fields } = mobileCardColumns(shown);
   const stack = mobile === "cards" ? STACK_CLASSES[stackBelow] : null;
+  const rowSize = DENSITY_CLASSES[density];
+  const stickyHead = stickyHeader && STICKY_CLASSES.head;
 
   return (
     <div data-slot="data-table" className={frame}>
       {toolbar}
-      <div className={cn(stack?.table)}>
+      <div className={cn(stack?.table, stickyHeader && STICKY_CLASSES.scroll)}>
         <Table>
           <TableCaption className={cn(captionVisible ? "mt-0 caption-top px-4 py-3 text-left" : "sr-only")}>{caption}</TableCaption>
           <TableHeader className="bg-surface-subtle">
             <TableRow className="hover:bg-transparent">
               {leading ? (
-                <TableHead scope="col" className="h-10 w-10 pr-0 pl-4">
+                <TableHead scope="col" className={cn(rowSize.head, "w-10 pr-0 pl-4", stickyHead)}>
                   {leading.header}
                 </TableHead>
               ) : null}
@@ -138,7 +153,7 @@ export function DataTable<T>({
                     key={col.id}
                     scope="col"
                     aria-sort={sort ? ariaSort(key, sort.by, sort.dir) : undefined}
-                    className={cn("h-10 px-4 text-xs font-medium text-muted-foreground", alignClass(col.align), col.headerClassName)}
+                    className={cn(rowSize.head, "px-4 text-xs font-medium text-muted-foreground", alignClass(col.align), stickyHead, col.headerClassName)}
                   >
                     {key && sort ? <SortHeaderLink column={col} sortKey={key} sort={sort} /> : col.header}
                   </TableHead>
@@ -152,14 +167,16 @@ export function DataTable<T>({
               const selected = isRowSelected?.(row) ?? false;
               return (
                 <TableRow key={getRowId(row)} data-state={selected ? "selected" : undefined} className={cn(link && "relative cursor-pointer")}>
-                  {leading ? <TableCell className={cn("w-10 pr-0 pl-4", link && LIFT_INTERACTIVE)}>{leading.cell(row, rowIndex)}</TableCell> : null}
+                  {leading ? <TableCell className={cn("w-10 pr-0 pl-4", density === "compact" && rowSize.cell, link && LIFT_INTERACTIVE)}>{leading.cell(row, rowIndex)}</TableCell> : null}
                   {tableCols.map((col, colIndex) => {
                     const value = col.cell(row, rowIndex);
                     return (
                       <TableCell
                         key={col.id}
                         className={cn(
-                          "px-4 py-3 align-middle",
+                          "px-4",
+                          rowSize.cell,
+                          "align-middle",
                           col.nowrap === false || (!col.nowrap && col.align !== "right") ? "whitespace-normal" : "whitespace-nowrap",
                           col.align === "right" && "tabular-nums",
                           alignClass(col.align),

@@ -16,6 +16,7 @@ import { SHARE_IMAGE_LABELS, SHARE_IMAGE_SIZES, SHARE_KIT_SITES_PATH, type Share
 import { SOCIAL_IMAGE_PIXELS } from "@/modules/social/images";
 
 import { ShareKitSiteCardView } from "./_components/site-card";
+import { jobCardsHeaderActions } from "@/components/admin/job-cards/share-kit-actions";
 
 export const metadata: Metadata = { title: "Share kit" };
 
@@ -46,6 +47,7 @@ export default async function PosterShareKitPage({ params }: { params: Promise<{
         actions={[
           { label: "View on website", href: poster.publicPath, variant: "outline", external: true },
           ...(canSeeSites ? [{ label: "Sites and texts", href: SHARE_KIT_SITES_PATH, variant: "outline" as const }] : []),
+          ...(await jobCardsHeaderActions(poster.id)),
         ]}
       />
 

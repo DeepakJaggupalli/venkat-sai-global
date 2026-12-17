@@ -44,6 +44,9 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/tools/savings-planner", "site.savings_planner"],
   ["/tools/photo-checker", "site.photo_checker"],
   ["/how-it-works", "site.how_it_works"],
+  // Wave 11: compare two job offers (before /tools) and questions from workers (before /faqs).
+  ["/tools/compare-offers", "site.compare_offers"],
+  ["/faqs/workers", "site.worker_questions"],
   ["/tools", "site.worker_tools"],
   ["/resume-service", "services.resume_writing"],
   ["/blog", "content.blog"],

@@ -21,6 +21,7 @@ import { buildCandidateDataExport } from "@/modules/candidates/export";
 import type { StaffContext } from "@/modules/identity/authz";
 import { listConsentHistory } from "@/modules/identity/consent";
 import { storiesForExport } from "@/modules/worker-stories/queries";
+import { questionsForExport } from "@/modules/worker-questions/queries";
 
 import { exportExpiresAt } from "./constants";
 
@@ -47,6 +48,7 @@ export type PersonalDataBundle = {
   notifications: Record<string, unknown>[];
   supportRequests: Record<string, unknown>[];
   workerStories: Record<string, unknown>[];
+  workerQuestions: Record<string, unknown>[];
   analytics: unknown;
   files: Record<string, unknown>[];
   notes: string[];
@@ -167,6 +169,7 @@ export async function buildPersonalDataBundle(ctx: StaffContext, userId: string,
       messages: messages.filter((m) => m.ticketId === id).map((m) => ({ from: m.authorType === "requester" ? "you" : "Venkat Sai support", body: m.body, at: iso(m.createdAt) })),
     })),
     workerStories: await storiesForExport(userId),
+    workerQuestions: await questionsForExport(userId),
     analytics,
     files: ownedFiles.map((f) => ({ ...f, uploadedAt: iso(f.uploadedAt) })),
     notes: [

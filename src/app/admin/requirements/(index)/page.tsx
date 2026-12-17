@@ -4,6 +4,7 @@ import { HardHat, KanbanSquare, Table2 } from "lucide-react";
 import { z } from "zod";
 
 import { listStaffOptions } from "@/components/admin/queries";
+import { TableViewMenu } from "@/components/admin/table-views/table-view-menu";
 import { DataTable } from "@/components/shared/data-table";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -18,6 +19,7 @@ import { requireStaff } from "@/modules/identity/authz";
 import { REQUIREMENT_SOURCE_LABELS, REQUIREMENT_STATUS_LABELS, REQUIREMENT_URGENCY_LABELS } from "@/modules/operations/constants";
 import { listRequirements, requirementStatusCounts, type RequirementListItem } from "@/modules/operations/queries";
 import type { RequirementStatus } from "@/modules/operations/types";
+import { getTableView } from "@/modules/table-views/queries";
 import { countryOptions } from "@/modules/taxonomy/queries";
 import { WatchBadge } from "@/components/admin/employer-watch/watch-badge";
 import type { EmployerWatchLevel } from "@/db/schema/employer-watch";
@@ -51,17 +53,25 @@ export default async function RequirementsPage({ searchParams }: { searchParams:
   const page = board ? { page: 1, pageSize: 300, offset: 0 } : parsePage(sp, { defaultSize: 25 });
   const assignedTo = f.assignee === "me" ? ctx.user.id : f.assignee === "unassigned" ? "unassigned" : f.assignee && z.uuid().safeParse(f.assignee).success ? f.assignee : undefined;
 
-  const [result, counts, staff, countries] = await Promise.all([
+  const [result, counts, staff, countries, view] = await Promise.all([
     listRequirements(ctx, { status: board ? "open" : (f.status ?? "open"), urgency: f.urgency, source: f.source, assignedTo, countryCode: f.country, q: f.q }, page),
     requirementStatusCounts(ctx),
     listStaffOptions({ permission: "requirements.view" }),
     countryOptions(),
+    board ? null : getTableView(ctx, "requirements"),
   ]);
   const paperColumns = board ? [] : await employerPapersColumns(ctx, result.items);
   const watch = await watchLevelsFor(ctx, result.items.flatMap((r) => (r.organizationId ? [r.organizationId] : [])));
   const assigneeOptions = [{ value: "me", label: "Owned by me" }, { value: "unassigned", label: "No owner" }, ...staff];
   const statusOptions = [{ value: "open", label: "All open" }, ...opts(REQUIREMENT_STATUS_LABELS)];
   const awaiting = (counts.submitted ?? 0) + (counts.under_review ?? 0);
+  const chipSources = [
+    { param: "status", label: "Status", options: statusOptions },
+    { param: "urgency", label: "Urgency", options: opts(REQUIREMENT_URGENCY_LABELS) },
+    { param: "source", label: "Source", options: opts(REQUIREMENT_SOURCE_LABELS) },
+    { param: "assignee", label: "Owner", options: assigneeOptions },
+    { param: "country", label: "Country", options: countries },
+  ];
   const viewHref = (v: "table" | "board") => {
     const usp = new URLSearchParams();
     for (const [k, val] of Object.entries(sp)) if (typeof val === "string" && k !== "view" && k !== "page") usp.set(k, val);
@@ -86,22 +96,18 @@ export default async function RequirementsPage({ searchParams }: { searchParams:
         activeHref={viewHref(f.view)}
       />
       <FilterScope>
-        <FilterBar paramKeys={["q", "status", "urgency", "source", "assignee", "country"]} search={<SearchInput label="Search requirements by title, company, email or code" />}>
+        <FilterBar
+          paramKeys={["q", "status", "urgency", "source", "assignee", "country"]}
+          search={<SearchInput label="Search requirements by title, company, email or code" />}
+          actions={view ? <TableViewMenu view={view} chips={chipSources} /> : undefined}
+        >
           {board ? null : <FilterSelect param="status" label="Status" allLabel="All open" options={statusOptions} />}
           <FilterSelect param="urgency" label="Urgency" allLabel="Any urgency" options={opts(REQUIREMENT_URGENCY_LABELS)} />
           <FilterSelect param="source" label="Source" allLabel="All sources" options={opts(REQUIREMENT_SOURCE_LABELS)} />
           <FilterSelect param="assignee" label="Owner" allLabel="Anyone" options={assigneeOptions} />
           <FilterSelect param="country" label="Country" allLabel="All countries" options={countries} />
         </FilterBar>
-        <FilterChips
-          filters={[
-            { param: "status", label: "Status", options: statusOptions },
-            { param: "urgency", label: "Urgency", options: opts(REQUIREMENT_URGENCY_LABELS) },
-            { param: "source", label: "Source", options: opts(REQUIREMENT_SOURCE_LABELS) },
-            { param: "assignee", label: "Owner", options: assigneeOptions },
-            { param: "country", label: "Country", options: countries },
-          ]}
-        />
+        <FilterChips filters={chipSources} />
         <FilterPendingRegion>
           {board ? (
             <RequirementBoard items={result.items} total={result.total} watch={watch} />
@@ -136,6 +142,9 @@ export default async function RequirementsPage({ searchParams }: { searchParams:
                 { id: "submitted", header: "Submitted", nowrap: true, cell: (r) => (r.submittedAt ? <RelativeTime value={r.submittedAt} /> : <span className="text-muted-foreground">Draft</span>) },
               ]}
               empty={<EmptyState icon={<HardHat />} title="No requirements match" description="Requirements arrive from the Employer Portal and the public “Post a requirement” form." />}
+              hiddenColumns={view?.hiddenColumns}
+              density={view?.density ?? undefined}
+              stickyHeader={view?.sticky}
               footer={<Pagination pathname="/admin/requirements" searchParams={sp} page={result.page} pageCount={result.pageCount} total={result.total} pageSize={result.pageSize} itemLabel="requirements" />}
             />
           )}

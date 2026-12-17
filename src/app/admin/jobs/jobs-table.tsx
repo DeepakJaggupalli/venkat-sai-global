@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ActionForm } from "@/components/admin/action-form";
+import type { DataTableProps } from "@/components/shared/data-table";
 import type { BulkAction } from "@/components/shared/data-table/selectable-data-table";
 import { SelectableDataTable } from "@/components/shared/data-table/selectable-data-table";
 import { DateText } from "@/components/shared/date-text";
@@ -33,6 +34,9 @@ export type AdminJobRow = {
 
 type BulkFn = (ids: string[]) => Promise<ActionResult<unknown>>;
 
+/** Table tools choices (hidden columns, density, sticky headings); omitted while the tools are off. */
+export type AdminJobsTableLook = Pick<DataTableProps<AdminJobRow>, "hiddenColumns" | "density" | "stickyHeader">;
+
 /**
  * Admin job list with row selection. One-click bulk actions run immediately; actions needing a reason
  * or a date open the details panel below the table (reasons are shown to employers).
@@ -41,10 +45,12 @@ export function AdminJobsTable({
   rows,
   actions,
   can,
+  look,
 }: {
   rows: AdminJobRow[];
   actions: { approve?: BulkFn; publish?: BulkFn; unpublish?: BulkFn; resume?: BulkFn };
   can: { decide: boolean; manage: boolean; feature: boolean };
+  look?: AdminJobsTableLook;
 }) {
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>([]);
@@ -106,6 +112,7 @@ export function AdminJobsTable({
           { id: "closes", header: "Closes", hideOnMobile: true, cell: (r) => (r.closesAt ? <DateText value={r.closesAt} /> : <span className="text-muted-foreground">—</span>) },
         ]}
         empty={<EmptyState title="No jobs match" description="Try clearing a filter, or create a job for a client." primaryAction={{ label: "Clear filters", href: "/admin/jobs", variant: "outline" }} />}
+        {...look}
       />
       {selected.length > 0 && detailOptions.length ? (
         <section aria-labelledby="bulk-details-title" className="rounded-xl border border-border bg-card p-4 shadow-xs">

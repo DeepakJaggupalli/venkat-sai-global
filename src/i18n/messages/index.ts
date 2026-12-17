@@ -38,6 +38,9 @@ import en_worker_time from "./en/worker-time.json";
 import en_worker_notices from "./en/worker-notices.json";
 import en_worker_money from "./en/worker-money.json";
 import en_worker_journey from "./en/worker-journey.json";
+import en_worker_compare from "./en/worker-compare.json";
+import en_worker_questions from "./en/worker-questions.json";
+import en_a11y_bar from "./en/a11y-bar.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -75,6 +78,9 @@ import hi_worker_time from "./hi/worker-time.json";
 import hi_worker_notices from "./hi/worker-notices.json";
 import hi_worker_money from "./hi/worker-money.json";
 import hi_worker_journey from "./hi/worker-journey.json";
+import hi_worker_compare from "./hi/worker-compare.json";
+import hi_worker_questions from "./hi/worker-questions.json";
+import hi_a11y_bar from "./hi/a11y-bar.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -112,6 +118,9 @@ import te_worker_time from "./te/worker-time.json";
 import te_worker_notices from "./te/worker-notices.json";
 import te_worker_money from "./te/worker-money.json";
 import te_worker_journey from "./te/worker-journey.json";
+import te_worker_compare from "./te/worker-compare.json";
+import te_worker_questions from "./te/worker-questions.json";
+import te_a11y_bar from "./te/a11y-bar.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -156,6 +165,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-notices": en_worker_notices as Messages,
     "worker-money": en_worker_money as Messages,
     "worker-journey": en_worker_journey as Messages,
+    "worker-compare": en_worker_compare as Messages,
+    "worker-questions": en_worker_questions as Messages,
+    "a11y-bar": en_a11y_bar as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -195,6 +207,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-notices": hi_worker_notices as Messages,
     "worker-money": hi_worker_money as Messages,
     "worker-journey": hi_worker_journey as Messages,
+    "worker-compare": hi_worker_compare as Messages,
+    "worker-questions": hi_worker_questions as Messages,
+    "a11y-bar": hi_a11y_bar as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -234,6 +249,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-notices": te_worker_notices as Messages,
     "worker-money": te_worker_money as Messages,
     "worker-journey": te_worker_journey as Messages,
+    "worker-compare": te_worker_compare as Messages,
+    "worker-questions": te_worker_questions as Messages,
+    "a11y-bar": te_a11y_bar as Messages,
   },
 };
 

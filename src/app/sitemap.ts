@@ -53,6 +53,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/blog", priority: 0.5, changeFrequency: "weekly" },
   { path: "/events", priority: 0.6, changeFrequency: "daily" },
   { path: "/faqs", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/faqs/workers", priority: 0.5, changeFrequency: "weekly" },
   { path: "/contact", priority: 0.6, changeFrequency: "yearly" },
   { path: "/safe-recruitment", priority: 0.6, changeFrequency: "yearly" },
   { path: "/verify-certificate", priority: 0.4, changeFrequency: "yearly" },
@@ -66,6 +67,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/tools/time-converter", priority: 0.5, changeFrequency: "monthly" },
   { path: "/tools/savings-planner", priority: 0.5, changeFrequency: "monthly" },
   { path: "/tools/photo-checker", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/tools/compare-offers", priority: 0.5, changeFrequency: "monthly" },
   { path: "/grievance", priority: 0.3, changeFrequency: "yearly" },
 ];
 

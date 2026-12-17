@@ -12,6 +12,7 @@ import { linkCheckFor } from "@/components/public/link-check";
 import { PushServiceWorker } from "@/components/public/push/job-alerts";
 import { getNavigation, getSiteSettings, getTickerAnnouncement, legalEntityName, toFooterColumns, toLegalLinks, toNavItems, toSocialLinks } from "@/components/public/site-data";
 import { WhatsAppFloat } from "@/components/public/whatsapp-float";
+import { A11yBar } from "@/components/a11y/a11y-bar";
 import { getSiteLook } from "@/modules/site-look/queries";
 import { cn } from "@/lib/utils";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
@@ -43,6 +44,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   return (
     // The public website look follows its own switch: off, the layout root has no .pub-site scope (globals.css) and the pages keep the previous look.
     <div lang="en" className={cn(newLook && "pub-site", look.presetClass, "flex min-h-dvh flex-col bg-background")}>
+      {on.has("site.a11y_bar") ? <A11yBar surface="public" /> : null}
       <PublicHeader
         account={account}
         logo={look.logo}

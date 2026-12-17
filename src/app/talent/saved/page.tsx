@@ -12,6 +12,7 @@ import { listSavedJobs } from "@/modules/jobs/saved-alerts-service";
 import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 import { ClearUnavailableButton } from "./clear-unavailable-button";
+import { CompareSavedJobsForm } from "@/components/talent/compare-saved-form";
 import { requireOnboardedCandidate } from "../_lib/guard";
 
 type PageProps = { searchParams: Promise<SearchParams> };
@@ -40,6 +41,7 @@ export default async function SavedJobsPage({ searchParams }: PageProps) {
       {result.items.length ? (
         <>
           <p className="text-sm text-muted-foreground">{t("saved.count", { count: result.total })}</p>
+          <CompareSavedJobsForm user={user} locale={locale} />
           <ul className="grid gap-3 xl:grid-cols-2" aria-label={t("saved.title")}>
             {result.items.map((job) => (
               <li key={job.id} className="flex">

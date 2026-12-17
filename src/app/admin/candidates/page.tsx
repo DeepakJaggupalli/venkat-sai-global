@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { DownloadExcelButton } from "@/components/admin/download-excel-button";
+import { TableViewMenu } from "@/components/admin/table-views/table-view-menu";
 import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterBar, FilterChips, FilterPendingRegion, FilterScope, FilterSelect, SearchInput } from "@/components/shared/filters";
@@ -13,6 +14,7 @@ import { CANDIDATE_AVAILABILITY_OPTIONS, CANDIDATE_VERIFICATION_LEVEL_OPTIONS } 
 import { parseCandidateSearchParams } from "@/modules/candidates/schemas";
 import { searchCandidates } from "@/modules/candidates/search";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { getTableView } from "@/modules/table-views/queries";
 import { countryOptions, getSkillsByIds, industryOptions, listLanguages } from "@/modules/taxonomy/queries";
 
 import { optionsFrom } from "../pipeline/_shared/server";
@@ -42,12 +44,13 @@ export default async function CandidatesPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   const filters = parseCandidateSearchParams(params);
   if (!staffCan(staff, "candidates.manage")) filters.includeHidden = false;
-  const [result, countries, languages, selectedSkills, industries] = await Promise.all([
+  const [result, countries, languages, selectedSkills, industries, view] = await Promise.all([
     searchCandidates(filters, { kind: "staff", ctx: staff }),
     countryOptions(),
     listLanguages(),
     getSkillsByIds(filters.skillIds),
     industryOptions(),
+    getTableView(staff, "candidates"),
   ]);
   const languageOptions = languages.map((l) => ({ value: l.code, label: l.name }));
   const availabilityOptions = optionsFrom(CANDIDATE_AVAILABILITY_OPTIONS);
@@ -79,6 +82,26 @@ export default async function CandidatesPage({ searchParams }: { searchParams: P
     "includeHidden",
     "sort",
   ];
+  const chipSources = [
+    { param: "countryCode", label: "Lives in", options: countries },
+    { param: "preferredCountryCode", label: "Wants to work in", options: countries },
+    { param: "availability", label: "Availability", options: availabilityOptions },
+    { param: "experienceMinYears", label: "Experience", options: experienceOptions },
+    { param: "languageCodes", label: "Language", options: languageOptions },
+    { param: "minVerificationLevel", label: "Verification", options: levelOptions },
+    { param: "openToOverseas", label: "Open to overseas", options: YES },
+    { param: "passportValid", label: "Valid passport", options: YES },
+    { param: "expiringSoon", label: "Expiring soon", options: YES },
+    { param: "assessedOnly", label: "Assessed", options: YES },
+    { param: "activeWithinDays", label: "Active", options: activeOptions },
+  ];
+  /** Names the filters in the "Save current filters" dialog (the chips plus the filters the chips leave out). */
+  const savedFilterChips = [
+    ...chipSources,
+    { param: "skillIds", label: "Skill", options: selectedSkills.map((s) => ({ value: s.id, label: s.name })) },
+    { param: "industryIds", label: "Industry", options: industries },
+    { param: "sort", label: "Sort", options: sortOptions },
+  ];
 
   return (
     <div className="space-y-6">
@@ -89,7 +112,11 @@ export default async function CandidatesPage({ searchParams }: { searchParams: P
         actions={<DownloadExcelButton href="/admin/candidates/export" searchParams={params} keys={paramKeys} />}
       />
       <FilterScope>
-        <FilterBar paramKeys={paramKeys} search={<SearchInput label="Search by role, skill, headline or city" />}>
+        <FilterBar
+          paramKeys={paramKeys}
+          search={<SearchInput label="Search by role, skill, headline or city" />}
+          actions={view ? <TableViewMenu view={view} chips={savedFilterChips} /> : undefined}
+        >
           <SkillFilter selected={selectedSkills.map((s) => ({ value: s.id, label: s.name }))} />
           <FilterSelect param="industryIds" label="Industry" allLabel="Any industry" options={industries} />
           <FilterSelect param="countryCode" label="Lives in" allLabel="Any country" options={countries} />
@@ -108,21 +135,7 @@ export default async function CandidatesPage({ searchParams }: { searchParams: P
           {staffCan(staff, "candidates.manage") ? <FilterSelect param="includeHidden" label="Include hidden profiles" allLabel="No" options={YES} /> : null}
           <FilterSelect param="sort" label="Sort" allLabel="Best match" options={sortOptions} />
         </FilterBar>
-        <FilterChips
-          filters={[
-            { param: "countryCode", label: "Lives in", options: countries },
-            { param: "preferredCountryCode", label: "Wants to work in", options: countries },
-            { param: "availability", label: "Availability", options: availabilityOptions },
-            { param: "experienceMinYears", label: "Experience", options: experienceOptions },
-            { param: "languageCodes", label: "Language", options: languageOptions },
-            { param: "minVerificationLevel", label: "Verification", options: levelOptions },
-            { param: "openToOverseas", label: "Open to overseas", options: YES },
-            { param: "passportValid", label: "Valid passport", options: YES },
-            { param: "expiringSoon", label: "Expiring soon", options: YES },
-            { param: "assessedOnly", label: "Assessed", options: YES },
-            { param: "activeWithinDays", label: "Active", options: activeOptions },
-          ]}
-        />
+        <FilterChips filters={chipSources} />
         <FilterPendingRegion>
           <DataTable
             caption="Candidate search results"
@@ -178,6 +191,9 @@ export default async function CandidatesPage({ searchParams }: { searchParams: P
               { id: "active", header: "Last active", hideOnMobile: true, cell: (c) => (c.lastActiveAt ? <RelativeTime value={c.lastActiveAt} /> : "—") },
             ]}
             empty={<EmptyState title="No candidates match" description="Try fewer filters or a broader search term." />}
+            hiddenColumns={view?.hiddenColumns}
+            density={view?.density ?? undefined}
+            stickyHeader={view?.sticky}
             footer={<Pagination pathname="/admin/candidates" searchParams={params} page={result.page} pageCount={result.pageCount} total={result.total} pageSize={result.pageSize} itemLabel="candidates" />}
           />
         </FilterPendingRegion>

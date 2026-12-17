@@ -24,6 +24,7 @@ import {
   organizationMembers,
   savedJobs,
   staffCalendarFeeds,
+  staffTableViews,
   staffVerifications,
   supportTickets,
   userTwoFactor,
@@ -39,6 +40,7 @@ import { invalidateUserSessions } from "@/modules/identity/session";
 import { createStaffTask } from "@/modules/operations/service";
 import { handOverSoleOwnerships, type OwnerHandover } from "@/modules/organizations/erasure";
 import { withdrawStoriesOfUser } from "@/modules/worker-stories/worker";
+import { clearQuestionsOfUser } from "@/modules/worker-questions/service";
 
 import { ERASABLE_FILE_PURPOSES, RETENTION_EXCEPTIONS } from "./constants";
 
@@ -146,7 +148,9 @@ export async function eraseAccount(ctx: StaffContext, input: { userId: string; r
     await tx.delete(verificationTokens).where(eq(verificationTokens.userId, userId));
     await tx.delete(staffVerifications).where(eq(staffVerifications.userId, userId));
     await tx.delete(staffCalendarFeeds).where(eq(staffCalendarFeeds.userId, userId));
+    await tx.delete(staffTableViews).where(eq(staffTableViews.userId, userId));
     await withdrawStoriesOfUser(userId, { tx, actor: "privacy" });
+    await clearQuestionsOfUser(userId, { tx });
     // Before the memberships go: an organisation this person solely owns gets a new owner or is flagged to staff.
     const handovers = await handOverSoleOwnerships(tx, userId, { requestCode: input.requestCode, actorUserId: ctx.user.id });
     const memberships = await tx

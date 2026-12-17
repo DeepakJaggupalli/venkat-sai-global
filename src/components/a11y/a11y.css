@@ -1,0 +1,159 @@
+/*
+ * Accessibility bar (src/components/a11y/a11y-bar.tsx). Every rule here acts only while the bar's root carries one of
+ * its data attributes, i.e. while the visitor has chosen something AND that part is switched on; otherwise nothing in
+ * this file matches and the page keeps its standard look (globals.css tokens, Website look presets).
+ * `html:root:has(...)` carries the choice to the whole page, menus and dialogs portalled to <body> included, without
+ * touching the root layout; its specificity (0,2,1) beats the Website look presets (`:root:has(.theme-x)`, 0,2,0) and
+ * the `.pub-site` / `.theme-x` scopes on the public layout root. Unlayered, so it also beats Tailwind utilities.
+ */
+
+/* Larger text: the root font size (pages use rem). One rule per 5% step; "Large" is half way to the a11y.largest_text_percent setting. */
+html:root:has([data-a11y-text="105"]) {
+  font-size: 105%;
+}
+html:root:has([data-a11y-text="110"]) {
+  font-size: 110%;
+}
+html:root:has([data-a11y-text="115"]) {
+  font-size: 115%;
+}
+html:root:has([data-a11y-text="120"]) {
+  font-size: 120%;
+}
+html:root:has([data-a11y-text="125"]) {
+  font-size: 125%;
+}
+html:root:has([data-a11y-text="130"]) {
+  font-size: 130%;
+}
+html:root:has([data-a11y-text="135"]) {
+  font-size: 135%;
+}
+html:root:has([data-a11y-text="140"]) {
+  font-size: 140%;
+}
+html:root:has([data-a11y-text="145"]) {
+  font-size: 145%;
+}
+html:root:has([data-a11y-text="150"]) {
+  font-size: 150%;
+}
+/* Phones: header rows (public header, portal top bar) may wrap instead of overflowing at 360px; long words break. */
+@media (width < 40rem) {
+  html:root:has([data-a11y-text]) header > .h-16 {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 4rem;
+    row-gap: 0.25rem;
+    padding-block: 0.25rem;
+  }
+  html:root:has([data-a11y-text]) main {
+    overflow-wrap: break-word;
+  }
+}
+
+/* High contrast: black on white, darker text variants and borders, a thick focus outline. Images are untouched. */
+html:root:has([data-a11y-contrast="1"]),
+html:root:has([data-a11y-contrast="1"]) :where(.pub-site, [class^="theme-"], [class*=" theme-"]) {
+  --background: #fff;
+  --surface: #fff;
+  --card: #fff;
+  --popover: #fff;
+  --primary-foreground: #fff;
+  --foreground: #000;
+  --card-foreground: #000;
+  --popover-foreground: #000;
+  --secondary-foreground: #000;
+  --accent-foreground: #000;
+  --sidebar-foreground: #000;
+  --sidebar-accent-foreground: #000;
+  --primary: #000;
+  --muted-foreground: #1f2329;
+  --border: #000;
+  --input: #000;
+  --ring: #000;
+  --sidebar-border: #000;
+  --sidebar-ring: #000;
+  --pub-ink: #000;
+  --pub-line: #000;
+  --pub-line-strong: #000;
+  --pub-on-ink-muted: #fff;
+  --accent-text: #0c4a6e;
+  --brand-teal-strong: #0c4a6e;
+  --brand-gold-strong: #0c4a6e;
+  --sidebar-primary: #0c4a6e;
+  --info: #0c4a6e;
+  --success-strong: #14532d;
+  --warning-strong: #573a06;
+  --danger-strong: #7f1d1d;
+  --brand-green-strong: #14532d;
+}
+/* Accent and status hues used as text switch to their AA "-strong" variants. */
+html:root:has([data-a11y-contrast="1"]) .text-teal {
+  color: var(--brand-teal-strong);
+}
+html:root:has([data-a11y-contrast="1"]) .text-success {
+  color: var(--success-strong);
+}
+html:root:has([data-a11y-contrast="1"]) .text-warning {
+  color: var(--warning-strong);
+}
+html:root:has([data-a11y-contrast="1"]) :focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Links underlined (high contrast and simple reading); button-styled links keep their look. */
+html:root:has(:is([data-a11y-contrast="1"], [data-a11y-reading="1"])) :is(main, footer) a:not([data-slot="button"]) {
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+}
+
+/*
+ * Simple reading: nothing moves (animations and transitions off, like prefers-reduced-motion in globals.css, but
+ * `none` so nothing finishes early: the hero poster slideshow stays on its first poster, arrows still work), the
+ * marquee rails stand still as a wrapped list, empty aria-hidden decorations in public hero blocks are hidden, wider
+ * line spacing and readable line length. Content and form fields are never hidden. Loading spinners keep turning.
+ */
+html:root:has([data-a11y-reading="1"]) {
+  scroll-behavior: auto;
+}
+html:root:has([data-a11y-reading="1"]) :where(*:not(.animate-spin)),
+html:root:has([data-a11y-reading="1"]) ::before,
+html:root:has([data-a11y-reading="1"]) ::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html:root:has([data-a11y-reading="1"]) .marquee-track {
+  flex-wrap: wrap;
+  width: auto;
+  justify-content: center;
+}
+html:root:has([data-a11y-reading="1"]) .marquee-track [data-marquee-copy] {
+  display: none;
+}
+html:root:has([data-a11y-reading="1"]) .marquee-mask {
+  mask-image: none;
+}
+html:root:has([data-a11y-reading="1"]) .js-reveal [data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+html:root:has([data-a11y-reading="1"]) :is(.lift, .job-card):is(:hover, :focus-within) {
+  transform: none;
+}
+html:root:has([data-a11y-reading="1"]) .pub-site .pub-hero [aria-hidden="true"]:empty,
+html:root:has([data-a11y-reading="1"]) [aria-hidden="true"]:has(> [style*="vsg-fill"]) {
+  display: none;
+}
+html:root:has([data-a11y-reading="1"]) main :is(p, li, dd, blockquote) {
+  line-height: 1.8;
+}
+html:root:has([data-a11y-reading="1"]) main p {
+  max-width: 70ch;
+}
+html:root:has([data-a11y-reading="1"]) main :is(.text-center p, p.text-center) {
+  margin-inline: auto;
+}

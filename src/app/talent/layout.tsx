@@ -9,6 +9,7 @@ import { I18nProvider } from "@/i18n/client";
 import { NAMESPACES } from "@/i18n/config";
 import { getClientMessages, getT } from "@/i18n/server";
 import { requireUser } from "@/modules/identity/session";
+import { A11yBar } from "@/components/a11y/a11y-bar";
 
 /** Shared words + every People Portal namespace, so client components can call useT() anywhere in /talent. */
 const TALENT_NAMESPACES = NAMESPACES.filter((ns) => ns === "common" || ns.startsWith("talent-"));
@@ -43,7 +44,7 @@ export default async function TalentLayout({ children }: { children: ReactNode }
 
   return (
     <I18nProvider locale={locale} messages={messages}>
-      <PortalShell portal="talent" user={toShellUser(user)} portals={portals} locale={locale} defaultCollapsed={collapsed} features={[...(await enabledFeatures())]}>
+      <PortalShell portal="talent" user={toShellUser(user)} portals={portals} locale={locale} defaultCollapsed={collapsed} features={[...(await enabledFeatures())]} banner={<A11yBar surface="talent" />}>
         {children}
       </PortalShell>
     </I18nProvider>
