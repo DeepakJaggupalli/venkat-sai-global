@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil } from "lucide-react";
+import { ListOrdered, Pencil } from "lucide-react";
 import Link from "next/link";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -15,11 +15,14 @@ export function RequirementActions({
   isDraft,
   cancellable,
   submitBlockedReason,
+  guidedForm = false,
 }: {
   requirementId: string;
   isDraft: boolean;
   cancellable: boolean;
   submitBlockedReason: string | null;
+  /** The guided form is switched on: offer "Continue in steps" next to "Edit draft". */
+  guidedForm?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -37,6 +40,13 @@ export function RequirementActions({
               <Pencil aria-hidden="true" /> Edit draft
             </Link>
           </Button>
+          {guidedForm ? (
+            <Button variant="ghost" asChild>
+              <Link href={`/employer/requirements/${requirementId}/edit?form=steps`}>
+                <ListOrdered aria-hidden="true" /> Continue in steps
+              </Link>
+            </Button>
+          ) : null}
         </>
       ) : null}
       {cancellable ? (

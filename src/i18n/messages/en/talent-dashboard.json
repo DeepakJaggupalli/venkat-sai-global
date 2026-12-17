@@ -222,6 +222,7 @@
   "home.bookings.bookAnother": "Book a date",
   "home.bookings.kind.trade_test": "Trade test",
   "home.bookings.kind.training": "Training",
+  "home.bookings.kind.interview": "Interview day",
   "home.bookings.status.booked": "Booked",
   "home.bookings.status.attended": "Attended",
   "home.bookings.status.no_show": "Missed",

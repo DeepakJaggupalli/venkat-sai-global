@@ -1,0 +1,19 @@
+{
+  "kind.trade_test": "ट्रेड टेस्ट",
+  "kind.training": "ट्रेनिंग",
+  "kind.interview": "इंटरव्यू का दिन",
+  "event.title": "{kind}: {title} (Venkat Sai)",
+  "event.trade": "ट्रेड: {trade}",
+  "event.code": "बुकिंग कोड: {code}। आने पर इसे डेस्क पर दिखाएँ।",
+  "event.when": "तारीख और समय: {date}, {time} भारतीय समय (IST)",
+  "event.timeRange": "{start} से {end} तक",
+  "event.venue": "जगह: {venue}",
+  "event.bring": "साथ में क्या लाना है: {text}",
+  "event.fees": "फ़ीस (जैसा हमारे ऑफ़िस ने लिखा है): {text}",
+  "event.neverPay": "नौकरी, वीज़ा या इंटरव्यू के लिए किसी को भी पैसे न दें। अगर कोई नौकरी के बदले पैसे माँगे, तो हमें बताएँ।",
+  "event.contact": "कोई सवाल हो तो +91 {phone} पर WhatsApp या कॉल करें",
+  "event.prepare": "इंटरव्यू और ट्रेड टेस्ट की तैयारी कैसे करें: {url}",
+  "event.details": "पूरी जानकारी और दूसरी तारीखें: {url}",
+  "link.add": "कैलेंडर में जोड़ें",
+  "link.hint": "तारीख, समय और जगह आपके फ़ोन के कैलेंडर में सेव हो जाएँगे।"
+}

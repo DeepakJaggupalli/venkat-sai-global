@@ -222,6 +222,7 @@
   "home.bookings.bookAnother": "तारीख बुक करें",
   "home.bookings.kind.trade_test": "ट्रेड टेस्ट",
   "home.bookings.kind.training": "ट्रेनिंग",
+  "home.bookings.kind.interview": "इंटरव्यू का दिन",
   "home.bookings.status.booked": "बुक है",
   "home.bookings.status.attended": "पहुँचे",
   "home.bookings.status.no_show": "नहीं आए",

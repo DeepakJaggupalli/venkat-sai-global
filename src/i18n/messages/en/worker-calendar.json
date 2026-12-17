@@ -1,0 +1,19 @@
+{
+  "kind.trade_test": "Trade test",
+  "kind.training": "Training",
+  "kind.interview": "Interview day",
+  "event.title": "{kind}: {title} (Venkat Sai)",
+  "event.trade": "Trade: {trade}",
+  "event.code": "Booking code: {code}. Show it at the desk when you come.",
+  "event.when": "Date and time: {date}, {time} India time (IST)",
+  "event.timeRange": "{start} to {end}",
+  "event.venue": "Place: {venue}",
+  "event.bring": "What to bring: {text}",
+  "event.fees": "Fees (as written by our office): {text}",
+  "event.neverPay": "Never pay anyone to get a job, a visa or an interview. If someone asks you for money for a job, tell us.",
+  "event.contact": "Questions: WhatsApp or call +91 {phone}",
+  "event.prepare": "How to get ready for the interview and trade test: {url}",
+  "event.details": "Details and other dates: {url}",
+  "link.add": "Add to calendar",
+  "link.hint": "Saves the date, time and place in your phone's calendar."
+}

@@ -342,6 +342,23 @@ const ADMIN: PortalGuide = {
       ],
     },
     {
+      id: "day-badges",
+      topic: "Day badges for interview and test days",
+      summary: "Print a badge for each person booked on a date: name, photo or initials, trade, booking code, date, place and a check-in QR code.",
+      icon: CalendarCheck2,
+      permission: "recruitment.assessments",
+      feature: "ops.day_badges",
+      steps: [
+        "Open the booking date and tap Print day badges (PDF): an A4 sheet with 8 badges, one for everyone still booked. Cut along the marks.",
+        "Need one badge only (a late booking or a lost badge)? Tap Badge under the person's booking code.",
+        "Photos appear only from the person's own People Portal profile under the booked name, and only for staff who may view candidates. Otherwise the badge shows initials.",
+        "A name in Telugu or Hindi letters gets a blank line: write it by hand.",
+        "At the desk, scan the QR code with the phone camera: it opens the person's check-in page. The QR holds no name or phone number and stops working two days after the date.",
+        "Every print is recorded in the data access log.",
+      ],
+      links: [{ label: "Test & training bookings", href: "/admin/bookings" }],
+    },
+    {
       id: "token-queue",
       topic: "Token queue on interview and test days",
       summary: "Give each person a token number, call them to a counter or room and show the numbers on the waiting-room screen.",
@@ -857,6 +874,21 @@ const ADMIN: PortalGuide = {
       ],
     },
     {
+      id: "privacy-requests",
+      topic: "Privacy requests (copy, correction, deletion)",
+      summary: "Answer people who ask for a copy of their data, a correction or deletion, before the due date.",
+      icon: ShieldCheck,
+      permission: "privacy.requests",
+      steps: [
+        "Privacy requests: open the oldest or overdue request first. The due date comes from the privacy request deadline setting (30 days unless changed).",
+        "Confirm who the person is, then press Start processing.",
+        "Correction: the request shows which details the person picked. Fix the record, then complete the request with what changed.",
+        "Deletion: check “What we must keep” (active placement, invoices, certificates, emigration records, open problems). The records-kept text is filled in from it; edit it if needed, then type ERASE to close and anonymise the account.",
+        "Everything you do is saved in the request history.",
+      ],
+      links: [{ label: "Privacy requests", href: "/admin/privacy" }],
+    },
+    {
       id: "people-settings",
       topic: "Users, roles, settings and security",
       summary: "Staff accounts, what each role can do, and the audit trail.",
@@ -1101,6 +1133,7 @@ const TALENT: PortalGuide = {
       icon: ShieldCheck,
       steps: [
         "Privacy & data: download your data or ask us to delete it.",
+        "Privacy & data: see what we hold about you, and ask us to correct details you cannot change yourself, such as your date of birth.",
         "Account security: change your password and sign-in settings.",
         "Change the language with the language button at the top.",
       ],
@@ -1178,6 +1211,7 @@ const EMPLOYER: PortalGuide = {
       steps: [
         "Open Workforce requirements and tap New requirement.",
         "Add every trade with the number of people, salary and dates. Save a draft any time.",
+        "The guided form takes you step by step: job and trade, workers, place, salary and benefits, living conditions, contract, interview and documents. Check everything on the review step before you submit; Save draft works on every step.",
         "Submit it. Venkat Sai reviews it and gets back to you. After submitting, ask your Venkat Sai contact for changes.",
         "Once approved, the requirement becomes jobs and candidates in your pipeline.",
       ],

@@ -104,7 +104,7 @@ export default async function TalentListPage({ params }: { params: Promise<{ id:
             {list.items.map((item) => {
               const c = item.candidate;
               return (
-                <li key={c.candidateId} className="relative flex flex-col gap-3 rounded-xl border bg-card p-4 focus-within:ring-2 focus-within:ring-ring">
+                <li key={c.candidateId} className="relative flex flex-col gap-3 rounded-2xl border border-border bg-background p-4 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-card sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h2 className="font-heading text-base font-semibold">

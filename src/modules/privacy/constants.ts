@@ -128,6 +128,78 @@ export const ERASABLE_FILE_PURPOSES = [
   "data_export",
 ] as const;
 
+/**
+ * Details people cannot change on their own profile, picked on the People Portal correction form. The keys are
+ * written as one marker line in `details` (`[correction_fields] legal_name,passport`); labels are for staff.
+ */
+export const CORRECTION_FIELD_MARKER = "[correction_fields]";
+
+export const CORRECTION_FIELDS = ["legal_name", "date_of_birth", "passport", "trade_test_result", "certificate", "cv_sent_to_us", "other"] as const;
+export type CorrectionField = (typeof CORRECTION_FIELDS)[number];
+
+export const CORRECTION_FIELD_LABELS: Record<CorrectionField, string> = {
+  legal_name: "Legal name (as on passport)",
+  date_of_birth: "Date of birth",
+  passport: "Passport details",
+  trade_test_result: "Trade test result",
+  certificate: "Certificate we issued",
+  cv_sent_to_us: "CV sent to the office or website",
+  other: "Something else",
+};
+
+export function correctionMarkerLine(fields: readonly CorrectionField[]): string | null {
+  const unique = CORRECTION_FIELDS.filter((f) => fields.includes(f));
+  return unique.length ? `${CORRECTION_FIELD_MARKER} ${unique.join(",")}` : null;
+}
+
+/** Reads the picked fields back from `details` and returns the remaining text (unknown keys are ignored). */
+export function parseCorrectionMarker(details: string | null | undefined): { fields: CorrectionField[]; text: string | null } {
+  if (!details) return { fields: [], text: null };
+  const fields = new Set<CorrectionField>();
+  const rest: string[] = [];
+  for (const line of details.split("\n")) {
+    if (!line.startsWith(CORRECTION_FIELD_MARKER)) {
+      rest.push(line);
+      continue;
+    }
+    for (const key of line.slice(CORRECTION_FIELD_MARKER.length).split(",")) {
+      const k = key.trim();
+      if ((CORRECTION_FIELDS as readonly string[]).includes(k)) fields.add(k as CorrectionField);
+    }
+  }
+  const text = rest.join("\n").trim();
+  return { fields: CORRECTION_FIELDS.filter((f) => fields.has(f)), text: text || null };
+}
+
+/** Records found for a person that we must keep after a deletion (computed live by `holds.ts`). */
+export const DELETION_HOLD_KEYS = ["active_placement", "invoices", "certificates", "records_by_law", "open_help"] as const;
+export type DeletionHoldKey = (typeof DELETION_HOLD_KEYS)[number];
+export type DeletionHold = { key: DeletionHoldKey; count: number };
+
+/** Staff wording (English) for each hold; written into the records-kept text of the erasure. */
+export const DELETION_HOLD_REASONS: Record<DeletionHoldKey, { label: string; reason: string }> = {
+  active_placement: {
+    label: "Active placement or travel in progress",
+    reason: "The person is selected, travelling or working abroad through us. Kept until the placement ends.",
+  },
+  invoices: { label: "Invoices and payments", reason: "Tax and payment records (resume service, UPI, course fees, invoices) kept for the period the GST law requires." },
+  certificates: { label: "Certificates and letters we issued", reason: "Kept so issued certificates can still be verified; personal details are minimised." },
+  records_by_law: { label: "Emigration and mobilisation records", reason: "Recruitment records a recruiting agent must keep under the Emigration Act and Rules." },
+  open_help: { label: "Open help request or contract / salary problem", reason: "Kept until the problem is closed so we can keep helping the person." },
+};
+
+/** Records-kept text for the erasure form: the live holds first, then what is always kept (grievances, consents, logs). */
+export function retentionTextForHolds(holds: readonly DeletionHold[]): string {
+  const lines = holds.filter((h) => h.count > 0).map((h) => `- ${DELETION_HOLD_REASONS[h.key].label} (${h.count}): ${DELETION_HOLD_REASONS[h.key].reason}`);
+  for (const e of RETENTION_EXCEPTIONS) if (e.key === "grievances" || e.key === "consents" || e.key === "security") lines.push(`- ${e.label}: ${e.reason}`);
+  return lines.join("\n");
+}
+
+/** Whole days until the due date (0 once it has passed less than a day ago, negative when overdue). */
+export function daysLeft(dueAt: Date, now: Date = new Date()): number {
+  return Math.ceil((dueAt.getTime() - now.getTime()) / DAY_MS);
+}
+
 export function parseCloseAccountMarker(details: string | null | undefined): { closeAccount: boolean; text: string | null } {
   if (!details) return { closeAccount: false, text: null };
   const closeAccount = details.includes(CLOSE_ACCOUNT_MARKER);

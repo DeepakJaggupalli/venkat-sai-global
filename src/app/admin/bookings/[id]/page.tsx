@@ -140,6 +140,8 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
   const canLetters = isInterview && on.has("documents.enabled") && on.has("documents.selection_letters") && staffCan(ctx, "training.certificates");
   // Everyone's CVs in one PDF for the panel (it also needs the CV pack permissions).
   const canPack = on.has("ops.interview_packs") && !cancelled && active.length > 0 && staffCan(ctx, CANDIDATE_PACK_PERMISSIONS);
+  // Day badges (A4 sheet for everyone, or one card per person) with a signed check-in QR code.
+  const canBadges = on.has("ops.day_badges") && !cancelled && active.length > 0 && staffCan(ctx, BOOKINGS_PERMISSION);
   const letters = canLetters ? await selectionLettersFor(bookings.map((b) => b.id)) : new Map<string, { id: string; status: IssuedDocumentStatus }>();
   const messageFor = (b: StaffBookingItem) => (changed ? changedWhatsAppMessage({ name: b.name, code: b.code, slot: words }) : personWhatsAppMessage({ name: b.name, code: b.code, slot: words }));
 
@@ -176,6 +178,14 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
                 <a href={`${BOOKINGS_ADMIN_PATH}/${slot.id}/pack`} rel="nofollow" data-testid="download-candidate-pack">
                   <FileStack aria-hidden="true" />
                   Download candidate pack (PDF)
+                </a>
+              </Button>
+            ) : null}
+            {canBadges ? (
+              <Button asChild variant="outline" className="min-h-11">
+                <a href={`${BOOKINGS_ADMIN_PATH}/${slot.id}/badges`} rel="nofollow" data-testid="print-day-badges">
+                  <Printer aria-hidden="true" />
+                  Print day badges (PDF)
                 </a>
               </Button>
             ) : null}
@@ -327,6 +337,18 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
                   </span>
                   {passOn && b.status !== "cancelled" && !cancelled ? (
                     <CopyLinkButton action={bookingPassLinkAction.bind(null, { code: b.code })} label="Entry pass" whatsappPhone={b.phone} whatsappMessage={`Hello ${b.name.split(" ")[0]}, here is your entry pass for ${slot.title}. Show the QR code at the desk:`} />
+                  ) : null}
+                  {canBadges && b.status !== "cancelled" ? (
+                    <a
+                      href={`${BOOKINGS_ADMIN_PATH}/${slot.id}/badges?booking=${b.id}`}
+                      rel="nofollow"
+                      className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-navy underline-offset-4 hover:underline"
+                      data-testid="print-one-badge"
+                    >
+                      <Printer className="size-4" aria-hidden="true" />
+                      Badge
+                      <span className="sr-only"> for {b.name} (PDF)</span>
+                    </a>
                   ) : null}
                 </div>
               ),

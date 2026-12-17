@@ -42,7 +42,53 @@ Notifications: `booking.received` (staff in-app without the phone number; busine
 
 Routes: `/book`, `/book/<slot code>`, `/book/<slot code>/calendar` (.ics), `/admin/bookings`, `/admin/bookings/new`,
 `/admin/bookings/<id>`, `/admin/bookings/<id>/edit`, `/admin/bookings/<id>/print`, `/admin/bookings/<id>/export`,
-`/admin/bookings/<id>/pack` (candidate pack PDF).
+`/admin/bookings/<id>/pack` (candidate pack PDF), `/admin/bookings/<id>/badges` (day badges PDF),
+`/admin/bookings/checkin/badge/<token>` (badge QR redirect).
 
 Tests: `rules.test.ts` (pure logic and schemas), `pack.test.ts` (candidate pack rows and cover), `bookings.integration.test.ts` (race for the last seat, duplicate
 phone, cancel frees seats, closed / past / cancelled slots, notifications, masking) against a `vsg_t_*` database.
+
+## Day badges (`ops.day_badges`)
+
+`GET /admin/bookings/<id>/badges` prints an A4 sheet of 8 badges (90 x 65 mm, crop marks) for everyone on a date who
+is not cancelled; `?booking=<booking id>` prints one badge on A6. A badge holds the name as booked, a photo or
+initials, trade, booking code (and the token number when the token queue gave one), date and venue time, place and a
+QR code. Guard: staff sign-in + `recruitment.assessments`, the staff 2FA rule, the switch, 30 downloads an hour per
+staff member (`admin:slot-badges:<user>`). Photos need `candidates.view` too and come only from a People Portal
+profile under the booking's own name (never a group booking, never someone under 18), through the files module's
+access rules. Every download is logged (`data_access_logs`: `booking_slot`, category `day_badges`, access type
+`download`, the table has no `print` type), plus one row per printed photo against the candidate.
+
+The QR is `bookingBadgeUrl(code, slotDate)`: a signed `booking-badge` token holding the booking code only, valid
+until two days after the date. `/admin/bookings/checkin/badge/<token>` verifies it and redirects to the existing
+check-in page (which needs staff sign-in and the bookings permission); forged or expired tokens get a 404.
+
+Names the standard PDF font cannot draw (Telugu, Hindi and other scripts) get a blank line to write by hand; initials
+use Latin letters only, with no transliteration.
+
+| File | Exports |
+|---|---|
+| `badges.ts` (pure) | `BADGES_MAX_PEOPLE`, `badgeInitials`, `badgePhotoCandidateId`, `badgeWhen`, `buildBadgeCards`, `badgeFilename`, sheet geometry (`sheetCardOrigins`, `singleCardOrigin`, `cropMarks`, `sheetsOf`) |
+| `pass.ts` | adds `bookingBadgeUrl`, `bookingCodeFromBadge`, `bookingSlotCode` |
+| `src/server/pdf/badges.ts` | `loadBadgePhotos`, `renderBadgesPdf` |
+
+## Calendar files in Hindi and Telugu (`site.booking_calendar`)
+
+`/book/<slot code>/calendar?ref=<booking code>&lang=en|hi|te`: with the switch on the title, description and link
+follow `lang` (catalogue `worker-calendar`, words built by `calendar-i18n.ts`): kind and title, trade, booking code,
+the venue clock time with "India time (IST)", place, what to bring, the fee note as typed, "never pay anyone for a
+job", the office number and a link to `/prepare` (when `site.prep_guide` is on; training dates link to the slot's
+page). `DTSTART` / `DTEND` stay in UTC so every calendar app shows the right local time. With the switch off the
+route ignores `lang` and serves the original English file. `buildIcs` gained an optional `url`;
+`bookingCalendarPath(slotCode, bookingCode, lang)` (rules.ts) builds the link. Links: the booking confirmation (saved
+language), the entry pass page (switch on) and the People Portal home (rendered by the talent pages).
+
+### Docs to add
+
+- Staff guide, bookings: "Print day badges (PDF)" on a booking date, the one-person "Badge" link, cutting along the
+  crop marks, photos only from the person's own profile, hand-written names for Telugu or Hindi script, scanning the
+  QR at the desk, prints logged.
+- Worker guide: "Add to calendar" on the confirmation, the entry pass and the People Portal home saves the date in the
+  phone calendar in English, Hindi or Telugu.
+- Modules list: `ops.day_badges` (Recruitment) and `site.booking_calendar` (Website).
+- Hindi and Telugu strings of `worker-calendar` need native-speaker review.

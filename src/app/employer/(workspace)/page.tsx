@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { CalendarClock, ClipboardList, HardHat, ListTodo, Plane, Receipt } from "lucide-react";
 
-import { DashboardHeader, GettingStarted, HowToUse, QuickActions, RecentList, StatGrid, StatTile, type RecentItem } from "@/components/dashboard";
+import { DashboardHeader, GettingStarted, HowToUse, QuickActions, RecentList, type RecentItem } from "@/components/dashboard";
 import { ChartCard } from "@/components/dashboard/chart-card";
+import { FigureStrip } from "@/components/employer/look/figure-strip";
+import { LookSection } from "@/components/employer/look/look-section";
 import { Callout } from "@/components/shared/callout";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { Tone } from "@/components/shared/tones";
@@ -267,19 +269,19 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
       ) : null}
 
       {showTiles ? (
-        <section aria-labelledby="overview-heading" className="space-y-4">
-          <div>
-            <h2 id="overview-heading" className="font-heading text-xl font-bold text-foreground">
-              {copy.overviewTitle}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{copy.overviewDescription}</p>
-          </div>
-          <StatGrid columns={4}>
-            {employerStatTiles(kind, permissions, facts).map(({ key, ...tile }) => (
-              <StatTile key={key} {...tile} />
-            ))}
-          </StatGrid>
-        </section>
+        <LookSection id="overview" title={copy.overviewTitle} description={copy.overviewDescription}>
+          <FigureStrip
+            label={copy.overviewTitle}
+            items={employerStatTiles(kind, permissions, facts).map((tile) => ({
+              key: tile.key,
+              label: tile.label,
+              value: tile.value,
+              hint: tile.hint,
+              href: tile.href,
+              attention: tile.tone === "attention" && typeof tile.value === "number" && tile.value > 0,
+            }))}
+          />
+        </LookSection>
       ) : !can.dashboard ? (
         <Callout tone="info" title="Your role does not include the overview">
           Use the buttons below to open the areas your role gives you. A workspace owner can add the dashboard to your role.

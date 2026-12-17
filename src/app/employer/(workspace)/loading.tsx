@@ -23,13 +23,13 @@ export default function EmployerDashboardLoading() {
         </div>
 
         <div className="space-y-4">
+          <Bone className="h-px w-full" />
           <Bone className="h-6 w-48" />
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
             {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="space-y-3 rounded-[20px] border border-border bg-white p-4 shadow-card sm:p-5">
-                <Bone className="size-8 rounded-xl" />
-                <Bone className="h-9 w-16" />
-                <Bone className="h-4 w-32 max-w-full" />
+              <div key={i} className="space-y-3 border-b border-l border-border px-4 py-4 sm:px-5">
+                <Bone className="h-3 w-28 max-w-full" />
+                <Bone className="h-8 w-16" />
               </div>
             ))}
           </div>

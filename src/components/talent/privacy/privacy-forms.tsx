@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
 import type { ActionResult, ActionState } from "@/lib/actions";
 
-import { CheckboxField, RadioCards } from "../fields";
+import { CheckboxField, CheckboxGroup, RadioCards } from "../fields";
 import { enumOptions } from "../labels";
 import { useTalentForm, useTalentMessages } from "../use-talent-action";
 
@@ -136,8 +136,24 @@ export function ConsentsForm({ action, rows, minor }: { action: FormAction; rows
   );
 }
 
+/** Field picker for correction requests (privacy.self_service): labels come from the server (worker-privacy). */
+export type CorrectionPicker = { legend: string; hint: string; options: { value: string; label: string }[] };
+
+/** "We will have to keep" list shown before a deletion request is sent (privacy.self_service). */
+export type DeletionHoldsNotice = { title: string; items: string[] };
+
 /** Data-subject requests: export, correction, deletion (optionally closing the account). */
-export function DataRequestForm({ action, kind }: { action: FormAction<{ code: string }>; kind: "export" | "correction" | "deletion" }) {
+export function DataRequestForm({
+  action,
+  kind,
+  correctionPicker,
+  holds,
+}: {
+  action: FormAction<{ code: string }>;
+  kind: "export" | "correction" | "deletion";
+  correctionPicker?: CorrectionPicker;
+  holds?: DeletionHoldsNotice;
+}) {
   const ta = useT("talent-account");
   const { t } = useTalentMessages();
   const [created, setCreated] = useState<string | null>(null);
@@ -157,10 +173,23 @@ export function DataRequestForm({ action, kind }: { action: FormAction<{ code: s
   return (
     <form ref={formRef} action={formAction} onResetCapture={keepFormValues} className="space-y-4" noValidate data-testid={`privacy-request-${kind}`}>
       <FormErrorAlert state={state} />
+      {kind === "correction" && correctionPicker ? (
+        <CheckboxGroup name="fields" legend={correctionPicker.legend} hint={correctionPicker.hint} options={correctionPicker.options} state={state} columns={1} />
+      ) : null}
       {kind === "correction" ? (
         <FormField label={ta("requests.correction.details")} name="details" required state={state} hint={ta("requests.correction.hint")}>
           <Textarea rows={4} maxLength={4000} />
         </FormField>
+      ) : null}
+      {kind === "deletion" && holds?.items.length ? (
+        <div className="rounded-md bg-warning-soft p-3 text-sm text-warning-strong" data-testid="privacy-deletion-holds">
+          <p className="font-medium">{holds.title}</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5">
+            {holds.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       {kind === "deletion" ? (
         <>

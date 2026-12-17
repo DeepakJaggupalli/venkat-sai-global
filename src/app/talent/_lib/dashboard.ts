@@ -251,3 +251,73 @@ export function expiryState(expiresOn: string | null | undefined, today: string,
 export function daysUntil(expiresOn: string, today: string): number {
   return Math.round((Date.parse(`${expiresOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
 }
+
+// ---------------------------------------------------------------------------
+// Worker journey (People Portal home timeline, talent.home_next_step)
+// ---------------------------------------------------------------------------
+
+/** The eight steps a worker sees, from applying to working abroad (i18n: worker-home `journey.step.<key>`). */
+export const WORKER_JOURNEY = ["applied", "trade_test", "interview", "selected", "medical", "visa", "travel", "abroad"] as const;
+export type WorkerJourneyStep = (typeof WORKER_JOURNEY)[number];
+
+/** CV desk status -> journey step (received and contacted both mean "applied"; ticket means "travel"). */
+const CV_STEP: Record<Exclude<CvSubmissionStatus, "on_hold" | "not_suitable">, WorkerJourneyStep> = {
+  received: "applied",
+  contacted: "applied",
+  trade_test: "trade_test",
+  selected: "selected",
+  medical: "medical",
+  visa: "visa",
+  ticket: "travel",
+  departed: "abroad",
+};
+
+/** Application stage categories that tell how far a portal application went (rejected or closed ones say nothing). */
+const STAGE_STEP: Partial<Record<string, WorkerJourneyStep>> = {
+  applied: "applied",
+  screening: "applied",
+  assessment: "trade_test",
+  interview: "interview",
+  decision: "interview",
+  offer: "selected",
+  pre_joining: "selected",
+  joined: "selected",
+};
+
+export type WorkerJourneyInput = {
+  /** Status of the latest website CV linked by the verified phone number (null: none). */
+  cvStatus: CvSubmissionStatus | null;
+  /** Stage categories of the candidate's own active applications. */
+  stageCategories: readonly string[];
+  /** A trade test was booked or taken (slot booking of kind trade_test, or a trade-test interview). */
+  hasTradeTest: boolean;
+  /** An interview is coming up (recruitment interview or an interview-day booking). */
+  hasInterview: boolean;
+};
+
+export type WorkerJourneyState = {
+  /** Index in WORKER_JOURNEY of the step the worker is at (-1: not started). */
+  index: number;
+  /** The latest CV is on hold or not suitable (shown in words next to the steps). */
+  side: Extract<CvSubmissionStatus, "on_hold" | "not_suitable"> | null;
+};
+
+/**
+ * Where the worker is on the journey: the furthest step any real record shows. The CV desk status leads (it is the
+ * only source for medical, visa, travel and working abroad); applications, bookings and interviews can move an early
+ * CV on to the trade test or interview step. Nothing is guessed: no record, no step.
+ */
+export function workerJourneyState(input: WorkerJourneyInput): WorkerJourneyState {
+  const at = (step: WorkerJourneyStep) => WORKER_JOURNEY.indexOf(step);
+  let index = -1;
+  let side: WorkerJourneyState["side"] = null;
+  if (input.cvStatus === "on_hold" || input.cvStatus === "not_suitable") side = input.cvStatus;
+  else if (input.cvStatus) index = at(CV_STEP[input.cvStatus]);
+  for (const category of input.stageCategories) {
+    const step = STAGE_STEP[category];
+    if (step) index = Math.max(index, at(step));
+  }
+  if (input.hasTradeTest) index = Math.max(index, at("trade_test"));
+  if (input.hasInterview && index <= at("trade_test")) index = at("interview");
+  return { index, side };
+}

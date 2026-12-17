@@ -3,6 +3,7 @@ import { FolderKanban } from "lucide-react";
 
 import { labelFor, TALENT_LIST_KIND_LABELS } from "@/components/employer-talent/labels";
 import { ListFormDialog } from "@/components/employer-talent/list-form-dialog";
+import { FigureStrip } from "@/components/employer/look/figure-strip";
 import { DataTable } from "@/components/shared/data-table";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -27,14 +28,26 @@ export default async function TalentListsPage({ searchParams }: { searchParams: 
   const rows = all.filter((l) => (showArchived ? l.archivedAt !== null : l.archivedAt === null));
   const archivedCount = all.filter((l) => l.archivedAt !== null).length;
   const canSearch = orgCan(ctx, "employer.candidates.search");
+  const active = all.filter((l) => l.archivedAt === null);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
         title="Talent lists"
         description="Shortlists, saved candidates and hiring projects. Notes on lists stay inside your organisation."
         actions={<ListFormDialog jobs={jobs} />}
       />
+      {all.length ? (
+        <FigureStrip
+          label="Talent lists at a glance"
+          items={[
+            { key: "active", label: "Active lists", value: active.length },
+            { key: "shared", label: "Shared with your team", value: active.filter((l) => l.isShared).length },
+            { key: "mine", label: "Created by you", value: active.filter((l) => l.isOwn).length },
+            { key: "archived", label: "Archived", value: archivedCount, href: archivedCount ? "/employer/lists?archived=1" : null },
+          ]}
+        />
+      ) : null}
       <LinkTabs
         label="List status"
         items={[
@@ -60,7 +73,7 @@ export default async function TalentListsPage({ searchParams }: { searchParams: 
             ),
           },
           { id: "kind", header: "Type", cell: (l) => labelFor(TALENT_LIST_KIND_LABELS, l.kind) },
-          { id: "items", header: "Candidates", align: "right", cell: (l) => l.itemCount },
+          { id: "items", header: "Candidates", align: "right", cell: (l) => <span className="tabular-nums">{l.itemCount}</span> },
           {
             id: "sharing",
             header: "Sharing",

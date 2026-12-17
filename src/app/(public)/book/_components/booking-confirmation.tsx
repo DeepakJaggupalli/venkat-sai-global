@@ -2,14 +2,24 @@
 
 import { CalendarPlus, CheckCircle2, QrCode } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 
 import { CallButton, CONTACT_BUTTON_STYLES, WhatsAppButton } from "@/components/public/requirements/contact-buttons";
+import { isLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { cn } from "@/lib/utils";
-import { officeWhatsAppMessage } from "@/modules/bookings/rules";
+import { bookingCalendarPath, officeWhatsAppMessage } from "@/modules/bookings/rules";
 import type { BookingResult } from "@/modules/bookings/schemas";
 
 import { SlotFacts } from "./slot-facts";
+
+const noSubscription = () => () => {};
+
+/** The saved People Portal language (en/hi/te cookie) for the calendar file's words; null on the server. */
+function savedCalendarLanguage(): string | null {
+  const match = document.cookie.match(new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]*)`));
+  const value = match ? decodeURIComponent(match[1]!) : null;
+  return isLocale(value) ? value : null;
+}
 
 /**
  * Shown after booking: the booking code, date / time / place, what to bring, WhatsApp to the office (prefilled with
@@ -22,7 +32,9 @@ export function BookingConfirmation({ result, after }: { result: BookingResult; 
     ref.current?.focus();
   }, []);
   const message = officeWhatsAppMessage({ code: result.code, existing: result.existing, name: result.name, seats: result.seats, organizationName: result.organizationName, slot: result.slot });
-  const calendarHref = `/book/${encodeURIComponent(result.slot.code)}/calendar${result.code ? `?ref=${encodeURIComponent(result.code)}` : ""}`;
+  // The file follows the saved language while site.booking_calendar is on (the route ignores `lang` when it is off).
+  const calendarLang = useSyncExternalStore(noSubscription, savedCalendarLanguage, () => null);
+  const calendarHref = bookingCalendarPath(result.slot.code, result.code, calendarLang);
   // The number already holds a booking under another name: its details stay private (the office helps on WhatsApp).
   const otherName = result.existing && !result.code;
 

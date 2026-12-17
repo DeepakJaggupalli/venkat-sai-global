@@ -1,6 +1,5 @@
-import { Bell, Briefcase, CalendarCheck, CalendarClock, ClipboardList, GraduationCap, Megaphone, MessageSquare, Search, ShieldCheck, Sparkles, UserCircle } from "lucide-react";
+import { Bell, Briefcase, CalendarClock, ClipboardList, GraduationCap, Megaphone, MessageSquare, Search, ShieldCheck, Sparkles, UserCircle } from "lucide-react";
 import type { Metadata } from "next";
-import { unstable_rethrow } from "next/navigation";
 
 import { DashboardHeader, GettingStarted, HowToUse, QuickActions, RecentList, StatGrid, StatTile, type DashboardAction, type QuickActionItem, type RecentItem } from "@/components/dashboard";
 import { ChartCard } from "@/components/dashboard/chart-card";
@@ -9,17 +8,23 @@ import { loadPosterPage } from "@/components/public/requirements/data";
 import { Callout } from "@/components/shared/callout";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { Tone } from "@/components/shared/tones";
+import { BookingsCard, type HomeBookingItem } from "@/components/talent/home/bookings-card";
+import { JourneyTimeline } from "@/components/talent/home/journey-timeline";
+import { NextStepCard } from "@/components/talent/home/next-step-card";
+import { WorkerToolsCard } from "@/components/talent/home/worker-tools-card";
+import { featureForPath } from "@/config/feature-paths";
 import type { SlotBookingStatus } from "@/db/schema/bookings";
 import { getLocale, getT } from "@/i18n/server";
 import { env } from "@/lib/env";
-import { formatDate } from "@/lib/format";
-import { logger } from "@/lib/logger";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { getCandidateDashboardSummary } from "@/modules/candidates/queries";
 import { getRecommendedJobs } from "@/modules/jobs/recommendations";
 import { listNotifications } from "@/modules/notifications/queries";
+import { getPublicRates } from "@/modules/offer-check/rates";
 import { listThreads, unreadThreadCount } from "@/modules/operations/queries";
 import { listApplicationsForCandidate, listInterviewsForCandidate } from "@/modules/recruitment/queries";
 import { asCandidate } from "@/modules/recruitment/service";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { listCandidateEnrolments } from "@/modules/training/queries";
 
 import { DocumentsCard } from "../_components/documents-card";
@@ -30,35 +35,24 @@ import { DocumentRequestsHomeCard } from "@/components/document-requests/portal-
 import { FamilyContactsHomeCard } from "../_components/family-contacts-card";
 import { ReturningWorkerHomeCard } from "@/components/returning-workers/home-card";
 import { PartnerSafetyHomeCard } from "@/components/partner-trust/partner-safety-card";
-import { buildTalentChecklist, monthSeries, postersForTrades, talentActionsFor } from "../_lib/dashboard";
-import { countOwnApplicationsByMonth, listCategoryNames, listLinkedCvSubmissions, listOwnBookings, listOwnDocumentReminders, type DocumentReminder } from "../_lib/dashboard-queries";
+import { buildTalentChecklist, monthSeries, postersForTrades, talentActionsFor, WORKER_JOURNEY, workerJourneyState } from "../_lib/dashboard";
+import { countOwnApplicationsByMonth, listCategoryNames, listLinkedCvSubmissions, listOwnBookings, listOwnDocumentReminders, type DocumentReminder, type OwnBooking } from "../_lib/dashboard-queries";
 import { requireOnboardedCandidate } from "../_lib/guard";
+import { pickNextStep, type NextStepEvent } from "../_lib/next-step";
 import { ContractCheckPrompt } from "../_components/contract-check-prompt";
 import { SalaryCheckHomeCard } from "@/components/salary-checks/home-card";
 import { ReferFriendHomeCard } from "@/components/referrals/home-card";
 import { StoryHomeCard } from "@/components/worker-stories/home-card";
 import { countOwnApplicationsByStatus } from "../applications/_lib/queries";
 import { stageLabel, stageTone } from "../applications/_lib/stage";
+import { loadNextStepFacts, NO_NEXT_STEP_FACTS } from "./_lib/next-step-facts";
+import { nextStepView } from "./_lib/next-step-view";
+import { safe } from "./_lib/safe";
+import { homeTools } from "./_lib/tools";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT("common");
   return { title: t("nav.dashboard") };
-}
-
-/**
- * Load one dashboard block; a failing block shows its empty state instead of breaking the page. Next's own signals
- * (redirect, not found, dynamic rendering) keep propagating. Only the error name and database code are logged: a
- * failed query's message carries its parameters (the phone number, ids), which must not reach the logs.
- */
-async function safe<T>(label: string, load: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    return await load();
-  } catch (error) {
-    unstable_rethrow(error);
-    const cause = error instanceof Error ? (error.cause as { code?: unknown } | undefined) : undefined;
-    logger.warn("Talent dashboard block failed", { block: label, errorName: error instanceof Error ? error.name : typeof error, code: typeof cause?.code === "string" ? cause.code : undefined });
-    return fallback;
-  }
 }
 
 const FIRST_PAGE = (pageSize: number) => ({ page: 1, pageSize, offset: 0 });
@@ -74,6 +68,7 @@ const ENROLMENT_TONE: Record<string, Tone> = {
   dropped: "neutral",
   cancelled: "neutral",
 };
+const EVENT_KEY = { trade_test: "tradeTest", interview: "interviewDay", training: "training" } as const satisfies Record<OwnBooking["slot"]["kind"], NextStepEvent["key"]>;
 
 /** Only same-site paths become links (notification links are system-made; this keeps them inside the site). */
 function internalHref(link: string | null | undefined): string | null {
@@ -87,7 +82,7 @@ function formatSlotTime(hhmm: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: "UTC" }).format(d);
 }
 
-/** Today's calendar date (YYYY-MM-DD) in the viewer's time zone. */
+/** Calendar date (YYYY-MM-DD) of a moment in the viewer's time zone. */
 function todayIn(now: Date, timeZone: string): string {
   try {
     return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(now);
@@ -97,25 +92,32 @@ function todayIn(now: Date, timeZone: string): string {
 }
 
 /**
- * People Portal home for job seekers: a greeting, real counts, every main button, the profile checklist, the CV desk
- * journey (website CVs linked by verified phone number), requirement posters and jobs for the candidate's trade,
- * applications (with a 6-month chart), trade test bookings, training, document and passport reminders, messages and
- * notifications. Live data only; every block fails soft and has an honest empty state with a next step. Minors (who
- * reach this page only with a guardian consent) see the consent state and no overseas recruitment blocks.
+ * People Portal home for job seekers, worker first: "Your next step" (the one most important action from their own
+ * records) and the journey from applying to working abroad (talent.home_next_step; off = the earlier CV journey
+ * card), then help and problem cards, documents, bookings with "Add to calendar", the free worker tools, requirement
+ * posters and jobs, and below them counts, every main button, the profile checklist, applications, training,
+ * messages and notifications. Live data only; every block fails soft with an honest empty state. Minors (who reach
+ * this page only with a guardian consent) see the consent state and no overseas recruitment blocks.
  */
 export default async function TalentDashboardPage() {
   const session = await requireOnboardedCandidate();
   const { user, candidate, gate } = session;
   const minor = gate.minor;
   const actor = asCandidate(session);
-  const [t, tt, locale] = await Promise.all([getT("talent-dashboard"), getT("talent-training"), getLocale()]);
+  const [t, tt, tw, locale, on] = await Promise.all([getT("talent-dashboard"), getT("talent-training"), getT("worker-home"), getLocale(), enabledFeatures()]);
   const timeZone = user.timezone ?? env().DEFAULT_TIMEZONE;
   const loc = intlLocale(locale);
   const now = new Date();
   const today = todayIn(now, timeZone);
   const phoneVerified = Boolean(user.phone && user.phoneVerifiedAt);
+  const nextOn = on.has("talent.home_next_step");
+  const calendarOn = on.has("site.bookings") && on.has("site.booking_calendar");
+  const linkOn = (href: string) => {
+    const key = featureForPath(href);
+    return !key || on.has(key);
+  };
 
-  const [summary, statusCounts, recentApps, interviews, appMonths, cvs, bookings, enrolments, reminders, recommended, posterPage, categoryNames, threads, unreadThreads, notifications] =
+  const [summary, statusCounts, recentApps, interviews, appMonths, cvs, bookings, enrolments, reminders, recommended, posterPage, categoryNames, threads, unreadThreads, notifications, rates] =
     await Promise.all([
       safe("summary", () => getCandidateDashboardSummary(session, { hints: 50 }), null),
       safe("statusCounts", () => countOwnApplicationsByStatus(candidate.id), {} as Record<string, number>),
@@ -132,26 +134,113 @@ export default async function TalentDashboardPage() {
       safe("threads", () => listThreads({ kind: "user", user }, {}, FIRST_PAGE(4)), null),
       safe("unreadThreads", () => unreadThreadCount({ kind: "user", user }), 0),
       safe("notifications", () => listNotifications(user.id, { filter: "all" }, FIRST_PAGE(5)), null),
+      !minor && on.has("site.currency_converter") ? safe("rates", () => getPublicRates(), []) : Promise.resolve([]),
     ]);
+  const facts = nextOn && !minor ? await loadNextStepFacts(session, cvs, on) : NO_NEXT_STEP_FACTS;
 
   // ---- numbers -------------------------------------------------------------
   const upcomingInterviews = interviews.filter((i) => i.status === "scheduled" || i.status === "rescheduled");
+  const upcomingBookings = bookings.items.filter((b) => b.upcoming);
   const openHints = new Set<string>(summary?.nextActions.map((a) => a.key) ?? []);
   const checklist = buildTalentChecklist({ openHints, passportStatus: candidate.passportStatus, phoneVerified, minor });
   const documentAttention = reminders.length + (summary?.documents.rejected ?? 0);
+  const latestCv = cvs[0] ?? null;
+  const bookingWhen = (b: OwnBooking) => t("home.bookings.when", { date: formatDate(b.slot.date, { timeZone: "UTC", locale: loc }), time: formatSlotTime(b.slot.startTime, loc) });
+  const bookingCalendar = (b: OwnBooking) =>
+    calendarOn ? { label: tw("bookings.addToCalendar"), href: `/book/${encodeURIComponent(b.slot.code)}/calendar?ref=${encodeURIComponent(b.code)}&lang=${locale}` } : null;
+
+  // ---- your next step (talent.home_next_step) --------------------------------
+  const events: NextStepEvent[] = [
+    ...upcomingInterviews.map(
+      (i): NextStepEvent => ({
+        key: i.mode === "trade_test" ? "tradeTest" : "interview",
+        startsAt: i.scheduledStart.getTime(),
+        today: todayIn(i.scheduledStart, timeZone) === today,
+        href: "/talent/interviews",
+        calendarHref: `/talent/interviews/${i.id}/ics`,
+        what: tw("next.interview.what", { job: i.jobTitle, employer: i.employerName }),
+        when: formatDateTime(i.scheduledStart, { timeZone, locale: loc }),
+        place: i.location ?? (i.mode === "video" ? tw("place.video") : i.mode === "phone" ? tw("place.phone") : null),
+      }),
+    ),
+    ...upcomingBookings.map(
+      (b): NextStepEvent => ({
+        key: EVENT_KEY[b.slot.kind],
+        // Slot times are the venue clock in Visakhapatnam (India time); only used to order the events.
+        startsAt: Date.parse(`${b.slot.date}T${b.slot.startTime}:00+05:30`),
+        today: b.slot.date === today,
+        href: `/book/${encodeURIComponent(b.slot.code)}`,
+        calendarHref: bookingCalendar(b)?.href ?? null,
+        what: b.slot.title,
+        when: bookingWhen(b),
+        place: b.slot.venue,
+      }),
+    ),
+  ];
+  const testBooked = upcomingBookings.some((b) => b.slot.kind === "trade_test") || upcomingInterviews.some((i) => i.mode === "trade_test");
+  const travelStep = facts.travelStep;
+  const nextStep = nextOn
+    ? pickNextStep({
+        minor,
+        today,
+        helpRequestCode: facts.helpRequestCode,
+        contractDue: facts.contractDue,
+        salaryDue: facts.salaryDue,
+        documentRequestsToSend: facts.documentRequestsToSend,
+        rejectedDocuments: summary?.documents.rejected ?? 0,
+        travelDocumentsYourTurn: facts.travelDocumentsYourTurn,
+        travel: travelStep
+          ? {
+              step: travelStep.step,
+              blocked: Boolean(travelStep.block),
+              medicalOn: travelStep.done.medical ? null : travelStep.medicalAppointmentOn,
+              medicalWhen: travelStep.medicalAppointmentOn ? formatDate(travelStep.medicalAppointmentOn, { timeZone: "UTC", locale: loc }) : null,
+              medicalCentre: travelStep.medicalCentre,
+              travelWhen: travelStep.travelOn ? formatDate(travelStep.travelOn, { timeZone: "UTC", locale: loc }) : null,
+            }
+          : null,
+        events,
+        bookTestCvCode: latestCv?.status === "trade_test" && on.has("site.bookings") && !testBooked ? latestCv.code : null,
+        profileStep: checklist.find((c) => !c.done) ?? null,
+      })
+    : null;
+  const nextView = nextStep ? nextStepView(nextStep, tw, t) : null;
+
+  // ---- journey -------------------------------------------------------------
+  const journey = workerJourneyState({
+    cvStatus: latestCv?.status ?? null,
+    stageCategories: (recentApps?.items ?? []).filter((a) => a.status === "active").map((a) => a.stage.category),
+    hasTradeTest: testBooked || bookings.items.some((b) => b.slot.kind === "trade_test" && b.status === "attended"),
+    hasInterview: upcomingInterviews.some((i) => i.mode !== "trade_test") || upcomingBookings.some((b) => b.slot.kind === "interview"),
+  });
+  const journeyStep = journey.index >= 0 ? WORKER_JOURNEY[journey.index] : undefined;
+  const journeyActions: DashboardAction[] = (
+    latestCv
+      ? [
+          { label: t("home.journey.check"), href: `/status?ref=${encodeURIComponent(latestCv.code)}` },
+          { label: t("home.journey.update"), href: "/send-cv" },
+        ]
+      : [
+          { label: tw("journey.sendCv"), href: "/send-cv" },
+          { label: tw("journey.findJobs"), href: "/talent/jobs" },
+          ...(phoneVerified ? [] : [{ label: t("home.journey.verify"), href: "/account#contact" }]),
+        ]
+  ).filter((a) => linkOn(a.href));
 
   // ---- header --------------------------------------------------------------
-  const headerActions: DashboardAction[] = minor
-    ? [
-        { label: t("home.headerAction.findJobs"), href: "/talent/jobs", icon: Search },
-        { label: t("home.headerAction.training"), href: "/talent/training/courses", icon: GraduationCap },
-        { label: t("home.headerAction.profile"), href: "/talent/profile", icon: UserCircle },
-      ]
-    : [
-        { label: t("home.headerAction.findJobs"), href: "/talent/jobs", icon: Search },
-        { label: t("home.headerAction.sendCv"), href: "/send-cv" },
-        { label: t("home.headerAction.requirements"), href: "/requirements" },
-      ];
+  const headerActions: DashboardAction[] = (
+    minor
+      ? [
+          { label: t("home.headerAction.findJobs"), href: "/talent/jobs", icon: Search },
+          { label: t("home.headerAction.training"), href: "/talent/training/courses", icon: GraduationCap },
+          { label: t("home.headerAction.profile"), href: "/talent/profile", icon: UserCircle },
+        ]
+      : [
+          { label: t("home.headerAction.findJobs"), href: "/talent/jobs", icon: Search },
+          { label: t("home.headerAction.sendCv"), href: "/send-cv" },
+          { label: t("home.headerAction.requirements"), href: "/requirements" },
+        ]
+  ).filter((a) => linkOn(a.href));
 
   // ---- quick actions (every main button; adult-only ones hidden for minors) ----
   const quickActions: QuickActionItem[] = talentActionsFor({ minor }).map((a) => ({
@@ -192,12 +281,14 @@ export default async function TalentDashboardPage() {
     status: { label: stageLabel(app.stage, locale), tone: stageTone(app.stage) },
   }));
 
-  const bookingItems: RecentItem[] = bookings.items.map((b) => ({
+  const bookingItems: HomeBookingItem[] = bookings.items.map((b) => ({
     id: b.id,
     title: `${t(`home.bookings.kind.${b.slot.kind}`)}: ${b.slot.title}`,
-    meta: [t("home.bookings.when", { date: formatDate(b.slot.date, { timeZone: "UTC", locale: loc }), time: formatSlotTime(b.slot.startTime, loc) }), b.slot.venue].join(" · "),
+    when: bookingWhen(b),
+    place: b.slot.venue,
     href: `/book/${encodeURIComponent(b.slot.code)}`,
     status: { label: t(`home.bookings.status.${b.status}`), tone: BOOKING_TONE[b.status] },
+    calendar: b.upcoming ? bookingCalendar(b) : null,
   }));
 
   const enrolmentItems: RecentItem[] = enrolments.slice(0, 4).map((e) => ({
@@ -227,25 +318,11 @@ export default async function TalentDashboardPage() {
     status: n.readAt ? null : { label: t("home.notifications.new"), tone: "brand" },
   }));
 
+  const tools = homeTools({ on, minor, hasRates: rates.length > 0, locale });
   const chartData = monthSeries(appMonths, { months: 6, now, locale: loc, timeZone });
   const showChecklist = checklist.some((c) => !c.done);
-  const bookingsCard = (
-    <div id="my-tests" className="scroll-mt-24">
-      <RecentList
-        title={t("home.bookings.title")}
-        icon={CalendarCheck}
-        items={bookingItems}
-        limit={4}
-        viewAll={minor ? undefined : { label: t("home.bookings.bookAnother"), href: "/book?kind=trade_test" }}
-        empty={{
-          title: t("home.bookings.empty"),
-          description: t("home.bookings.emptyDescription"),
-          action: minor ? undefined : { label: t("home.bookings.book"), href: "/book?kind=trade_test" },
-          icon: CalendarCheck,
-        }}
-      />
-    </div>
-  );
+  const bookTestHref = minor || !linkOn("/book") ? null : "/book?kind=trade_test";
+
   const trainingCard = (
     <RecentList
       title={t("home.training.title")}
@@ -256,35 +333,63 @@ export default async function TalentDashboardPage() {
       empty={{ title: t("home.training.empty"), description: t("home.training.emptyDescription"), action: { label: t("home.training.browse"), href: "/talent/training/courses" }, icon: GraduationCap }}
     />
   );
-  // Children have no CV journey: their documents card takes its place beside "How to use", so no column is left empty.
-  const howToUse = <HowToUse portal="talent" title={t("home.howToUse.title")} description={t("home.howToUse.description")} />;
-  const documentsCard = (
-    <DocumentsCard
-      reminders={reminders}
-      counts={summary ? summary.documents : null}
-      askPassportExpiry={!minor && !candidate.passportExpiry}
-      today={today}
-      formatIsoDate={(iso) => formatDate(iso, { timeZone: "UTC", locale: loc })}
+  // Children have no overseas journey. Switch off: the earlier CV journey card.
+  const journeyBlock = minor ? null : nextOn ? (
+    <JourneyTimeline
+      title={tw("journey.title")}
+      description={tw("journey.description")}
+      steps={WORKER_JOURNEY.map((key) => ({ key, label: tw(`journey.step.${key}`) }))}
+      index={journey.index}
+      stateLabels={{ done: tw("journey.state.done"), now: tw("journey.state.now"), later: tw("journey.state.later") }}
+      summary={
+        journeyStep
+          ? tw("journey.youAreHere", { step: tw(`journey.step.${journeyStep}`) })
+          : journey.side
+            ? tw("journey.cvStatus", { status: t(`home.stage.${journey.side}`) })
+            : tw("journey.notStarted")
+      }
+      sideNote={journey.side === "on_hold" ? t("home.journey.onHold") : journey.side === "not_suitable" ? t("home.journey.notSuitable") : null}
+      cv={
+        latestCv
+          ? {
+              reference: t("home.journey.reference", { code: latestCv.code }),
+              forTitle: latestCv.requirementTitle ? t("home.journey.for", { title: latestCv.requirementTitle }) : null,
+              updated: t("home.journey.updated", { date: formatDate(latestCv.updatedAt, { timeZone, locale: loc }) }),
+            }
+          : null
+      }
+      note={latestCv?.candidateNote ? { label: t("home.journey.note"), text: latestCv.candidateNote } : null}
+      actions={journeyActions}
+    />
+  ) : (
+    <JourneyCard
+      submissions={cvs}
+      phoneVerified={phoneVerified}
+      formatDate={(d) => formatDate(d, { timeZone, locale: loc })}
       labels={{
-        title: t("home.documents.title"),
-        manage: t("viewAll"),
-        allGood: t("home.documents.allGood"),
-        allGoodDescription: t("home.documents.allGoodDescription"),
-        noPassport: t("home.documents.noPassport"),
-        expired: (date) => t("home.documents.expired", { date }),
-        soon: (date) => t("home.documents.soon", { date }),
-        daysLeft: (count) => t("home.documents.daysLeft", { count }),
-        update: t("home.documents.update"),
-        rejected: (count) => t("home.documents.rejected", { count }),
-        pending: (count) => t("home.documents.pending", { count }),
-        verified: (count) => t("home.documents.verified", { count }),
-        name: (r) => (r.kind === "passport" ? t("home.docType.passport") : (r.title ?? t(`home.docType.${r.type ?? "other"}`))),
+        title: t("home.journey.title"),
+        description: t("home.journey.description"),
+        stage: (s) => t(`home.stage.${s}`),
+        reference: (code) => t("home.journey.reference", { code }),
+        forTitle: (title) => t("home.journey.for", { title }),
+        updated: (date) => t("home.journey.updated", { date }),
+        step: (current, total) => t("home.journey.step", { current, total }),
+        note: t("home.journey.note"),
+        onHold: t("home.journey.onHold"),
+        notSuitable: t("home.journey.notSuitable"),
+        others: (count) => t("home.journey.others", { count }),
+        check: t("home.journey.check"),
+        update: t("home.journey.update"),
+        emptyTitle: t("home.journey.emptyTitle"),
+        emptyDescription: t("home.journey.emptyDescription"),
+        verifyHint: t("home.journey.verifyHint"),
+        verify: t("home.journey.verify"),
       }}
     />
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 lg:space-y-8">
       <DashboardHeader name={user.displayName} eyebrow={t("home.eyebrow")} subtitle={t("home.subtitle")} actions={headerActions} timeZone={timeZone} now={now}>
         <StatusBadge tone="success" size="sm" icon={<ShieldCheck aria-hidden="true" />}>
           {t("home.free")}
@@ -306,10 +411,102 @@ export default async function TalentDashboardPage() {
           {t("home.minorNote")}
         </Callout>
       ) : null}
-      <UrgentHelpCard user={user} minor={minor} />
 
-      {minor ? null : <ContractCheckPrompt user={user} />}
+      {nextStep && nextView ? (
+        <NextStepCard
+          label={tw("next.label")}
+          title={nextView.title}
+          body={nextView.body}
+          icon={nextView.icon}
+          urgent={nextView.urgent}
+          action={{ label: nextView.cta, href: nextStep.href }}
+          facts={[
+            { label: tw("next.when"), value: nextStep.when },
+            { label: tw("next.where"), value: nextStep.place },
+          ]}
+          todayLabel={nextStep.today ? tw("next.today") : null}
+          calendar={nextStep.calendarHref ? { label: tw("bookings.addToCalendar"), href: nextStep.calendarHref } : null}
+        />
+      ) : null}
+      {journeyBlock}
+
+      <UrgentHelpCard user={user} minor={minor} />
+      {minor ? null : (
+        <div id="contract-check" className="scroll-mt-24 empty:hidden">
+          <ContractCheckPrompt user={user} />
+        </div>
+      )}
       {minor ? null : <SalaryCheckHomeCard user={user} />}
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
+          <DocumentsCard
+            reminders={reminders}
+            counts={summary ? summary.documents : null}
+            askPassportExpiry={!minor && !candidate.passportExpiry}
+            today={today}
+            formatIsoDate={(iso) => formatDate(iso, { timeZone: "UTC", locale: loc })}
+            labels={{
+              title: t("home.documents.title"),
+              manage: t("viewAll"),
+              allGood: t("home.documents.allGood"),
+              allGoodDescription: t("home.documents.allGoodDescription"),
+              noPassport: t("home.documents.noPassport"),
+              expired: (date) => t("home.documents.expired", { date }),
+              soon: (date) => t("home.documents.soon", { date }),
+              daysLeft: (count) => t("home.documents.daysLeft", { count }),
+              update: t("home.documents.update"),
+              rejected: (count) => t("home.documents.rejected", { count }),
+              pending: (count) => t("home.documents.pending", { count }),
+              verified: (count) => t("home.documents.verified", { count }),
+              name: (r) => (r.kind === "passport" ? t("home.docType.passport") : (r.title ?? t(`home.docType.${r.type ?? "other"}`))),
+            }}
+          />
+          {minor ? null : <TravelDocumentsHomeCard user={user} candidate={candidate} />}
+          {minor ? null : <DocumentRequestsHomeCard user={user} candidate={candidate} />}
+        </div>
+        <div className="space-y-6">
+          {/* Trade tests are for jobs abroad: a child only sees bookings made earlier (for training), never an invite. */}
+          {minor && bookingItems.length === 0 ? null : (
+            <BookingsCard
+              title={t("home.bookings.title")}
+              items={bookingItems}
+              viewAll={bookTestHref ? { label: t("home.bookings.bookAnother"), href: bookTestHref } : undefined}
+              empty={{
+                title: t("home.bookings.empty"),
+                description: t("home.bookings.emptyDescription"),
+                action: bookTestHref ? { label: t("home.bookings.book"), href: bookTestHref } : undefined,
+              }}
+            />
+          )}
+          <WorkerToolsCard title={tw("tools.title")} description={tw("tools.description")} items={tools.map((tool) => ({ href: tool.href, icon: tool.icon, label: tw(`tools.${tool.id}`) }))} />
+        </div>
+      </div>
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        {minor ? null : (
+          <RecentList
+            title={posters.matched ? t("home.requirements.title") : t("home.requirements.latestTitle")}
+            description={t("home.requirements.description")}
+            icon={Megaphone}
+            items={posterItems}
+            limit={4}
+            viewAll={{ label: t("home.requirements.viewAll"), href: "/requirements" }}
+            empty={{ title: t("home.requirements.empty"), description: t("home.requirements.emptyDescription"), action: { label: t("home.requirements.alerts"), href: "/talent/alerts" }, icon: Megaphone }}
+          />
+        )}
+        <RecentList
+          title={t("home.jobs.title")}
+          description={t("home.jobs.description")}
+          icon={Sparkles}
+          items={jobItems}
+          limit={4}
+          viewAll={{ label: t("home.jobs.viewAll"), href: "/talent/jobs" }}
+          empty={{ title: t("recommended.empty"), description: t("recommended.emptyDescription"), action: { label: t("action.editProfile"), href: "/talent/profile" }, icon: Briefcase }}
+        />
+        {minor ? trainingCard : null}
+      </div>
+
       <StatGrid label={t("home.stats.label")}>
         <StatTile
           label={t("home.stats.profile")}
@@ -350,83 +547,28 @@ export default async function TalentDashboardPage() {
               items={checklist.map((c) => ({ id: c.key, label: t(`home.checklist.${c.key}`), description: t(`home.checklist.${c.key}.hint`), done: c.done, href: c.href }))}
             />
           ) : null}
-          {minor ? null : <TravelDocumentsHomeCard user={user} candidate={candidate} />}
-          {minor ? null : <DocumentRequestsHomeCard user={user} candidate={candidate} />}
-          {minor ? (
-            documentsCard
-          ) : (
-            <JourneyCard
-              submissions={cvs}
-              phoneVerified={phoneVerified}
-              formatDate={(d) => formatDate(d, { timeZone, locale: loc })}
-              labels={{
-                title: t("home.journey.title"),
-                description: t("home.journey.description"),
-                stage: (s) => t(`home.stage.${s}`),
-                reference: (code) => t("home.journey.reference", { code }),
-                forTitle: (title) => t("home.journey.for", { title }),
-                updated: (date) => t("home.journey.updated", { date }),
-                step: (current, total) => t("home.journey.step", { current, total }),
-                note: t("home.journey.note"),
-                onHold: t("home.journey.onHold"),
-                notSuitable: t("home.journey.notSuitable"),
-                others: (count) => t("home.journey.others", { count }),
-                check: t("home.journey.check"),
-                update: t("home.journey.update"),
-                emptyTitle: t("home.journey.emptyTitle"),
-                emptyDescription: t("home.journey.emptyDescription"),
-                verifyHint: t("home.journey.verifyHint"),
-                verify: t("home.journey.verify"),
-              }}
-            />
-          )}
+          <RecentList
+            title={t("home.applications.title")}
+            icon={ClipboardList}
+            items={applicationItems}
+            limit={5}
+            viewAll={{ label: t("viewAll"), href: "/talent/applications" }}
+            empty={{ title: t("home.applications.empty"), description: t("home.applications.emptyDescription"), action: { label: t("action.findJobs"), href: "/talent/jobs" }, icon: ClipboardList }}
+          />
         </div>
         <div className="space-y-6">
-          {howToUse}
+          <HowToUse portal="talent" title={t("home.howToUse.title")} description={t("home.howToUse.description")} />
           {minor ? null : <FamilyContactsHomeCard submissions={cvs} />}
           {minor ? null : <ReturningWorkerHomeCard user={user} />}
           {minor ? null : <PartnerSafetyHomeCard user={user} />}
           {minor ? null : <ReferFriendHomeCard user={user} />}
           {minor ? null : <StoryHomeCard user={user} />}
-          {minor ? null : documentsCard}
         </div>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        {minor ? null : (
-          <RecentList
-            title={posters.matched ? t("home.requirements.title") : t("home.requirements.latestTitle")}
-            description={t("home.requirements.description")}
-            icon={Megaphone}
-            items={posterItems}
-            limit={4}
-            viewAll={{ label: t("home.requirements.viewAll"), href: "/requirements" }}
-            empty={{ title: t("home.requirements.empty"), description: t("home.requirements.emptyDescription"), action: { label: t("home.requirements.alerts"), href: "/talent/alerts" }, icon: Megaphone }}
-          />
-        )}
-        <RecentList
-          title={t("home.jobs.title")}
-          description={t("home.jobs.description")}
-          icon={Sparkles}
-          items={jobItems}
-          limit={4}
-          viewAll={{ label: t("home.jobs.viewAll"), href: "/talent/jobs" }}
-          empty={{ title: t("recommended.empty"), description: t("recommended.emptyDescription"), action: { label: t("action.editProfile"), href: "/talent/profile" }, icon: Briefcase }}
-        />
-        {minor ? trainingCard : null}
-      </div>
-
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <RecentList
-          className="lg:col-span-2"
-          title={t("home.applications.title")}
-          icon={ClipboardList}
-          items={applicationItems}
-          limit={5}
-          viewAll={{ label: t("viewAll"), href: "/talent/applications" }}
-          empty={{ title: t("home.applications.empty"), description: t("home.applications.emptyDescription"), action: { label: t("action.findJobs"), href: "/talent/jobs" }, icon: ClipboardList }}
-        />
         <ChartCard
+          className={minor ? "lg:col-span-2" : undefined}
           title={t("home.chart.title")}
           description={t("home.chart.description")}
           data={chartData}
@@ -435,17 +577,8 @@ export default async function TalentDashboardPage() {
           emptyTitle={t("home.chart.emptyTitle")}
           emptyDescription={t("home.chart.emptyDescription")}
         />
+        {minor ? null : trainingCard}
       </div>
-
-      {minor ? (
-        // Trade tests are for jobs abroad: a child only sees bookings made earlier (for training), never an invite.
-        bookingItems.length > 0 ? bookingsCard : null
-      ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-          {bookingsCard}
-          {trainingCard}
-        </div>
-      )}
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <RecentList

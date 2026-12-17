@@ -1,4 +1,4 @@
-import { Download, Eye, FileSearch, Scale, ShieldCheck, Trash2 } from "lucide-react";
+import { Download, Eye, FileSearch, ListChecks, Scale, ShieldCheck, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -12,6 +12,7 @@ import { Pagination } from "@/components/shared/pagination";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { intlLocaleOf } from "@/components/talent/labels";
+import { GrievanceOfficerCard } from "@/components/talent/privacy/grievance-officer-card";
 import { ConsentsForm, DataRequestForm, DisclosureForm, VisibilityForm, type ConsentRow } from "@/components/talent/privacy/privacy-forms";
 import { Button } from "@/components/ui/button";
 import { getLocale, getT } from "@/i18n/server";
@@ -19,8 +20,12 @@ import { parsePage, type SearchParams } from "@/lib/http";
 import { requireCandidate } from "@/modules/candidates/guard";
 import { getCandidateProfileDetail, listBlockedOrganizations, listProfileAccessHistory } from "@/modules/candidates/queries";
 import { selfActor } from "@/modules/candidates/service";
+import { getSingletonData } from "@/modules/content/public-queries";
 import { getConsentState } from "@/modules/identity/consent";
+import { CORRECTION_FIELDS, daysLeft, OPEN_DATA_REQUEST_STATUSES } from "@/modules/privacy/constants";
+import { deletionHolds } from "@/modules/privacy/holds";
 import { getSettings } from "@/modules/settings";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { getAgeGateForCandidate } from "../onboarding/_lib/state";
 import { requestCorrection, requestDataExport, requestDeletion, saveConsents, savePrivacySettings, saveVisibility, searchOrganizationsToBlock } from "./actions";
@@ -46,20 +51,30 @@ export default async function TalentPrivacyPage({ searchParams }: { searchParams
 
   const params = await searchParams;
   const accessPage = parsePage({ page: params.accessPage, pageSize: "10" }, { defaultSize: 10, maxSize: 10 });
-  const [t, tp, locale, detail, consentState, requests, access, settings] = await Promise.all([
+  const selfService = await featureOn("privacy.self_service");
+  const [t, tp, tw, locale, detail, consentState, requests, access, settings, holds, siteSettings] = await Promise.all([
     getT("talent-account"),
     getT("talent-profile"),
+    getT("worker-privacy"),
     getLocale(),
     getCandidateProfileDetail(selfActor(session)),
     getConsentState(session.user.id, [...LEDGER_PURPOSES, ...MODULE_PURPOSES, ...ELSEWHERE_PURPOSES]),
     listMyDataRequests(session.user.id),
     listProfileAccessHistory(session, accessPage),
     getSettings(["privacy.data_request_sla_days", "privacy.grievance_ack_hours", "privacy.grievance_resolution_days"]),
+    selfService ? deletionHolds(session.user.id) : Promise.resolve([]),
+    selfService ? getSingletonData("site_settings").catch(() => null) : Promise.resolve(null),
   ]);
   if (!detail) redirect("/talent");
 
   const loc = intlLocaleOf(locale);
   const fmtDate = (d: Date | null) => (d ? new Intl.DateTimeFormat(loc, { day: "numeric", month: "short", year: "numeric" }).format(d) : null);
+  // Open deletion requests also say how many days are left until the due date (privacy.self_service).
+  const daysLeftText = (r: (typeof requests)[number]): string | null => {
+    if (!selfService || r.type !== "deletion" || !r.dueAt || !OPEN_DATA_REQUEST_STATUSES.includes(r.status)) return null;
+    const days = daysLeft(r.dueAt);
+    return days < 0 ? tw("requests.overdue") : days === 0 ? tw("requests.dueToday") : tw("requests.daysLeft", { count: days });
+  };
   const blocked = await listBlockedOrganizations(session, detail.privacy.blockedOrganizationIds);
   const minor = gate.minor;
 
@@ -141,6 +156,18 @@ export default async function TalentPrivacyPage({ searchParams }: { searchParams
               <Download aria-hidden="true" className="size-4" />
               {t("requests.export.title")}
             </h3>
+            {selfService ? (
+              <div className="space-y-2 rounded-md bg-surface-subtle p-3 text-sm" data-testid="privacy-my-data-entry">
+                <p className="flex items-center gap-2 font-medium">
+                  <ListChecks aria-hidden="true" className="size-4" />
+                  {tw("entry.title")}
+                </p>
+                <p className="text-muted-foreground">{tw("entry.description")}</p>
+                <Button asChild size="sm">
+                  <Link href={`${PATH}/my-data`}>{tw("entry.open")}</Link>
+                </Button>
+              </div>
+            ) : null}
             <p className="text-sm text-muted-foreground">{t("requests.export.description")}</p>
             <Button asChild variant="outline" size="sm">
               <a href={`${PATH}/download`} download>
@@ -156,7 +183,23 @@ export default async function TalentPrivacyPage({ searchParams }: { searchParams
               {t("requests.correction.title")}
             </h3>
             <p className="text-sm text-muted-foreground">{t("requests.correction.description")}</p>
-            <DataRequestForm action={requestCorrection} kind="correction" />
+            {selfService ? (
+              <p className="text-sm text-muted-foreground">
+                {tw("correction.selfEdit")}{" "}
+                <Link className="font-medium text-teal-strong underline underline-offset-4" href="/talent/profile">
+                  {tw("correction.selfEditLink")}
+                </Link>
+              </p>
+            ) : null}
+            <DataRequestForm
+              action={requestCorrection}
+              kind="correction"
+              correctionPicker={
+                selfService
+                  ? { legend: tw("correction.legend"), hint: tw("correction.hint"), options: CORRECTION_FIELDS.map((value) => ({ value, label: tw(`correction.field.${value}`) })) }
+                  : undefined
+              }
+            />
           </div>
           <div className="space-y-3 rounded-lg border border-danger-soft p-4">
             <h3 className="flex items-center gap-2 font-semibold">
@@ -178,7 +221,11 @@ export default async function TalentPrivacyPage({ searchParams }: { searchParams
                 <li>{t("requests.deletion.retention3")}</li>
               </ul>
             </details>
-            <DataRequestForm action={requestDeletion} kind="deletion" />
+            <DataRequestForm
+              action={requestDeletion}
+              kind="deletion"
+              holds={selfService ? { title: tw("holds.title"), items: [...holds.map((h) => tw(`holds.${h.key}`)), tw("holds.always")] } : undefined}
+            />
           </div>
         </div>
 
@@ -194,7 +241,20 @@ export default async function TalentPrivacyPage({ searchParams }: { searchParams
                 { id: "type", header: t("requests.col.type"), cell: (r) => t(`requests.type.${r.type}`) },
                 { id: "status", header: t("requests.col.status"), cell: (r) => <StatusBadge status={r.status} size="sm">{t(`requests.status.${r.status}`)}</StatusBadge> },
                 { id: "created", header: t("requests.col.created"), cell: (r) => fmtDate(r.createdAt) },
-                { id: "due", header: t("requests.col.due"), cell: (r) => (r.completedAt ? fmtDate(r.completedAt) : fmtDate(r.dueAt)) },
+                {
+                  id: "due",
+                  header: t("requests.col.due"),
+                  cell: (r) => {
+                    if (r.completedAt) return fmtDate(r.completedAt);
+                    const left = daysLeftText(r);
+                    return (
+                      <>
+                        {fmtDate(r.dueAt)}
+                        {left ? <span className="block text-xs text-muted-foreground">{left}</span> : null}
+                      </>
+                    );
+                  },
+                },
                 {
                   id: "file",
                   header: t("requests.col.file"),
@@ -248,6 +308,21 @@ export default async function TalentPrivacyPage({ searchParams }: { searchParams
         <p className="text-sm text-muted-foreground">
           {t("grievance.description", { hours: Number(settings["privacy.grievance_ack_hours"]), days: Number(settings["privacy.grievance_resolution_days"]) })}
         </p>
+        {selfService ? (
+          <div className="mt-4">
+            <GrievanceOfficerCard
+              officer={siteSettings?.grievanceOfficer}
+              labels={{
+                title: tw("grievance.officer.title"),
+                notPublished: tw("grievance.officer.notPublished"),
+                name: tw("grievance.officer.name"),
+                email: tw("grievance.officer.email"),
+                phone: tw("grievance.officer.phone"),
+                address: tw("grievance.officer.address"),
+              }}
+            />
+          </div>
+        ) : null}
         <div className="mt-4 flex flex-wrap gap-3">
           <Button asChild variant="outline" size="sm">
             <Link href="/grievance">{t("grievance.raise")}</Link>

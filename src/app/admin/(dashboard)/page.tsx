@@ -46,6 +46,10 @@ import {
 } from "@/components/admin/command-centre/config";
 import { getCommandCentreSnapshot, shortDate, TOP_TRADES, TRADE_WINDOW_DAYS, type CommandCentreSnapshot } from "@/components/admin/command-centre/queries";
 import { RankedBars } from "@/components/admin/command-centre/ranked-bars";
+import { todayQuickActions } from "@/components/admin/today/config";
+import { NumbersSection } from "@/components/admin/today/number-tiles";
+import { TodayBoard } from "@/components/admin/today/today-board";
+import { TodayQuickActions } from "@/components/admin/today/today-quick-actions";
 import {
   DashboardHeader,
   EmptyState,
@@ -75,6 +79,7 @@ import { countSalaryChecks } from "@/modules/salary-checks/queries";
 import { countPaymentsByStatus } from "@/modules/upi/service";
 import { requireStaff, staffCan, type StaffContext } from "@/modules/identity/authz";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
+import { getTodayBoard, type TodayBoard as TodayBoardData } from "@/modules/today-board/queries";
 
 export const metadata: Metadata = { title: "Executive dashboard" };
 
@@ -95,21 +100,26 @@ type Tile = {
  * Command Centre home (spec 12.1): the whole business at a glance for the owner and every staff member. Role-aware:
  * each figure, list and button shows only when the viewer can open the page behind it (permissions, never role
  * names). Every number is a live database count; money is shown per currency and never added across currencies.
+ * With ops.today_board on, the Today board, a quick actions row and the tiles as compact Numbers come first; off, the
+ * page is the tiles-first layout.
  */
 export default async function CommandCentreHomePage() {
   const staff = await requireStaff();
   const now = new Date();
-  const [s, traffic] = await Promise.all([
+  // Tiles and Today board blocks for features switched off in Settings, Modules stay hidden.
+  const on = await enabledFeatures();
+  const todayOn = on.has("ops.today_board");
+  const [s, traffic, board] = await Promise.all([
     getCommandCentreSnapshot(staff, now),
     // Website visits (consent-based first-party analytics); the dashboard still works if analytics is down.
     staffCan(staff, "analytics.view") ? getAnalyticsOverview(staff, getAnalyticsRange({ range: "30d" }, now)).catch(() => null) : Promise.resolve(null),
+    // Each block is fail-soft on its own; switched off, the home is exactly the tiles-first page.
+    todayOn ? getTodayBoard(staff, on, now) : Promise.resolve(null),
   ]);
 
   const actions = filterAllowed(COMMAND_CENTRE_ACTIONS, staff.permissions);
   const badges = badgeCounts(s);
   const attention = attentionTiles(s);
-  // Tiles for features switched off in Settings, Modules stay hidden.
-  const on = await enabledFeatures();
   // Certificates and letters waiting for approval (made automatically when courses and internships finish).
   if (staffCan(staff, "training.certificates") && on.has("documents.enabled")) {
     const docsWaiting = await ensureAutoDocumentsQuietly()
@@ -148,6 +158,23 @@ export default async function CommandCentreHomePage() {
   const waiting = attention.filter((t) => t.tone === "attention" && typeof t.value === "number" && t.value > 0).length;
   const role = roleLabel(staff.roleKeys, ROLE_NAMES);
 
+  const quickActions = (
+    <QuickActions
+      title={board ? "All shortcuts" : "Quick actions"}
+      description={board ? "Every main page of the Command Centre, one tap away." : "Every main job in the Command Centre, one tap away."}
+      // Three across when that leaves no lone card on the last row (9 buttons), otherwise four.
+      columns={actions.length % 4 === 1 && actions.length % 3 === 0 ? 3 : 4}
+      items={actions.map((a) => ({
+        label: a.label,
+        href: a.href,
+        icon: a.icon,
+        hint: a.hint,
+        badge: a.badge ? badges[a.badge] : null,
+        badgeLabel: a.badgeLabel,
+      }))}
+    />
+  );
+
   return (
     <div className="space-y-8">
       <DashboardHeader
@@ -160,15 +187,19 @@ export default async function CommandCentreHomePage() {
           icon: a.icon,
         }))}
       >
-        <span
-          className={cn(
-            "inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-[13px] font-semibold",
-            waiting > 0 ? "bg-warning-soft text-warning-strong" : "bg-success-soft text-success-strong",
-          )}
-        >
-          <span aria-hidden="true" className={cn("size-1.5 rounded-full", waiting > 0 ? "bg-warning" : "bg-success")} />
-          {waiting > 0 ? `${plural(waiting, "area")} ${waiting === 1 ? "needs" : "need"} action` : "Nothing waiting right now"}
-        </span>
+        {board ? (
+          <TodayLine board={board} />
+        ) : (
+          <span
+            className={cn(
+              "inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-[13px] font-semibold",
+              waiting > 0 ? "bg-warning-soft text-warning-strong" : "bg-success-soft text-success-strong",
+            )}
+          >
+            <span aria-hidden="true" className={cn("size-1.5 rounded-full", waiting > 0 ? "bg-warning" : "bg-success")} />
+            {waiting > 0 ? `${plural(waiting, "area")} ${waiting === 1 ? "needs" : "need"} action` : "Nothing waiting right now"}
+          </span>
+        )}
         <span className="border-border text-muted-foreground inline-flex min-h-8 items-center gap-1.5 rounded-full border bg-white px-3 text-[13px]">
           <Activity aria-hidden="true" className="text-accent-fill size-3.5" />
           Live figures · tap a number to open the list
@@ -190,37 +221,51 @@ export default async function CommandCentreHomePage() {
 
       {s.setup ? <SetupChecklist staff={staff} setup={s.setup} /> : null}
 
-      <section aria-labelledby="dash-attention" className="space-y-3">
-        <SectionHeading id="dash-attention" title="Needs your attention" description="Work waiting for the team. Each number opens the list behind it." />
-        <TileGrid tiles={attention} />
-      </section>
+      {board ? (
+        <>
+          <TodayBoard board={board} />
+          <TodayQuickActions actions={todayQuickActions(staff.permissions, on)} />
+          <NumbersSection attention={attention} glance={glance} />
+          {quickActions}
+        </>
+      ) : (
+        <>
+          <section aria-labelledby="dash-attention" className="space-y-3">
+            <SectionHeading id="dash-attention" title="Needs your attention" description="Work waiting for the team. Each number opens the list behind it." />
+            <TileGrid tiles={attention} />
+          </section>
 
-      <QuickActions
-        title="Quick actions"
-        description="Every main job in the Command Centre, one tap away."
-        // Three across when that leaves no lone card on the last row (9 buttons), otherwise four.
-        columns={actions.length % 4 === 1 && actions.length % 3 === 0 ? 3 : 4}
-        items={actions.map((a) => ({
-          label: a.label,
-          href: a.href,
-          icon: a.icon,
-          hint: a.hint,
-          badge: a.badge ? badges[a.badge] : null,
-          badgeLabel: a.badgeLabel,
-        }))}
-      />
+          {quickActions}
 
-      {glance.length ? (
-        <section aria-labelledby="dash-glance" className="space-y-3">
-          <SectionHeading id="dash-glance" title="Business at a glance" description="Where things stand right now. Tap a number to open the list behind it." />
-          <TileGrid tiles={glance} />
-        </section>
-      ) : null}
+          {glance.length ? (
+            <section aria-labelledby="dash-glance" className="space-y-3">
+              <SectionHeading id="dash-glance" title="Business at a glance" description="Where things stand right now. Tap a number to open the list behind it." />
+              <TileGrid tiles={glance} />
+            </section>
+          ) : null}
+        </>
+      )}
 
       {s.cvs ? <CvCharts cvs={s.cvs} /> : null}
 
       <Lists s={s} canPost={staffCan(staff, ["content.edit", "media.manage"])} now={now} />
     </div>
+  );
+}
+
+/** Header line while the Today board is on: how many things wait on the board (words, not colour only). */
+function TodayLine({ board }: { board: TodayBoardData }) {
+  const n = board.needsYou;
+  const failed = board.blocks.some((b) => b.failed);
+  const busy = n > 0 || failed;
+  return (
+    <span
+      data-testid="today-line"
+      className={cn("inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-[13px] font-semibold", busy ? "bg-warning-soft text-warning-strong" : "bg-success-soft text-success-strong")}
+    >
+      <span aria-hidden="true" className={cn("size-1.5 rounded-full", busy ? "bg-warning" : "bg-success")} />
+      {n > 0 ? `${n} ${n === 1 ? "thing needs" : "things need"} you today` : failed ? "Some lists did not load" : "Nothing needs you today"}
+    </span>
   );
 }
 

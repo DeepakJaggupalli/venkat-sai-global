@@ -8,12 +8,24 @@ import { DateText } from "@/components/shared/date-text";
 import { KeyValueList } from "@/components/shared/key-value-list";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Timeline } from "@/components/shared/timeline";
 import { env } from "@/lib/env";
 import { humanize } from "@/lib/format";
 import { requireStaff } from "@/modules/identity/authz";
-import { DATA_REQUEST_TYPE_DESCRIPTIONS, DATA_REQUEST_TYPE_LABELS, parseCloseAccountMarker, RETENTION_EXCEPTIONS } from "@/modules/privacy/constants";
+import {
+  CORRECTION_FIELD_LABELS,
+  DATA_REQUEST_TYPE_DESCRIPTIONS,
+  DATA_REQUEST_TYPE_LABELS,
+  DELETION_HOLD_REASONS,
+  parseCloseAccountMarker,
+  parseCorrectionMarker,
+  RETENTION_EXCEPTIONS,
+  retentionTextForHolds,
+} from "@/modules/privacy/constants";
+import { deletionHolds } from "@/modules/privacy/holds";
 import { getDataRequest } from "@/modules/privacy/queries";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { staffOptionsWithPermission } from "../../support/_lib/staff";
 import { DataRequestSlaBadge, DataRequestStatusBadge } from "../_components/badges";
@@ -32,10 +44,13 @@ export default async function PrivacyRequestPage({ params }: { params: Promise<{
   const { request: r, account } = detail;
   const timeZone = ctx.user.timezone ?? env().DEFAULT_TIMEZONE;
   const staffOptions = await staffOptionsWithPermission("privacy.requests");
-  const { closeAccount, text } = parseCloseAccountMarker(r.details);
+  const { closeAccount, text: requesterText } = parseCloseAccountMarker(r.details);
+  const { fields: correctionFields, text } = parseCorrectionMarker(requesterText);
   const openState = r.status === "received" || r.status === "identity_verification" || r.status === "in_progress";
   const isOwn = r.userId === ctx.user.id;
-  const defaultExceptions = RETENTION_EXCEPTIONS.map((e) => `- ${e.label}: ${e.reason}`).join("\n");
+  // Live "what we must keep" for open deletion requests (privacy.self_service): shown below and used as the records-kept text.
+  const holds = r.type === "deletion" && r.userId && openState && (await featureOn("privacy.self_service")) ? await deletionHolds(r.userId) : null;
+  const defaultExceptions = holds ? retentionTextForHolds(holds) : RETENTION_EXCEPTIONS.map((e) => `- ${e.label}: ${e.reason}`).join("\n");
 
   return (
     <div className="space-y-6">
@@ -48,12 +63,50 @@ export default async function PrivacyRequestPage({ params }: { params: Promise<{
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">{DATA_REQUEST_TYPE_DESCRIPTIONS[r.type]}</p>
               {closeAccount ? <Callout tone="warning">The person also asked to close their account.</Callout> : null}
+              {correctionFields.length ? (
+                <div>
+                  <h3 className="mb-1 text-sm font-semibold text-foreground">Details to correct</h3>
+                  <ul className="flex flex-wrap gap-2" data-testid="privacy-correction-fields">
+                    {correctionFields.map((field) => (
+                      <li key={field}>
+                        <StatusBadge tone="info" size="sm">
+                          {CORRECTION_FIELD_LABELS[field]}
+                        </StatusBadge>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
               <div>
                 <h3 className="mb-1 text-sm font-semibold text-foreground">Details from the requester</h3>
                 <p className="whitespace-pre-wrap text-sm text-foreground">{text ?? "No details provided."}</p>
               </div>
             </div>
           </SectionCard>
+
+          {holds ? (
+            <SectionCard title="What we must keep" description="Found in this person’s records right now. The records-kept text below is filled in from this list." headingLevel="h2">
+              {holds.some((h) => h.key === "active_placement") ? (
+                <Callout tone="warning" className="mb-3">
+                  The person has an active placement or travel. Check with the recruitment team before erasing.
+                </Callout>
+              ) : null}
+              {holds.length ? (
+                <ul className="space-y-2 text-sm" data-testid="privacy-deletion-holds-staff">
+                  {holds.map((h) => (
+                    <li key={h.key} className="rounded-lg border p-3">
+                      <span className="font-medium">
+                        {DELETION_HOLD_REASONS[h.key].label} ({h.count})
+                      </span>
+                      <span className="block text-muted-foreground">{DELETION_HOLD_REASONS[h.key].reason}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">No active placement, invoices, certificates, emigration records or open problems found. Grievance register entries, consent records and security logs are always kept.</p>
+              )}
+            </SectionCard>
+          ) : null}
 
           {openState && !isOwn ? (
             <SectionCard title="Next step" headingLevel="h2">

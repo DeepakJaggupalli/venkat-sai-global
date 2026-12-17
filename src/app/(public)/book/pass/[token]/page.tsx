@@ -1,16 +1,20 @@
-import { CalendarDays, MapPin } from "lucide-react";
+import { CalendarDays, CalendarPlus, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { toDataURL } from "qrcode";
 
 import { PageHero } from "@/components/public/page-hero";
+import { CONTACT_BUTTON_STYLES } from "@/components/public/requirements/contact-buttons";
 import { PrintButton } from "@/components/public/seo-landing/print-button";
 import { PrepGuideLink } from "@/components/public/prep-guide/prep-guide-link";
-import { bookingCheckinUrl, bookingCodeFromPass } from "@/modules/bookings/pass";
+import { getLocale } from "@/i18n/server";
+import { cn } from "@/lib/utils";
+import { calendarLinkLabels } from "@/modules/bookings/calendar-i18n";
+import { bookingCheckinUrl, bookingCodeFromPass, bookingSlotCode } from "@/modules/bookings/pass";
 import { getBookingPass } from "@/modules/bookings/queries";
-import { formatSlotDate, formatTimeRange } from "@/modules/bookings/rules";
+import { bookingCalendarPath, formatSlotDate, formatTimeRange } from "@/modules/bookings/rules";
 import { BOOKING_KIND_LABELS } from "@/modules/bookings/schemas";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Entry pass", robots: { index: false, follow: false } };
 
@@ -25,6 +29,10 @@ export default async function BookingPassPage({ params }: { params: Promise<{ to
   const pass = await getBookingPass(code);
   if (!pass) notFound();
   const qr = await toDataURL(bookingCheckinUrl(pass.code), { margin: 1, width: 560, errorCorrectionLevel: "M" });
+  // "Add to calendar" in the saved language (site.booking_calendar): the date, venue time, place and the guide link.
+  const slotCode = (await featureOn("site.booking_calendar")) ? await bookingSlotCode(pass.code) : null;
+  const locale = await getLocale();
+  const calendar = slotCode ? { href: bookingCalendarPath(slotCode, pass.code, locale), ...calendarLinkLabels(locale) } : null;
 
   return (
     <>
@@ -57,6 +65,17 @@ export default async function BookingPassPage({ params }: { params: Promise<{ to
               </div>
             ) : null}
             <PrepGuideLink kind={pass.slot.kind} />
+            {calendar ? (
+              <div className="print:hidden" lang={locale}>
+                <a href={calendar.href} rel="nofollow" className={cn(CONTACT_BUTTON_STYLES.outline, "min-h-12")} aria-describedby="pass-calendar-hint" data-testid="pass-add-to-calendar">
+                  <CalendarPlus aria-hidden="true" />
+                  {calendar.add}
+                </a>
+                <p id="pass-calendar-hint" className="mt-1 text-sm text-muted-foreground">
+                  {calendar.hint}
+                </p>
+              </div>
+            ) : null}
             <PrintButton label="Print or save this pass" />
           </div>
           <div className="flex flex-col items-center gap-2">

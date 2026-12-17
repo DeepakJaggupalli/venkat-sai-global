@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { ClipboardList } from "lucide-react";
 
+import { FigureStrip } from "@/components/employer/look/figure-strip";
 import { RequirementStatusBadge } from "@/components/employer/requirement-status-badge";
+import { Flag } from "@/components/public/flag";
 import { DataTable } from "@/components/shared/data-table";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -16,6 +18,8 @@ import { REQUIREMENT_KIND_LABELS, REQUIREMENT_STATUS_VALUES, REQUIREMENT_URGENCY
 import { listOrgRequirements } from "@/modules/operations/queries";
 import type { EmployerRequirementListItem } from "@/modules/operations/types";
 
+import { getRequirementSummary } from "../_lib/dashboard-queries";
+
 export const metadata: Metadata = { title: "Workforce requirements" };
 
 type StatusFilter = (typeof REQUIREMENT_STATUS_VALUES)[number] | "open" | undefined;
@@ -27,13 +31,13 @@ export default async function EmployerRequirementsPage({ searchParams }: { searc
   const raw = readParam(sp, "status") ?? "open";
   const status: StatusFilter = raw === "all" ? undefined : raw === "open" ? "open" : (REQUIREMENT_STATUS_VALUES as readonly string[]).includes(raw) ? (raw as StatusFilter) : "open";
   const page = parsePage(sp, { defaultSize: 20, maxSize: 50 });
-  const result = await listOrgRequirements(ctx, { status }, page);
+  const [result, summary] = await Promise.all([listOrgRequirements(ctx, { status }, page), getRequirementSummary(ctx).catch(() => null)]);
   // The Travel Agency Portal calls these manpower requests, made for its clients (its menu says so too).
   const agency = employerKindOf(ctx.organization) === "travel_agency";
   const activeHref = raw === "all" ? "/employer/requirements?status=all" : status === "open" ? "/employer/requirements" : `/employer/requirements?status=${status}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
         title={agency ? "Manpower requirements" : "Workforce requirements"}
         description={
@@ -43,6 +47,17 @@ export default async function EmployerRequirementsPage({ searchParams }: { searc
         }
         actions={[{ label: agency ? "Request manpower" : "New requirement", href: "/employer/requirements/new" }]}
       />
+      {summary ? (
+        <FigureStrip
+          label={agency ? "Manpower requests at a glance" : "Requirements at a glance"}
+          items={[
+            { key: "open", label: "Open", value: summary.open, hint: "Submitted and in progress" },
+            { key: "workers", label: "Workers on open requests", value: summary.openPositions },
+            { key: "drafts", label: "Drafts", value: summary.drafts, hint: summary.drafts > 0 ? "Not sent to Venkat Sai yet" : undefined, href: "/employer/requirements?status=draft", attention: summary.drafts > 0 },
+            { key: "total", label: "All time", value: summary.total, href: "/employer/requirements?status=all" },
+          ]}
+        />
+      ) : null}
       <LinkTabs
         label="Requirement status"
         activeHref={activeHref}
@@ -74,7 +89,21 @@ export default async function EmployerRequirementsPage({ searchParams }: { searc
             ),
           },
           { id: "status", header: "Status", cell: (r) => <RequirementStatusBadge status={r.status} /> },
-          { id: "positions", header: "Positions", align: "right", cell: (r) => r.totalPositions },
+          {
+            id: "country",
+            header: "Country",
+            hideOnMobile: true,
+            cell: (r) =>
+              r.countryCode ? (
+                <span className="inline-flex items-center gap-2">
+                  <Flag code={r.countryCode} />
+                  {r.countryCode}
+                </span>
+              ) : (
+                "—"
+              ),
+          },
+          { id: "positions", header: "Workers", align: "right", cell: (r) => <span className="tabular-nums">{r.totalPositions}</span> },
           { id: "urgency", header: "Urgency", hideOnMobile: true, cell: (r) => REQUIREMENT_URGENCY_LABELS[r.urgency] },
           { id: "joining", header: "Joining by", hideOnMobile: true, nowrap: true, cell: (r) => (r.joiningBy ? <DateText value={r.joiningBy} dateOnly /> : "—") },
           { id: "submitted", header: "Submitted", hideOnMobile: true, nowrap: true, cell: (r) => (r.submittedAt ? <DateText value={r.submittedAt} timeZone={timeZone} /> : "Not yet") },

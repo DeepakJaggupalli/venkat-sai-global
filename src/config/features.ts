@@ -23,6 +23,8 @@ export const FEATURES = {
   "talent.career_services": { default: true, name: "Career services (resume, counselling, interview prep)", category: "People Portal" },
   "talent.overseas": { default: true, name: "Overseas opportunities", category: "People Portal" },
   "talent.refer_friend": { default: true, name: "Refer a friend for workers (personal link in the People Portal and on check-in links, list of friends who applied; no rewards shown; needs Refer a friend on)", category: "People Portal" },
+  "privacy.self_service": { default: true, name: "Privacy self-service extras (readable “What we hold” summary and a fuller data download, correction requests for fields people cannot edit, what we must keep before a deletion, grievance officer contact; the legal privacy requests stay on when this is off)", category: "People Portal" },
+  "talent.home_next_step": { default: true, name: "Your next step card and journey timeline on the People Portal home (one most important next action from the worker's own records; steps from applied to working abroad)", category: "People Portal" },
   "services.resume_writing": { default: true, name: "Paid “Prepare my resume” service (/resume-service)", category: "People Portal" },
   "services.resume_online_payments": { default: false, name: "Online payment for the resume service (also needs Razorpay keys and online payments on)", category: "Commercial" },
 
@@ -30,6 +32,7 @@ export const FEATURES = {
   "employer.self_serve_jobs": { default: true, name: "Employers can post jobs themselves", category: "Employer Portal" },
   "employer.candidate_search": { default: true, name: "Candidate database search", category: "Employer Portal" },
   "employer.bulk_requirements": { default: true, name: "Bulk manpower requirements", category: "Employer Portal" },
+  "employer.guided_requirement": { default: true, name: "Guided Post a requirement form in steps (job and trade, workers, place, salary and benefits, contract, interview, documents, review; save as draft; off = the one-page form)", category: "Employer Portal" },
 
   // Commercial
   "commercial.subscriptions": { default: true, name: "Plans and subscriptions", category: "Commercial" },
@@ -73,6 +76,7 @@ export const FEATURES = {
   "site.worker_tools": { default: true, name: "Worker tools page (/tools: every free tool for workers on one page; each card follows its own switch; header and footer link)", category: "Website" },
   "site.ecr_checker": { default: true, name: "Do I need emigration clearance (ECR)? checker for workers (/tools/emigration-clearance; official eMigrate and MEA sources only; nothing stored)", category: "Website" },
   "site.currency_converter": { default: true, name: "Gulf currency to rupees converter (/tools/currency-converter; uses the offer checker exchange rates and is hidden while none are set; nothing stored)", category: "Website" },
+  "site.booking_calendar": { default: true, name: "Add to calendar files for bookings in English, Hindi and Telugu (booking confirmation, entry pass and People Portal home; venue time, address and a link to the interview guide; off = the English file on the confirmation only)", category: "Website" },
   "site.whatsapp_button": { default: true, name: "Floating WhatsApp button", category: "Website" },
   "site.install_app": { default: true, name: "Install-the-app button", category: "Website" },
   "site.google_review_prompts": { default: true, name: "Ask for Google reviews (after every worker review and on the certificates page; needs the review link)", category: "Website" },
@@ -83,6 +87,8 @@ export const FEATURES = {
   "ops.interview_packs": { default: true, name: "Candidate pack PDF for interview and test days (all booked candidates in one file)", category: "Recruitment" },
   "ops.interview_scores": { default: true, name: "Employer interviewer score sheets for interview days (private link or Employer Portal: 1 to 5 scores, Selected / Hold / Not selected, printable sheets; staff apply results; needs interview days on)", category: "Recruitment" },
   "ops.qr_checkin": { default: true, name: "Entry passes with a QR code and QR check-in (trade tests, training seats, interview days)", category: "Recruitment" },
+  "ops.day_badges": { default: true, name: "Day badges for trade tests, training seats and interview days (A4 sheet or one card per person with photo or initials, trade, booking code, date, place and a QR code for staff check-in; printing is logged)", category: "Recruitment" },
+  "ops.today_board": { default: true, name: "Today board on the Command Centre home (my tasks, today's interviews, tests and training, token queue, call-backs, help requests, problems, documents to review and stuck medical or visa steps; each block follows its own switch)", category: "Recruitment" },
   "ops.walkin_queue": { default: true, name: "Token queue for interview and trade test days (desk tokens, call next, waiting-room TV display with numbers only, end-of-day counts)", category: "Recruitment" },
   "ops.walkin_queue_self_service": { default: true, name: "Tokens by scanning a QR code at the door (phone page in English, Hindi and Telugu; needs the token queue on)", category: "Recruitment" },
   "ops.skill_videos": { default: true, name: "Skill videos (links from workers and staff, shared with employers after review)", category: "Recruitment" },

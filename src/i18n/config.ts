@@ -80,6 +80,8 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
  * /check-my-offer, /documents, /stories, /call-back, /tools), so client components get their labels as props.
  * worker-callback (the call-back form), worker-travel-steps (the worker's current travel step) and worker-tools (/tools
  * and its checker and converter) follow the same rule.
+ * worker-privacy (People Portal privacy self-service), worker-home (People Portal home: next step, journey, tools) and
+ * worker-calendar ("Add to calendar" files and links on /book pages and in the People Portal) follow it too.
  * They exist in LOCALES only (no Odia or Arabic files): public pages fall back to English for or/ar.
  * worker-whatsapp holds the texts of WhatsApp messages that staff send (message templates with {placeholders}, read
  * raw, never through translate()).
@@ -112,6 +114,9 @@ export const NAMESPACES = [
   "worker-callback",
   "worker-travel-steps",
   "worker-tools",
+  "worker-privacy",
+  "worker-home",
+  "worker-calendar",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

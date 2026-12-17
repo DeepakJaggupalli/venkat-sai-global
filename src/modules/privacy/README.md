@@ -8,7 +8,8 @@ workflow with documented retention exceptions, and the SLA watch. Server-only ex
 
 | File | Contents |
 |---|---|
-| `constants.ts` | Labels, state machine (`DATA_REQUEST_TRANSITIONS`), `computeDataRequestDueAt`, `dataRequestSlaState`, export window (`EXPORT_LINK_DAYS` = 7), `RETENTION_EXCEPTIONS`, `ERASABLE_FILE_PURPOSES`, `parseCloseAccountMarker` |
+| `constants.ts` | Labels, state machine (`DATA_REQUEST_TRANSITIONS`), `computeDataRequestDueAt`, `dataRequestSlaState`, export window (`EXPORT_LINK_DAYS` = 7), `RETENTION_EXCEPTIONS`, `ERASABLE_FILE_PURPOSES`, `parseCloseAccountMarker`, correction fields (`CORRECTION_FIELD_MARKER`, `CORRECTION_FIELDS`, `CORRECTION_FIELD_LABELS`, `correctionMarkerLine`, `parseCorrectionMarker`), deletion holds (`DELETION_HOLD_KEYS`, `DELETION_HOLD_REASONS`, `retentionTextForHolds`), `daysLeft` |
+| `holds.ts` | `deletionHolds(userId)` → `{ key, count }[]`: what we must keep if the person is erased (server-only, read-only; callers authorise) |
 | `schemas.ts` | Zod schemas for every form / action |
 | `service.ts` | Requester + staff writes (`createDataRequest`, `createGuestDataRequest`, `verifyGuestDataRequest`, `cancelMyDataRequest`, `assignDataRequest`, `requestIdentityVerification`, `verifyDataRequestIdentity`, `startDataRequest`, `queueDataExport`, `queueAccountErasure`, `completeDataRequest`, `rejectDataRequest`, `finishDataRequest`) |
 | `queries.ts` | `listMyDataRequests(userId)`, `listDataRequests(ctx, filters, page)`, `dataRequestCounts(ctx)`, `getDataRequest(ctx, id)`, `openRequestsNearDeadline()`, `expiredExportFiles()` |
@@ -72,11 +73,45 @@ Staff (`privacy.requests`): `assignDataRequestAction`, `requestIdentityVerificat
 `verifyDataRequestIdentityAction`, `startDataRequestAction`, `queueDataExportAction`,
 `queueAccountErasureAction` (form, `confirm` = `ERASE`), `completeDataRequestAction`, `rejectDataRequestAction`.
 
+## Privacy self-service (switch `privacy.self_service`, People Portal, default on)
+
+Extras on top of the legal request flow; with the switch off the request forms, consent dashboard and staff queue
+work exactly as before (legal duties are never switched off).
+
+- **What we hold** `/talent/privacy/my-data`: readable summary built by `src/app/talent/privacy/_lib/my-data.ts`
+  (`buildMyDataSummary(session)`): account (email and phone masked), profile completeness and whether legal name /
+  date of birth / passport are on file, CVs (profile CV and website CVs linked by the verified phone), applications
+  (candidate-facing stage only), bookings, documents and credentials (name, type, status, date; never numbers),
+  consents (latest per purpose), message and notification counts (never message text). Printable.
+- **Download** `/talent/privacy/download`: with the switch on, `format: venkat-sai-global.my-data`, `version: 2`:
+  `profile` (the candidates export, audited there) plus `cvs`, `applications`, `bookings`, `documents`, `consents`,
+  `messages` (metadata), `notifications`. Same rate limit (5 an hour). Switch off: the profile export only (as before).
+- **Correction**: the form adds a picker of details people cannot change themselves (`CORRECTION_FIELDS`); the keys
+  are stored as one marker line in `details` (`[correction_fields] legal_name,passport`) and shown to staff as chips.
+- **What we must keep**: `deletionHolds(userId)` counts active placements / selected CVs, invoices and payments
+  (invoices, payments, confirmed UPI, paid resume service, paid course fees), certificates and approved letters,
+  mobilisation and travel-step records, open help requests and open contract / salary problems. The worker sees the
+  matching plain-language list (`worker-privacy` `holds.*`) before sending a deletion request; staff see it on the
+  request page and the erase form's records-kept text is prefilled from it (`retentionTextForHolds`, still editable).
+  Erasure still goes through `queueAccountErasure` → `privacy.erase`.
+- **Days left** on the worker's open deletion requests; **grievance officer** card (site settings
+  `grievanceOfficer`, honest "not published yet" text) on `/talent/privacy#grievance`.
+
 ## Pages using this module
 
-`/account/privacy` (every signed-in user), `/admin/privacy`, `/admin/privacy/[id]`. The People Portal's
-`/talent/privacy` currently inserts requests through its own route-local helper (same table, code prefix
-`DSR`, same close-account marker); it can switch to `createDataRequest`.
+`/account/privacy` (every signed-in user), `/admin/privacy`, `/admin/privacy/[id]`, and the People Portal's
+`/talent/privacy` (thin adapter `_lib/data-requests.ts` over `createDataRequest`) and `/talent/privacy/my-data`.
+
+## Docs to add (owner guide / staff guide)
+
+- People Portal guide, Privacy & data: "See what we hold about you" opens a summary you can print; "Download as a file"
+  gives the same data as JSON. To fix details you cannot edit (legal name, date of birth, passport, trade test result,
+  a certificate we issued, a CV sent to the office), pick them on the correction form and say what is wrong.
+- Staff guide, Privacy requests: correction requests show the picked details as chips; deletion requests show "What
+  we must keep" and prefill the records-kept text; due date = `privacy.data_request_sla_days` (default 30).
+- Settings guide: switch "Privacy self-service extras" (`privacy.self_service`) turns off only the extras above.
+- Native review needed: every Hindi and Telugu string in `src/i18n/messages/{hi,te}/worker-privacy.json`
+  (especially `holds.*`, `correction.*`, `grievance.officer.notPublished` and the consent purpose names).
 
 ## Open items
 

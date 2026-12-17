@@ -15,7 +15,9 @@ import { searchBlockableOrganizations } from "@/modules/candidates/queries";
 import { selfActor, updateCandidateConsents } from "@/modules/candidates/service";
 import type { CandidateSession } from "@/modules/candidates/types";
 import { getConsentState, recordConsent } from "@/modules/identity/consent";
+import { CORRECTION_FIELDS, correctionMarkerLine } from "@/modules/privacy/constants";
 import { getSetting } from "@/modules/settings";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { getAgeGateForCandidate } from "../onboarding/_lib/state";
 import { createMyDataRequest } from "./_lib/data-requests";
@@ -101,9 +103,17 @@ export const requestDataExport = createFormAction(z.object({}), async () => {
   return ok({ code }, code);
 });
 
-export const requestCorrection = createFormAction(z.object({ details: f.text({ label: "Details", min: 10, max: 4000 }) }), async ({ details }) => {
+const correctionSchema = z.object({
+  details: f.text({ label: "Details", min: 10, max: 4000 }),
+  /** Details people cannot change on their profile (privacy.self_service). */
+  // CheckboxGroup posts an empty marker value so an unticked group is still sent.
+  fields: z.preprocess((v) => ((v === undefined ? [] : Array.isArray(v) ? v : [v]) as unknown[]).filter((x) => x !== ""), z.array(z.enum(CORRECTION_FIELDS)).max(CORRECTION_FIELDS.length).default([])),
+});
+
+export const requestCorrection = createFormAction(correctionSchema, async ({ details, fields }) => {
   const { session } = await gate();
-  const { code } = await createMyDataRequest(session.user, { type: "correction", details });
+  const marker = (await featureOn("privacy.self_service")) ? correctionMarkerLine(fields) : null;
+  const { code } = await createMyDataRequest(session.user, { type: "correction", details: marker ? `${marker}\n${details}` : details });
   revalidatePath(PRIVACY_PATH);
   return ok({ code }, code);
 });

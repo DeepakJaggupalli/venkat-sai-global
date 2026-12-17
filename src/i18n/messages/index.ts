@@ -28,6 +28,9 @@ import en_worker_story from "./en/worker-story.json";
 import en_worker_callback from "./en/worker-callback.json";
 import en_worker_travel_steps from "./en/worker-travel-steps.json";
 import en_worker_tools from "./en/worker-tools.json";
+import en_worker_privacy from "./en/worker-privacy.json";
+import en_worker_home from "./en/worker-home.json";
+import en_worker_calendar from "./en/worker-calendar.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -55,6 +58,9 @@ import hi_worker_story from "./hi/worker-story.json";
 import hi_worker_callback from "./hi/worker-callback.json";
 import hi_worker_travel_steps from "./hi/worker-travel-steps.json";
 import hi_worker_tools from "./hi/worker-tools.json";
+import hi_worker_privacy from "./hi/worker-privacy.json";
+import hi_worker_home from "./hi/worker-home.json";
+import hi_worker_calendar from "./hi/worker-calendar.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -82,6 +88,9 @@ import te_worker_story from "./te/worker-story.json";
 import te_worker_callback from "./te/worker-callback.json";
 import te_worker_travel_steps from "./te/worker-travel-steps.json";
 import te_worker_tools from "./te/worker-tools.json";
+import te_worker_privacy from "./te/worker-privacy.json";
+import te_worker_home from "./te/worker-home.json";
+import te_worker_calendar from "./te/worker-calendar.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -116,6 +125,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-callback": en_worker_callback as Messages,
     "worker-travel-steps": en_worker_travel_steps as Messages,
     "worker-tools": en_worker_tools as Messages,
+    "worker-privacy": en_worker_privacy as Messages,
+    "worker-home": en_worker_home as Messages,
+    "worker-calendar": en_worker_calendar as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -145,6 +157,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-callback": hi_worker_callback as Messages,
     "worker-travel-steps": hi_worker_travel_steps as Messages,
     "worker-tools": hi_worker_tools as Messages,
+    "worker-privacy": hi_worker_privacy as Messages,
+    "worker-home": hi_worker_home as Messages,
+    "worker-calendar": hi_worker_calendar as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -174,6 +189,9 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-callback": te_worker_callback as Messages,
     "worker-travel-steps": te_worker_travel_steps as Messages,
     "worker-tools": te_worker_tools as Messages,
+    "worker-privacy": te_worker_privacy as Messages,
+    "worker-home": te_worker_home as Messages,
+    "worker-calendar": te_worker_calendar as Messages,
   },
 };
 

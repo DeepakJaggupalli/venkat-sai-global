@@ -214,6 +214,8 @@ export type IcsEventInput = {
   endTime: string | null;
   /** DTSTAMP (when the file was made). */
   stamp: Date;
+  /** Optional absolute link shown by calendar apps (URL property, a URI value: not escaped). */
+  url?: string | null;
 };
 
 /** A one-event calendar file (CRLF line endings). Without an end time the event has no DTEND (a start-time reminder). */
@@ -232,8 +234,22 @@ export function buildIcs(event: IcsEventInput): string {
     `SUMMARY:${icsEscape(event.title)}`,
     `LOCATION:${icsEscape(event.location)}`,
     `DESCRIPTION:${icsEscape(event.description)}`,
+    event.url ? `URL:${event.url.replace(/[\r\n]/g, "")}` : null,
     "END:VEVENT",
     "END:VCALENDAR",
   ].filter((l): l is string => l !== null);
   return `${lines.map(foldIcsLine).join("\r\n")}\r\n`;
+}
+
+/**
+ * Path of a slot's "Add to calendar" file: "/book/VSG-SLT-000123/calendar?ref=VSG-BKG-000456&lang=hi". The booking
+ * code and a Hindi or Telugu `lang` are optional (English needs none); the route ignores `lang` while the
+ * site.booking_calendar switch is off.
+ */
+export function bookingCalendarPath(slotCode: string, bookingCode?: string | null, lang?: string | null): string {
+  const query = new URLSearchParams();
+  if (bookingCode) query.set("ref", bookingCode);
+  if (lang && lang !== "en") query.set("lang", lang);
+  const search = query.toString();
+  return `/book/${encodeURIComponent(slotCode)}/calendar${search ? `?${search}` : ""}`;
 }
