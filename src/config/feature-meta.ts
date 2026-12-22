@@ -122,6 +122,15 @@ const WAVE_11 = {
   tables: "/admin/settings#group-command-centre-tables",
 } as const;
 
+/** Wave 12 (QR campaigns, install as app, print centre, campus drives, Partner Portal) pages where these switches' numbers and texts are edited. */
+const WAVE_12 = {
+  campaigns: "/admin/settings#group-qr-campaigns",
+  app: "/admin/settings#group-install-as-app",
+  print: "/admin/settings#group-print-centre",
+  drives: "/admin/settings#group-campus-drives",
+  partner: "/admin/settings#group-partner-portal",
+} as const;
+
 const TALENT = ["portal.talent"] as const;
 const EMPLOYER = ["portal.employer"] as const;
 const PARTNER = ["portal.recruiter"] as const;
@@ -448,6 +457,32 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "admin.table_columns": { area: "command_centre", description: "Each staff member chooses which columns a list shows. Off: every column shows.", parents: ["admin.table_tools"], controls: ["Columns menu on the main lists"] },
   "admin.table_density": { area: "command_centre", description: "Comfortable or compact rows per staff member. Off: the standard row height.", parents: ["admin.table_tools"], settingsHref: WAVE_11.tables, controls: ["Row density menu on the main lists"] },
   "admin.table_saved_filters": { area: "command_centre", description: "Staff name and reuse a set of filters on a list (their own, not shared). Off: the saved filters menu is hidden; saved filters are kept.", parents: ["admin.table_tools"], settingsHref: WAVE_11.tables, controls: ["Saved filters menu on the main lists"] },
+  // Wave 12
+  "ops.qr_campaigns": { area: "recruitment", description: "Campaigns for each place we advertise offline (village posters, newspaper ads, ITI visits...), each with a QR code and a short link, and the visits, CVs, bookings and call-backs that came from it. Off: the page and its link are hidden; campaigns and counts are kept.", settingsHref: WAVE_12.campaigns },
+  "ops.qr_campaigns_links": { area: "recruitment", description: "The short link /q/<code> of each campaign: adds one to the day's visit count (a number only) and opens the campaign's page. Off: the links show page not found.", parents: ["ops.qr_campaigns"] },
+  "ops.qr_campaigns_results": { area: "recruitment", description: "Remembers the campaign code in a cookie for the set days so a CV, booking or call-back sent afterwards counts for the campaign. Off: no cookie and nothing counted; earlier counts are kept.", parents: ["ops.qr_campaigns"], settingsHref: WAVE_12.campaigns },
+  "ops.qr_campaigns_poster": { area: "recruitment", description: "A printable A4 poster and sticker sheet with the campaign's QR code, short link and the no-fee line. Off: the print button is hidden.", parents: ["ops.qr_campaigns"], settingsHref: WAVE_12.campaigns, controls: ["Print QR poster on a campaign"] },
+  "site.offline_tools": { area: "website", description: "Workers save free tools on their phone and open them without internet (public pages only, never a signed-in page). Off: nothing is saved and copies already saved are removed on the next visit.", settingsHref: WAVE_12.app, controls: ["Save for offline card on Worker tools"] },
+  "site.offline_practice_tests": { area: "website", description: "Practice tests in the offline copies. Off: they are not saved.", parents: ["site.offline_tools", "site.practice_tests"] },
+  "site.offline_prep_guide": { area: "website", description: "The interview and trade test guide in the offline copies. Off: it is not saved.", parents: ["site.offline_tools", "site.prep_guide"] },
+  "site.offline_phrasebooks": { area: "website", description: "The Arabic phrasebook and English for work in the offline copies (each also follows its own switch). Off: they are not saved.", parents: ["site.offline_tools"] },
+  "site.app_page": { area: "website", description: "A page that shows workers how to put the website on their phone's home screen (Android and iPhone) and what works without internet. Off: the page and its links are hidden." },
+  "site.app_shortcuts": { area: "website", description: "The installed app gets shortcuts (Jobs, Send CV, Worker tools), an icon that fits every phone and the short name from settings. Off: the previous app manifest.", settingsHref: WAVE_12.app, controls: ["App shortcuts and icon"] },
+  "talent.install_app": { area: "talent", description: "An Install app button in the People Portal. Off: the button is hidden.", parents: [...TALENT, "site.install_app"], controls: ["Install app button in the People Portal"] },
+  "admin.print_centre": { area: "command_centre", description: "One page to find and print badges, packs, score sheets, attendance sheets, certificates, posters and reports, with filters. Each paper still follows its own switch and permission. Off: the page and its link are hidden.", settingsHref: WAVE_12.print },
+  "print.day_papers": { area: "command_centre", description: "Interview and trade test day papers in the print centre (booking lists, day badges, candidate packs, score sheets). Off: the section is hidden.", parents: ["admin.print_centre"], controls: ["Day papers in the print centre"] },
+  "print.training_papers": { area: "command_centre", description: "Attendance sheets and certificates of attendance per training batch in the print centre. Off: the section is hidden.", parents: ["admin.print_centre"], controls: ["Training papers in the print centre"] },
+  "print.posters": { area: "command_centre", description: "Requirement posters, the token queue poster, the Google review poster and QR campaign posters in the print centre. Off: the section is hidden.", parents: ["admin.print_centre"], controls: ["Posters in the print centre"] },
+  "print.letters": { area: "command_centre", description: "Bulk print of issued certificates and letters in the print centre. Off: the section is hidden.", parents: ["admin.print_centre"], controls: ["Certificates and letters in the print centre"] },
+  "print.reports": { area: "command_centre", description: "The weekly owner report PDF in the print centre. Off: the section is hidden.", parents: ["admin.print_centre"], controls: ["Reports in the print centre"] },
+  "ops.campus_drive_results": { area: "training", description: "Staff share a drive's results with the institution: the students who agreed, with attended, selected or not selected. Off: the institution sees the sign-up count only; results are kept.", parents: ["ops.campus_drives"] },
+  "ops.campus_drives": { area: "training", description: "Institutions request campus drives; staff schedule them, share a sign-up link with students and share the results with the institution. Off: the page, the requests and the sign-up links are hidden; drives and sign-ups are kept.", settingsHref: WAVE_12.drives },
+  "institution.drive_requests": { area: "institution", description: "Institutions ask the office for a campus drive and follow the answer. Off: the page and its menu link are hidden.", parents: [...INSTITUTION, "institution.placements", "ops.campus_drives"], settingsHref: WAVE_12.drives },
+  "site.campus_drive_signup": { area: "private_links", description: "Students sign up for a campus drive from a link without an account (18 or older only). Off: the links show page not found.", parents: ["ops.campus_drives"] },
+  "ops.campus_drive_alerts": { area: "notifications", description: "Staff get an in-app alert when an institution requests a campus drive. Off: no alert; requests still arrive.", parents: ["ops.campus_drives"] },
+  "partner.new_look": { area: "partner", description: "Cleaner Partner Portal home, requirement and submission pages with a stage strip for each candidate. Off: the previous pages.", parents: PARTNER, controls: ["Partner Portal look"] },
+  "partner.submission_tracker": { area: "partner", description: "A tracker with each submitted candidate's stage, from submitted to departed. Off: the page and its menu link are hidden.", parents: PARTNER, settingsHref: WAVE_12.partner },
+  "partner.conduct_reminders": { area: "partner", description: "The key rules of the code of conduct on the Partner Portal home and submit pages, and a reminder to read the code again after the set days. Off: the reminders are hidden; the code itself still applies.", parents: [...PARTNER, "ops.partner_trust"], settingsHref: WAVE_12.partner, controls: ["Code of conduct reminders"] },
 };
 
 /** Pages that never sit behind a switch (core, legal and identity). */

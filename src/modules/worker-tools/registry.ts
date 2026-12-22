@@ -13,6 +13,7 @@ import {
   PhoneCall,
   PiggyBank,
   Camera,
+  Smartphone,
   Scale,
   Plane,
   ShieldCheck,
@@ -34,6 +35,7 @@ export const ENGLISH_FOR_WORK_PATH = "/tools/english-for-work";
 export const SAVINGS_PLANNER_PATH = "/tools/savings-planner";
 export const PHOTO_CHECKER_PATH = "/tools/photo-checker";
 export const COMPARE_OFFERS_PATH = "/tools/compare-offers";
+export const APP_PAGE_PATH = "/app";
 
 export const WORKER_TOOL_GROUPS = ["check", "prepare", "apply"] as const;
 export type WorkerToolGroup = (typeof WORKER_TOOL_GROUPS)[number];
@@ -52,6 +54,7 @@ export const WORKER_TOOLS = [
   { id: "ecr", href: ECR_CHECKER_PATH, icon: Stamp, group: "check", lang: true },
   { id: "offer_check", href: "/check-my-offer", icon: FileSearch, group: "check", lang: true },
   { id: "compare_offers", href: COMPARE_OFFERS_PATH, icon: Scale, group: "check", lang: true },
+  { id: "app", href: APP_PAGE_PATH, icon: Smartphone, group: "prepare", lang: true },
   { id: "verify_staff", href: "/verify-staff", icon: ShieldCheck, group: "check", lang: true },
   { id: "currency", href: CURRENCY_CONVERTER_PATH, icon: Coins, group: "check", lang: true },
   { id: "time", href: TIME_CONVERTER_PATH, icon: Clock, group: "check", lang: true },

@@ -29,6 +29,7 @@ import { actorInstitutionId, assertTrainingAccess, isInstitutionActor, trainingA
 import type { CandidateActor } from "./candidate";
 import { toIsoDate } from "./rules";
 import type { CampusDriveInput } from "./schemas";
+import type { StaffContext } from "@/modules/identity/authz";
 
 export type CampusDriveRow = typeof campusDrives.$inferSelect;
 export type CampusRegistrationRow = typeof campusDriveRegistrations.$inferSelect;
@@ -132,6 +133,32 @@ export async function createCampusDrive(actor: TrainingActor, input: CampusDrive
     await audit({ action: "campus_drive.created", entityType: "campus_drive", entityId: drive!.id, organizationId, actorUserId: userId, metadata: { code }, tx });
     return drive!;
   });
+}
+
+/**
+ * Venkat Sai staff (training.manage) plan a drive owned by an institution, e.g. from the institution's drive request
+ * (campus-drives module). Same checks as createCampusDrive; status planned. Runs in the caller's transaction when given.
+ */
+export async function createCampusDriveForInstitution(
+  staff: StaffContext,
+  organizationId: string,
+  input: CampusDriveInput,
+  opts: { tx?: DbOrTx; requestId?: string } = {},
+): Promise<CampusDriveRow> {
+  assertTrainingAccess(staff, null, PLACEMENTS);
+  const run = async (tx: DbOrTx): Promise<CampusDriveRow> => {
+    const [org] = await tx.select({ id: organizations.id, type: organizations.type, deletedAt: organizations.deletedAt }).from(organizations).where(eq(organizations.id, organizationId)).limit(1);
+    if (!org || org.deletedAt || org.type !== "institution") throw notFoundError("Institution not found.");
+    const employerName = await validateDrive(tx, staff, organizationId, input);
+    const code = await nextCode("DRV", { tx });
+    const [drive] = await tx
+      .insert(campusDrives)
+      .values({ code, organizationId, requirementId: input.requirementId ?? null, ...driveValues(input, employerName), status: "planned", createdByUserId: staff.user.id })
+      .returning();
+    await audit({ action: "campus_drive.created", entityType: "campus_drive", entityId: drive!.id, organizationId, actorUserId: staff.user.id, metadata: { code, requestId: opts.requestId ?? null }, tx });
+    return drive!;
+  };
+  return opts.tx ? run(opts.tx) : db.transaction(run);
 }
 
 async function loadDriveForActor(tx: DbOrTx, actor: TrainingActor, driveId: string, lock = false): Promise<CampusDriveRow> {

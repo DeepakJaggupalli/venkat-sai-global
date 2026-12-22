@@ -33,6 +33,7 @@ export const STAFF_ROLE_EVENTS = [
   "billing.dispute_updated",
   "booking.received",
   "callback.requested",
+  "campus_drive.requested",
   "checkin.contract_problem",
   "cv.received",
   "document_request.uploaded",

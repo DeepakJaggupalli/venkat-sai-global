@@ -96,6 +96,7 @@ const FOOTER_TOOLS: readonly { feature: FeatureKey; href: string; label: string;
   { feature: "site.how_it_works", href: "/how-it-works", label: "How it works, from applying to travel", testId: "footer-how-it-works" },
   { feature: "site.worker_questions", href: "/faqs/workers", label: "Questions workers asked, answered by our office", testId: "footer-worker-questions" },
   { feature: "site.worker_tools", href: "/tools", label: "All free tools for workers", testId: "footer-worker-tools" },
+  { feature: "site.app_page", href: "/app", label: "Get the app on your phone", testId: "footer-app" },
 ];
 
 /** Always offered next to the legal links: CC BY photographs must be credited. */

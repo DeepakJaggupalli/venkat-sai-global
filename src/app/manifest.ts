@@ -1,49 +1,21 @@
 import type { MetadataRoute } from "next";
 
-import { BRAND, DEFAULT_SEO } from "@/config/site";
+import { logger } from "@/lib/logger";
+import { appManifest, previousManifest } from "@/modules/pwa/manifest";
 
-/** Web app manifest (PWA basics): installable shortcut to the public site with the brand colours and mark. */
-export default function manifest(): MetadataRoute.Manifest {
-  return {
-    name: BRAND.name,
-    short_name: BRAND.shortName,
-    description: DEFAULT_SEO.description,
-    start_url: "/",
-    scope: "/",
-    display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#FFFFFF",
-    lang: "en-IN",
-    categories: ["business", "education", "productivity"],
-    icons: [
-      { src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/apple-icon", sizes: "180x180", type: "image/png", purpose: "any" },
-    ],
-    // Android (installed app): Share -> Venkat Sai Global on a photo or document in Gallery, Files or WhatsApp.
-    // POST /share routes staff with poster permissions to "Post requirement" and everyone else to /share/choose
-    // ("Send as my CV" / "Post a job requirement"); docs/REQUIREMENT_POSTERS.md. iOS has no share targets.
-    share_target: {
-      action: "/share",
-      method: "POST",
-      enctype: "multipart/form-data",
-      params: {
-        title: "title",
-        text: "text",
-        url: "url",
-        files: [
-          {
-            name: "file",
-            accept: [
-              "image/*",
-              "application/pdf",
-              ".doc",
-              ".docx",
-              "application/msword",
-              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            ],
-          },
-        ],
-      },
-    },
-  };
+/**
+ * Web app manifest (PWA): installable shortcut to the public site with the brand colours and mark, and the share
+ * target (src/modules/pwa/manifest.ts). site.app_shortcuts adds shortcuts, the maskable icon and the short name from
+ * settings; off, or on any error, the previous manifest exactly. Built per request (switches and settings change, and
+ * the build must not need a database).
+ */
+export const dynamic = "force-dynamic";
+
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  try {
+    return await appManifest();
+  } catch (error) {
+    logger.warn("App manifest extras could not be read; serving the previous manifest", { errorName: error instanceof Error ? error.name : typeof error });
+    return previousManifest();
+  }
 }

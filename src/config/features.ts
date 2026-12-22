@@ -328,6 +328,37 @@ export const FEATURES = {
   "admin.table_columns": { default: true, name: "Command Centre tables: choose which columns to show (remembered per staff member)", category: "Command Centre" },
   "admin.table_density": { default: true, name: "Command Centre tables: comfortable or compact rows (remembered per staff member)", category: "Command Centre" },
   "admin.table_saved_filters": { default: true, name: "Command Centre tables: saved filters (name and reuse a set of filters; per staff member)", category: "Command Centre" },
+  // Wave 12: QR campaigns, install as app and offline tools, print centre, campus drives, Partner Portal new look.
+  // q1 QR campaign tracker (src/modules/qr-campaigns; extends the share kit's visit counting pattern).
+  "ops.qr_campaigns": { default: true, name: "QR campaign tracker (/admin/campaigns: village posters, newspaper ads, ITI visits and other campaigns with a QR code and short link each; visits, CVs, bookings and call-backs per campaign)", category: "Recruitment" },
+  "ops.qr_campaigns_links": { default: true, name: "QR campaign short links (/q/<code>: counts a visit and opens the campaign's page; off = the links show page not found)", category: "Recruitment" },
+  "ops.qr_campaigns_results": { default: true, name: "QR campaigns: count the CVs, bookings and call-backs that came after a campaign link (a cookie with the campaign code only; off = nothing is remembered or counted)", category: "Recruitment" },
+  "ops.qr_campaigns_poster": { default: true, name: "QR campaigns: printable QR poster and stickers (A4 with the QR code, the short link and the no-fee line)", category: "Recruitment" },
+  // q2 Install as app and offline worker tools (src/modules/pwa; extends the install button, manifest and service worker).
+  "site.offline_tools": { default: true, name: "Offline worker tools (save free tools on the phone to open without internet; /offline; off = nothing is saved and saved copies are removed)", category: "Website" },
+  "site.offline_practice_tests": { default: true, name: "Offline worker tools: practice tests", category: "Website" },
+  "site.offline_prep_guide": { default: true, name: "Offline worker tools: interview and trade test guide", category: "Website" },
+  "site.offline_phrasebooks": { default: true, name: "Offline worker tools: Arabic phrasebook and English for work", category: "Website" },
+  "site.app_page": { default: true, name: "Get the app page for workers (/app: install steps for Android and iPhone, and what works without internet)", category: "Website" },
+  "site.app_shortcuts": { default: true, name: "Installed app extras (shortcuts to Jobs, Send CV and Worker tools, a maskable icon and the short name from settings; off = the previous app manifest)", category: "Website" },
+  "talent.install_app": { default: true, name: "People Portal: Install app button", category: "People Portal" },
+  // q3 Print centre (src/modules/print-centre; links to the existing printable pages, each still behind its own switch).
+  "admin.print_centre": { default: true, name: "Print centre (/admin/print: badges, packs, score sheets, attendance sheets, certificates, posters and reports on one page with filters)", category: "Command Centre" },
+  "print.day_papers": { default: true, name: "Print centre: interview and trade test day papers (booking lists, day badges, candidate packs, score sheets)", category: "Command Centre" },
+  "print.training_papers": { default: true, name: "Print centre: training papers (attendance sheets and certificates of attendance per batch)", category: "Command Centre" },
+  "print.posters": { default: true, name: "Print centre: posters (requirement posters, token queue poster, Google review poster, QR campaign posters)", category: "Command Centre" },
+  "print.letters": { default: true, name: "Print centre: certificates and letters (bulk print of issued documents)", category: "Command Centre" },
+  "print.reports": { default: true, name: "Print centre: reports (weekly owner report PDF)", category: "Command Centre" },
+  // q4 Campus drive manager (src/modules/campus-drives; extends the campus drives of the training module).
+  "ops.campus_drives": { default: true, name: "Campus drive manager (/admin/campus-drives: drive requests from ITIs and colleges, scheduling, student sign-up links and results shared with the institution)", category: "Certificates and training" },
+  "institution.drive_requests": { default: true, name: "Institution Portal: request a campus drive (/institution/drive-requests)", category: "Institution Portal" },
+  "site.campus_drive_signup": { default: true, name: "Student sign-up for a campus drive by link (/drive/<link>: no account needed; 18 or older only)", category: "Certificates and training" },
+  "ops.campus_drive_results": { default: true, name: "Share campus drive results with the institution (students who agreed only; off = the institution sees the sign-up count only)", category: "Certificates and training" },
+  "ops.campus_drive_alerts": { default: true, name: "Tell staff when an institution requests a campus drive (in-app)", category: "Notifications" },
+  // q5 Partner Portal new look and submission tracker (src/modules/partner-portal; extends partner trust and recruitment).
+  "partner.new_look": { default: true, name: "Partner Portal new look (cleaner home, requirement and submission pages with a stage strip per candidate; off = the previous pages)", category: "Partner Portal" },
+  "partner.submission_tracker": { default: true, name: "Partner Portal: submission tracker (/recruiter/tracker: each submitted candidate's stage from submitted to departed)", category: "Partner Portal" },
+  "partner.conduct_reminders": { default: true, name: "Partner Portal: code of conduct reminders (the key rules on the home and submit pages, and a reminder to read the code again after the set days)", category: "Partner Portal" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

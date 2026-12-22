@@ -47,6 +47,11 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   // Wave 11: compare two job offers (before /tools) and questions from workers (before /faqs).
   ["/tools/compare-offers", "site.compare_offers"],
   ["/faqs/workers", "site.worker_questions"],
+  // Wave 12: QR campaign short links, the Get the app and offline pages, campus drive sign-up links.
+  ["/q/", "ops.qr_campaigns_links"],
+  ["/app", "site.app_page"],
+  ["/offline", "site.offline_tools"],
+  ["/drive/", "site.campus_drive_signup"],
   ["/tools", "site.worker_tools"],
   ["/resume-service", "services.resume_writing"],
   ["/blog", "content.blog"],

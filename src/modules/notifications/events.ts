@@ -193,6 +193,12 @@ export const NOTIFICATION_EVENTS = {
   "training.enrolment_updated": e("Enrolment waitlisted, declined or cancelled", "training", ["in_app", "email"]),
   // Daily digest (training.batch_reminders): Venkat Sai batches with a class day and no attendance saved (batch codes only).
   "training.attendance_missing": e("Attendance not taken on a class day (staff)", "training", ["in_app"]),
+  // Campus drive manager (src/modules/campus-drives). Staff (training.manage, in-app): an institution asked for a drive;
+  // institution name, trades and student count only. Institution members (institution.placements.manage): the office
+  // scheduled or declined their request, or shared a drive's results (counts only in the message, never student names).
+  "campus_drive.requested": e("An institution asked for a campus drive (staff)", "training", ["in_app"]),
+  "campus_drive.request_decided": e("Your campus drive request was scheduled or declined", "training", ["in_app", "email"]),
+  "campus_drive.results_shared": e("Campus drive results are ready", "training", ["in_app", "email"]),
 
   // Billing
   "billing.invoice_issued": e("Invoice issued", "billing", ["in_app", "email"], true),

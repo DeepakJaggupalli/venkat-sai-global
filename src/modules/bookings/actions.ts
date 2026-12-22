@@ -25,12 +25,14 @@ import { bookingPassUrl } from "./pass";
 import { bookSlot, cancelSlot, createSlot, createStaffBooking, setBookingOutcome, setBookingStatus, setSlotOpen, updateSlot } from "./service";
 import { createSelectionLetter } from "@/modules/documents/service";
 import { assertFeature, featureOn } from "@/modules/settings/feature-gate";
+import { recordCampaignResultFromCookies } from "@/modules/qr-campaigns/service";
 
 /** Public: book seats on a slot (/book/<code>). Consent, honeypot and rate limits are enforced by the service. */
 export const bookSlotAction = createFormAction<typeof bookingRequestSchema, BookingResult>(bookingRequestSchema, async (input) => {
   await assertFeature("site.bookings");
   const [meta, user] = await Promise.all([getRequestMeta(), getCurrentUser().catch(() => null)]);
   const result = await bookSlot(input, { ipHash: meta.ipHash, userId: user?.id ?? null });
+  if (!result.existing) await recordCampaignResultFromCookies("booking", result.code);
   revalidatePath(BOOK_PUBLIC_PATH);
   revalidatePath(`${BOOK_PUBLIC_PATH}/${input.slotCode}`);
   // Entry pass (QR) for the day, only with a booking code (never for a number booked under another name).

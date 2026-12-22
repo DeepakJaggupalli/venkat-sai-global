@@ -183,6 +183,13 @@
       "when": 1797516764833,
       "tag": "0025_offers_qa_social",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797518856349,
+      "tag": "0026_campaigns_print_drives",
+      "breakpoints": true
     }
   ]
 }

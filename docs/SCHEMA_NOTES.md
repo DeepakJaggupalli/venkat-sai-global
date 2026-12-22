@@ -984,3 +984,41 @@ constraints. Nothing dropped or altered.
   / `_footer_line`, `a11y.largest_text_percent` / `_remember_days`, `table_tools.saved_filters_max` /
   `_compact_default`. The offer comparison, job cards and accessibility bar store nothing in the database (the bar uses
   the `vsg_a11y` cookie on the device).
+
+## 20. QR campaigns and the campus drive manager (migration `0026_campaigns_print_drives`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 6 new tables, 16 foreign keys (to qr_campaigns, cv_submissions, slot_bookings, callback_requests,
+users, organizations, campus_drives and job_categories), 21 indexes (3 partial unique) and 26 CHECK constraints.
+Nothing dropped or altered on existing tables.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 60 | qr-campaigns.ts | qr_campaigns, qr_campaign_visits, qr_campaign_results | `ops.qr_campaigns` (`_links`, `_results`, `_poster`) |
+| 61 | campus-drive-requests.ts | campus_drive_requests, campus_drive_links, campus_drive_signups | `ops.campus_drives` (`institution.drive_requests`, `site.campus_drive_signup`, `ops.campus_drive_results`, `ops.campus_drive_alerts`) |
+
+- **qr_campaigns:** `_code_chk` (`^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$`), `_name_chk` (trimmed 1–120), `_place_chk` (≤ 120),
+  `_notes_chk` (≤ 1000), `_landing_chk` (starts with `/`, not `//`, ≤ 200), `_dates_chk` (ends on or after start),
+  `_cost_chk` (cost and currency both set or both null, cost ≥ 0). Unique index on code; indexes on (status,
+  created_at) and the staff FK. Text enums `QR_CAMPAIGN_KINDS`, `QR_CAMPAIGN_STATUSES` (TS only).
+- **qr_campaign_visits:** unique (campaign_id, day, channel); `_visits_chk` (≥ 0); index on day. Text enum
+  `QR_CAMPAIGN_CHANNELS` (TS only).
+- **qr_campaign_results:** `_one_target_chk` (at most one record id), `_kind_chk` (the record id matches the kind);
+  partial unique indexes on cv_submission_id, slot_booking_id and callback_request_id (where not null), index on
+  (campaign_id, kind, created_at). Text enum `QR_CAMPAIGN_RESULT_KINDS` (TS only).
+- **campus_drive_requests:** `_trades_chk` (trimmed 1–300), `_students_chk` (1–5000), `_dates_chk`, `_venue_chk`
+  (≤ 300), `_notes_chk` (≤ 1000), `_reason_chk` (≤ 500), `_declined_chk` (declined = a reason). organization_id has no
+  ON DELETE action (organisations are soft-deleted). Indexes on (organization_id, created_at), (status, created_at),
+  drive_id and both staff FKs. Text enum `CAMPUS_DRIVE_REQUEST_STATUSES` (TS only).
+- **campus_drive_links:** primary key drive_id (cascade); `_version_chk` (≥ 0); index on results_shared_by_user_id.
+- **campus_drive_signups:** unique (drive_id, phone); `_name_chk` (trimmed 1–120), `_phone_chk` (E.164), `_trade_chk`
+  (trimmed 1–120), `_course_chk` (≤ 120), `_adult_chk` and `_consent_chk` (must be true), `_locale_chk` (en|hi|te),
+  `_result_note_chk` (≤ 500). Indexes on (drive_id, status), job_category_id, result_by_user_id, cv_submission_id and
+  created_at. Text enum `CAMPUS_DRIVE_SIGNUP_STATUSES` (TS only).
+- **TypeScript only (no SQL):** notification events `campus_drive.requested` (staff), `campus_drive.request_decided`
+  and `campus_drive.results_shared` (institution), scheduled task `campus_drives.purge`, Website text scope
+  `worker-offline`, i18n namespaces `worker-offline` and `campus-drive`, settings `qr_campaigns.cookie_days` /
+  `_poster_line`, `offline_tools.refresh_days`, `pwa.short_name`, `print_centre.days_back` / `_days_ahead`,
+  `campus_drives.keep_days` / `_request_lead_days`, `partner_portal.conduct_reminder_days` / `_tracker_months`. The
+  print centre, offline tools (Cache Storage and `vsg_offline_saved_at` on the device) and the Partner Portal tracker
+  store nothing new in the database.

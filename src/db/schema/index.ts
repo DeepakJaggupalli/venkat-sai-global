@@ -62,3 +62,5 @@ export * from "./office-hours"; // 56 (office holidays and special hours: contac
 export * from "./office-expenses"; // 57 (office expense book and petty cash: /admin/commercial/expenses, owner only)
 export * from "./worker-questions"; // 58 (moderated worker questions and answers: People Portal, /admin/questions, /faqs/workers)
 export * from "./staff-table-views"; // 59 (Command Centre tables: hidden columns, density and saved filters per staff member)
+export * from "./qr-campaigns"; // 60 (QR campaign tracker: campaigns, /q/<code> visits and the CVs, bookings and call-backs after them)
+export * from "./campus-drive-requests"; // 61 (campus drive manager: institution drive requests, sign-up links and link sign-ups)

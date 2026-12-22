@@ -52,4 +52,5 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "social.cleanup", everyMinutes: 1440, description: "Delete rows of the Posted to log older than the days set in Social accounts, with their prepared pictures" },
   { type: "background_tasks.cleanup", everyMinutes: 1440, description: "Delete the run history of scheduled tasks older than the days set on Scheduled tasks" },
   { type: "worker_questions.purge", everyMinutes: 1440, description: "Clear the worker's own words from unpublished worker questions after the days set in Settings, decline questions left waiting that long, and delete the empty ones 30 days later" },
+  { type: "campus_drives.purge", everyMinutes: 1440, description: "Remove students' link sign-ups of campus drives that ended more than the days set in Settings" },
 ];

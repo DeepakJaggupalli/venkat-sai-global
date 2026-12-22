@@ -538,6 +538,24 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Read the answer",
     sample: { recipientName: S.recipientName, topic: "Medical and visa" },
   },
+  "campus_drive.requested": {
+    subject: "Campus drive request from {{institution}}",
+    body: "{{institution}} asked for a campus drive.\n\n- Trades or courses: {{trades}}\n- Students expected: {{students}}\n\nOpen Campus drives in the Command Centre to schedule it or decline it with a reason (sign-in required).",
+    cta: "Open the request",
+    sample: { institution: S.organizationName, trades: "ITI Welder, Fitter", students: 60 },
+  },
+  "campus_drive.request_decided": {
+    subject: "Your campus drive request was {{decision}}",
+    body: `${HELLO}\n\n{{#scheduled}}Venkat Sai scheduled the campus drive you asked for (trades or courses: {{trades}}): **{{driveTitle}}**{{#driveDate}} on {{driveDate}}{{/driveDate}}. Open it in Placements to see the details. Venkat Sai will share the student sign-up link with you.{{/scheduled}}{{#declined}}Venkat Sai cannot hold the campus drive you asked for (trades or courses: {{trades}}).\n\nReason: {{reason}}\n\nYou can send a new request at any time.{{/declined}}\n\nStudents never pay anything to sign up, attend or be selected.`,
+    cta: "Open in the Institution Portal",
+    sample: { recipientName: S.recipientName, scheduled: true, decision: "scheduled", trades: "ITI Welder, Fitter", driveTitle: "Campus drive at Sample organisation", driveDate: "20 Jan 2027" },
+  },
+  "campus_drive.results_shared": {
+    subject: "Campus drive results: {{driveTitle}}",
+    body: `${HELLO}\n\nVenkat Sai shared the results of **{{driveTitle}}**.\n\n- Students who agreed to share their result: {{students}}\n- Attended: {{attended}}\n- Selected: {{selected}}\n\nOpen the drive in Placements to see each result (sign-in required).`,
+    cta: "See the results",
+    sample: { recipientName: S.recipientName, driveTitle: "Campus drive at Sample organisation", students: 40, attended: 35, selected: 12 },
+  },
   "resume.requested": {
     subject: "Resume request {{code}}{{#name}} - {{name}}{{/name}}",
     body: "A candidate asked us to prepare their resume{{#name}}: **{{name}}**{{/name}}.\n\n- Reference: {{code}}{{#post}}\n- Post applied for: {{post}}{{/post}}{{#phone}}\n- Mobile / WhatsApp: {{phone}}{{/phone}}\n- Price: {{price}}\n- Status: {{statusLabel}}\n\nContact the candidate to collect the payment, then mark it paid in the Command Centre (sign-in required).",

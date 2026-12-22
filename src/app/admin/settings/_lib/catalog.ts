@@ -234,6 +234,17 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "a11y.remember_days": { min: 30, max: 730, hint: "Kept in a preference cookie on the visitor's device only. Nothing is stored on our side." },
   "table_tools.saved_filters_max": { min: 1, max: 30, hint: "Each staff member's own saved filters on one list. They hold filter choices only, never records." },
   "table_tools.compact_default": { hint: "Each staff member can still choose comfortable or compact rows on each list." },
+  // Wave 12: QR campaigns, install as app, print centre, campus drives, Partner Portal.
+  "qr_campaigns.cookie_days": { min: 1, max: 90, hint: "The cookie holds the campaign code only, never who the visitor is. Visits are counted as numbers per day." },
+  "qr_campaigns.poster_line": { maxLength: 80, hint: "Printed under the QR code. Plain words, no promises of jobs or salaries. The no-fee line is always printed." },
+  "offline_tools.refresh_days": { min: 1, max: 30, hint: "Saved copies are public pages only. They show the date they were saved, so workers know how old they are." },
+  "pwa.short_name": { maxLength: 12, hint: "Shown under the icon on the phone's home screen. Used only while Installed app extras is on." },
+  "print_centre.days_back": { min: 0, max: 60, hint: "Older days are found with the date filter on the print centre." },
+  "print_centre.days_ahead": { min: 1, max: 90, hint: "Days further ahead are found with the date filter on the print centre." },
+  "campus_drives.keep_days": { min: 90, max: 1095, hint: "A daily task removes the names and phone numbers of students who signed up by link. Applicants made from a sign-up stay with Applicants and CVs." },
+  "campus_drives.request_lead_days": { min: 0, max: 60, hint: "Gives the office time to plan. Staff can still schedule a drive sooner." },
+  "partner_portal.conduct_reminder_days": { min: 30, max: 730, hint: "A reminder only. A new version of the code still has to be accepted before the next submission." },
+  "partner_portal.tracker_months": { min: 1, max: 36, hint: "Older submissions stay on the Submissions page." },
 };
 
 function baseKind(value: unknown): SettingInputKind {

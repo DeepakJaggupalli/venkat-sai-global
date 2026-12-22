@@ -7,6 +7,7 @@ import { CV_MAX_BYTES, cvSubmissionSchema, type CvSubmissionResult } from "@/mod
 import { submitCvSubmission } from "@/modules/operations/cv-submissions";
 import { featureOff } from "@/modules/settings/feature-gate";
 import { shareSiteForCv } from "@/modules/share-kit/service";
+import { recordCampaignResultFromCookies } from "@/modules/qr-campaigns/service";
 import { checkCustomAnswers } from "@/modules/form-fields/read";
 
 /**
@@ -68,6 +69,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     const meta = await getRequestMeta();
     const upload = hasFile ? { data: new Uint8Array(await cv.arrayBuffer()), name: cv.name, type: cv.type || null } : sharedToken ? { sharedToken } : null;
     const result = await submitCvSubmission(parsed.data, upload, { ipHash: meta.ipHash, sourcePage: "/send-cv", shareSite: await shareSiteForCv(request.cookies), customAnswers: custom.answers });
+    await recordCampaignResultFromCookies("cv", result.code, request.cookies);
     return respond(request, 200, { ok: true, data: result, message: result.hasCv ? "Thank you. We have received your CV." : "Thank you. We have received your application." });
   } catch (error) {
     if (error instanceof ActionError) {

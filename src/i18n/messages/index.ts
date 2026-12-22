@@ -41,6 +41,8 @@ import en_worker_journey from "./en/worker-journey.json";
 import en_worker_compare from "./en/worker-compare.json";
 import en_worker_questions from "./en/worker-questions.json";
 import en_a11y_bar from "./en/a11y-bar.json";
+import en_worker_offline from "./en/worker-offline.json";
+import en_campus_drive from "./en/campus-drive.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -81,6 +83,8 @@ import hi_worker_journey from "./hi/worker-journey.json";
 import hi_worker_compare from "./hi/worker-compare.json";
 import hi_worker_questions from "./hi/worker-questions.json";
 import hi_a11y_bar from "./hi/a11y-bar.json";
+import hi_worker_offline from "./hi/worker-offline.json";
+import hi_campus_drive from "./hi/campus-drive.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -121,6 +125,8 @@ import te_worker_journey from "./te/worker-journey.json";
 import te_worker_compare from "./te/worker-compare.json";
 import te_worker_questions from "./te/worker-questions.json";
 import te_a11y_bar from "./te/a11y-bar.json";
+import te_worker_offline from "./te/worker-offline.json";
+import te_campus_drive from "./te/campus-drive.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -168,6 +174,8 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-compare": en_worker_compare as Messages,
     "worker-questions": en_worker_questions as Messages,
     "a11y-bar": en_a11y_bar as Messages,
+    "worker-offline": en_worker_offline as Messages,
+    "campus-drive": en_campus_drive as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -210,6 +218,8 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-compare": hi_worker_compare as Messages,
     "worker-questions": hi_worker_questions as Messages,
     "a11y-bar": hi_a11y_bar as Messages,
+    "worker-offline": hi_worker_offline as Messages,
+    "campus-drive": hi_campus_drive as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -252,6 +262,8 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-compare": te_worker_compare as Messages,
     "worker-questions": te_worker_questions as Messages,
     "a11y-bar": te_a11y_bar as Messages,
+    "worker-offline": te_worker_offline as Messages,
+    "campus-drive": te_campus_drive as Messages,
   },
 };
 

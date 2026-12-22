@@ -46,6 +46,7 @@ import { SalaryCheckHomeCard } from "@/components/salary-checks/home-card";
 import { ReferFriendHomeCard } from "@/components/referrals/home-card";
 import { StoryHomeCard } from "@/components/worker-stories/home-card";
 import { HowItWorksCard } from "@/components/talent/how-it-works-card";
+import { TalentInstallCard } from "@/components/pwa/talent-install-card";
 import { countOwnApplicationsByStatus } from "../applications/_lib/queries";
 import { stageLabel, stageTone } from "../applications/_lib/stage";
 import { loadNextStepFacts, NO_NEXT_STEP_FACTS } from "./_lib/next-step-facts";
@@ -608,6 +609,7 @@ export default async function TalentDashboardPage() {
       {minor ? null : <ReferFriendHomeCard user={user} />}
       {minor ? null : <StoryHomeCard user={user} />}
       {minor ? null : <HowItWorksCard started={cvs.length > 0 || Object.values(statusCounts).some((n) => n > 0)} locale={locale} />}
+      {minor ? null : <TalentInstallCard locale={locale} />}
     </>
   );
 

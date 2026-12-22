@@ -8,6 +8,7 @@ import { publicLocaleProps } from "@/components/public/public-locale";
 import { buildPageMetadata } from "@/components/public/server";
 import { PrintButton } from "@/components/public/seo-landing/print-button";
 import { ToolCard } from "@/components/public/tools/tool-card";
+import { SaveOfflineCard } from "@/components/pwa/save-offline-card";
 import { absoluteUrl } from "@/lib/env";
 import type { SearchParams } from "@/lib/http";
 import { getPublicRates } from "@/modules/offer-check/rates";
@@ -71,6 +72,7 @@ export default async function WorkerToolsPage({ searchParams }: Props) {
             <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-teal-strong" />
             {t("neverPay")}
           </p>
+          <SaveOfflineCard locale={locale} />
           {groups.length ? (
             groups.map(({ group, tools: list }) => (
               <section key={group} aria-labelledby={`tools-${group}`} className="space-y-5" data-testid={`tools-group-${group}`}>

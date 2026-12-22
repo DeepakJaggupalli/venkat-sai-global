@@ -1,36 +1,43 @@
 import type { Metadata } from "next";
-import { UserPlus } from "lucide-react";
+import { Inbox, UserPlus } from "lucide-react";
 
+import { FigureStrip } from "@/components/employer/look/figure-strip";
+import { LookSection } from "@/components/employer/look/look-section";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
-import { ASSIGNMENT_STATUS, daysUntil, labelOf, SUBMISSION_STATUS } from "@/components/recruiter/labels";
+import { ASSIGNMENT_STATUS, daysUntil, labelOf } from "@/components/recruiter/labels";
+import { slotsLeftText } from "@/components/recruiter/new-look/requirement-cards";
+import { RequirementRoles } from "@/components/recruiter/new-look/requirement-roles";
+import { SubmissionCards, toSubmissionCards } from "@/components/recruiter/new-look/submission-cards";
 import { Callout } from "@/components/shared/callout";
-import { DataTable } from "@/components/shared/data-table";
 import { DateText } from "@/components/shared/date-text";
 import { EmptyState } from "@/components/shared/empty-state";
 import { KeyValueList } from "@/components/shared/key-value-list";
-import { MoneyText, SalaryRangeText } from "@/components/shared/money-text";
+import { MoneyText } from "@/components/shared/money-text";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { logger } from "@/lib/logger";
 import { requireOrgMember } from "@/modules/identity/authz";
+import { stagesForSubmissions } from "@/modules/partner-portal/tracker";
 import { getAssignmentForPartner, listSubmissionsForPartner } from "@/modules/recruitment/queries";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { countryOptions } from "@/modules/taxonomy/queries";
 
-import { loadOr404 } from "../../_lib/page-utils";
+import { loadOr404, viewerTimeZone } from "../../_lib/page-utils";
+import { ClassicRequirementDetailPage, COMMISSION_MODEL_LABELS } from "./_components/classic-requirement-detail";
 
 export const metadata: Metadata = { title: "Requirement" };
 
-const COMMISSION_MODEL_LABELS: Record<string, string> = {
-  fixed_per_placement: "Fixed fee per placement",
-  percent_of_fee: "Percentage of the placement fee",
-  none: "No commission",
-  custom: "Custom terms",
-};
-
 type Params = { assignmentId: string };
 
+/**
+ * One assigned requirement. partner.new_look on: figures (positions, slots left, due date), the roles as spec rows and
+ * your submissions with their stage strip; off: the previous page, unchanged. Same data and permissions in both.
+ */
 export default async function RecruiterRequirementDetailPage({ params }: { params: Promise<Params> }) {
   const ctx = await requireOrgMember("recruitment_partner", "partner.requirements.view");
+  if (!(await featureOn("partner.new_look"))) return <ClassicRequirementDetailPage params={params} />;
+
   const { assignmentId } = await params;
   const assignment = await loadOr404(getAssignmentForPartner(ctx, assignmentId));
   const canSeeSubmissions = ctx.permissions.has("partner.submissions.view");
@@ -38,6 +45,16 @@ export default async function RecruiterRequirementDetailPage({ params }: { param
     canSeeSubmissions ? listSubmissionsForPartner(ctx, { assignmentId: assignment.id }, { page: 1, pageSize: 50, offset: 0 }) : Promise.resolve(null),
     countryOptions(),
   ]);
+  const stages = submissions?.items.length
+    ? await stagesForSubmissions(
+        ctx,
+        submissions.items.map((s) => s.id),
+      ).catch((error: unknown) => {
+        logger.warn("Partner requirement stages failed", { error });
+        return null;
+      })
+    : null;
+  const timeZone = viewerTimeZone(ctx);
   const countryName = new Map(countries.map((c) => [c.value, c.label]));
   const status = labelOf(ASSIGNMENT_STATUS, assignment.status);
   const verified = ctx.organization.status === "verified";
@@ -48,7 +65,8 @@ export default async function RecruiterRequirementDetailPage({ params }: { param
   const location = [assignment.job?.city ?? assignment.requirement?.locations, cc ? (countryName.get(cc) ?? cc) : null].filter(Boolean).join(", ");
   const days = daysUntil(assignment.dueDate);
   const terms = assignment.commissionTerms;
-  const countsEntries = Object.entries(assignment.submissionCounts).filter(([, n]) => (n ?? 0) > 0);
+  const submitHref = `/recruiter/requirements/${assignment.id}/submit`;
+  const mayAdd = canSubmit && open && verified && !limitReached;
 
   return (
     <div className="space-y-8">
@@ -63,9 +81,7 @@ export default async function RecruiterRequirementDetailPage({ params }: { param
             {status.label}
           </StatusBadge>
         }
-        actions={
-          canSubmit && open && verified && !limitReached ? [{ label: "Submit a candidate", href: `/recruiter/requirements/${assignment.id}/submit`, icon: <UserPlus aria-hidden="true" /> }] : undefined
-        }
+        actions={mayAdd ? [{ label: "Submit a candidate", href: submitHref, icon: <UserPlus aria-hidden="true" /> }] : undefined}
       />
 
       {!open ? (
@@ -82,119 +98,61 @@ export default async function RecruiterRequirementDetailPage({ params }: { param
         </Callout>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="min-w-0 space-y-6 lg:col-span-2">
-          <SectionCard title="Targets and limits">
-            <KeyValueList
-              columns={2}
-              items={[
-                { label: "Positions to fill", value: assignment.positionsTarget ?? assignment.requirement?.totalPositions ?? null },
-                { label: "Submissions", value: assignment.submissionLimit !== null ? `${assignment.submissionsUsed} used of ${assignment.submissionLimit}` : `${assignment.submissionsUsed} (no limit)` },
-                {
-                  label: "Due date",
-                  value: assignment.dueDate ? <DateText value={assignment.dueDate} dateOnly /> : null,
-                  hint: open && days !== null ? (days < 0 ? "Past the due date" : days === 0 ? "Due today" : `${days} days left`) : undefined,
-                },
-                { label: "Assigned", value: <DateText value={assignment.createdAt} /> },
-                { label: "Location", value: location || null },
-                // Only a requirement can cover several jobs; a single-job assignment is that job (its title above).
-                ...(assignment.requirement
-                  ? [{ label: "Jobs you can submit to", value: assignment.targetJobs.length ? assignment.targetJobs.map((j) => `${j.title} (${j.code})`).join(", ") : null }]
-                  : []),
-              ]}
-            />
-          </SectionCard>
+      <FigureStrip
+        label="This requirement at a glance"
+        items={[
+          { key: "positions", label: "Positions to fill", value: assignment.positionsTarget ?? assignment.requirement?.totalPositions ?? null },
+          { key: "slots", label: "Your submissions", value: assignment.submissionsUsed, hint: slotsLeftText(assignment) },
+          {
+            key: "due",
+            label: "Due date",
+            value: assignment.dueDate ? <DateText value={assignment.dueDate} dateOnly /> : null,
+            hint: open && days !== null ? (days < 0 ? "Past the due date" : days === 0 ? "Due today" : `${days} ${days === 1 ? "day" : "days"} left`) : undefined,
+            attention: open && days !== null && days <= 7,
+          },
+          { key: "assigned", label: "Assigned", value: <DateText value={assignment.createdAt} timeZone={timeZone} /> },
+        ]}
+      />
 
-          <SectionCard title="Instructions from Venkat Sai">
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="min-w-0 space-y-8 lg:col-span-2">
+          <LookSection id="instructions" title="Instructions from Venkat Sai">
             {assignment.instructions ? <p className="text-sm leading-6 whitespace-pre-line text-foreground">{assignment.instructions}</p> : <p className="text-sm text-muted-foreground">No special instructions.</p>}
-          </SectionCard>
+            {assignment.requirement && assignment.targetJobs.length ? (
+              <p className="text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">Jobs you can submit to: </span>
+                {assignment.targetJobs.map((j) => `${j.title} (${j.code})`).join(", ")}
+              </p>
+            ) : null}
+          </LookSection>
 
-          <SectionCard title="Roles" flush>
-            {assignment.requirementLines.length ? (
-              <ul className="divide-y divide-border">
-                {assignment.requirementLines.map((line, i) => {
-                  const exp =
-                    line.experienceMinYears !== null || line.experienceMaxYears !== null
-                      ? `${line.experienceMinYears ?? 0}${line.experienceMaxYears !== null ? `–${line.experienceMaxYears}` : "+"} years`
-                      : null;
-                  return (
-                    <li key={`${line.roleTitle}-${i}`} className="space-y-2 px-5 py-4">
-                      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                        <p className="font-medium text-foreground">{line.roleTitle}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {line.positions} {line.positions === 1 ? "position" : "positions"}
-                        </p>
-                      </div>
-                      <KeyValueList
-                        columns={3}
-                        dense
-                        items={[
-                          { label: "Experience", value: exp },
-                          { label: "Qualification", value: line.qualification },
-                          {
-                            label: "Salary",
-                            value: line.salaryCurrency ? <SalaryRangeText minMinor={line.salaryMinMinor} maxMinor={line.salaryMaxMinor} currency={line.salaryCurrency} period={line.salaryPeriod ?? undefined} /> : null,
-                          },
-                        ]}
-                        emptyText="Not specified"
-                      />
-                      {line.requiredSkills.length ? (
-                        <ul className="flex flex-wrap gap-1.5" aria-label={`Skills for ${line.roleTitle}`}>
-                          {line.requiredSkills.map((s) => (
-                            <li key={s} className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs text-foreground">
-                              {s}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <div className="p-5">
-                <EmptyState size="sm" variant="plain" title="No role breakdown" description="See the instructions and the target job for what is needed." />
-              </div>
-            )}
-          </SectionCard>
+          <LookSection id="roles" title="Roles">
+            <RequirementRoles lines={assignment.requirementLines} />
+          </LookSection>
 
           {submissions ? (
-            <SectionCard
-              title="Your submissions for this requirement"
-              flush
-              action={canSubmit && open && verified && !limitReached ? { label: "Submit a candidate", href: `/recruiter/requirements/${assignment.id}/submit` } : undefined}
-            >
-              <DataTable
-                caption="Your submissions for this requirement"
-                rows={submissions.items}
-                getRowId={(s) => s.id}
-                rowLink={(s) => ({ href: `/recruiter/submissions/${s.id}`, label: `Open submission ${s.code}` })}
-                bordered={false}
-                columns={[
-                  { id: "candidate", header: "Candidate", primary: true, cell: (s) => s.candidate.displayName },
-                  { id: "code", header: "Reference", cell: (s) => s.code, hideOnMobile: true },
-                  { id: "submitted", header: "Submitted", cell: (s) => <DateText value={s.createdAt} /> },
-                  {
-                    id: "status",
-                    header: "Status",
-                    cell: (s) => {
-                      const st = labelOf(SUBMISSION_STATUS, s.status);
-                      return (
-                        <StatusBadge tone={st.tone} size="sm">
-                          {st.label}
-                        </StatusBadge>
-                      );
-                    },
-                  },
-                  { id: "stage", header: "Hiring stage", cell: (s) => s.application?.stageName || "—" },
-                ]}
-                empty={<EmptyState size="sm" variant="plain" title="No submissions yet" description="Candidates you submit for this requirement appear here." />}
+            <LookSection id="your-submissions" title="Your submissions for this requirement" description="Our review and where each candidate is now.">
+              <SubmissionCards
+                items={toSubmissionCards(submissions.items, stages)}
+                timeZone={timeZone}
+                label="Your submissions for this requirement"
+                showJob={Boolean(assignment.requirement)}
+                empty={
+                  <EmptyState
+                    size="sm"
+                    variant="plain"
+                    icon={<Inbox aria-hidden="true" />}
+                    title="No submissions yet"
+                    description="Candidates you submit for this requirement appear here."
+                    primaryAction={mayAdd ? { label: "Submit a candidate", href: submitHref } : undefined}
+                  />
+                }
               />
-            </SectionCard>
+            </LookSection>
           ) : null}
         </div>
 
-        <aside className="min-w-0 space-y-6" aria-label="Commission and progress">
+        <aside className="min-w-0 space-y-6" aria-label="Commission terms">
           <SectionCard title="Your commission terms" description="Agreed for this assignment. Paid by Venkat Sai after the conditions are met; never charged to candidates.">
             {terms.model ? (
               <KeyValueList
@@ -209,20 +167,6 @@ export default async function RecruiterRequirementDetailPage({ params }: { param
               />
             ) : (
               <p className="text-sm text-muted-foreground">The terms of your partner agreement apply. See your agency profile.</p>
-            )}
-          </SectionCard>
-          <SectionCard title="Submission progress">
-            {countsEntries.length ? (
-              <ul className="space-y-2 text-sm">
-                {countsEntries.map(([key, n]) => (
-                  <li key={key} className="flex items-center justify-between gap-2">
-                    <span>{labelOf(SUBMISSION_STATUS, key).label}</span>
-                    <span className="font-medium tabular-nums text-foreground">{n}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">Nothing submitted yet.</p>
             )}
           </SectionCard>
           <Callout tone="neutral" title="Consent and fair recruitment">

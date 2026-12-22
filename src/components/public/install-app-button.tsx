@@ -57,14 +57,20 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-export function InstallAppButton({ className, iosTip = true }: { className?: string; iosTip?: boolean }) {
+/** Default English labels (header, footer, /send-cv, /requirements); translated pages pass `labels`. */
+const DEFAULT_LABELS = {
+  install: "Install app",
+  iosTip: "Install on iPhone: tap Share, then Add to Home Screen. iPhone cannot share photos into the app, so use the Choose photo button.",
+};
+
+export function InstallAppButton({ className, iosTip = true, labels = DEFAULT_LABELS }: { className?: string; iosTip?: boolean; labels?: { install: string; iosTip: string } }) {
   const mode = useSyncExternalStore(subscribe, getMode, () => "hidden" as Mode);
 
   if (mode === "ios") {
     return iosTip ? (
       <p className={cn("flex items-start gap-2 text-sm text-muted-foreground", className)} data-testid="install-app-ios-tip">
         <Share className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" />
-        <span>Install on iPhone: tap Share, then Add to Home Screen. iPhone cannot share photos into the app, so use the Choose photo button.</span>
+        <span>{labels.iosTip}</span>
       </p>
     ) : null;
   }
@@ -91,7 +97,7 @@ export function InstallAppButton({ className, iosTip = true }: { className?: str
       data-testid="install-app"
     >
       <Download className="size-4 shrink-0 text-teal-strong" aria-hidden="true" />
-      Install app
+      {labels.install}
     </button>
   );
 }

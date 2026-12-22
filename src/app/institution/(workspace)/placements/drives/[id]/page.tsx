@@ -15,6 +15,7 @@ import { requireOrgMember } from "@/modules/identity/authz";
 import { requireFeature } from "@/modules/settings/feature-gate";
 import { countryOptions } from "@/modules/taxonomy/queries";
 import { listDriveRegistrations } from "@/modules/training/campus";
+import { DriveSignupsCard } from "@/components/campus-drives/drive-signups-card";
 
 import { orNotFound } from "../../../_lib/load";
 import { uuidParam } from "../../../_lib/params";
@@ -107,6 +108,8 @@ export default async function CampusDrivePage({ params }: { params: Promise<{ id
           ]}
         />
       </SectionCard>
+
+      <DriveSignupsCard ctx={ctx} driveId={drive.id} />
 
       <SectionCard
         title="Registrations"

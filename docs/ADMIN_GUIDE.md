@@ -826,6 +826,66 @@ saved is deleted.
 - **Words:** the Hindi and Telugu of the compare tool, worker questions and the accessibility bar were written by
   developers and need a native speaker's review.
 
+## 3za. QR campaigns, print centre, campus drives, Get the app and the Partner Portal look
+
+Each part has its own switch in Modules; switched off, the page, card or link is exactly as before and nothing saved is
+deleted.
+
+- **QR campaigns** (`/admin/campaigns`, Website menu; `content.view`, new and edit with `content.edit`; switch
+  `ops.qr_campaigns`): one campaign per offline place we advertise (village poster, newspaper ad, ITI or college visit,
+  pamphlet, wall painting, bus stand, walk-in drive, radio, WhatsApp group, other). Each has a short link `/q/<code>`
+  (switch `ops.qr_campaigns_links`; off = page not found) and a QR code (PNG or SVG download). The link opens the
+  campaign's landing page and adds one to the day's visit count (a number per day, QR or typed link; at most one per
+  visitor per hour; link previews are not counted). With `ops.qr_campaigns_results` on, the `vsg_cmp` cookie (the
+  campaign code only) is kept for `qr_campaigns.cookie_days` days (default 30, 1 to 90), and a CV, a new booking or a
+  call-back sent in that time counts for the campaign. Paused or ended campaigns still open the landing page but count
+  nothing. Codes are never reused and cannot change once something was counted. An optional cost keeps its own
+  currency; cost per CV is shown only within that currency. **Poster** (switch `ops.qr_campaigns_poster`): an A4
+  poster and a sheet of 12 stickers with the QR code, the short link, the poster line (`qr_campaigns.poster_line`,
+  blank = "Scan to see jobs abroad") and the no-fee line; never salaries or promises.
+- **Print centre** (`/admin/print`, Overview menu; any staff; switch `admin.print_centre`): one page to find the papers
+  for a day or a week: day papers (booking lists, day badges, candidate packs, score sheets; `print.day_papers`),
+  training papers (attendance sheets and certificates of attendance; `print.training_papers`), posters (token queue,
+  Google review, requirement posters, job cards and QR campaign posters; `print.posters`), certificates and letters
+  (bulk print of issued documents; `print.letters`) and the weekly owner report PDF (`print.reports`). It only links:
+  each paper is still made by its own page with its own switch and permission, so a staff member sees only the papers
+  they may open. The default dates are `print_centre.days_back` (7, 0 to 60) and `print_centre.days_ahead` (14, 1 to
+  90); the date filter reaches further (at most 92 days at once).
+- **Campus drives** (`/admin/campus-drives`, Network menu; `training.view`, changes with `training.manage`; switch
+  `ops.campus_drives`): institutions ask for a drive from the Institution Portal (Drive requests, switch
+  `institution.drive_requests`; earliest preferred date `campus_drives.request_lead_days` days from today, default 7).
+  Staff get an in-app alert (`ops.campus_drive_alerts`) and **Schedule** the request (a campus drive owned by that
+  institution; the institution gets an in-app note and email) or **Decline** it with a reason the institution sees. On
+  a drive: **Make link** creates the student sign-up link `/drive/<link>` and its QR code (switch
+  `site.campus_drive_signup`; valid 180 days; Stop link makes a new one necessary; Close sign-ups keeps the link).
+  Students sign up without an account, in English, Hindi or Telugu, only if they confirm they are 18 or older; they
+  never pay. Phone numbers are hidden until a logged reveal (`candidates.view_contact`); **Make applicant**
+  (`candidates.manage`) turns a sign-up into an applicant in Applicants and CVs. A printable **sign-in sheet** is on
+  the drive page and in the print centre. Record each result (attended, absent, selected, not selected) and
+  **Share results** (switch `ops.campus_drive_results`): the institution sees name, trade, course, result and note of
+  the students who agreed, never phone numbers, and gets an in-app note and email; Unshare takes them back. A daily
+  task `campus_drives.purge` (runs even while switched off) deletes link sign-ups `campus_drives.keep_days` days after
+  the drive (default 365, 90 to 1095); applicants made from them stay.
+- **Get the app and offline tools** (public; switches `site.app_page`, `site.offline_tools` with
+  `site.offline_practice_tests`, `site.offline_prep_guide`, `site.offline_phrasebooks`, `site.app_shortcuts`,
+  `talent.install_app`): `/app` shows workers how to put the website on the phone's home screen (Android and iPhone);
+  a card on `/tools` saves the free worker tools (public pages only, fetched without cookies) on the phone so they open
+  without internet; `/offline` lists what is saved. Saved copies show the date they were saved and refresh after
+  `offline_tools.refresh_days` (default 7, 1 to 30); switching `site.offline_tools` off removes them on the next
+  visit. `site.app_shortcuts` adds shortcuts (Jobs, Send CV, Worker tools), an icon that fits every phone and the
+  short name `pwa.short_name` (up to 12 letters, blank = our short name); off = the previous app manifest. The People
+  Portal home shows an Install app card to adults. Words: Website text scope "Get the app and offline tools".
+  **Cookie policy:** the policy page lists `vsg_cmp` (campaign code only) and the saved copies on the device.
+- **Partner Portal look** (switches `partner.new_look`, `partner.submission_tracker`, `partner.conduct_reminders`):
+  cleaner home, requirement and submission pages with a stage strip per candidate (off = the previous pages);
+  **Submission tracker** (`/recruiter/tracker`, `partner.submissions.view`): each candidate the agency submitted in the
+  last `partner_portal.tracker_months` months (default 12, 1 to 36) with its stage from submitted to departed and
+  Venkat Sai's partner feedback, only the agency's own submissions; **Code of conduct reminder**: the key rules on the
+  home and submit pages and a reminder to read the code again `partner_portal.conduct_reminder_days` after accepting
+  (default 180, 30 to 730). The reminder never blocks work; a new version of the code must still be accepted.
+- **Words:** the Hindi and Telugu of Get the app, offline tools and the campus drive sign-up page were written by
+  developers and need a native speaker's review.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,

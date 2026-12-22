@@ -13,6 +13,7 @@ import { PushServiceWorker } from "@/components/public/push/job-alerts";
 import { getNavigation, getSiteSettings, getTickerAnnouncement, legalEntityName, toFooterColumns, toLegalLinks, toNavItems, toSocialLinks } from "@/components/public/site-data";
 import { WhatsAppFloat } from "@/components/public/whatsapp-float";
 import { A11yBar } from "@/components/a11y/a11y-bar";
+import { OfflineToolsSync } from "@/components/pwa/offline-tools-sync";
 import { getSiteLook } from "@/modules/site-look/queries";
 import { cn } from "@/lib/utils";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
@@ -60,6 +61,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <PublicFooter columns={columns} contact={contact} social={toSocialLinks(settings)} legalEntity={legalEntityName(settings)} legalLinks={legalLinks} showInstallApp={on.has("site.install_app")} showJobsAbroad={on.has("site.landing_pages")} showBeforeYouFly={on.has("site.before_you_fly")} newLook={newLook} logo={look.logo} />
       {on.has("site.whatsapp_button") ? <WhatsAppFloat e164={contact.whatsapp.e164} /> : null}
       {on.has("site.push_alerts") ? <PushServiceWorker /> : null}
+      <OfflineToolsSync enabled={on.has("site.offline_tools")} />
     </div>
   );
 }

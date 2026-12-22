@@ -337,6 +337,22 @@ export const SETTINGS = {
   // Command Centre tables (o5).
   "table_tools.saved_filters_max": { default: 10, label: "Command Centre tables: saved filters per staff member per list (at most)", group: "Command Centre tables" },
   "table_tools.compact_default": { default: false, label: "Command Centre tables: compact rows unless a staff member chooses otherwise", group: "Command Centre tables" },
+  // Wave 12: QR campaigns, install as app, print centre, campus drives, Partner Portal (settings home).
+  // QR campaigns (q1).
+  "qr_campaigns.cookie_days": { default: 30, label: "QR campaigns: count a CV, booking or call-back for the campaign this many days after the link was opened", group: "QR campaigns" },
+  "qr_campaigns.poster_line": { default: "", label: "QR campaigns: line under the QR code on printed posters (blank = Scan to see jobs abroad)", group: "QR campaigns" },
+  // Install as app and offline tools (q2).
+  "offline_tools.refresh_days": { default: 7, label: "Offline worker tools: refresh saved copies when online after this many days", group: "Install as app" },
+  "pwa.short_name": { default: "", label: "Installed app: short name under the icon (blank = our short name)", group: "Install as app" },
+  // Print centre (q3).
+  "print_centre.days_back": { default: 7, label: "Print centre: show test, interview and training days from this many days ago", group: "Print centre" },
+  "print_centre.days_ahead": { default: 14, label: "Print centre: show test, interview and training days up to this many days ahead", group: "Print centre" },
+  // Campus drives (q4).
+  "campus_drives.keep_days": { default: 365, label: "Campus drives: remove students' link sign-ups this many days after the drive", group: "Campus drives" },
+  "campus_drives.request_lead_days": { default: 7, label: "Campus drives: earliest date an institution may ask for (days from today)", group: "Campus drives" },
+  // Partner Portal (q5).
+  "partner_portal.conduct_reminder_days": { default: 180, label: "Partner Portal: remind partner members to read the code of conduct again after this many days", group: "Partner Portal" },
+  "partner_portal.tracker_months": { default: 12, label: "Partner Portal: submissions shown on the tracker from the last this many months", group: "Partner Portal" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

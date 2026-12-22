@@ -138,6 +138,8 @@ export const NAMESPACES = [
   "worker-compare",
   "worker-questions",
   "a11y-bar",
+  "worker-offline",
+  "campus-drive",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

@@ -20,6 +20,7 @@ import { countryOptions, currencyOptions } from "@/modules/taxonomy/queries";
 import { listCampusDrives } from "@/modules/training/campus";
 import { listInternships } from "@/modules/training/internships";
 import { listPlacementOutcomes } from "@/modules/training/outcomes";
+import { RequestDriveLink } from "@/components/campus-drives/request-drive-link";
 
 import { oneOf, param, type SearchParams } from "../../_lib/params";
 import { listLearnerOptions } from "../../_lib/queries";
@@ -197,6 +198,7 @@ export default async function InstitutionPlacementsPage({ searchParams }: { sear
       <div className="space-y-4">
         <div className="flex justify-end">
           <NewDriveButton countries={countries} />
+          <RequestDriveLink />
         </div>
         <DataTable
           caption="Campus drives"

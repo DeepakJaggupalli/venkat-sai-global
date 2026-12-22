@@ -56,6 +56,9 @@ export const EVENT_FEATURES: Partial<Record<NotificationEvent, FeatureKey>> = {
   "social.post_failed": "social.failure_alerts",
   "question.received": "ops.worker_questions_alerts",
   "question.answered": "talent.worker_questions",
+  "campus_drive.requested": "ops.campus_drive_alerts",
+  "campus_drive.request_decided": "institution.drive_requests",
+  "campus_drive.results_shared": "ops.campus_drive_results",
   "booking.received": "site.bookings",
   "resume.requested": "services.resume_writing",
 };

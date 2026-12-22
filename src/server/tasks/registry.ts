@@ -36,6 +36,7 @@ import { tasks as callbacksTasks } from "@/modules/callbacks/tasks";
 import { tasks as socialTasks } from "@/modules/social/tasks";
 import { tasks as backgroundTasksTasks } from "@/modules/background-tasks/tasks";
 import { tasks as workerQuestionsTasks } from "@/modules/worker-questions/tasks";
+import { tasks as campusDrivesTasks } from "@/modules/campus-drives/tasks";
 
 import { tasks as systemTasks } from "./system-tasks";
 import type { TaskHandlers } from "./types";
@@ -70,6 +71,7 @@ export const taskHandlers: TaskHandlers = {
   ...socialTasks,
   ...backgroundTasksTasks,
   ...workerQuestionsTasks,
+  ...campusDrivesTasks,
   ...commercialTasks,
   ...notificationsTasks,
   ...ownerReportTasks,
