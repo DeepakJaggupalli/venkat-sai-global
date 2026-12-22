@@ -20,6 +20,8 @@ import { CONTACT_TYPE_VALUES } from "./_lib/enquiry-types";
 import { OfficeHoursCard } from "@/components/public/office-hours/office-hours-card";
 import { OpenNowBadge } from "@/components/public/office-hours/open-now-badge";
 import { loadContactOfficeHours } from "@/modules/office-hours/queries";
+import { BranchList } from "@/components/public/branches/branch-list";
+import { loadContactBranches } from "@/modules/branches/queries";
 
 export const metadata: Metadata = listingMetadata(
   "Contact us",
@@ -46,6 +48,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
   const quickLinks = QUICK_LINKS.filter((link) => linkOn(link.href));
   // Office hours set by the owner (site.office_hours): null while off or not set, so the page stays as before.
   const office = await loadContactOfficeHours();
+  // Our other offices (site.branch_contact): null while off or none is listed, so the page stays as before.
+  const branchList = await loadContactBranches();
 
   return (
     <>
@@ -124,6 +128,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
           </section>
 
           {office ? <OfficeHoursCard weekly={office.weekly} today={office.today} listed={office.listed} zone={office.zone} /> : null}
+          {branchList ? <BranchList heading={branchList.heading} branches={branchList.branches} /> : null}
 
           <section aria-labelledby="contact-quick-title" className="rounded-3xl border border-border bg-surface-subtle p-6">
             <h2 id="contact-quick-title" className="flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-foreground">

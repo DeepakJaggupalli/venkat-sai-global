@@ -358,6 +358,7 @@ function searchCondition(q: string, opts: { passportHash: boolean }): SQL {
 
 function filterConditions(ctx: StaffContext, filters: CvSubmissionFilters): SQL[] {
   const where: SQL[] = [];
+  where.push(isNull(cvSubmissions.mergedIntoId));
   if (filters.status) where.push(eq(cvSubmissions.status, filters.status));
   if (filters.trade) where.push(eq(cvSubmissions.jobCategoryId, filters.trade));
   if (filters.country) where.push(eq(cvSubmissions.preferredCountryCode, filters.country));
@@ -365,6 +366,7 @@ function filterConditions(ctx: StaffContext, filters: CvSubmissionFilters): SQL[
   if (filters.source) where.push(eq(cvSubmissions.source, filters.source));
   if (filters.cv === "yes") where.push(isNotNull(cvSubmissions.cvFileId));
   if (filters.cv === "no") where.push(isNull(cvSubmissions.cvFileId));
+  if (filters.branch) where.push(eq(cvSubmissions.branchId, filters.branch));
   if (filters.expiring) where.push(isNotNull(cvSubmissions.passportExpiry), sql`${cvSubmissions.passportExpiry} <= ${isoDatePlusMonths(PASSPORT_EXPIRY_WARNING_MONTHS)}`);
   if (filters.q) where.push(searchCondition(filters.q, { passportHash: staffCan(ctx, "candidates.view_documents") }));
   return where;
@@ -486,7 +488,7 @@ export async function cvSubmissionCounts(ctx: StaffContext, filters: Pick<CvSubm
   const rows = await db
     .select({ status: cvSubmissions.status, value: count() })
     .from(cvSubmissions)
-    .where(filters.requirement ? eq(cvSubmissions.requirementEntryId, filters.requirement) : undefined)
+    .where(and(isNull(cvSubmissions.mergedIntoId), filters.requirement ? eq(cvSubmissions.requirementEntryId, filters.requirement) : undefined))
     .groupBy(cvSubmissions.status);
   const out = Object.fromEntries(CV_SUBMISSION_STATUS_VALUES.map((v) => [v, 0])) as Record<CvSubmissionStatus, number>;
   for (const r of rows) out[r.status] = r.value;

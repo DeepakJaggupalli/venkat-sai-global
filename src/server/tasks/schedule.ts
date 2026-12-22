@@ -34,6 +34,7 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "document_requests.daily", everyMinutes: 1440, description: "Expire document request links, remind people with an account about documents still missing, and delete old closed requests" },
   { type: "backup.daily_email", everyMinutes: 1440, description: "Email the daily Excel backup of the business data (to the business inbox unless another address is set)" },
   { type: "owner_report.weekly_email", everyMinutes: 1440, description: "On Mondays (India time), email last week's owner report to the staff chosen on the report's email page (off by default)", feature: "reports.owner_weekly" },
+  { type: "exports.weekly", everyMinutes: 60, description: "Send the weekly export links on the day and hour each schedule sets (India time)", feature: "exports.schedules" },
   { type: "training.batch_reminders", everyMinutes: 1440, description: "Remind enrolled candidates about upcoming batches and assessments (reminders follow their switch; starting batches and expiring certificates always run)" },
   { type: "documents.auto_create", everyMinutes: 1440, description: "Create missing certificates and letters for finished courses and interns (they wait for approval)", feature: "documents.auto_create" },
   { type: "checkins.create", everyMinutes: 1440, description: "Make the 7-day and 30-day safety check-ins for workers who travelled", feature: "ops.worker_checkins" },
@@ -44,6 +45,7 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "returning_workers.daily", everyMinutes: 1440, description: "Remind workers abroad before their contract ends to tell us about their next job, and close or delete old returning-worker records" },
   { type: "worker_stories.daily", everyMinutes: 1440, description: "Close wording changes workers did not answer, delete old rejected and withdrawn worker stories and unused story photos" },
   { type: "callbacks.daily", everyMinutes: 1440, description: "Delete closed call-back requests after the days set in Settings and close requests left open for more than 30 days" },
+  { type: "live_chat.purge", everyMinutes: 1440, description: "Close website chats with no message for a day and delete closed chats after the days set in Settings" },
   { type: "salary_checks.daily", everyMinutes: 1440, description: "Ask workers abroad about last month’s salary on the day set in Settings, close unanswered months and delete old salary checks" },
   { type: "walkin_queue.daily", everyMinutes: 1440, description: "Close token queues left open after their day and clear first names and phone numbers on old tokens" },
   { type: "interview_scores.daily", everyMinutes: 1440, description: "Delete interview scores, notes and interviewer names older than the months set in Settings (applied results stay on the booking)" },
@@ -53,4 +55,5 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "background_tasks.cleanup", everyMinutes: 1440, description: "Delete the run history of scheduled tasks older than the days set on Scheduled tasks" },
   { type: "worker_questions.purge", everyMinutes: 1440, description: "Clear the worker's own words from unpublished worker questions after the days set in Settings, decline questions left waiting that long, and delete the empty ones 30 days later" },
   { type: "campus_drives.purge", everyMinutes: 1440, description: "Remove students' link sign-ups of campus drives that ended more than the days set in Settings" },
+  { type: "duplicates.finalise", everyMinutes: 1440, description: "Close the undo window of CV merges older than the days set in Settings", feature: "ops.duplicate_merge" },
 ];

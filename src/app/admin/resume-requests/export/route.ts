@@ -13,6 +13,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const p = request.nextUrl.searchParams;
   const filters = resumeRequestFiltersSchema.parse({ status: p.get("status") ?? undefined, q: p.get("q") ?? undefined });
   return staffExport<ResumeRequestExportRow>({
+    url: request.nextUrl,
     permission: "candidates.manage",
     list: "resume_requests",
     slug: "resume-requests",

@@ -48,6 +48,7 @@ export const TABLE_TOOLS: Record<StaffTableKey, TableToolDef> = {
       { param: "requirement", label: "Applied for" },
       { param: "source", label: "Source" },
       { param: "cv", label: "CV" },
+      { param: "branch", label: "Branch" },
       ...SORT_PARAMS,
     ],
     columns: [

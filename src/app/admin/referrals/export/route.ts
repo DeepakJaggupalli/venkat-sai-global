@@ -28,6 +28,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   if (filters.view === "referrers") {
     return staffExport<ReferrerExportRow>({
+      url: request.nextUrl,
       permission: "candidates.manage",
       list: "referrers",
       slug: "referrers",
@@ -67,6 +68,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   }
 
   return staffExport<ReferredExportRow>({
+    url: request.nextUrl,
     permission: "candidates.manage",
     list: "referred_cvs",
     slug: "referrals",

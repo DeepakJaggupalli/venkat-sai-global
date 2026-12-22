@@ -21,6 +21,7 @@ import { getQueueDesk, listIssuableBookings } from "@/modules/walkin-queue/queri
 import { isFinished } from "@/modules/walkin-queue/rules";
 import { DAY_STATUS_LABELS, DAY_STATUS_TONE, QUEUE_ADMIN_PATH, QUEUE_PERMISSION } from "@/modules/walkin-queue/schemas";
 import { queueLinkUrl } from "@/modules/walkin-queue/tokens";
+import { RecordBranchCard } from "@/components/admin/branches/record-branch-card";
 
 export const metadata: Metadata = { title: "Token queue desk" };
 
@@ -116,6 +117,7 @@ export default async function QueueDeskPage({ params }: { params: Promise<{ id: 
 
       {open ? <LinksCard dayId={day.id} displayUrl={queueLinkUrl("display", day)} doorUrl={queueLinkUrl("door", day)} doorOpen={day.doorOpen} /> : null}
       <SlotsCard ctx={ctx} slots={slots} />
+      <RecordBranchCard ctx={ctx} kind="queue_day" recordId={day.id} />
       <DaySummaryCard dayId={day.id} summary={summary} open={open} />
       <SectionCard title={`Done (${done.length})`} headingLevel="h2">
         <details>

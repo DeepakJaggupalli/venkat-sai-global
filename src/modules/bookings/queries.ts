@@ -120,7 +120,7 @@ const activeBookingsSql = sql<number>`(select count(*)::int from ${slotBookings}
 export async function listSlotsForStaff(ctx: StaffContext, filters: StaffSlotFilters, page: PageQuery, now: Date = new Date()): Promise<Paginated<StaffSlotListItem>> {
   assertBookingsStaff(ctx);
   const today = venueNow(now).date;
-  const condition = filters.when === "past" ? lt(bookingSlots.date, today) : gte(bookingSlots.date, today);
+  const condition = and(filters.when === "past" ? lt(bookingSlots.date, today) : gte(bookingSlots.date, today), filters.branch ? eq(bookingSlots.branchId, filters.branch) : undefined);
   const order = filters.when === "past" ? [desc(bookingSlots.date), desc(bookingSlots.startTime)] : [asc(bookingSlots.date), asc(bookingSlots.startTime)];
   const [rows, totals] = await Promise.all([
     db

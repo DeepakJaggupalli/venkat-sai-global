@@ -64,3 +64,7 @@ export * from "./worker-questions"; // 58 (moderated worker questions and answer
 export * from "./staff-table-views"; // 59 (Command Centre tables: hidden columns, density and saved filters per staff member)
 export * from "./qr-campaigns"; // 60 (QR campaign tracker: campaigns, /q/<code> visits and the CVs, bookings and call-backs after them)
 export * from "./campus-drive-requests"; // 61 (campus drive manager: institution drive requests, sign-up links and link sign-ups)
+export * from "./branches"; // 62 (branches: office locations and the branch of each staff member; imports core only)
+export * from "./cv-merges"; // 63 (duplicate finder: CV merges with their undo record, and pairs marked not the same person)
+export * from "./export-schedules"; // 64 (export centre: weekly scheduled exports, settings only)
+export * from "./live-chats"; // 65 (live chat with the office: website chats, messages and staff availability)

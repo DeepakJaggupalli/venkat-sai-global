@@ -25,6 +25,7 @@ import {
 import { cvSubmissionCounts, listCvSubmissionRequirements, listCvSubmissions, listCvSubmissionTrades } from "@/modules/operations/cv-submissions";
 import { featureOn } from "@/modules/settings/feature-gate";
 import { getTableView } from "@/modules/table-views/queries";
+import { branchFilterOptions } from "@/modules/branches/queries";
 import { countryOptions } from "@/modules/taxonomy/queries";
 
 import { applicantColumns } from "./_components/applicant-columns";
@@ -58,6 +59,7 @@ export default async function CvSubmissionsPage({ searchParams }: { searchParams
   const canImport = canManage && (await featureOn("ops.cv_import"));
   const canContact = staffCan(ctx, "candidates.view_contact");
   const canSeePassports = staffCan(ctx, "candidates.view_documents");
+  const branchOptions = await branchFilterOptions(ctx);
   const filtered = CV_SUBMISSION_FILTER_KEYS.some((k) => filters[k] !== undefined);
   const chipSources = [
     { param: "status", label: "Status", options: statusOptions },
@@ -126,6 +128,7 @@ export default async function CvSubmissionsPage({ searchParams }: { searchParams
           <FilterSelect param="source" label="Source" allLabel="Any source" options={sourceOptions} />
           <FilterSelect param="cv" label="CV" allLabel="With or without CV" options={cvOptions} />
           <FilterSelect param="expiring" label="Expiring soon" allLabel="Any passport expiry" options={expiringOptions} />
+          {branchOptions.length ? <FilterSelect param="branch" label="Branch" allLabel="All branches" options={branchOptions} /> : null}
         </FilterBar>
         <FilterChips filters={chipSources} />
         <FilterPendingRegion>

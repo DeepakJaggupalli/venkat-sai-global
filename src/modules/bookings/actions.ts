@@ -26,6 +26,7 @@ import { bookSlot, cancelSlot, createSlot, createStaffBooking, setBookingOutcome
 import { createSelectionLetter } from "@/modules/documents/service";
 import { assertFeature, featureOn } from "@/modules/settings/feature-gate";
 import { recordCampaignResultFromCookies } from "@/modules/qr-campaigns/service";
+import { setDefaultBranch } from "@/modules/branches/service";
 
 /** Public: book seats on a slot (/book/<code>). Consent, honeypot and rate limits are enforced by the service. */
 export const bookSlotAction = createFormAction<typeof bookingRequestSchema, BookingResult>(bookingRequestSchema, async (input) => {
@@ -56,6 +57,7 @@ export const saveSlotAction = createFormAction(bookingSlotSchema, async (input) 
     redirect(`${BOOKINGS_ADMIN_PATH}/${result.id}${result.scheduleChanged && result.activeBookings > 0 ? "?changed=1" : ""}`);
   }
   const created = await createSlot(ctx, input);
+  await setDefaultBranch("booking_slot", created.id, ctx);
   revalidateSlot(created.id);
   redirect(`${BOOKINGS_ADMIN_PATH}/${created.id}?created=1`);
 });

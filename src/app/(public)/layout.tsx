@@ -14,6 +14,7 @@ import { getNavigation, getSiteSettings, getTickerAnnouncement, legalEntityName,
 import { WhatsAppFloat } from "@/components/public/whatsapp-float";
 import { A11yBar } from "@/components/a11y/a11y-bar";
 import { OfflineToolsSync } from "@/components/pwa/offline-tools-sync";
+import { LiveChatHost } from "@/components/live-chat/live-chat-host";
 import { getSiteLook } from "@/modules/site-look/queries";
 import { cn } from "@/lib/utils";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
@@ -62,6 +63,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       {on.has("site.whatsapp_button") ? <WhatsAppFloat e164={contact.whatsapp.e164} /> : null}
       {on.has("site.push_alerts") ? <PushServiceWorker /> : null}
       <OfflineToolsSync enabled={on.has("site.offline_tools")} />
+      {on.has("site.live_chat") ? <LiveChatHost whatsappE164={contact.whatsapp.e164} aboveWhatsapp={on.has("site.whatsapp_button")} /> : null}
     </div>
   );
 }

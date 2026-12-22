@@ -7,6 +7,7 @@ import { PORTAL_LABEL } from "@/config/navigation";
 import { BRAND } from "@/config/site";
 import { requireStaff } from "@/modules/identity/authz";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
+import { StaffSearchTopbar } from "@/components/admin/staff-search/topbar-search";
 
 export const metadata: Metadata = {
   title: { default: PORTAL_LABEL.admin, template: `%s · ${PORTAL_LABEL.admin} | ${BRAND.name}` },
@@ -29,6 +30,11 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       permissions={Array.from(staff.permissions)}
       features={[...features]}
       defaultCollapsed={collapsed}
+      topbarTools={
+        features.has("admin.global_search") && features.has("admin.command_palette") ? (
+          <StaffSearchTopbar permissions={Array.from(staff.permissions)} features={[...features]} />
+        ) : undefined
+      }
     >
       {children}
     </PortalShell>

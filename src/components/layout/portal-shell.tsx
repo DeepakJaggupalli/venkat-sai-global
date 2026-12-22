@@ -43,6 +43,8 @@ export type PortalShellProps = {
   defaultCollapsed?: boolean;
   /** Rendered at the top of <main>, above the page (e.g. the organisation status banner). */
   banner?: ReactNode;
+  /** Extra top bar tools before the portal switcher (Command Centre: the staff search button and Ctrl+K palette). */
+  topbarTools?: ReactNode;
   children: ReactNode;
 };
 
@@ -67,7 +69,7 @@ function writePreferenceCookie(name: string, value: string): void {
  * portal switcher, help, notifications and account menu, and the `<main id="main-content">` landmark.
  * Pages render inside a padded content column — do not add `.container-page` in portal pages.
  */
-export function PortalShell({ portal, user, portals, permissions = NO_PERMISSIONS, features, organization = null, memberships = NO_MEMBERSHIPS, locale = DEFAULT_LOCALE, defaultCollapsed = false, banner, children }: PortalShellProps) {
+export function PortalShell({ portal, user, portals, permissions = NO_PERMISSIONS, features, organization = null, memberships = NO_MEMBERSHIPS, locale = DEFAULT_LOCALE, defaultCollapsed = false, banner, topbarTools, children }: PortalShellProps) {
   const t = useShellT();
   // /agency is served by the /employer routes: read either form as this portal's path.
   const pathname = inEmployerPortal(usePathname(), portal);
@@ -170,6 +172,7 @@ export function PortalShell({ portal, user, portals, permissions = NO_PERMISSION
                 notificationsHref={PORTAL_NOTIFICATIONS_HREF[portal]}
                 translate={translate}
                 locale={locale}
+                tools={topbarTools}
               />
               <main id="main-content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col focus:outline-none">
                 {banner}

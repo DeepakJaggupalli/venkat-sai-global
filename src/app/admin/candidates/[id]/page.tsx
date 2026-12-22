@@ -34,6 +34,7 @@ import { enrolInBatchFormAction, openDocumentAction, revealContactAction, reveal
 import { applicationsForCandidate, enrolmentsForCandidate, openVenkatSaiBatchOptions } from "../_lib/queries";
 import { CredentialsSection, DocumentsSection, EducationSection, ExperienceSection } from "../_components/record-sections";
 import { OpenDocumentButton, RevealContact, RevealIdentity } from "../_components/sensitive";
+import { CompareFlagLink } from "@/components/admin/duplicates/compare-flag-link";
 
 export const metadata: Metadata = { title: "Candidate" };
 
@@ -328,6 +329,7 @@ export default async function CandidateRecordPage({ params }: { params: Promise<
                       Matched on {f.matchedOn.map(humanize).join(", ")}
                       {f.score != null ? ` · score ${f.score}` : ""}
                     </p>
+                    <CompareFlagLink flagId={f.id} />
                     {f.status === "open" && can.manage ? (
                       <div className="mt-1.5">
                         <ReasonDialog action={resolveDuplicateFlagFormAction} hidden={{ flagId: f.id }} triggerLabel="Resolve" title="Resolve this duplicate flag" confirmLabel="Save decision" reasonName="resolutionNotes" reasonLabel="Resolution notes" reasonRequired={false} choice={{ name: "status", label: "Decision", options: FLAG_CHOICES, required: true }} />

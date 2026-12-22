@@ -31,6 +31,7 @@ function experienceText(months: number | null): string {
 export async function GET(request: NextRequest): Promise<Response> {
   const params = queryObject(request.nextUrl);
   return staffExport<Row>({
+    url: request.nextUrl,
     permission: "candidates.view",
     list: "candidates",
     slug: "candidates",

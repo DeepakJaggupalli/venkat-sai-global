@@ -59,6 +59,8 @@ export const EVENT_FEATURES: Partial<Record<NotificationEvent, FeatureKey>> = {
   "campus_drive.requested": "ops.campus_drive_alerts",
   "campus_drive.request_decided": "institution.drive_requests",
   "campus_drive.results_shared": "ops.campus_drive_results",
+  "live_chat.started": "ops.live_chat_alerts",
+  "export.schedule_ready": "exports.schedules",
   "booking.received": "site.bookings",
   "resume.requested": "services.resume_writing",
 };

@@ -353,6 +353,23 @@ export const SETTINGS = {
   // Partner Portal (q5).
   "partner_portal.conduct_reminder_days": { default: 180, label: "Partner Portal: remind partner members to read the code of conduct again after this many days", group: "Partner Portal" },
   "partner_portal.tracker_months": { default: 12, label: "Partner Portal: submissions shown on the tracker from the last this many months", group: "Partner Portal" },
+  // Wave 13: staff search, duplicate CVs, export centre, website chat, branches (settings home).
+  // Staff search (r1).
+  "global_search.per_group": { default: 5, label: "Staff search: results shown for each kind of record (CVs, employers, tasks...)", group: "Staff search" },
+  "global_search.min_chars": { default: 2, label: "Staff search: letters or digits to type before searching", group: "Staff search" },
+  // Duplicate CVs (r2).
+  "duplicates.undo_days": { default: 7, label: "Duplicate CVs: a merge can be undone for this many days", group: "Duplicate CVs" },
+  // Export centre (r3).
+  "exports.max_schedules": { default: 20, label: "Export centre: weekly exports in total (at most)", group: "Export centre" },
+  "exports.max_recipients": { default: 10, label: "Export centre: staff who get one weekly export (at most)", group: "Export centre" },
+  // Website chat (r4).
+  "live_chat.greeting": { default: "", label: "Website chat: first line in the chat window (blank = the standard greeting in the visitor's language)", group: "Website chat" },
+  "live_chat.presence_minutes": { default: 5, label: "Website chat: a staff member counts as available for this many minutes after the inbox was last open", group: "Website chat" },
+  "live_chat.poll_seconds": { default: 10, label: "Website chat: check for new messages every this many seconds", group: "Website chat" },
+  "live_chat.keep_days": { default: 90, label: "Website chat: delete closed chats this many days after they were closed", group: "Website chat" },
+  // Branches (r5).
+  "branches.contact_heading": { default: "", label: "Branches: heading of the branch list on the contact page (blank = Our branches)", group: "Branches" },
+  "branches.summary_days": { default: 30, label: "Branches: days shown on the branch summary unless a period is chosen", group: "Branches" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

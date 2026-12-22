@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { WhatsappManyButton } from "@/components/admin/whatsapp-batches/whatsapp-many";
 import { SlotQueueLink } from "@/components/admin/walkin-queue/slot-queue-link";
 import { SlotScoresCard } from "@/components/admin/interview-scores/slot-scores-card";
+import { RecordBranchCard } from "@/components/admin/branches/record-branch-card";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -235,6 +236,7 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
       ) : null}
 
       <RecordTasksCard relatedType="booking_slot" relatedId={slot.id} />
+      <RecordBranchCard ctx={ctx} kind="booking_slot" recordId={slot.id} />
 
       <SectionCard title="Seats" headingLevel="h2">
         <div className="grid gap-4 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:items-center">

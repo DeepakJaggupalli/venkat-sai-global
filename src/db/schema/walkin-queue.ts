@@ -20,6 +20,7 @@ import { boolean, check, date, index, integer, pgTable, smallint, text, uniqueIn
 
 import { pk, timestamps, tstz } from "./_shared";
 import { bookingSlots, slotBookings } from "./bookings";
+import { branches } from "./branches";
 import { users } from "./core";
 
 /** open = issuing and calling tokens · closed = the day is over (final; tokens still waiting became not_seen). */
@@ -65,6 +66,8 @@ export const walkinQueueDays = pgTable(
     closedAt: tstz(),
     closedByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
     createdByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
+    /** Office location of the queue (ops.branch_records; src/db/schema/branches.ts). Null = not set. */
+    branchId: uuid().references(() => branches.id, { onDelete: "set null" }),
     ...timestamps,
   },
   (t) => [
@@ -75,6 +78,7 @@ export const walkinQueueDays = pgTable(
     index("walkin_queue_days_open_idx").on(t.date).where(sql`status = 'open'`),
     index("walkin_queue_days_closed_by_idx").on(t.closedByUserId),
     index("walkin_queue_days_created_by_idx").on(t.createdByUserId),
+    index("walkin_queue_days_branch_idx").on(t.branchId, t.date),
     check("walkin_queue_days_venue_chk", sql`btrim(${t.venue}) <> '' and char_length(${t.venue}) <= 300`),
     check("walkin_queue_days_title_chk", sql`${t.title} is null or (btrim(${t.title}) <> '' and char_length(${t.title}) <= 80)`),
     check("walkin_queue_days_counters_chk", sql`cardinality(${t.counters}) between 1 and 12`),

@@ -18,6 +18,8 @@ import { BOOKING_KIND_LABELS, BOOKINGS_ADMIN_PATH, BOOKINGS_PERMISSION, SLOT_STA
 import { requireStaff } from "@/modules/identity/authz";
 
 import { SeatsMeter } from "./_components/seats-meter";
+import { BranchFilterLinks } from "@/components/admin/branches/branch-filter-links";
+import { branchFilterOptions } from "@/modules/branches/queries";
 
 export const metadata: Metadata = { title: "Bookings" };
 
@@ -39,7 +41,8 @@ function statusBadge(s: StaffSlotListItem) {
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const ctx = await requireStaff(BOOKINGS_PERMISSION);
   const sp = await searchParams;
-  const filters = staffSlotFiltersSchema.parse({ when: first(sp.when) });
+  const branchOptions = await branchFilterOptions(ctx);
+  const filters = staffSlotFiltersSchema.parse({ when: first(sp.when), branch: branchOptions.length ? first(sp.branch) : undefined });
   const page = parsePage(sp, { defaultSize: 25 });
   const [result, summary] = await Promise.all([listSlotsForStaff(ctx, filters, page), upcomingSlotSummary(ctx)]);
   const shareText = `Book your trade test or training seat at Venkat Sai (Autonagar, Gajuwaka, Visakhapatnam): ${absoluteUrl("/book")}`;
@@ -81,6 +84,8 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           { href: `${BOOKINGS_ADMIN_PATH}?when=past`, label: "Past" },
         ]}
       />
+
+      <BranchFilterLinks pathname={BOOKINGS_ADMIN_PATH} searchParams={sp} options={branchOptions} current={filters.branch} />
 
       <DataTable
         caption={filters.when === "past" ? "Past dates" : "Upcoming dates"}

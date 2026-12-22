@@ -245,6 +245,18 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "campus_drives.request_lead_days": { min: 0, max: 60, hint: "Gives the office time to plan. Staff can still schedule a drive sooner." },
   "partner_portal.conduct_reminder_days": { min: 30, max: 730, hint: "A reminder only. A new version of the code still has to be accepted before the next submission." },
   "partner_portal.tracker_months": { min: 1, max: 36, hint: "Older submissions stay on the Submissions page." },
+  // Wave 13: staff search, duplicate CVs, export centre, website chat, branches.
+  "global_search.per_group": { min: 1, max: 20, hint: "The search page has a link to the full list of each kind for more results." },
+  "global_search.min_chars": { min: 2, max: 4, hint: "Phone numbers are searched by their last digits only after this many digits." },
+  "duplicates.undo_days": { min: 1, max: 30, hint: "After this, the merge is final. Merged CVs stay hidden and are never deleted by a merge." },
+  "exports.max_schedules": { min: 1, max: 50 },
+  "exports.max_recipients": { min: 1, max: 20, hint: "Only staff who may open the list can be chosen. Each person's file follows their own permissions." },
+  "live_chat.greeting": { maxLength: 200, hint: "Plain words, in English. Never promise a job, a visa or a reply time. The standard greeting is translated into Hindi and Telugu." },
+  "live_chat.presence_minutes": { min: 1, max: 30, hint: "Staff must also switch on Available for chat in the inbox." },
+  "live_chat.poll_seconds": { min: 5, max: 60, hint: "Shorter is quicker to see replies but uses more data on visitors' phones." },
+  "live_chat.keep_days": { min: 7, max: 365, hint: "A daily task deletes closed chats with their messages, names and phone numbers after this many days." },
+  "branches.contact_heading": { maxLength: 60 },
+  "branches.summary_days": { min: 7, max: 365 },
 };
 
 function baseKind(value: unknown): SettingInputKind {

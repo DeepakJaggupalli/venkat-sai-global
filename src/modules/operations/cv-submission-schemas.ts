@@ -259,11 +259,13 @@ export const cvSubmissionFiltersSchema = z.object({
   source: z.enum(CV_SUBMISSION_SOURCE_VALUES).optional().catch(undefined),
   /** "yes" = a CV file is attached, "no" = applied without one (ask on WhatsApp). */
   cv: z.enum(["yes", "no"]).optional().catch(undefined),
+  /** Branch that handles the CV (ops.branch_filters; src/modules/branches). */
+  branch: z.uuid().optional().catch(undefined),
 });
 export type CvSubmissionFilters = z.output<typeof cvSubmissionFiltersSchema>;
 
 /** Search-param keys of the list filters (list page, applicants page, Excel download). */
-export const CV_SUBMISSION_FILTER_KEYS = ["q", "status", "trade", "country", "expiring", "requirement", "source", "cv"] as const;
+export const CV_SUBMISSION_FILTER_KEYS = ["q", "status", "trade", "country", "expiring", "requirement", "source", "cv", "branch"] as const;
 
 /** Result returned to the public form after a successful submission. */
 export type CvSubmissionResult = {

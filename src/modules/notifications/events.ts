@@ -199,6 +199,12 @@ export const NOTIFICATION_EVENTS = {
   "campus_drive.requested": e("An institution asked for a campus drive (staff)", "training", ["in_app"]),
   "campus_drive.request_decided": e("Your campus drive request was scheduled or declined", "training", ["in_app", "email"]),
   "campus_drive.results_shared": e("Campus drive results are ready", "training", ["in_app", "email"]),
+  // Live chat with the office (src/modules/live-chat). Staff (support.view, in-app): a website visitor started a chat;
+  // the chat reference and the page only, never the message text, name or phone.
+  "live_chat.started": e("Someone started a chat on the website (staff)", "support", ["in_app"]),
+  // Export centre weekly exports (src/modules/exports). The staff chosen on a schedule: a link to download the list;
+  // the list name and the schedule name only, never rows.
+  "export.schedule_ready": e("Your weekly export is ready to download (staff chosen on the schedule)", "recruitment", ["email", "in_app"]),
 
   // Billing
   "billing.invoice_issued": e("Invoice issued", "billing", ["in_app", "email"], true),

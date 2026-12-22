@@ -359,6 +359,46 @@ export const FEATURES = {
   "partner.new_look": { default: true, name: "Partner Portal new look (cleaner home, requirement and submission pages with a stage strip per candidate; off = the previous pages)", category: "Partner Portal" },
   "partner.submission_tracker": { default: true, name: "Partner Portal: submission tracker (/recruiter/tracker: each submitted candidate's stage from submitted to departed)", category: "Partner Portal" },
   "partner.conduct_reminders": { default: true, name: "Partner Portal: code of conduct reminders (the key rules on the home and submit pages, and a reminder to read the code again after the set days)", category: "Partner Portal" },
+  // Wave 13: staff search, duplicate finder, export centre, live chat, branches.
+  // r1 Staff search and command palette (src/modules/staff-search; each source keeps its own list permission).
+  "admin.global_search": { default: true, name: "Staff search (/admin/search: find CVs, candidates, employers, requirements, test dates, tasks and Command Centre pages from one box; each result only for staff who may open it)", category: "Command Centre" },
+  "admin.command_palette": { default: true, name: "Staff search: Ctrl+K search box and the search button in the Command Centre top bar (off = the search page only)", category: "Command Centre" },
+  "search.cvs": { default: true, name: "Staff search: Applicants and CVs (name, reference, phone digits)", category: "Command Centre" },
+  "search.candidates": { default: true, name: "Staff search: People Portal candidates (name and email)", category: "Command Centre" },
+  "search.employers": { default: true, name: "Staff search: employers, partners and institutions (organisation names)", category: "Command Centre" },
+  "search.requirements": { default: true, name: "Staff search: workforce requirements (reference and title)", category: "Command Centre" },
+  "search.bookings": { default: true, name: "Staff search: test, training and interview dates and their bookings (reference, title, name)", category: "Command Centre" },
+  "search.tasks": { default: true, name: "Staff search: staff tasks the staff member can see (title)", category: "Command Centre" },
+  "search.pages": { default: true, name: "Staff search: Command Centre pages from the menu", category: "Command Centre" },
+  // r2 Duplicate finder and merge (src/modules/duplicates; extends the duplicate flags of People Portal profiles).
+  "ops.duplicate_finder": { default: true, name: "Duplicate finder (/admin/duplicates: CVs with the same phone number, email or passport, compared side by side)", category: "Recruitment" },
+  "ops.duplicate_merge": { default: true, name: "Duplicate finder: merge two CVs into one (linked records move to the kept CV; undo within the days set in Settings; every merge in the audit log)", category: "Recruitment" },
+  "ops.duplicate_cv_card": { default: true, name: "Duplicate finder: possible duplicates card on a CV's page", category: "Recruitment" },
+  "ops.duplicate_profiles": { default: true, name: "Duplicate finder: People Portal profile duplicate flags compared side by side", category: "Recruitment" },
+  // r3 Export centre (src/modules/exports; extends the existing Excel downloads).
+  "admin.export_centre": { default: true, name: "Export centre (/admin/exports: download the main lists as Excel or CSV with the columns you choose)", category: "Command Centre" },
+  "exports.columns": { default: true, name: "Export centre: choose the columns of a download (off = every column, as before)", category: "Command Centre" },
+  "exports.csv": { default: true, name: "Export centre: CSV downloads (off = Excel only)", category: "Command Centre" },
+  "exports.schedules": { default: true, name: "Export centre: weekly exports (chosen staff get an email and an in-app notice with a download link; the file is made when they open it, with their own permissions)", category: "Command Centre" },
+  "exports.list_cv_submissions": { default: true, name: "Export centre list: Applicants and CVs", category: "Command Centre" },
+  "exports.list_candidates": { default: true, name: "Export centre list: People Portal candidates", category: "Command Centre" },
+  "exports.list_applications": { default: true, name: "Export centre list: pipeline applications", category: "Command Centre" },
+  "exports.list_partner_submissions": { default: true, name: "Export centre list: partner submissions", category: "Command Centre" },
+  "exports.list_referrals": { default: true, name: "Export centre list: referrals", category: "Command Centre" },
+  "exports.list_resume_requests": { default: true, name: "Export centre list: resume requests", category: "Command Centre" },
+  "exports.list_call_backs": { default: true, name: "Export centre list: call-back requests", category: "Command Centre" },
+  "exports.list_requirements": { default: true, name: "Export centre list: workforce requirements", category: "Command Centre" },
+  // r4 Live chat with the office (src/modules/live-chat; people only, no automatic replies).
+  "site.live_chat": { default: true, name: "Chat with the office (a chat button on the website in English, Hindi and Telugu; staff answer from /admin/chat; people only, no automatic replies)", category: "Website" },
+  "site.live_chat_offline_help": { default: true, name: "Chat with the office: when nobody is available, offer WhatsApp and a call back (off = the visitor can only leave a message)", category: "Website" },
+  "site.live_chat_hours": { default: true, name: "Chat with the office: only during the office hours set on Office hours (outside them the button offers WhatsApp and a call back)", category: "Website" },
+  "ops.live_chat_alerts": { default: true, name: "Tell staff when someone starts a chat on the website (in-app)", category: "Notifications" },
+  // r5 Branches (src/modules/branches; office locations).
+  "ops.branches": { default: true, name: "Branches (/admin/branches: our office locations and the branch of each staff member)", category: "Command Centre" },
+  "ops.branch_records": { default: true, name: "Branches: branch on test and training dates, token queues and CVs (a branch card on each; a new date or queue gets the branch of the staff member who opens it)", category: "Command Centre" },
+  "ops.branch_filters": { default: true, name: "Branches: branch filter on the bookings, token queue and Applicants and CVs lists", category: "Command Centre" },
+  "site.branch_contact": { default: true, name: "Branches: list our branches on the contact page (address, phone, WhatsApp and map of each)", category: "Website" },
+  "reports.branch_summary": { default: true, name: "Branches: summary per branch (/admin/branches/summary: dates, seats, tokens and CVs per branch for a period; counts only)", category: "Reports" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

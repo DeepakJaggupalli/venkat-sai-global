@@ -33,9 +33,11 @@ import { CvContractCheckCard } from "@/components/admin/contract-checks/cv-contr
 import { CvSalaryChecksCard } from "@/components/admin/salary-checks/cv-salary-card";
 import { ReturningWorkerCvCard } from "@/components/admin/returning-workers/cv-returning-card";
 import { WhatsappCvCard } from "@/components/admin/whatsapp-batches/cv-whatsapp-card";
+import { RecordBranchCard } from "@/components/admin/branches/record-branch-card";
 import { PersonDocumentRequestsCard } from "@/components/admin/document-requests/person-requests-card";
 import { CvReferralCard } from "@/components/referrals/cv-referral-card";
 import { CvStoryCard } from "@/components/admin/worker-stories/cv-story-card";
+import { CvDuplicatesCard } from "@/components/admin/duplicates/cv-duplicates-card";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { SKILL_VIDEO_STATUS_LABELS, SKILL_VIDEO_STATUS_TONE } from "@/modules/skill-videos/links";
 import { listVideosFor } from "@/modules/skill-videos/service";
@@ -193,6 +195,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
         }
       />
       <EmployerWatchBanner target={{ cvSubmissionId: s.id }} />
+      <CvDuplicatesCard ctx={ctx} cvSubmissionId={s.id} />
       {canOpenDocuments && wordCv ? (
         <p className="rounded-lg border border-border bg-surface-subtle p-3 text-sm text-foreground">
           The CV is a Word file, which cannot be merged into the PDF packs (they include a note page instead). Download the Word CV separately and attach it next to the pack.
@@ -396,6 +399,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
           </SectionCard>
         </div>
       </div>
+      <RecordBranchCard ctx={ctx} kind="cv_submission" recordId={s.id} />
       <CvTravelFileSummary submissionId={s.id} status={s.status} />
       <CvTravelStepsCard cvSubmissionId={s.id} status={s.status} />
       <DocumentsCard submissionId={s.id} code={s.code} name={s.name} phone={s.phone} documents={documents} canManage={canManage} />

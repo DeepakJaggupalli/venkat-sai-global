@@ -538,6 +538,13 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Read the answer",
     sample: { recipientName: S.recipientName, topic: "Medical and visa" },
   },
+  // Export centre weekly exports (src/modules/exports): the list and schedule names only; never rows or names of people.
+  "export.schedule_ready": {
+    subject: "Weekly export ready: {{listLabel}}",
+    body: `${HELLO}\n\nYour weekly export **{{scheduleName}}** ({{listLabel}}, {{formatLabel}}) is ready. The file is made when you open the link, with what your own permissions allow at that moment (sign-in required).\n\nPlease keep downloaded files safe and delete them when you no longer need them.`,
+    cta: "Download the file",
+    sample: { recipientName: S.recipientName, scheduleName: "Monday CV list", listLabel: "Applicants and CVs", formatLabel: "Excel" },
+  },
   "campus_drive.requested": {
     subject: "Campus drive request from {{institution}}",
     body: "{{institution}} asked for a campus drive.\n\n- Trades or courses: {{trades}}\n- Students expected: {{students}}\n\nOpen Campus drives in the Command Centre to schedule it or decline it with a reason (sign-in required).",
@@ -555,6 +562,12 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     body: `${HELLO}\n\nVenkat Sai shared the results of **{{driveTitle}}**.\n\n- Students who agreed to share their result: {{students}}\n- Attended: {{attended}}\n- Selected: {{selected}}\n\nOpen the drive in Placements to see each result (sign-in required).`,
     cta: "See the results",
     sample: { recipientName: S.recipientName, driveTitle: "Campus drive at Sample organisation", students: 40, attended: 35, selected: 12 },
+  },
+  "live_chat.started": {
+    subject: "New website chat {{code}}",
+    body: "Someone started a chat from the website chat button.\n\n- Chat: {{code}}{{#page}}\n- Started on the page: {{page}}{{/page}}\n\nOpen Website chat in the Command Centre to read it and reply (sign-in required).",
+    cta: "Open the chat",
+    sample: { code: "VSG-CHT-000123", page: "/jobs" },
   },
   "resume.requested": {
     subject: "Resume request {{code}}{{#name}} - {{name}}{{/name}}",

@@ -131,6 +131,14 @@ const WAVE_12 = {
   partner: "/admin/settings#group-partner-portal",
 } as const;
 
+const WAVE_13 = {
+  search: "/admin/settings#group-staff-search",
+  duplicates: "/admin/settings#group-duplicate-cvs",
+  exports: "/admin/settings#group-export-centre",
+  chat: "/admin/settings#group-website-chat",
+  branches: "/admin/settings#group-branches",
+} as const;
+
 const TALENT = ["portal.talent"] as const;
 const EMPLOYER = ["portal.employer"] as const;
 const PARTNER = ["portal.recruiter"] as const;
@@ -483,6 +491,42 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "partner.new_look": { area: "partner", description: "Cleaner Partner Portal home, requirement and submission pages with a stage strip for each candidate. Off: the previous pages.", parents: PARTNER, controls: ["Partner Portal look"] },
   "partner.submission_tracker": { area: "partner", description: "A tracker with each submitted candidate's stage, from submitted to departed. Off: the page and its menu link are hidden.", parents: PARTNER, settingsHref: WAVE_12.partner },
   "partner.conduct_reminders": { area: "partner", description: "The key rules of the code of conduct on the Partner Portal home and submit pages, and a reminder to read the code again after the set days. Off: the reminders are hidden; the code itself still applies.", parents: [...PARTNER, "ops.partner_trust"], settingsHref: WAVE_12.partner, controls: ["Code of conduct reminders"] },
+
+  // Wave 13
+  "admin.global_search": { area: "command_centre", description: "One search box for CVs, candidates, employers, requirements, test dates, tasks and Command Centre pages. Each result shows only to staff who may open it. Off: the search page, its menu link and the top bar search are hidden.", settingsHref: WAVE_13.search },
+  "admin.command_palette": { area: "command_centre", description: "Ctrl+K (or the search button in the top bar) opens the search from any Command Centre page, with keyboard-only use. Off: the button and the shortcut are gone; the search page still works.", parents: ["admin.global_search"], settingsHref: WAVE_13.search, controls: ["Search button and Ctrl+K in the Command Centre top bar"] },
+  "search.cvs": { area: "command_centre", description: "Search finds Applicants and CVs by name, reference or phone digits (merged duplicates are left out). Off: CVs are not searched.", parents: ["admin.global_search"], settingsHref: WAVE_13.search },
+  "search.candidates": { area: "command_centre", description: "Search finds People Portal candidates by name or email. Off: candidates are not searched.", parents: ["admin.global_search"], settingsHref: WAVE_13.search },
+  "search.employers": { area: "command_centre", description: "Search finds employers, recruitment partners and institutions by name. Off: organisations are not searched.", parents: ["admin.global_search"], settingsHref: WAVE_13.search },
+  "search.requirements": { area: "command_centre", description: "Search finds workforce requirements by reference or title. Off: requirements are not searched.", parents: ["admin.global_search"], settingsHref: WAVE_13.search },
+  "search.bookings": { area: "command_centre", description: "Search finds test, training and interview dates and the bookings on them by reference, title or name. Off: bookings are not searched.", parents: ["admin.global_search"], settingsHref: WAVE_13.search },
+  "search.tasks": { area: "command_centre", description: "Search finds the staff tasks the staff member can see, by title. Off: tasks are not searched.", parents: ["admin.global_search", "ops.staff_tasks"], settingsHref: WAVE_13.search },
+  "search.pages": { area: "command_centre", description: "Search finds Command Centre pages from the menu the staff member can open. Off: pages are not searched.", parents: ["admin.global_search"], settingsHref: WAVE_13.search },
+  "ops.duplicate_finder": { area: "recruitment", description: "Lists CVs that share a phone number, an email or a passport, to compare side by side and keep apart or merge. Off: the page and its menu link are hidden; merges already made stay.", settingsHref: WAVE_13.duplicates },
+  "ops.duplicate_merge": { area: "recruitment", description: "Merge two CVs of the same person: records linked to one move to the other, the other is hidden from the lists, and the merge can be undone for the days set in Settings. Off: compare and keep apart only; merges already made stay.", parents: ["ops.duplicate_finder"], settingsHref: WAVE_13.duplicates, controls: ["Merge and Undo buttons"] },
+  "ops.duplicate_cv_card": { area: "recruitment", description: "A card on each CV's page with other CVs that share its phone, email or passport, and a note when the CV was merged. Off: the card is hidden.", parents: ["ops.duplicate_finder"], controls: ["Possible duplicates card on a CV's page"] },
+  "ops.duplicate_profiles": { area: "recruitment", description: "Compare the two People Portal profiles of a duplicate flag side by side before deciding. Off: the compare link is hidden; flags are still resolved on the candidate's page.", parents: ["ops.duplicate_finder"], controls: ["Compare link on duplicate flags"] },
+  "admin.export_centre": { area: "command_centre", description: "One page to download the main lists as Excel or CSV with the columns you choose, and to set weekly exports. Each list keeps its own permission and masking, and every download is logged. Off: the page and its menu link are hidden; the Excel buttons on the lists work as before.", settingsHref: WAVE_13.exports },
+  "exports.columns": { area: "command_centre", description: "Choose which columns a download holds. Off: every column, as before.", parents: ["admin.export_centre"], settingsHref: WAVE_13.exports, controls: ["Column choice in the export centre"] },
+  "exports.csv": { area: "command_centre", description: "Download a list as a CSV file as well as Excel. Off: Excel only.", parents: ["admin.export_centre"], controls: ["CSV format in the export centre"] },
+  "exports.schedules": { area: "command_centre", description: "Weekly exports: chosen staff get an email and an in-app notice with a download link on the day and hour set. The file is made when they open the link, with their own permissions. Off: no notices go out; schedules are kept.", parents: ["admin.export_centre"], settingsHref: WAVE_13.exports },
+  "exports.list_cv_submissions": { area: "command_centre", description: "Applicants and CVs in the export centre. Off: the list is not offered there and its weekly exports pause.", parents: ["admin.export_centre"] },
+  "exports.list_candidates": { area: "command_centre", description: "People Portal candidates in the export centre. Off: the list is not offered there and its weekly exports pause.", parents: ["admin.export_centre"] },
+  "exports.list_applications": { area: "command_centre", description: "Pipeline applications in the export centre. Off: the list is not offered there and its weekly exports pause.", parents: ["admin.export_centre"] },
+  "exports.list_partner_submissions": { area: "command_centre", description: "Partner submissions in the export centre. Off: the list is not offered there and its weekly exports pause.", parents: ["admin.export_centre"] },
+  "exports.list_referrals": { area: "command_centre", description: "Referrals in the export centre. Off: the list is not offered there and its weekly exports pause.", parents: ["admin.export_centre", "site.referrals"] },
+  "exports.list_resume_requests": { area: "command_centre", description: "Resume requests in the export centre. Off: the list is not offered there and its weekly exports pause.", parents: ["admin.export_centre", "services.resume_writing"] },
+  "exports.list_call_backs": { area: "command_centre", description: "Call-back requests in the export centre. Off: the list is not offered there and its weekly exports pause.", parents: ["admin.export_centre", "site.callbacks"] },
+  "exports.list_requirements": { area: "command_centre", description: "Workforce requirements in the export centre. Off: the list is not offered there and its weekly exports pause.", parents: ["admin.export_centre"] },
+  "site.live_chat": { area: "website", description: "A chat button on the website: visitors write to the office in English, Hindi or Telugu and staff answer from the Website chat inbox. People only, no automatic replies. Off: no button and the inbox is hidden; earlier chats are kept until the purge.", settingsHref: WAVE_13.chat, controls: ["Chat button on the website"] },
+  "site.live_chat_offline_help": { area: "website", description: "When no staff member is available, the chat offers WhatsApp and a call back. Off: the visitor can only leave a message for later.", parents: ["site.live_chat"], settingsHref: WAVE_13.chat },
+  "site.live_chat_hours": { area: "website", description: "The chat takes messages only during the office hours set on Office hours; outside them it offers WhatsApp and a call back. Off: the chat follows staff availability only.", parents: ["site.live_chat", "site.office_hours"], settingsHref: WAVE_13.chat },
+  "ops.live_chat_alerts": { area: "notifications", description: "Staff get an in-app alert when someone starts a chat on the website. Off: no alert; chats still arrive in the inbox.", parents: ["site.live_chat"] },
+  "ops.branches": { area: "command_centre", description: "Our office locations, and the branch each staff member works at. Off: the page and its menu link are hidden, and every branch card, filter and contact page list with it; branches are kept.", settingsHref: WAVE_13.branches },
+  "ops.branch_records": { area: "command_centre", description: "A branch on test and training dates, token queues and CVs, chosen on each page; a new date or queue gets the branch of the staff member who opens it. Off: the branch cards are hidden; saved branches are kept.", parents: ["ops.branches"], controls: ["Branch card on dates, token queues and CVs"] },
+  "ops.branch_filters": { area: "command_centre", description: "Filter the bookings, token queue and Applicants and CVs lists by branch. Off: the filters are hidden and the lists show every branch.", parents: ["ops.branches"], controls: ["Branch filter on lists"] },
+  "site.branch_contact": { area: "website", description: "The contact page lists our active branches marked for it, with address, phone, WhatsApp and map link. Off: the contact page is as before.", parents: ["ops.branches"], settingsHref: WAVE_13.branches, controls: ["Branches on the contact page"] },
+  "reports.branch_summary": { area: "command_centre", description: "Counts per branch for a period: dates held, seats booked and attended, tokens served and CVs. Counts only, never names. Off: the page and its link are hidden.", parents: ["ops.branches"], settingsHref: WAVE_13.branches },
 };
 
 /** Pages that never sit behind a switch (core, legal and identity). */

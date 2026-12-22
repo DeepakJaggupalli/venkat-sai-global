@@ -1022,3 +1022,44 @@ Nothing dropped or altered on existing tables.
   `campus_drives.keep_days` / `_request_lead_days`, `partner_portal.conduct_reminder_days` / `_tracker_months`. The
   print centre, offline tools (Cache Storage and `vsg_offline_saved_at` on the device) and the Partner Portal tracker
   store nothing new in the database.
+
+## 21. Duplicate CVs, export centre, website chat and branches (migration `0027_search_chat_branches`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 8 new tables, 5 new nullable columns, 23 foreign keys, 33 indexes (5 unique, some partial) and 35 CHECK
+constraints (one on the new cv_submissions columns). Nothing dropped or altered on existing columns.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 62 | branches.ts | branches, branch_members (+ `branch_id` on booking_slots, walkin_queue_days, cv_submissions) | `ops.branches` (`ops.branch_records`, `ops.branch_filters`, `site.branch_contact`, `reports.branch_summary`) |
+| 63 | cv-merges.ts | cv_merges, cv_duplicate_dismissals (+ `merged_into_id`, `merged_at` on cv_submissions) | `ops.duplicate_finder` (`ops.duplicate_merge`, `ops.duplicate_cv_card`, `ops.duplicate_profiles`) |
+| 64 | export-schedules.ts | export_schedules | `admin.export_centre` (`exports.schedules`) |
+| 65 | live-chats.ts | live_chats, live_chat_messages, live_chat_agents | `site.live_chat` (`site.live_chat_offline_help`, `site.live_chat_hours`, `ops.live_chat_alerts`) |
+
+- **branches:** unique `branches_code_uq`; partial unique `branches_main_uq` (one main office); `_code_chk`
+  (`^[A-Z0-9]{2,8}$`), `_name_chk`, `_city_chk`, `_address_chk`, `_phone_chk` / `_whatsapp_chk` (E.164), `_email_chk`
+  (lower-case, ≤ 254), `_map_url_chk` (https, ≤ 500), `_notes_chk`, `_sort_chk` (0–999), `_closed_chk` (closed =
+  closed_at set), `_main_active_chk` (the main office is never closed). Text enum `BRANCH_STATUSES` (TS only).
+- **branch_members:** primary key user_id (cascade); branch_id cascade. New `branch_id` columns on booking_slots,
+  walkin_queue_days (indexed with date) and cv_submissions (partial index with created_at) are set null on delete.
+- **cv_merges:** partial unique `cv_merges_live_merged_uq` (merged CV, status not undone); partial index on undo_until
+  (status merged, for `duplicates.finalise`); `_distinct_chk`, `_matched_on_chk` (not empty), `_moved_rows_chk` /
+  `_field_changes_chk` (jsonb objects), `_notes_chk`, `_undone_chk`, `_final_chk`. Text enums `CV_MERGE_STATUSES`,
+  `CV_MERGE_MATCH_FIELDS` (TS only).
+- **cv_duplicate_dismissals:** unique `cv_duplicate_dismissals_pair_uq` on (least, greatest) of the two CV ids;
+  `_distinct_chk`, `_reason_chk` (≤ 300).
+- **cv_submissions:** `cv_submissions_merged_into_fk` (self, set null), partial index on merged_into_id,
+  `cv_submissions_merged_chk` (not merged into itself; merged_into_id and merged_at set together).
+- **export_schedules:** partial index (weekday, hour) where enabled; `_name_chk`, `_list_key_chk`
+  (`^[a-z][a-z0-9_]{1,39}$`), `_query_chk` (≤ 1000), `_columns_chk` (≤ 60), `_weekday_chk` (1–7), `_hour_chk` (0–23),
+  `_recipients_chk` (1–20). Text enum `EXPORT_FORMATS` (TS only). recipient_user_ids has no FK (array).
+- **live_chats:** unique code; partial index on closed_at (status closed, for `live_chat.purge`); `_name_chk`,
+  `_phone_chk` (E.164), `_phone_consent_chk` (phone only with consent), `_page_chk` (starts with `/`, ≤ 200),
+  `_closed_chk`. Text enums `LIVE_CHAT_STATUSES`, `LIVE_CHAT_LOCALES`, `LIVE_CHAT_CLOSE_REASONS` (TS only).
+- **live_chat_messages:** chat_id cascade; `_body_chk` (trimmed 1–1000). Text enum `LIVE_CHAT_SENDERS` (TS only).
+- **live_chat_agents:** primary key user_id (cascade).
+- **TypeScript only (no SQL):** notification events `live_chat.started` (staff) and `export.schedule_ready` (chosen
+  staff), scheduled tasks `duplicates.finalise`, `exports.weekly` and `live_chat.purge`, i18n namespace `worker-chat`,
+  the `vsg_chat` cookie, settings `global_search.per_group` / `_min_chars`, `duplicates.undo_days`,
+  `exports.max_schedules` / `_max_recipients`, `live_chat.greeting` / `_presence_minutes` / `_poll_seconds` /
+  `_keep_days`, `branches.contact_heading` / `_summary_days`. Staff search stores nothing.

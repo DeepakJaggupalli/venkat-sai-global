@@ -211,6 +211,8 @@ export type PublicSlotFilters = z.output<typeof publicSlotFiltersSchema>;
 /** Staff list: upcoming (today on, soonest first) or past (most recent first). */
 export const staffSlotFiltersSchema = z.object({
   when: z.enum(["upcoming", "past"]).catch("upcoming"),
+  /** Branch filter (ops.branch_filters; the page passes it only while branch filter options exist). */
+  branch: z.uuid().optional().catch(undefined),
 });
 export type StaffSlotFilters = z.output<typeof staffSlotFiltersSchema>;
 

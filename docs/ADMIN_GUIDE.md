@@ -886,6 +886,62 @@ deleted.
 - **Words:** the Hindi and Telugu of Get the app, offline tools and the campus drive sign-up page were written by
   developers and need a native speaker's review.
 
+## 3zb. Search, duplicate CVs, export centre, website chat and branches
+
+Each part has its own switch in Modules; switched off, the page, card, button or link is exactly as before and
+nothing saved is deleted (merged CVs stay hidden, because they are merged).
+
+- **Search** (`/admin/search`, first menu group; any staff; switch `admin.global_search`): one box for Applicants and
+  CVs (name, reference, or 6+ digits of the phone), People Portal candidates, organisations, requirements, test and
+  training dates, staff tasks and Command Centre pages. Each group has its own switch (`search.cvs`,
+  `search.candidates`, `search.employers`, `search.requirements`, `search.bookings`, `search.tasks`, `search.pages`)
+  and shows only what the staff member's permissions allow. **Ctrl+K** (Cmd+K on a Mac) or the Search button in the
+  top bar opens the same search from any page (`admin.command_palette`). Results show names, references, titles,
+  dates and a status only, never a phone, email, passport or note; searches are not stored. Settings, group "Staff
+  search": `global_search.per_group` (results per group, 5, 1 to 20) and `global_search.min_chars` (2, 2 to 4).
+- **Duplicate CVs** (`/admin/duplicates`, Recruitment menu; `candidates.manage`; switch `ops.duplicate_finder`): CVs
+  that share a phone number, an email or a passport number. **Compare** shows two side by side; **Keep apart** stops
+  the pair being offered again. **Merge** (`ops.duplicate_merge`): the kept CV keeps its name, phone, trade, stage and
+  remarks, blank details are filled from the other CV, the other's remarks are added as "Merged from ...", and its
+  linked records (documents, call-backs, tasks, referrals, check-ins and the rest) move to the kept CV. The other CV
+  disappears from every list and its status page says to use the kept reference. **Undo** on the Merges tab puts everything back for
+  `duplicates.undo_days` days (7, 1 to 30); then the daily task `duplicates.finalise` makes the merge final. A CV's
+  page shows its possible duplicates (`ops.duplicate_cv_card`). People Portal accounts are never merged: an open
+  duplicate profile flag has a **Compare** link (`ops.duplicate_profiles`) and is decided with Resolve as before.
+- **Export centre** (`/admin/exports`, first menu group; switch `admin.export_centre`): every list download in one
+  place (Applicants and CVs, People Portal candidates, pipeline applications, partner submissions, workforce
+  requirements, referred CVs and rewards, resume requests, call-back requests), each with its own switch
+  (`exports.list_*`) and the list's own permission. Choose the columns (`exports.columns`) and Excel or CSV (`exports.csv`); phone, email and passport masking and the download log stay as
+  on the list's own button. **Weekly exports** (`exports.schedules`): a list, its filters, columns, format, weekday
+  and hour (India time) and the staff who receive it. Each week they get an email and in-app notice with a link only;
+  the file is made when they open it, with their own permissions, and nothing but the schedule is stored. Someone
+  else's schedule can be changed only with `settings.manage`. Limits: `exports.max_schedules` (20, 1 to 50) and
+  `exports.max_recipients` (10, 1 to 20).
+- **Website chat** (`/admin/chat`, Engagement menu; read with `support.view`, reply, close and assign with
+  `support.manage`; switch `site.live_chat`): a chat button on the public website; staff answer from the inbox. Every
+  reply is typed by a person: no automatic answers. Turn on **Available for chat** in the inbox; the chat shows as
+  online while someone available opened the inbox within `live_chat.presence_minutes` (5, 1 to 30). While nobody is
+  available, visitors can still leave a message and are offered WhatsApp or a call back (`site.live_chat_offline_help`);
+  with `site.live_chat_hours` (needs office hours set) no new chat starts outside office hours. Staff get an in-app
+  alert for a new chat (`ops.live_chat_alerts`). Name and phone are optional (phone only with consent); numbers are
+  masked until a logged reveal (`candidates.view_contact`). The daily task `live_chat.purge` (runs even while off)
+  closes chats with no message for a day and deletes closed chats after `live_chat.keep_days` (90, 7 to 365). Other
+  settings: `live_chat.greeting` (blank = the standard greeting) and `live_chat.poll_seconds` (10, 5 to 60). Chat
+  labels are in English, Hindi and Telugu; Odia and Arabic visitors see English. **Cookie policy:** `vsg_chat` (a
+  random code only, 30 days).
+- **Branches** (`/admin/branches`, Administration menu; see with `settings.view`, change with `settings.manage`, staff
+  with `users.manage`; switch `ops.branches`): our office locations with code, address, phone, WhatsApp, email and
+  map link; one can be the main office (it cannot be closed). Closed branches stay on old records but are not offered
+  for new ones. Nothing is added automatically: enter only real offices. Each staff member can belong to one branch.
+  **Branch card** (`ops.branch_records`) on a test or training date, a token queue day and a CV; a new date or queue
+  gets the branch of the person who opens it, and "Use this branch's address as the venue" fills the venue only when
+  pressed. **Branch filter** (`ops.branch_filters`) on bookings, token queue and Applicants and CVs, shown once two or
+  more branches are active. **Contact page** (`site.branch_contact`): active branches marked "Show on the contact
+  page" under `branches.contact_heading` (blank = "Our branches"). **Summary** (`/admin/branches/summary`,
+  `dashboard.view`; `reports.branch_summary`): counts per branch for `branches.summary_days` (30, 7 to 365). Office
+  hours and the main contact details stay office-wide.
+- **Words:** the Hindi and Telugu of the website chat were written by developers and need a native speaker's review.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,

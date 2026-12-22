@@ -13,6 +13,7 @@ import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, pgTable, smallint, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { pk, timestamps, tstz } from "./_shared";
+import { branches } from "./branches";
 import { users } from "./core";
 import { requirementRequests } from "./operations";
 import { courses } from "./training";
@@ -71,6 +72,8 @@ export const bookingSlots = pgTable(
     countryCode: text(),
     /** Interview days: the client requirement being filled (optional). */
     requirementId: uuid().references(() => requirementRequests.id, { onDelete: "set null" }),
+    /** Office location of the date (ops.branch_records; src/db/schema/branches.ts). Null = not set. */
+    branchId: uuid().references(() => branches.id, { onDelete: "set null" }),
     cancelledAt: tstz(),
     cancelledByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
     createdByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
@@ -85,6 +88,7 @@ export const bookingSlots = pgTable(
     index("booking_slots_created_by_idx").on(t.createdByUserId),
     index("booking_slots_cancelled_by_idx").on(t.cancelledByUserId),
     index("booking_slots_requirement_idx").on(t.requirementId),
+    index("booking_slots_branch_idx").on(t.branchId, t.date),
     check("booking_slots_capacity_chk", sql`${t.capacity} between 1 and 500`),
     check("booking_slots_booked_seats_chk", sql`${t.bookedSeats} >= 0 and ${t.bookedSeats} <= ${t.capacity}`),
     // "HH:MM", 24-hour clock (zero-padded, so text comparison orders times correctly).

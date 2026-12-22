@@ -30,8 +30,10 @@ export async function GET(request: NextRequest): Promise<Response> {
     requirement: first("requirement"),
     source: first("source"),
     cv: first("cv"),
+    branch: first("branch"),
   });
   return staffExport<CvSubmissionExportRow>({
+    url: request.nextUrl,
     permission: "candidates.view",
     list: filters.requirement ? "requirement_applicants" : "cv_submissions",
     slug: filters.requirement ? "applicants" : "cv-submissions",

@@ -38,6 +38,8 @@ export type PortalTopbarProps = {
   /** People Portal: translated labels + language switcher. */
   translate: boolean;
   locale: Locale;
+  /** Extra tools before the portal switcher (Command Centre staff search); other portals pass nothing. */
+  tools?: ReactNode;
 };
 
 /** Sticky top bar: menu button + brand (mobile), breadcrumb (desktop), portal tools and account menu. */
@@ -54,6 +56,7 @@ export function PortalTopbar({
   notificationsHref,
   translate,
   locale,
+  tools,
 }: PortalTopbarProps) {
   const t = useShellT();
   const lang = useShellLang();
@@ -82,6 +85,7 @@ export function PortalTopbar({
         <div className="hidden min-w-0 flex-1 lg:block">{breadcrumb}</div>
 
         <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+          {tools}
           {portals.length > 0 && (
             <PortalSwitcher current={portal} portals={portals} translate={translate} className="hidden sm:inline-flex" />
           )}

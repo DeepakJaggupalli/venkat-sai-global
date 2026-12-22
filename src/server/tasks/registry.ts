@@ -21,6 +21,7 @@ import { tasks as offerCheckTasks } from "@/modules/offer-check/tasks";
 import { tasks as operationsTasks } from "@/modules/operations/tasks";
 import { tasks as organizationsTasks } from "@/modules/organizations/tasks";
 import { tasks as ownerReportTasks } from "@/modules/owner-report/tasks";
+import { tasks as exportsTasks } from "@/modules/exports/tasks";
 import { tasks as privacyTasks } from "@/modules/privacy/tasks";
 import { tasks as pushTasks } from "@/modules/push/tasks";
 import { tasks as recruitmentTasks } from "@/modules/recruitment/tasks";
@@ -33,10 +34,12 @@ import { tasks as walkinQueueTasks } from "@/modules/walkin-queue/tasks";
 import { tasks as whatsappBatchesTasks } from "@/modules/whatsapp-batches/tasks";
 import { tasks as workerStoriesTasks } from "@/modules/worker-stories/tasks";
 import { tasks as callbacksTasks } from "@/modules/callbacks/tasks";
+import { tasks as liveChatTasks } from "@/modules/live-chat/tasks";
 import { tasks as socialTasks } from "@/modules/social/tasks";
 import { tasks as backgroundTasksTasks } from "@/modules/background-tasks/tasks";
 import { tasks as workerQuestionsTasks } from "@/modules/worker-questions/tasks";
 import { tasks as campusDrivesTasks } from "@/modules/campus-drives/tasks";
+import { tasks as duplicatesTasks } from "@/modules/duplicates/tasks";
 
 import { tasks as systemTasks } from "./system-tasks";
 import type { TaskHandlers } from "./types";
@@ -68,13 +71,16 @@ export const taskHandlers: TaskHandlers = {
   ...walkinQueueTasks,
   ...workerStoriesTasks,
   ...callbacksTasks,
+  ...liveChatTasks,
   ...socialTasks,
   ...backgroundTasksTasks,
   ...workerQuestionsTasks,
   ...campusDrivesTasks,
+  ...duplicatesTasks,
   ...commercialTasks,
   ...notificationsTasks,
   ...ownerReportTasks,
+  ...exportsTasks,
   ...contentTasks,
   ...analyticsTasks,
   ...privacyTasks,

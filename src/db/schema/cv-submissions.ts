@@ -8,9 +8,10 @@
  * `ipHash` only (never the raw IP).
  */
 import { sql } from "drizzle-orm";
-import { boolean, check, date, index, integer, jsonb, pgTable, smallint, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, foreignKey, index, integer, jsonb, pgTable, smallint, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { countryCode, createdAtOnly, pk, timestamps, tstz } from "./_shared";
+import { branches } from "./branches";
 import { cmsEntries } from "./content";
 import { files, organizations, users } from "./core";
 import { countries, jobCategories } from "./taxonomy";
@@ -128,6 +129,14 @@ export const cvSubmissions = pgTable(
     contactedAt: tstz(),
     statusChangedAt: tstz(),
     statusChangedByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
+    /**
+     * Duplicate merge (ops.duplicate_merge; src/db/schema/cv-merges.ts): the CV this one was merged into. Merged CVs are
+     * hidden from the lists; cleared again by undo. FK: cv_submissions_merged_into_fk (set null).
+     */
+    mergedIntoId: uuid(),
+    mergedAt: tstz(),
+    /** Office location that handles this CV (ops.branch_records; src/db/schema/branches.ts). Null = not set. */
+    branchId: uuid().references(() => branches.id, { onDelete: "set null" }),
     ...timestamps,
   },
   (t) => [
@@ -163,6 +172,10 @@ export const cvSubmissions = pgTable(
     index("cv_submissions_source_idx").on(t.source, t.createdAt),
     check("cv_submissions_share_site_chk", sql`${t.shareSite} is null or ${t.shareSite} ~ '^[a-z0-9_]{2,32}$'`),
     index("cv_submissions_share_site_idx").on(t.requirementEntryId, t.shareSite).where(sql`${t.shareSite} is not null`),
+    foreignKey({ columns: [t.mergedIntoId], foreignColumns: [t.id], name: "cv_submissions_merged_into_fk" }).onDelete("set null"),
+    index("cv_submissions_merged_into_idx").on(t.mergedIntoId).where(sql`${t.mergedIntoId} is not null`),
+    check("cv_submissions_merged_chk", sql`(${t.mergedIntoId} is null or ${t.mergedIntoId} <> ${t.id}) and ((${t.mergedIntoId} is null) = (${t.mergedAt} is null))`),
+    index("cv_submissions_branch_idx").on(t.branchId, t.createdAt).where(sql`${t.branchId} is not null`),
   ],
 );
 

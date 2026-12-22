@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createAction, createFormAction, ok } from "@/lib/actions";
 import { requireStaff } from "@/modules/identity/authz";
 import { assertFeature } from "@/modules/settings/feature-gate";
+import { setDefaultBranch } from "@/modules/branches/service";
 
 import {
   callNextSchema,
@@ -45,6 +46,7 @@ function revalidateDay(dayId: string): void {
 export const saveQueueDayAction = createFormAction(queueDaySchema, async (input) => {
   const ctx = await guard();
   const { id } = await createQueueDay(ctx, input);
+  await setDefaultBranch("queue_day", id, ctx);
   revalidatePath(QUEUE_ADMIN_PATH);
   redirect(`${QUEUE_ADMIN_PATH}/${id}`);
 });

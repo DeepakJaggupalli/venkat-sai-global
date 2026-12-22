@@ -21,6 +21,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const assignment = p.get("assignment");
   const filters = { status, queue, partnerOrganizationId: isUuid(partner) ? partner : undefined, assignmentId: isUuid(assignment) ? assignment : undefined };
   return staffExport<Row>({
+    url: request.nextUrl,
     permission: ["recruitment.view", "recruitment.manage", "partners.view"],
     mode: "any",
     list: "partner_submissions",

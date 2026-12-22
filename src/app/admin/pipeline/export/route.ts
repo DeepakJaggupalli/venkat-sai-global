@@ -39,6 +39,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     q: get("q")?.slice(0, 100),
   };
   return staffExport<Row>({
+    url: request.nextUrl,
     permission: ["recruitment.view", "recruitment.manage"],
     mode: "any",
     list: "applications",

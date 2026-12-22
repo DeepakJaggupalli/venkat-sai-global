@@ -96,6 +96,8 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
  * Wave 11: worker-compare (/tools/compare-offers and /talent/saved/compare), worker-questions (/talent/questions and
  * /faqs/workers page words; the questions and answers themselves are typed by staff per language) and a11y-bar (the
  * accessibility bar on the public website and in the People Portal) follow the same rule.
+ * Wave 13: worker-chat (the website chat window: labels, offline choices, consent line) follows the same rule:
+ * server-side, LOCALES only (Odia and Arabic visitors see English), client labels as props.
  */
 export const NAMESPACES = [
   "common",
@@ -140,6 +142,7 @@ export const NAMESPACES = [
   "a11y-bar",
   "worker-offline",
   "campus-drive",
+  "worker-chat",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

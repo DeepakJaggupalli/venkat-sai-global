@@ -13,6 +13,10 @@ import { requireFeature } from "@/modules/settings/feature-gate";
 import { listQueueDays, type QueueDayListItem } from "@/modules/walkin-queue/queries";
 import { PAST_DAYS_LISTED } from "@/modules/walkin-queue/rules";
 import { DAY_STATUS_LABELS, DAY_STATUS_TONE, QUEUE_ADMIN_PATH, QUEUE_PERMISSION } from "@/modules/walkin-queue/schemas";
+import { BranchFilterLinks } from "@/components/admin/branches/branch-filter-links";
+import { sp as pick, type SearchParams } from "@/lib/http";
+import { branchFilterOptions, queueDayIdsForBranch } from "@/modules/branches/queries";
+import { branchParamSchema } from "@/modules/branches/schemas";
 
 export const metadata: Metadata = { title: "Token queue" };
 
@@ -56,10 +60,15 @@ function QueueTable({ rows, caption, empty }: { rows: QueueDayListItem[]; captio
 }
 
 /** Token queues: today and upcoming first, then the last 30 days with their counts. */
-export default async function QueueListPage() {
+export default async function QueueListPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireFeature("ops.walkin_queue");
   const ctx = await requireStaff(QUEUE_PERMISSION);
-  const { current, past } = await listQueueDays(ctx);
+  // Branch filter (ops.branch_filters): only while options exist; off = every queue, as before.
+  const [days, branchOptions, sp] = await Promise.all([listQueueDays(ctx), branchFilterOptions(ctx), searchParams]);
+  const branch = branchOptions.length ? branchParamSchema.parse(pick(sp, "branch")) : undefined;
+  const branchDayIds = branch ? await queueDayIdsForBranch(branch) : null;
+  const inBranch = (d: QueueDayListItem) => !branchDayIds || branchDayIds.has(d.id);
+  const [current, past] = [days.current.filter(inBranch), days.past.filter(inBranch)];
 
   return (
     <div className="space-y-6">
@@ -69,6 +78,7 @@ export default async function QueueListPage() {
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Token queue" }]}
         actions={[{ label: "Start a queue", href: `${QUEUE_ADMIN_PATH}/new`, icon: <Plus /> }]}
       />
+      <BranchFilterLinks pathname={QUEUE_ADMIN_PATH} searchParams={sp} options={branchOptions} current={branch} />
       <SectionCard title="Today and upcoming" headingLevel="h2" flush>
         <QueueTable
           rows={current}
