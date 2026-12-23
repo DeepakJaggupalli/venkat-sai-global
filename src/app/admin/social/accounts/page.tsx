@@ -3,44 +3,48 @@ import type { Metadata } from "next";
 import { Callout } from "@/components/shared/callout";
 import { PageHeader } from "@/components/shared/page-header";
 import { env } from "@/lib/env";
+import type { SearchParams } from "@/lib/http";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { getSettings } from "@/modules/settings";
 import { requireFeature } from "@/modules/settings/feature-gate";
 import { getSocialAccountsOverview } from "@/modules/social/accounts";
 import { latestTestPosts, socialUsageLast24h } from "@/modules/social/queries";
-import { SOCIAL_LIMITS_GROUP, SOCIAL_PATHS } from "@/modules/social/rules";
+import { isSocialOAuthAccount, SOCIAL_ACCOUNT_LABELS, SOCIAL_ACCOUNTS, SOCIAL_LIMIT_SETTING, SOCIAL_LIMITS_GROUP, SOCIAL_PATHS, type SocialAccount } from "@/modules/social/rules";
+import { socialOAuthNoticeSchema } from "@/modules/social/schemas";
 
 import { SettingsGroupCard } from "../../settings/_components/settings-group-card";
 import { settingGroups } from "../../settings/_lib/catalog";
 import { loadSettingStates } from "../../settings/_lib/settings-admin";
 import { SocialAccountCard } from "../_components/account-card";
+import { SocialOAuthNotice } from "../_components/oauth-notice";
 import { SocialSetupHelp } from "../_components/setup-help";
 
 export const metadata: Metadata = { title: "Social accounts" };
 
 /**
- * Social accounts: connect the Facebook Page, Instagram, the Telegram channel and Google (settings.integrations), see
- * each account's status and 24-hour usage, send a test post, and set the limits (settings.manage). Saved values are
- * encrypted and never shown again.
+ * Social accounts: connect the Facebook Page, Instagram, the Telegram channel, Google job notices and, while their
+ * switches are on, Google Business Profile and LinkedIn (settings.integrations), see each account's status and
+ * 24-hour usage, send a test post, and set the limits (settings.manage). Saved values are encrypted and never shown
+ * again. The two optional accounts are left out entirely while their switch is off.
  */
-export default async function SocialAccountsPage() {
+export default async function SocialAccountsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireFeature("social.posting");
   const ctx = await requireStaff("settings.view");
   const timeZone = ctx.user.timezone ?? env().DEFAULT_TIMEZONE;
   const limitKeys = settingGroups().find((g) => g.group === SOCIAL_LIMITS_GROUP)?.keys ?? [];
-  const [overview, usage, tests, limits, states] = await Promise.all([
+  const [all, usage, tests, limits, states, raw] = await Promise.all([
     getSocialAccountsOverview(),
     socialUsageLast24h(),
     latestTestPosts(),
-    getSettings(["social.facebook_daily_limit", "social.instagram_daily_limit", "social.telegram_daily_limit", "social.google_daily_limit"]),
+    getSettings(SOCIAL_ACCOUNTS.map((account) => SOCIAL_LIMIT_SETTING[account])),
     loadSettingStates(limitKeys),
+    searchParams,
   ]);
-  const limitOf = {
-    facebook: limits["social.facebook_daily_limit"],
-    instagram: limits["social.instagram_daily_limit"],
-    telegram: limits["social.telegram_daily_limit"],
-    google: limits["social.google_daily_limit"],
-  };
+  const overview = all.filter((o) => !isSocialOAuthAccount(o.account) || o.state !== "switched_off");
+  const limitOf = (account: SocialAccount): number => limits[SOCIAL_LIMIT_SETTING[account]] as number;
+  const shownOAuth = overview.flatMap((o) => (isSocialOAuthAccount(o.account) ? [o.account] : []));
+  const accountNames = ["Facebook Page", "Instagram professional account", "Telegram channel", "Google job page notices", ...shownOAuth.map((account) => SOCIAL_ACCOUNT_LABELS[account])];
+  const notice = socialOAuthNoticeSchema.parse({ oauth: raw.oauth, account: raw.account });
   const canConnect = staffCan(ctx, "settings.integrations");
   const problems = overview.filter((o) => o.state === "error");
 
@@ -48,9 +52,11 @@ export default async function SocialAccountsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Social accounts"
-        description="Connect our Facebook Page, Instagram professional account, Telegram channel and Google job page notices. Saved values are encrypted and never shown again. Each account also has its own switch in Modules."
+        description={`Connect our ${accountNames.slice(0, -1).join(", ")} and ${accountNames.at(-1)}. Saved values are encrypted and never shown again. Each account also has its own switch in Modules.`}
         breadcrumbs={[{ label: "Command Centre", href: "/admin" }, { label: "Post everywhere", href: SOCIAL_PATHS.log }, { label: "Social accounts" }]}
       />
+
+      {notice.oauth && notice.account && shownOAuth.includes(notice.account) ? <SocialOAuthNotice result={notice.oauth} account={notice.account} /> : null}
 
       {!canConnect ? (
         <Callout tone="info" title="View only">
@@ -73,7 +79,7 @@ export default async function SocialAccountsPage() {
               key={o.account}
               overview={o}
               used={usage[o.account]}
-              limit={limitOf[o.account]}
+              limit={limitOf(o.account)}
               latestTest={o.account === "google" ? null : (tests.get(o.account) ?? null)}
               canConnect={canConnect}
               timeZone={timeZone}
@@ -94,7 +100,7 @@ export default async function SocialAccountsPage() {
         timeZone={timeZone}
       />
 
-      <SocialSetupHelp />
+      <SocialSetupHelp oauthAccounts={shownOAuth} />
     </div>
   );
 }

@@ -7,14 +7,16 @@ import { requireStaff } from "@/modules/identity/authz";
 import { assertFeature } from "@/modules/settings/feature-gate";
 
 import { connectSocialAccount, disconnectSocialAccount, testSocialAccount } from "./accounts";
+import { chooseSocialOAuthTarget, saveSocialOAuthApp } from "./oauth-connect";
 import { cancelSocialPost, retrySocialPost } from "./queue";
-import { SOCIAL_ACCOUNT_LABELS, SOCIAL_CHANNEL_LABELS, SOCIAL_PATHS } from "./rules";
-import { socialAccountSchema, socialConnectSchema, socialPostIdSchema, socialTestPostSchema } from "./schemas";
+import { SOCIAL_ACCOUNT_LABELS, SOCIAL_ACCOUNT_SWITCH, SOCIAL_CHANNEL_LABELS, SOCIAL_OAUTH_PROVIDER, SOCIAL_PATHS } from "./rules";
+import { socialAccountSchema, socialConnectSchema, socialOAuthAppSchema, socialOAuthChooseSchema, socialPostIdSchema, socialTestPostSchema } from "./schemas";
 import { queueTestPost } from "./test-post";
 
 /**
- * Post everywhere actions. Accounts (connect, test, disconnect, test post) need settings.integrations; Retry and
- * Cancel in the Posted to log need content.publish. Every action checks social.posting; the services check again.
+ * Post everywhere actions. Accounts (connect, test, disconnect, test post, the app and the choice of location or Page
+ * of the OAuth accounts) need settings.integrations; Retry and Cancel in the Posted to log need content.publish.
+ * Every action checks social.posting (and the OAuth account's own switch); the services check again.
  * Results never contain a saved value.
  */
 
@@ -29,6 +31,24 @@ export const connectSocialAccountAction = createFormAction(socialConnectSchema, 
   const result = await connectSocialAccount(ctx, input);
   revalidateSocial();
   const label = SOCIAL_ACCOUNT_LABELS[input.account];
+  if (!result.ok) throw new ActionError(`${label} was saved, but the test did not pass: ${result.error}`);
+  return ok(undefined, `${label} connected as ${result.name}`);
+});
+
+export const saveSocialOAuthAppAction = createFormAction(socialOAuthAppSchema, async (input) => {
+  await assertFeature("social.posting", SOCIAL_ACCOUNT_SWITCH[input.account]);
+  const ctx = await requireStaff("settings.integrations");
+  await saveSocialOAuthApp(ctx, input);
+  revalidateSocial();
+  return ok(undefined, `App saved. Now press Log in with ${SOCIAL_OAUTH_PROVIDER[input.account]}.`);
+});
+
+export const chooseSocialOAuthTargetAction = createFormAction(socialOAuthChooseSchema, async ({ account, choice }) => {
+  await assertFeature("social.posting", SOCIAL_ACCOUNT_SWITCH[account]);
+  const ctx = await requireStaff("settings.integrations");
+  const result = await chooseSocialOAuthTarget(ctx, account, choice);
+  revalidateSocial();
+  const label = SOCIAL_ACCOUNT_LABELS[account];
   if (!result.ok) throw new ActionError(`${label} was saved, but the test did not pass: ${result.error}`);
   return ok(undefined, `${label} connected as ${result.name}`);
 });

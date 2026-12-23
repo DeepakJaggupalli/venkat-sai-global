@@ -1083,6 +1083,78 @@ nothing saved is deleted.
 - **Words:** the Hindi and Telugu of the CV maker and of the test record check were written by developers and need
   a native speaker's review.
 
+## 3ze. Job feed, Google Business Profile and LinkedIn, Telegram job alerts, care after flying, document scanner and site health
+
+Each part has its own switch in Modules; switched off, the page, card, button, link or check-in is exactly as before
+and nothing saved is deleted. Nothing here charges a worker; feed and alert texts always carry the no-fee line.
+
+- **Job feed for free job sites** (`/admin/job-feed`, menu Website after Job widget, `content.view`; switch
+  `site.job_feed`): one public XML feed `/job-feed/feed.xml` of the open published requirement posters (while
+  `site.requirements` is on, still inside their apply-by window) and the live jobs on `/jobs` (while `site.job_board`
+  is on), newest first. Expired, private and draft items and personal data are never included. Salary only while
+  `job_feed.salary` is on and only when published, always with its currency, never converted. The description ends
+  with the no-fee line and the registration line from Social captions (only when set). Each site has its own copy and
+  switch (`job_feed.jooble`, `_careerjet`, `_talent`, `_adzuna`; the page's on/off buttons need `settings.flags`):
+  `/job-feed/feed.xml?site=<key>` tags the apply links for that site. Submit the address with each site's own
+  employer or partner form (the page lists the sites' home pages); whether a site accepts the feed is up to that
+  site. `/job-feed` (`job_feed.list_page`) is a plain list of the same jobs. Settings, group "Job feed":
+  `job_feed.cache_minutes` (30, 5 to 1440; new jobs appear after this wait), `job_feed.max_items` (500, 50 to 2000).
+- **Google Business Profile and LinkedIn Page** (Post everywhere, §3v; switches `social.google_business`,
+  `social.linkedin`, parent `social.posting`): two optional channels on the same queue, ticks, log, limits and
+  retries. They are never ticked by default; staff tick them for one item at a time. Social accounts shows the setup
+  steps and the redirect address: the owner saves the app's client ID and client secret, presses **Log in with
+  Google** or **Log in with LinkedIn**, approves at the provider and, when the login manages several locations or
+  Pages, chooses one (`settings.integrations`). Only encrypted tokens are kept, never a password; Disconnect also
+  withdraws the login at the provider. Google needs its one-time Business Profile API approval; LinkedIn needs the
+  Community Management API product; a LinkedIn login without a refresh token lasts about 60 days, then the card asks
+  to log in again. Limits (Social accounts): `social.google_business_daily_limit` (10, 1 to 50),
+  `social.linkedin_daily_limit` (20, 1 to 100). A failure uses the usual **A post failed** alert.
+- **Telegram job alerts** (`/admin/telegram-alerts`, menu Website after Job feed; view `content.view`, connect and
+  disconnect `settings.manage`, pause `settings.flags`; switch `telegram_alerts.bot`): workers open our bot, press
+  **Start**, choose a language (English, Hindi, Telugu), up to 10 trades and up to 10 countries (none = any), and get
+  each new matching published requirement poster (`telegram_alerts.requirements`) or job (`telegram_alerts.jobs`)
+  with its link. `stop` ends it; `/settings` asks again. Make a bot with @BotFather and save its token on the page;
+  the page sets the webhook with a new secret and shows the bot's state, counts and the last failure. Use a separate
+  bot from the Post everywhere channel bot. **Pause all sending** switches `telegram_alerts.sending` (the bot still
+  answers). Only chats that pressed Start get alerts, never groups. Only the chat id and the choices are kept (no
+  names, usernames or messages); a worker who stops is deleted 30 days later and alert records after 90 days (daily
+  task `telegram_alerts.cleanup`). A worker's data is removed by typing stop (no portal account is linked). The
+  **Get job alerts on Telegram** link (`telegram_alerts.links`) shows under the push job alerts on `/requirements`
+  and above the People Portal job alerts form. Settings, group "Telegram job alerts": `telegram_alerts.daily_cap`
+  (5, 1 to 30 alerts per worker per day), `telegram_alerts.trades` (comma list; blank = the trades on open posters).
+- **Care after flying** (switch `care.after_flying`, needs `ops.worker_checkins`; §3d): instead of the two classic
+  check-ins, workers who travelled get an arrival check-in (reached safely, accommodation OK) and month 1, 3 and 6
+  check-ins (safe and well, accommodation, salary on time, treated well), each with its own switch (`care.arrival`,
+  `care.month_1`, `care.month_3`, `care.month_6`; the accommodation question `care.accommodation_question`). Worker
+  check-ins (`/admin/checkins`, `candidates.manage`) shows the kind and filters by it. Month check-ins link to the
+  salary question while salary checks are on. The check-in page shows the official embassy, MADAD and government
+  help lines plus our own contact from `care.extra_contacts` (only a number or address you have checked). A worker
+  with a People Portal account linked by verified phone is told when a check-in is due (`care.notify`: in-app, email
+  and phone push; event `care.checkin_due`) and sees a card on the portal home (`care.portal_card`); everyone else
+  gets the WhatsApp link from staff as before. **I need help** also makes one urgent staff task "Urgent help: <code>"
+  (`care.help_task`, needs staff tasks). Answers are staff-only and never shown to employers. Settings, group "Care
+  after flying": `care.arrival_day` (3, 1 to 30), `care.month1_day` (30, 20 to 45), `care.month3_day` (90, 75 to
+  105), `care.month6_day` (180, 160 to 200); each day must come after the one before, otherwise that check-in is
+  skipped. Off: the classic check-ins exactly as before; care rows already made are answered with the classic questions.
+- **Document scanner** (switch `files.doc_scanner`; `talent.doc_scanner` in the People Portal: travel documents,
+  document requests, profile papers; `site.doc_scanner` on private `/documents/<link>` pages and Send your CV
+  documents): **Scan pages** next to an upload that accepts PDF. The worker takes or chooses photos, moves the four
+  corners to the page edges, turns, brightens or makes it black and white, orders the pages and makes one PDF under
+  the upload size limit, then presses Upload as before. Everything happens on the phone; nothing is sent until the
+  worker uploads the PDF. Settings, group "Document scanner": `scanner.max_pages` (10, 1 to 20),
+  `scanner.page_long_side` (1600 px, 1000 to 2400).
+- **Site health watch** (System, `/admin/system`, `system.jobs`; card switch `system.health_card`): a free GitHub
+  Actions check (`.github/workflows/site-health.yml`) every 15 minutes opens the home page, the jobs page and
+  `/api/v1/health` (switch `system.health_route`; status, version and whether the database answered, never settings or
+  errors). A failed run fails in GitHub, and GitHub emails the repository owner when their GitHub notification
+  settings allow it; the site sends nothing. GitHub repository variables (Settings, Secrets and variables, Actions,
+  Variables): `APP_URL` (the site address), `HEALTH_JOBS_PATH` (default `/requirements`), `SITE_HEALTH_CHECK` (`off`
+  stops the check; set it when you switch the health route off). Setting `site_health.repo_url` (group "Site health")
+  adds the **Open run history** link. GitHub pauses scheduled runs after 60 days without repository activity
+  (re-enable on the Actions tab); on a private repository the check uses about 2,900 Actions minutes a month.
+- **Words:** the Hindi and Telugu of the Telegram bot, the care check-ins and the scanner were written by developers
+  and need a native speaker's review.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,

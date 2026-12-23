@@ -77,7 +77,7 @@ export function EducationForm({
         <input type="checkbox" name="isCurrent" defaultChecked={item?.isCurrent} onChange={(e) => setCurrent(e.target.checked)} className="size-4 accent-teal-strong" />
         {t("field.studyingHere")}
       </label>
-      <FileUpload purpose="candidate_document" name="documentFileId" label={t("field.supportingDocument")} description={t("field.supportingDocument.hint")} defaultFiles={item?.document ? [item.document] : []} />
+      <FileUpload scan purpose="candidate_document" name="documentFileId" label={t("field.supportingDocument")} description={t("field.supportingDocument.hint")} defaultFiles={item?.document ? [item.document] : []} />
       <FormFooterBar close={close} />
     </form>
   );
@@ -162,7 +162,7 @@ export function ExperienceForm({
           </FormField>
         </FieldGrid>
       </fieldset>
-      <FileUpload purpose="candidate_document" name="evidenceFileId" label={t("field.evidence")} description={t("field.evidence.hint")} defaultFiles={item?.evidence ? [item.evidence] : []} />
+      <FileUpload scan purpose="candidate_document" name="evidenceFileId" label={t("field.evidence")} description={t("field.evidence.hint")} defaultFiles={item?.evidence ? [item.evidence] : []} />
       <FormFooterBar close={close} />
     </form>
   );

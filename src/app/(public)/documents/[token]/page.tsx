@@ -13,6 +13,7 @@ import { documentsLocale, documentsT, travelT } from "@/modules/document-request
 import { getRequestByToken } from "@/modules/document-requests/queries";
 import { PUBLIC_UPLOAD_PATH } from "@/modules/document-requests/rules";
 import { recordOpened } from "@/modules/document-requests/service";
+import { scannerFor } from "@/modules/doc-scanner/config";
 import { requireFeature } from "@/modules/settings/feature-gate";
 
 type PageProps = { params: Promise<{ token: string }>; searchParams: Promise<SearchParams> };
@@ -81,7 +82,7 @@ export default async function DocumentRequestPage(props: PageProps) {
         <p className="text-muted-foreground">{view.firstName ? t("page.intro", { name: view.firstName, code: view.code }) : t("page.introNoName", { code: view.code })}</p>
       </header>
       <div className={CARD}>
-        <DocumentRequestView view={view} t={t} tTravel={travelT(locale)} expiresText={expiresText} upload={{ endpoint: `${PUBLIC_UPLOAD_PATH}?lang=${locale}`, fields: { token } }} />
+        <DocumentRequestView view={view} t={t} tTravel={travelT(locale)} expiresText={expiresText} upload={{ endpoint: `${PUBLIC_UPLOAD_PATH}?lang=${locale}`, fields: { token }, scanner: await scannerFor("site", locale) }} />
       </div>
       <div className={CARD}>{help}</div>
     </div>

@@ -11,6 +11,8 @@ import type { ActionResult } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 import { shrinkImageIfNeeded } from "./shrink-image";
+import { DocumentScan } from "@/components/doc-scanner/document-scan";
+import { acceptsPdf, type ScannerConfig } from "@/modules/doc-scanner/types";
 
 export type DocumentKindOption = { value: string; label: string; hint?: string };
 
@@ -91,6 +93,7 @@ export function DocumentUploader({
   typesLabel,
   refreshOnUpload = false,
   labels = DOCUMENT_UPLOADER_EN,
+  scanner = null,
   className,
 }: {
   endpoint: string;
@@ -101,6 +104,8 @@ export function DocumentUploader({
   typesLabel: string;
   refreshOnUpload?: boolean;
   labels?: DocumentUploaderLabels;
+  /** The document scanner (scannerFor on the page); null or absent while switched off. */
+  scanner?: ScannerConfig | null;
   className?: string;
 }) {
   const router = useRouter();
@@ -180,6 +185,20 @@ export function DocumentUploader({
             className="block w-full rounded-lg border border-input bg-white p-2 text-base file:mr-3 file:min-h-10 file:rounded-md file:border-0 file:bg-navy file:px-4 file:font-medium file:text-white"
           />
           <p className="text-sm text-muted-foreground">{formatLabel(labels.hint, { types: typesLabel, mb: maxMb })}</p>
+          {scanner && acceptsPdf(accept) ? (
+            <DocumentScan
+              config={scanner}
+              maxBytes={maxBytes}
+              disabled={busy}
+              current={file}
+              onPdf={(f) => {
+                setFile(f);
+                setError(null);
+                // The file input cannot hold a file made on the page; empty it so it does not show another name.
+                if (fileInput.current) fileInput.current.value = "";
+              }}
+            />
+          ) : null}
         </div>
         {error ? (
           <p id={`${id}-error`} role="alert" className="rounded-lg border border-destructive/40 bg-danger-soft p-3 text-sm text-danger-strong">

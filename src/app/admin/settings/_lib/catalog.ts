@@ -55,10 +55,12 @@ export const DEDICATED_GROUPS: Record<string, { href: string; label: string }> =
   "Email look": { href: "/admin/settings/branding", label: "Letterhead and emails" },
   // Wave 10: the office expense book page (owner only) edits its own number.
   "Office expenses": { href: "/admin/commercial/expenses", label: "Office expenses" },
+  // Wave 16: the Telegram job alerts bot token is written only by its own page.
+  "Telegram alerts secrets": { href: "/admin/telegram-alerts", label: "Telegram job alerts" },
 };
 
 /** Groups holding encrypted secrets: written only by their own page's service (never by the settings group form, never audited with values). */
-export const SECRET_GROUPS: ReadonlySet<string> = new Set(["Social account secrets"]);
+export const SECRET_GROUPS: ReadonlySet<string> = new Set(["Social account secrets", "Telegram alerts secrets"]);
 
 /** Validation bounds and hints. Anything not listed gets the defaults derived from its type. */
 const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
@@ -285,6 +287,21 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "leave.year_allowance": { min: 0, max: 60, hint: "Only a number to compare with. Your own leave rules decide; the system never refuses leave because of it." },
   "imports.max_rows": { min: 50, max: 10000 },
   "imports.undo_hours": { min: 1, max: 168 },
+  // Wave 16: job feed, Google Business Profile and LinkedIn posting, Telegram job alerts, care after flying, document scanner, site health.
+  "job_feed.cache_minutes": { min: 5, max: 1440, hint: "Job sites read the feed a few times a day. A longer time keeps the website light; new jobs appear after this wait." },
+  "job_feed.max_items": { min: 50, max: 2000 },
+  "social.google_business_daily_limit": { min: 1, max: 50, hint: "Updates to the Google Business Profile in any 24 hours. More wait in the queue." },
+  "social.linkedin_daily_limit": { min: 1, max: 100, hint: "Posts to the LinkedIn Page in any 24 hours. More wait in the queue." },
+  "telegram_alerts.daily_cap": { min: 1, max: 30, hint: "Alerts over this number in a day are not sent to that worker (they can still see every job on the website)." },
+  "telegram_alerts.trades": { maxLength: 1000, hint: "For example: Welder, Fitter, Electrician, Plumber. At most 30 are offered; workers can pick up to 10." },
+  "care.arrival_day": { min: 1, max: 30, hint: "Each check-in must come after the one before it; a day that does not is skipped." },
+  "care.month1_day": { min: 20, max: 45 },
+  "care.month3_day": { min: 75, max: 105 },
+  "care.month6_day": { min: 160, max: 200 },
+  "care.extra_contacts": { maxLength: 300, hint: "Shown with the I need help button under the official embassy, MADAD and government help lines. Only a number or address you have checked." },
+  "scanner.max_pages": { min: 1, max: 20 },
+  "scanner.page_long_side": { min: 1000, max: 2400, hint: "Bigger pages are sharper but make bigger files. The PDF is always kept under the upload size limit." },
+  "site_health.repo_url": { maxLength: 200, hint: "For example https://github.com/owner/repository. Used only for the run history link on System." },
 };
 
 function baseKind(value: unknown): SettingInputKind {

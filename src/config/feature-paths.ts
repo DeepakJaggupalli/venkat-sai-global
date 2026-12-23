@@ -88,6 +88,9 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/faqs", "content.faqs"],
   // Post everywhere: share kit tracking links (/go/<site>/<poster slug>; x5).
   ["/go/", "social.share_kit_links"],
+  // Wave 16: the job feed for free job sites (the XML feed first; the plain list page follows its own switch).
+  ["/job-feed/feed.xml", "site.job_feed"],
+  ["/job-feed", "job_feed.list_page"],
 ];
 
 /** The public path prefixes a switch controls (Settings, Modules lists them under each switch). */

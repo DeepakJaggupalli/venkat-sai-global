@@ -9,9 +9,19 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import type { SocialAccountOverview } from "@/modules/social/accounts";
 import { disconnectSocialAccountAction, sendSocialTestPostAction, testSocialAccountAction } from "@/modules/social/actions";
 import type { SocialLogItem } from "@/modules/social/queries";
-import { SOCIAL_PATHS, SOCIAL_STATUS_LABELS, SOCIAL_TEST_POST_CHANNELS, socialLogHref, type SocialTestPostChannel } from "@/modules/social/rules";
+import {
+  isSocialOAuthAccount,
+  SOCIAL_OAUTH_NOT_CONNECTED,
+  SOCIAL_OAUTH_PROVIDER,
+  SOCIAL_PATHS,
+  SOCIAL_STATUS_LABELS,
+  SOCIAL_TEST_POST_CHANNELS,
+  socialLogHref,
+  type SocialTestPostChannel,
+} from "@/modules/social/rules";
 
 import { SocialConnectForm } from "./connect-form";
+import { SocialOAuthConnectPanel } from "./oauth-connect-panel";
 
 type LatestTest = Pick<SocialLogItem, "id" | "status" | "error" | "externalUrl" | "createdAt">;
 
@@ -38,6 +48,18 @@ function StatusLine({ overview, timeZone }: { overview: SocialAccountOverview; t
         </span>
       );
     case "not_connected":
+      if (isSocialOAuthAccount(overview.account)) {
+        const provider = SOCIAL_OAUTH_PROVIDER[overview.account];
+        return (
+          <span>
+            {overview.choosing
+              ? `Logged in. Choose the ${overview.account === "google_business" ? "location" : "Page"} to post to.`
+              : overview.saved
+                ? `${SOCIAL_OAUTH_NOT_CONNECTED}: the app is saved, now log in with ${provider}.`
+                : `${SOCIAL_OAUTH_NOT_CONNECTED}. Nothing is posted until the owner connects an account.`}
+          </span>
+        );
+      }
       return <span>{overview.needsFacebook ? "Not connected. Connect the Facebook Page first: Instagram posts through it." : "Not connected."}</span>;
     case "connected":
       return (
@@ -147,7 +169,9 @@ export function SocialAccountCard({
                   variant="ghost"
                   confirm={{
                     title: `Disconnect ${overview.label}?`,
-                    description: "The saved values are deleted. Waiting posts for this account are skipped until it is connected again.",
+                    description: isSocialOAuthAccount(overview.account)
+                      ? "The login is withdrawn and the saved app and tokens are deleted. Waiting posts for this account are skipped until it is connected again."
+                      : "The saved values are deleted. Waiting posts for this account are skipped until it is connected again.",
                     confirmLabel: "Disconnect",
                     destructive: true,
                   }}
@@ -156,7 +180,14 @@ export function SocialAccountCard({
                 </ActionButton>
               </div>
             ) : null}
-            {!switchedOn || overview.needsFacebook ? null : (
+            {!switchedOn || overview.needsFacebook ? null : isSocialOAuthAccount(overview.account) ? (
+              <details className="rounded-lg border p-4" open={!connected}>
+                <summary className="cursor-pointer text-sm font-medium">{connected ? "Log in again or replace the app" : "Connect this account"}</summary>
+                <div className="pt-4">
+                  <SocialOAuthConnectPanel account={overview.account} overview={overview} />
+                </div>
+              </details>
+            ) : (
               <details className="rounded-lg border p-4" open={!overview.saved}>
                 <summary className="cursor-pointer text-sm font-medium">{overview.saved ? "Replace the saved values" : "Connect this account"}</summary>
                 <div className="pt-4">

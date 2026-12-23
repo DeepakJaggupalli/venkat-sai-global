@@ -15,6 +15,7 @@ import packageJson from "../../../../package.json";
 import { anyDevTransport } from "../settings/integrations/_lib/integration-status";
 import { SystemNav } from "./_components/system-nav";
 import { configurationWarnings, databaseHealth, queueOverview } from "./_lib/system";
+import { SiteHealthCard } from "@/components/admin/site-health/site-health-card";
 
 export const metadata: Metadata = { title: "System" };
 
@@ -66,6 +67,7 @@ export default async function SystemPage() {
         )}
       </SectionCard>
 
+      <SiteHealthCard />
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard title="Versions and runtime" icon={<Server aria-hidden />}>
           <KeyValueList

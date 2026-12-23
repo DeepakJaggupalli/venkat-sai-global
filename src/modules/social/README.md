@@ -2,7 +2,9 @@
 
 Switches (Settings, Modules, "Post everywhere"): `social.posting` (parent of everything below), `social.facebook`,
 `social.instagram`, `social.instagram_story` (parent `social.instagram`), `social.telegram`, `social.google_indexing`,
-`social.failure_alerts`. Table: `social_posts` (schema `src/db/schema/social-posts.ts`, migration 0021).
+`social.failure_alerts`, and the optional Wave 16 channels `social.google_business` (Google Business Profile) and
+`social.linkedin` (LinkedIn Page). Table: `social_posts` (schema `src/db/schema/social-posts.ts`, migration 0021; the
+two channel values are text-enum constants, no migration).
 
 When an item is published, the publish hooks (x4) and the job hooks (x3) call `queueSocialPost` once per channel. The
 `social.send_queued` task (and an `after()` kick right after queueing) sends each row through the channel adapter.
@@ -13,18 +15,20 @@ Staff see every row in the **Posted to** log (`/admin/social`, `content.view`); 
 
 | File | Exports |
 |---|---|
-| `rules.ts` (client-safe) | `SOCIAL_ACCOUNTS`, `SOCIAL_TEST_POST_CHANNELS`, labels (`SOCIAL_ACCOUNT_LABELS`, `SOCIAL_CHANNEL_LABELS`, `SOCIAL_STATUS_LABELS`, `SOCIAL_STATUS_TONES`, `SOCIAL_SOURCE_LABELS`), `SOCIAL_CHANNEL_SWITCH`, `SOCIAL_ACCOUNT_SWITCH`, `accountOf`, `channelsOfAccount`, `SOCIAL_LIMIT_SETTING`, `SOCIAL_CREDENTIALS_SETTING`, `SOCIAL_PATHS`, `socialLogHref(filters)`, `socialItemAdminHref`, `trackedSocialUrl` |
-| `schemas.ts` (client-safe) | `socialConnectSchema` (per account), `socialAccountSchema`, `socialTestPostSchema`, `socialPostIdSchema`, `parseSocialLogSearch` |
+| `rules.ts` (client-safe) | `SOCIAL_ACCOUNTS`, `SOCIAL_OAUTH_ACCOUNTS`, `isSocialOAuthAccount`, `SOCIAL_OAUTH_PROVIDER`, `SOCIAL_OAUTH_NOT_CONNECTED`, `SOCIAL_OAUTH_RESULTS`, `socialOAuthStartPath` / `socialOAuthCallbackPath` / `socialOAuthChoosePath`, `SOCIAL_TEST_POST_CHANNELS`, labels (`SOCIAL_ACCOUNT_LABELS`, `SOCIAL_CHANNEL_LABELS`, `SOCIAL_STATUS_LABELS`, `SOCIAL_STATUS_TONES`, `SOCIAL_SOURCE_LABELS`), `SOCIAL_CHANNEL_SWITCH`, `SOCIAL_ACCOUNT_SWITCH`, `accountOf`, `channelsOfAccount`, `SOCIAL_LIMIT_SETTING`, `SOCIAL_CREDENTIALS_SETTING`, `SOCIAL_PATHS`, `socialLogHref(filters)`, `socialItemAdminHref`, `trackedSocialUrl` |
+| `schemas.ts` (client-safe) | `socialConnectSchema` (per account), `socialAccountSchema`, `socialOAuthAppSchema`, `socialOAuthChooseSchema`, `socialOAuthNoticeSchema`, `socialTestPostSchema`, `socialPostIdSchema`, `parseSocialLogSearch` |
 | `types.ts` | Shared types of every Post everywhere item (`SocialSource`, `SocialSourceDetails`, credentials, `SocialSendJob`, `SocialSendResult`, `SocialAdapter`) |
 | `queue.ts` | `queueSocialPost(input, tx?)` (never throws; null when switched off), `socialChannelOn`, `kickSocialSender`, `retrySocialPost`, `cancelSocialPost` |
-| `credentials.ts` | `loadSocialCredentials`, `accountConnected`, `saveSocialCredentials`, `clearSocialCredentials` (server only; values never leave the server) |
-| `accounts.ts` | `getSocialAccountsOverview`, `connectSocialAccount`, `testSocialAccount`, `disconnectSocialAccount`, `setSocialAccountStatus` |
+| `credentials.ts` | `loadSocialCredentials`, `accountConnected`, `saveSocialCredentials`, `clearSocialCredentials`, `loadSocialOAuthStored`, `saveSocialOAuthStored`, `saveRefreshedSocialTokens` (server only; values never leave the server) |
+| `accounts.ts` | `getSocialAccountsOverview`, `connectSocialAccount`, `testSocialAccount`, `disconnectSocialAccount` (OAuth accounts: also revoked), `setSocialAccountStatus`, `verifyAndRecordSocialAccount` |
+| `oauth.ts` | Provider OAuth of Google Business Profile and LinkedIn: `socialOAuthRedirectUri`, `socialOAuthAuthorizeUrl`, `exchangeSocialOAuthCode`, `revokeSocialOAuthTokens`, `freshAccessToken`, `callWithSocialToken`, `socialApiFetch`, `listGoogleBusinessLocations`, `listLinkedInOrganizations`, `LINKEDIN_API_VERSION` |
+| `oauth-connect.ts` | `saveSocialOAuthApp`, `startSocialOAuth`, `finishSocialOAuth`, `socialOAuthChoices`, `chooseSocialOAuthTarget`, `socialOAuthAccountOn`, the state cookie constants |
 | `sender.ts` | `sendDueSocialPosts({ onlyIds? })` |
 | `test-post.ts` | `queueTestPost`, `testPostPictureFileId`, `testPostCaption` |
 | `queries.ts` | `listSocialPosts`, `countSocialPostsByStatus`, `socialUsageLast24h`, `latestTestPosts` |
-| `actions.ts` | connect, test connection, disconnect, test post, retry, cancel |
+| `actions.ts` | connect, test connection, disconnect, test post, retry, cancel, save the OAuth app, choose the location / Page |
 | `tasks.ts` | `social.send_queued` (5 min, `social.posting`), `social.cleanup` (daily, always runs) |
-| `adapters/index.ts` | `SOCIAL_ADAPTERS` (channel → adapter; x2 Meta, x3 Telegram and Google) |
+| `adapters/index.ts` | `SOCIAL_ADAPTERS` (channel → adapter; x2 Meta, x3 Telegram and Google, Wave 16 Google Business Profile and LinkedIn: see `adapters/README.md`) |
 
 Other items' files: `captions.ts`, `images.ts` (x2), `sources.ts` (x4), `adapters/meta.ts` (x2),
 `adapters/telegram.ts`, `adapters/google-indexing.ts` (x3).

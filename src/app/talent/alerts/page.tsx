@@ -22,6 +22,7 @@ import { intlLocale } from "@/components/jobs/labels";
 import { AlertControls } from "./alert-controls";
 import { AlertForm, type AlertDraft } from "./alert-form";
 import { requireOnboardedCandidate } from "../_lib/guard";
+import { TelegramAlertsLink } from "@/components/telegram-alerts/telegram-link";
 
 type PageProps = { searchParams: Promise<SearchParams> };
 
@@ -129,6 +130,7 @@ export default async function JobAlertsPage({ searchParams }: PageProps) {
         meta={<span className="text-sm text-muted-foreground">{t("alerts.usage", { count: alerts.length, max: JOB_LIMITS.alertsPerUser })}</span>}
       />
 
+      {minor ? null : <TelegramAlertsLink />}
       {draft ? (
         <SectionCard title={draft.id ? t("alerts.editTitle") : t("alerts.newTitle")} description={t("alerts.formDescription")} id="alert-form">
           <AlertForm draft={draft} categories={categories} countries={countries} currencies={currencies} allowOverseas={!minor} hasPhone={!!user.phoneVerifiedAt} />

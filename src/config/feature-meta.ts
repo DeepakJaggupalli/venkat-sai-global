@@ -154,6 +154,14 @@ const WAVE_15 = {
   imports: "/admin/settings#group-import-centre",
 } as const;
 
+const WAVE_16 = {
+  jobFeed: "/admin/settings#group-job-feed",
+  telegram: "/admin/settings#group-telegram-job-alerts",
+  care: "/admin/settings#group-care-after-flying",
+  scanner: "/admin/settings#group-document-scanner",
+  health: "/admin/settings#group-site-health",
+} as const;
+
 const TALENT = ["portal.talent"] as const;
 const EMPLOYER = ["portal.employer"] as const;
 const PARTNER = ["portal.recruiter"] as const;
@@ -603,6 +611,35 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   // Final admin control sweep of the public website.
   "site.language_picker": { area: "website", description: "The globe button in the website header that opens the Language and region choice. Off: the button is hidden; a language already chosen stays.", controls: ["Website header: Language and region button"] },
   "site.language_first_visit": { area: "website", description: "On a visitor's first public page the Language and region choice opens once by itself (never for search engines). Off: it opens only from the globe button.", parents: ["site.language_picker"], controls: ["Language and region choice on the first visit"] },
+  // Wave 16: job feed, Google Business Profile and LinkedIn posting, Telegram job alerts, care after flying, document scanner, site health.
+  "site.job_feed": { area: "website", description: "One XML feed of the open published requirement posters and jobs (title, trade, country, city, description with our registration line, apply link, posted and closing dates) that free job sites such as Jooble, Careerjet, Talent.com and Adzuna can read. Expired, private and draft items are never in it. Off: the feed answers page not found.", settingsHref: WAVE_16.jobFeed },
+  "job_feed.list_page": { area: "website", description: "A plain list page of the same open jobs with their links. Off: the page is hidden.", parents: ["site.job_feed"] },
+  "job_feed.salary": { area: "website", description: "Salaries go into the feed only when they are published on the poster or job, always with their currency. Off: no salaries in the feed.", parents: ["site.job_feed"] },
+  "job_feed.jooble": { area: "website", description: "A copy of the feed for Jooble with apply links tagged for Jooble. Off: that copy answers page not found. Jooble decides whether to accept the feed.", parents: ["site.job_feed"], controls: ["Jooble row on the Job feed page"] },
+  "job_feed.careerjet": { area: "website", description: "A copy of the feed for Careerjet with apply links tagged for Careerjet. Off: that copy answers page not found. Careerjet decides whether to accept the feed.", parents: ["site.job_feed"], controls: ["Careerjet row on the Job feed page"] },
+  "job_feed.talent": { area: "website", description: "A copy of the feed for Talent.com with apply links tagged for Talent.com. Off: that copy answers page not found. Talent.com decides whether to accept the feed.", parents: ["site.job_feed"], controls: ["Talent.com row on the Job feed page"] },
+  "job_feed.adzuna": { area: "website", description: "A copy of the feed for Adzuna with apply links tagged for Adzuna. Off: that copy answers page not found. Adzuna decides whether to accept the feed.", parents: ["site.job_feed"], controls: ["Adzuna row on the Job feed page"] },
+  "social.google_business": { area: "social", description: "Posts go to our Google Business Profile as updates with the link, through the same queue, ticks, log and retries. Needs Google's one-time API approval and the owner's login on Social accounts; until then nothing is posted. Off: the channel is not offered.", parents: SOCIAL_PARENT, settingsHref: SOCIAL.accounts },
+  "social.linkedin": { area: "social", description: "Posts go to our LinkedIn Page through the same queue, ticks, log and retries. Needs LinkedIn's one-time approval of the app and the owner's login on Social accounts; until then nothing is posted. Off: the channel is not offered.", parents: SOCIAL_PARENT, settingsHref: SOCIAL.accounts },
+  "telegram_alerts.bot": { area: "notifications", description: "Workers open our Telegram bot, press Start, pick trades, countries and a language and get each new matching job with its link; typing stop ends it. Nobody who has not pressed Start is ever messaged. Stays off until the bot token is set on its page. Off: the bot does not answer.", settingsHref: WAVE_16.telegram },
+  "telegram_alerts.sending": { area: "notifications", description: "Sends the alerts, at most the number per worker per day set in Settings. Off: all sending is paused; the bot still answers.", parents: ["telegram_alerts.bot"], settingsHref: WAVE_16.telegram, controls: ["Pause all sending button on the Telegram job alerts page"] },
+  "telegram_alerts.requirements": { area: "notifications", description: "New requirement posters are sent to matching workers. Off: posters are not sent.", parents: ["telegram_alerts.sending"] },
+  "telegram_alerts.jobs": { area: "notifications", description: "New jobs on /jobs are sent to matching workers. Off: jobs are not sent.", parents: ["telegram_alerts.sending"] },
+  "telegram_alerts.links": { area: "website", description: "A Get job alerts on Telegram link on the requirements page and the People Portal job alerts page, shown only while the bot is connected. Off: no links.", parents: ["telegram_alerts.bot"], controls: ["Get job alerts on Telegram link"] },
+  "care.after_flying": { area: "recruitment", description: "Workers who travelled get check-ins after arrival and at month 1, 3 and 6 (reached safely, accommodation OK, salary paid on time) instead of the two classic check-ins, on the same private link with the I need help button and the official help contacts. Answers are never shown to employers. Off: the classic check-ins on the days in Settings, Recruitment.", parents: CHECKINS, settingsHref: WAVE_16.care },
+  "care.arrival": { area: "recruitment", description: "The arrival check-in on the day set in Settings. Off: not made.", parents: ["care.after_flying"], settingsHref: WAVE_16.care },
+  "care.month_1": { area: "recruitment", description: "The month 1 check-in on the day set in Settings. Off: not made.", parents: ["care.after_flying"], settingsHref: WAVE_16.care },
+  "care.month_3": { area: "recruitment", description: "The month 3 check-in on the day set in Settings. Off: not made.", parents: ["care.after_flying"], settingsHref: WAVE_16.care },
+  "care.month_6": { area: "recruitment", description: "The month 6 check-in on the day set in Settings. Off: not made.", parents: ["care.after_flying"], settingsHref: WAVE_16.care },
+  "care.accommodation_question": { area: "recruitment", description: "Care check-ins also ask whether the accommodation is OK; a no shows as needs help. Off: the question is not asked.", parents: ["care.after_flying"] },
+  "care.notify": { area: "notifications", description: "When a care check-in is due, the worker's own People Portal account (linked by verified phone) gets an in-app and email notice and a phone push when they allowed it. Off: staff send the link on WhatsApp as before.", parents: ["care.after_flying"] },
+  "care.portal_card": { area: "talent", description: "The due care check-in shows as a card on the People Portal home, answered there. Off: no card; the private link still works.", parents: ["care.after_flying", "portal.talent"], controls: ["People Portal home: care check-in card"] },
+  "care.help_task": { area: "recruitment", description: "I need help from a care check-in also makes an urgent staff task linked to the help request. Off: only the help request and its alerts.", parents: ["care.after_flying", "ops.help_requests"] },
+  "files.doc_scanner": { area: "website", description: "Workers use the phone camera or a photo to crop, straighten (by moving the corners) and brighten pages and make one PDF under the upload limit, fully in the browser with no outside service and no AI. Off: no Scan button anywhere.", settingsHref: WAVE_16.scanner },
+  "talent.doc_scanner": { area: "talent", description: "The Scan button next to document uploads in the People Portal (travel documents and profile papers). Off: no Scan button there.", parents: ["files.doc_scanner", "portal.talent"], controls: ["Scan pages button on People Portal document uploads"] },
+  "site.doc_scanner": { area: "private_links", description: "The Scan button on the private document upload links and the Send your CV documents page. Off: no Scan button there.", parents: ["files.doc_scanner"], controls: ["Scan pages button on private upload links"] },
+  "system.health_route": { area: "command_centre", description: "The public health check /api/v1/health (status, version and whether the database answers; no secrets) used by the GitHub site health watch and uptime monitors. Off: it answers page not found, so switch the watch off too.", settingsHref: WAVE_16.health },
+  "system.health_card": { area: "command_centre", description: "A card on System that explains the free GitHub check every 15 minutes (home page, a jobs page and the health check; GitHub emails the repository owner when a run fails) and links to its run history. Off: the card is hidden.", settingsHref: WAVE_16.health, controls: ["System: Site health watch card"] },
 };
 
 /** Pages that never sit behind a switch (core, legal and identity). */

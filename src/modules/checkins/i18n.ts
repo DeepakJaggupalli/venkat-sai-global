@@ -1,6 +1,8 @@
 import "server-only";
 
+import type { CareFormLabels } from "@/components/care/labels";
 import type { CheckinErrorLabels, CheckinFormLabels, ContractPromptLabels, ContractQuestionLabels } from "@/components/checkins/labels";
+import type { CareCheckinKind } from "@/db/schema/worker-checkins";
 import { DEFAULT_LOCALE, isLocale, translate, type Locale } from "@/i18n/config";
 import { MESSAGES } from "@/i18n/messages";
 import { getLocale, type TFunction } from "@/i18n/server";
@@ -68,5 +70,30 @@ export function contractPromptLabels(t: TFunction): ContractPromptLabels {
     thanksOk: t("portal.thanksOk"),
     thanksProblem: t("portal.thanksProblem"),
     errors: errorLabels(t),
+  };
+}
+
+/** Care after flying words (catalogue `worker-care`, en/hi/te) in an explicit language. */
+export function careTranslator(locale: Locale): TFunction {
+  const messages = MESSAGES[locale]["worker-care"];
+  const fallback = MESSAGES[DEFAULT_LOCALE]["worker-care"];
+  return (key, vars) => translate(messages, fallback, key, vars, locale);
+}
+
+/** The care check-in form: the shared check-in words with the kind's own "reached safely" wording and the care questions. */
+export function careFormLabels(t: TFunction, care: TFunction, kind: CareCheckinKind): CareFormLabels {
+  const base = checkinFormLabels(t);
+  return {
+    ...base,
+    questions: {
+      reachedSafely: kind === "arrival" ? care("q.arrivedSafely") : care("q.safeAndWell"),
+      accommodationOk: care("q.accommodationOk"),
+      paidOnTime: base.questions.paidOnTime,
+      treatedWell: base.questions.treatedWell,
+    },
+    done: { ...base.done, helpText: care("done.helpText") },
+    privacy: care("privacy"),
+    salary: { text: care("salary.text"), button: care("salary.button") },
+    contactsLink: care("done.contactsLink"),
   };
 }

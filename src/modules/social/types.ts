@@ -47,12 +47,26 @@ export type TelegramCredentials = { botToken: string; channel: string; channelTi
 /** From the service-account JSON: only what signing needs. */
 export type GoogleCredentials = { clientEmail: string; privateKey: string; tokenUri?: string };
 
+/** The provider app the owner registered for an OAuth account (app credentials, never a person's password). */
+export type SocialOAuthApp = { clientId: string; clientSecret: string };
+/** Tokens from the owner's login. Times are epoch milliseconds; LinkedIn gives a refresh token to approved apps only. */
+export type SocialOAuthTokens = { accessToken: string; expiresAt: number; refreshToken?: string; refreshExpiresAt?: number };
+/** The Business Profile location posts go to (ids without the "accounts/" and "locations/" prefixes). */
+export type GoogleBusinessTarget = { accountId: string; locationId: string; name: string };
+/** The LinkedIn Page posts go to (urn:li:organization:<id>). */
+export type LinkedInTarget = { organizationUrn: string; name: string };
+export type GoogleBusinessCredentials = SocialOAuthApp & SocialOAuthTokens & GoogleBusinessTarget;
+export type LinkedInCredentials = SocialOAuthApp & SocialOAuthTokens & LinkedInTarget;
+
 /** Decrypted credentials (server only; never logged, never sent to the browser). null = not connected. */
 export type SocialCredentials = {
   facebook: FacebookCredentials | null;
   instagram: InstagramCredentials | null;
   telegram: TelegramCredentials | null;
   google: GoogleCredentials | null;
+  /** Set only after the login and the choice of location (an app saved without a login is not connected). */
+  google_business: GoogleBusinessCredentials | null;
+  linkedin: LinkedInCredentials | null;
 };
 
 /** One queued row, ready to send (x1 builds it; caption already rendered by x2 for social channels). */
@@ -86,7 +100,11 @@ export type SocialSendResult =
 
 export type SocialVerifyResult = { ok: true; name: string } | { ok: false; error: string };
 
-/** One adapter per channel (x2: facebook, instagram, instagram_story; x3: telegram, google). Adapters never read settings or the database for credentials: x1 passes them. */
+/**
+ * One adapter per channel (x2: facebook, instagram, instagram_story; x3: telegram, google; u2: google_business,
+ * linkedin). Adapters never read settings or the database for credentials: x1 passes them. The OAuth adapters only
+ * save back tokens they refreshed (../oauth, encrypted).
+ */
 export type SocialAdapter = {
   channel: SocialChannel;
   verify(credentials: SocialCredentials): Promise<SocialVerifyResult>;

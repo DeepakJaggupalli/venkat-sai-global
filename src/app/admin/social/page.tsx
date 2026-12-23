@@ -11,16 +11,15 @@ import { SOCIAL_CHANNELS, SOCIAL_POST_STATUSES } from "@/db/schema/social-posts"
 import { env } from "@/lib/env";
 import { parsePage, type SearchParams } from "@/lib/http";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { enabledFeatures, requireFeature } from "@/modules/settings/feature-gate";
 import { countSocialPostsByStatus, listSocialPosts } from "@/modules/social/queries";
-import { SOCIAL_CHANNEL_LABELS, SOCIAL_PATHS, SOCIAL_SOURCE_LABELS, SOCIAL_STATUS_LABELS, socialItemAdminHref } from "@/modules/social/rules";
+import { isSocialOAuthAccount, SOCIAL_CHANNEL_LABELS, SOCIAL_CHANNEL_SWITCH, SOCIAL_PATHS, SOCIAL_SOURCE_LABELS, SOCIAL_STATUS_LABELS, socialItemAdminHref } from "@/modules/social/rules";
 import { parseSocialLogSearch } from "@/modules/social/schemas";
 
 import { SocialPostsTable } from "./_components/posts-table";
 
 export const metadata: Metadata = { title: "Posted to" };
 
-const CHANNEL_OPTIONS = SOCIAL_CHANNELS.map((value) => ({ value, label: SOCIAL_CHANNEL_LABELS[value] }));
 const STATUS_OPTIONS = SOCIAL_POST_STATUSES.map((value) => ({ value, label: SOCIAL_STATUS_LABELS[value] }));
 
 /**
@@ -32,7 +31,12 @@ export default async function SocialPostedToPage({ searchParams }: { searchParam
   const ctx = await requireStaff("content.view");
   const raw = await searchParams;
   const search = parseSocialLogSearch(raw);
-  const [result, counts] = await Promise.all([listSocialPosts(search, parsePage(raw, { defaultSize: 25 })), countSocialPostsByStatus()]);
+  const [result, counts, on] = await Promise.all([listSocialPosts(search, parsePage(raw, { defaultSize: 25 })), countSocialPostsByStatus(), enabledFeatures()]);
+  // The optional channels (Google Business Profile, LinkedIn) are offered as filters only while their switch is on.
+  const channelOptions = SOCIAL_CHANNELS.filter((value) => !isSocialOAuthAccount(value) || on.has(SOCIAL_CHANNEL_SWITCH[value])).map((value) => ({
+    value,
+    label: SOCIAL_CHANNEL_LABELS[value],
+  }));
   const timeZone = ctx.user.timezone ?? env().DEFAULT_TIMEZONE;
   const canPublish = staffCan(ctx, "content.publish");
   const canAccounts = staffCan(ctx, "settings.view");
@@ -67,12 +71,12 @@ export default async function SocialPostedToPage({ searchParams }: { searchParam
       <FilterScope>
         <div className="space-y-4">
           <FilterBar label="Filter posts" paramKeys={["channel", "status"]}>
-            <FilterSelect param="channel" label="Channel" allLabel="All channels" options={CHANNEL_OPTIONS} />
+            <FilterSelect param="channel" label="Channel" allLabel="All channels" options={channelOptions} />
             <FilterSelect param="status" label="Status" allLabel="All statuses" options={STATUS_OPTIONS} />
           </FilterBar>
           <FilterChips
             filters={[
-              { param: "channel", label: "Channel", options: CHANNEL_OPTIONS },
+              { param: "channel", label: "Channel", options: channelOptions },
               { param: "status", label: "Status", options: STATUS_OPTIONS },
             ]}
           />

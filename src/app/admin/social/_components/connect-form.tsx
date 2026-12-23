@@ -7,12 +7,15 @@ import { FormErrorAlert, FormField, SubmitButton, useActionToast } from "@/compo
 import { Input } from "@/components/ui/input";
 import type { ActionState } from "@/lib/actions";
 import { connectSocialAccountAction } from "@/modules/social/actions";
-import type { SocialAccount } from "@/modules/social/rules";
+import type { SocialKeyAccount } from "@/modules/social/rules";
 
 type Field = { name: string; label: string; hint: string; placeholder?: string; maxLength: number };
 
-/** What each account needs. Values are typed fresh every time: saved values never come back to the browser. */
-const FIELDS: Record<SocialAccount, Field[]> = {
+/**
+ * What each account needs. Values are typed fresh every time: saved values never come back to the browser.
+ * Google Business Profile and LinkedIn connect by logging in instead (oauth-connect-panel.tsx).
+ */
+const FIELDS: Record<SocialKeyAccount, Field[]> = {
   facebook: [
     { name: "pageId", label: "Facebook Page ID", hint: "A number. Meta Business Suite, Settings, Page details, or the Page's About, Page transparency.", maxLength: 30 },
     { name: "pageToken", label: "Long-lived Page access token", hint: "From your Meta app (Graph API Explorer or Business settings, System users). It never expires when made for a system user.", maxLength: 1000 },
@@ -39,7 +42,7 @@ const FIELDS: Record<SocialAccount, Field[]> = {
   ],
 };
 
-export function SocialConnectForm({ account, saved }: { account: SocialAccount; saved: boolean }) {
+export function SocialConnectForm({ account, saved }: { account: SocialKeyAccount; saved: boolean }) {
   const router = useRouter();
   const [state, formAction] = useActionState<ActionState<undefined>, FormData>(connectSocialAccountAction, null);
   useActionToast(state, { onSuccess: () => router.refresh(), onError: () => router.refresh() });

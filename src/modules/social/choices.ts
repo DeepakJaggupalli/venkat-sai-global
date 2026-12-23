@@ -14,17 +14,20 @@ import { logger } from "@/lib/logger";
 import { f } from "@/lib/validation";
 import { audit } from "@/modules/audit";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
-import { getSetting, getSettings, setSetting } from "@/modules/settings";
+import { getSetting, setSetting } from "@/modules/settings";
 import { featureOn } from "@/modules/settings/feature-gate";
 
+import { accountConnected, loadSocialCredentials } from "./credentials";
 import { findSocialItem } from "./item-status";
+import { isSocialOAuthAccount, SOCIAL_OAUTH_NOT_CONNECTED } from "./rules";
 import type { SocialContentType, SocialSource } from "./types";
 
 /**
  * "Also post to" choices (x4): the channels ticked for one item on its publishing screen, the admin defaults per
  * content type (social.default_channels on /admin/social/defaults) and the tick options shown to staff.
  * No saved choice = the defaults of the type. While social.publish_ticks is off, saved choices are ignored and every
- * item posts to the defaults of its type.
+ * item posts to the defaults of its type. Google Business Profile and LinkedIn (Wave 16) are optional: ticked per item
+ * only, never part of the defaults.
  */
 
 export const SOCIAL_CONTENT_TYPES = ["requirement_post", "news", "blog_post", "event", "notice", "worker_story", "training_batch"] as const satisfies readonly SocialContentType[];
@@ -66,6 +69,8 @@ export const SOCIAL_TICK_CHANNEL_LABELS: Record<SocialTickChannel, string> = {
   instagram: "Instagram",
   telegram: "Telegram",
   google: "Google",
+  google_business: "Google Business Profile",
+  linkedin: "LinkedIn",
 };
 
 const CHANNEL_SWITCH: Record<SocialTickChannel, FeatureKey> = {
@@ -73,7 +78,17 @@ const CHANNEL_SWITCH: Record<SocialTickChannel, FeatureKey> = {
   instagram: "social.instagram",
   telegram: "social.telegram",
   google: "social.google_indexing",
+  google_business: "social.google_business",
+  linkedin: "social.linkedin",
 };
+
+/** Channels that can be ticked by default (social.default_channels); the optional ones are ticked per item only. */
+export const SOCIAL_DEFAULT_CHANNELS = ["facebook", "instagram", "telegram", "google"] as const satisfies readonly SocialTickChannel[];
+export type SocialDefaultChannel = (typeof SOCIAL_DEFAULT_CHANNELS)[number];
+
+function isDefaultChannel(channel: SocialTickChannel): channel is SocialDefaultChannel {
+  return (SOCIAL_DEFAULT_CHANNELS as readonly string[]).includes(channel);
+}
 
 /** Google takes job pages only (JobPosting): requirement posters. */
 export function socialChannelsFor(type: SocialContentType): SocialTickChannel[] {
@@ -86,16 +101,25 @@ export function cleanSocialChannels(type: SocialContentType, channels: readonly 
   return socialChannelsFor(type).filter((channel) => wanted.has(channel));
 }
 
+/** The channels a type can have as defaults (the columns of /admin/social/defaults). */
+export function socialDefaultChannelsFor(type: SocialContentType): SocialDefaultChannel[] {
+  return socialChannelsFor(type).filter(isDefaultChannel);
+}
+
+function cleanDefaultChannels(type: SocialContentType, channels: readonly string[] | null | undefined): SocialDefaultChannel[] {
+  return cleanSocialChannels(type, channels).filter(isDefaultChannel);
+}
+
 /** Ticks and the Posted to card show only while social.publish_ticks (and social.posting) and the type's switch are on. */
 export async function socialTicksShown(type: SocialContentType): Promise<boolean> {
   return (await featureOn("social.publish_ticks")) && (await featureOn(SOCIAL_CONTENT_TYPE_SWITCH[type]));
 }
 
 /** Default channels per content type (a type missing from the saved setting keeps its built-in default). */
-export async function getSocialDefaultChannels(): Promise<Record<SocialContentType, SocialTickChannel[]>> {
+export async function getSocialDefaultChannels(): Promise<Record<SocialContentType, SocialDefaultChannel[]>> {
   const saved: SocialDefaultChannelsSetting = (await getSetting("social.default_channels")) ?? {};
   const builtIn = SETTINGS["social.default_channels"].default;
-  return Object.fromEntries(SOCIAL_CONTENT_TYPES.map((type) => [type, cleanSocialChannels(type, saved[type] ?? builtIn[type] ?? [])])) as Record<SocialContentType, SocialTickChannel[]>;
+  return Object.fromEntries(SOCIAL_CONTENT_TYPES.map((type) => [type, cleanDefaultChannels(type, saved[type] ?? builtIn[type] ?? [])])) as Record<SocialContentType, SocialDefaultChannel[]>;
 }
 
 /** The ticks saved for an item; null = nobody chose (the defaults apply). */
@@ -148,34 +172,43 @@ export type SocialTickOption = {
   note: string | null;
 };
 
-/** Is each channel's account connected (its encrypted connection is saved)? Instagram posts with the Page token. */
+/**
+ * Is each channel's account connected? Instagram posts with the Page token; Google Business Profile and LinkedIn
+ * count only after the owner's login and the choice of location or Page (an app saved alone is not connected).
+ */
 async function connectedChannels(): Promise<Record<SocialTickChannel, boolean>> {
-  const s = await getSettings(["social.facebook_credentials", "social.instagram_credentials", "social.telegram_credentials", "social.google_credentials"]);
-  const has = (value: unknown) => typeof value === "string" && value.trim() !== "";
-  return {
-    facebook: has(s["social.facebook_credentials"]),
-    instagram: has(s["social.instagram_credentials"]) && has(s["social.facebook_credentials"]),
-    telegram: has(s["social.telegram_credentials"]),
-    google: has(s["social.google_credentials"]),
-  };
+  const credentials = await loadSocialCredentials();
+  return Object.fromEntries(SOCIAL_TICK_CHANNELS.map((channel) => [channel, accountConnected(credentials, channel)])) as Record<SocialTickChannel, boolean>;
 }
+
+const TICK_LABELS: Partial<Record<SocialTickChannel, string>> = {
+  google: "Google (job listing)",
+  google_business: "Google Business Profile (update)",
+  linkedin: "LinkedIn Page",
+};
 
 /**
  * The "Also post to" tick list for a content type: checked = the saved choice when given, else the defaults. Empty
- * while social.publish_ticks, social.posting or the type's switch is off (the form then shows no ticks).
+ * while social.publish_ticks, social.posting or the type's switch is off (the form then shows no ticks). The optional
+ * channels (Google Business Profile, LinkedIn) are left out while their switch is off and show "needs a one-time
+ * approval and login" until the owner connects them.
  */
 export async function socialTickOptions(type: SocialContentType, chosen?: readonly SocialTickChannel[] | null): Promise<SocialTickOption[]> {
   if (!(await socialTicksShown(type))) return [];
   const [defaults, connected, storyOn] = await Promise.all([getSocialDefaultChannels(), connectedChannels(), featureOn("social.instagram_story")]);
-  const checked = new Set(chosen ?? defaults[type]);
-  return Promise.all(
-    socialChannelsFor(type).map(async (channel) => {
+  const checked = new Set<SocialTickChannel>(chosen ?? defaults[type]);
+  const options = await Promise.all(
+    socialChannelsFor(type).map(async (channel): Promise<SocialTickOption | null> => {
       const switchedOn = await featureOn(CHANNEL_SWITCH[channel]);
+      const optional = isSocialOAuthAccount(channel);
+      if (optional && !switchedOn) return null;
       const available = switchedOn && connected[channel];
-      const label = channel === "instagram" ? (storyOn ? "Instagram (feed and story)" : "Instagram (feed)") : channel === "google" ? "Google (job listing)" : SOCIAL_TICK_CHANNEL_LABELS[channel];
-      return { channel, label, checked: available && checked.has(channel), available, note: !switchedOn ? "switched off" : !connected[channel] ? "not connected" : null };
+      const label = channel === "instagram" ? (storyOn ? "Instagram (feed and story)" : "Instagram (feed)") : (TICK_LABELS[channel] ?? SOCIAL_TICK_CHANNEL_LABELS[channel]);
+      const notConnected = optional ? SOCIAL_OAUTH_NOT_CONNECTED.toLowerCase() : "not connected";
+      return { channel, label, checked: available && checked.has(channel), available, note: !switchedOn ? "switched off" : !connected[channel] ? notConnected : null };
     }),
   );
+  return options.filter((option): option is SocialTickOption => option !== null);
 }
 
 // ---------------------------------------------------------------------------
@@ -193,15 +226,17 @@ export const socialChoiceSchema = z.object({
 });
 export type SocialChoiceInput = z.output<typeof socialChoiceSchema>;
 
+const defaultChannelList = z.array(z.enum(SOCIAL_DEFAULT_CHANNELS)).max(SOCIAL_DEFAULT_CHANNELS.length).default([]);
+
 /** /admin/social/defaults: one list of channels per content type (checkbox names "<type>[]"). */
 export const socialDefaultsSchema = z.object({
-  requirement_post: channelList,
-  news: channelList,
-  blog_post: channelList,
-  event: channelList,
-  notice: channelList,
-  worker_story: channelList,
-  training_batch: channelList,
+  requirement_post: defaultChannelList,
+  news: defaultChannelList,
+  blog_post: defaultChannelList,
+  event: defaultChannelList,
+  notice: defaultChannelList,
+  worker_story: defaultChannelList,
+  training_batch: defaultChannelList,
 });
 export type SocialDefaultsInput = z.output<typeof socialDefaultsSchema>;
 
@@ -226,7 +261,7 @@ export async function saveSocialChoiceAsStaff(ctx: StaffContext, input: SocialCh
 export async function saveSocialDefaults(ctx: StaffContext, input: SocialDefaultsInput): Promise<void> {
   if (!staffCan(ctx, "settings.manage")) throw new ActionError("You need the settings permission to change the defaults.", { code: "forbidden" });
   const before = await getSocialDefaultChannels();
-  const next = Object.fromEntries(SOCIAL_CONTENT_TYPES.map((type) => [type, cleanSocialChannels(type, input[type])])) as Record<SocialContentType, SocialTickChannel[]>;
+  const next = Object.fromEntries(SOCIAL_CONTENT_TYPES.map((type) => [type, cleanDefaultChannels(type, input[type])])) as Record<SocialContentType, SocialDefaultChannel[]>;
   await setSetting("social.default_channels", next, ctx.user.id);
   await audit({
     action: "social.defaults_saved",

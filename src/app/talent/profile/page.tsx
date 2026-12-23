@@ -31,6 +31,7 @@ import { setPhoto, setResume } from "./actions";
 import { AboutSections } from "./_components/about-sections";
 import { EvidenceSections } from "./_components/evidence-sections";
 import { HistorySections } from "./_components/history-sections";
+import { ScannerScope } from "@/components/doc-scanner/scanner-scope";
 import { getPreferredContactMethod, listCredentialSkillLinks } from "./_lib/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -166,8 +167,10 @@ export default async function TalentProfilePage() {
       </div>
 
       <AboutSections t={t} loc={loc} detail={detail} contactMethod={contactMethod} options={options} />
-      <HistorySections t={t} loc={loc} detail={detail} options={options} />
-      <EvidenceSections t={t} loc={loc} detail={detail} credentialLinks={credentialLinks} options={options} />
+      <ScannerScope area="talent">
+        <HistorySections t={t} loc={loc} detail={detail} options={options} />
+        <EvidenceSections t={t} loc={loc} detail={detail} credentialLinks={credentialLinks} options={options} />
+      </ScannerScope>
 
       <SectionCard id="privacy" title={t("section.privacy")} description={t("section.privacy.description")} headingLevel="h2" action={{ label: t("section.privacy.manage"), href: "/talent/privacy", variant: "outline" }}>
         <ul className="grid gap-2 text-sm sm:grid-cols-2">

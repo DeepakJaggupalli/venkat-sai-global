@@ -1,0 +1,60 @@
+# Site health watch.
+#
+# A free check every 15 minutes of three addresses: the home page, a jobs page
+# and the light health route /api/v1/health (which also asks the database and
+# must answer "status":"ok"). When any check fails the run fails, and GitHub
+# emails the person who last changed the schedule in this file (normally the
+# repository owner) when their GitHub notification settings allow it.
+#
+# No secrets are needed. Repository variables (Settings, Secrets and variables,
+# Actions, Variables):
+#   SITE_HEALTH_CHECK  set to "off" to stop the check (any other value or unset = on)
+#   APP_URL            the site address (same default as the task scheduler)
+#   HEALTH_JOBS_PATH   the jobs page to check (default /requirements)
+# The health route has its own switch in Command Centre, Settings, Modules
+# ("system.health_route"); while it is off the route answers 404 and this check
+# fails, so switch the check off too.
+name: Site health watch
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-health
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: vars.SITE_HEALTH_CHECK != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APP_URL: ${{ vars.APP_URL || 'https://venkat-sai-global.vercel.app' }}
+      JOBS_PATH: ${{ vars.HEALTH_JOBS_PATH || '/requirements' }}
+    steps:
+      - name: Home page
+        run: |
+          status=$(curl --silent --show-error --fail --location --max-time 30 --retry 2 --retry-delay 10 \
+            --output /dev/null --write-out "%{http_code}" "${APP_URL%/}/")
+          echo "Home page: HTTP ${status}"
+
+      - name: Jobs page
+        run: |
+          status=$(curl --silent --show-error --fail --location --max-time 30 --retry 2 --retry-delay 10 \
+            --output /dev/null --write-out "%{http_code}" "${APP_URL%/}/${JOBS_PATH#/}")
+          echo "Jobs page: HTTP ${status}"
+
+      - name: Health check and database
+        run: |
+          status=$(curl --silent --show-error --fail --location --max-time 30 --retry 2 --retry-delay 10 \
+            --output health.json --write-out "%{http_code}" "${APP_URL%/}/api/v1/health")
+          echo "Health check: HTTP ${status}"
+          if ! grep -q '"status":"ok"' health.json; then
+            echo "The health check did not report status ok."
+            exit 1
+          fi

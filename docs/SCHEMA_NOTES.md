@@ -1151,3 +1151,33 @@ Additive only: 6 new tables, 15 foreign keys (all on the new tables), 16 indexes
   `ops.today_board_documents`, `ops.document_packs`, `site.language_picker` and `site.language_first_visit`
   (`src/config/features.ts`, `feature-meta.ts`). Switches live in the existing feature flag settings; no tables or
   columns were added.
+
+## 24. Job feed, Telegram job alerts and care after flying (migration `0030_feeds_alerts_care`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 2 new tables (4 CHECK constraints inline), 3 nullable columns on `worker_checkins`, 1 foreign key (on
+a new table), 4 indexes and 3 unique indexes (one partial on `worker_checkins`). Nothing dropped or changed.
+
+| Layer | File | Tables / columns | Switch |
+|---|---|---|---|
+| 73 | telegram-alerts.ts | telegram_subscribers, telegram_alert_sends | `telegram_alerts.bot` (`telegram_alerts.sending`, `_requirements`, `_jobs`, `_links`) |
+| 26 (existing) | worker-checkins.ts | worker_checkins.kind, .accommodation_ok, .notified_at | `care.after_flying` (`care.arrival`, `care.month_1`, `care.month_3`, `care.month_6`, `care.accommodation_question`, `care.notify`, `care.portal_card`, `care.help_task`) |
+
+- **telegram_subscribers:** unique `telegram_subscribers_chat_uq` (one row per chat id); index on status;
+  `_trades_chk` and `_countries_chk` (≤ 10 each), `_stopped_chk` (stopped_at set exactly when the status is stopped
+  or blocked). Text enums `TELEGRAM_SUBSCRIBER_STATUSES`, `TELEGRAM_ALERT_LOCALES`, `TELEGRAM_SETUP_STEPS` (TS only).
+  No link to a user or CV: a worker removes their row by stopping the bot (deleted 30 days later).
+- **telegram_alert_sends:** subscriber_id cascade; unique `telegram_alert_sends_one_uq` (subscriber, source type,
+  source id: never two alerts for one item); indexes (subscriber_id, created_at) for the daily cap, (source_type,
+  source_id) and created_at for the 90-day cleanup; `_error_chk` (≤ 300). source_id is a soft reference to a CMS
+  requirement post or a job. Text enums `TELEGRAM_ALERT_SOURCES`, `TELEGRAM_ALERT_STATUSES` (TS only).
+- **worker_checkins:** `kind` (text enum `CARE_CHECKIN_KINDS`: arrival|month_1|month_3|month_6; null = classic),
+  `accommodation_ok` (boolean, null = not asked), `notified_at` (timestamptz). Partial unique
+  `worker_checkins_cv_kind_uq` (cv_submission_id, kind) where kind is not null: one care check-in of each kind per CV.
+  Existing rows keep kind null and behave as before.
+- **TypeScript only (no SQL):** social channel values `google_business` and `linkedin` (`SOCIAL_CHANNELS`,
+  `SOCIAL_TICK_CHANNELS`); notification event `care.checkin_due`; tasks `telegram_alerts.send` and
+  `telegram_alerts.cleanup`; i18n namespaces `worker-telegram`, `worker-care`, `worker-scanner`; public paths
+  `/job-feed/feed.xml` and `/job-feed`; settings groups Job feed, Telegram job alerts (+ the secret group Telegram
+  alerts secrets), Care after flying, Document scanner and Site health, plus four Social settings. The job feed,
+  document scanner and site health watch store nothing.

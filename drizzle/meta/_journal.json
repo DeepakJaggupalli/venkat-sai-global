@@ -211,6 +211,13 @@
       "when": 1797989291084,
       "tag": "0029_cv_maker_tests_hr",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797994151012,
+      "tag": "0030_feeds_alerts_care",
+      "breakpoints": true
     }
   ]
 }

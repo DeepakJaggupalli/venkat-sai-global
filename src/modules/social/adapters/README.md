@@ -78,3 +78,38 @@ sends; the adapters do not read switches). Limits `social.facebook_daily_limit`,
   Web Search Indexing API"); 400 fails with Google's message.
 - Employer jobs: `queueGoogleJobNotice` is called by `jobs/publication.ts` (live publication) and
   `jobs/lifecycle-service.ts` (close). It never throws, so a job is never blocked by Google.
+
+## Google Business Profile and LinkedIn Page (google-business.ts, linkedin.ts; Wave 16)
+
+Optional channels: switches `social.google_business`, `social.linkedin` (parent `social.posting`; while off the
+channel is not offered in ticks, cards, filters or setup help), limits `social.google_business_daily_limit` (10),
+`social.linkedin_daily_limit` (20). Never part of the defaults (`social.default_channels`): staff tick them per item.
+Both show "Needs a one-time approval and login" until the owner connects them; nothing is queued as sendable and
+nothing is posted without a connected account.
+
+- Connection (`../oauth-connect.ts`, `../oauth.ts`, routes `/admin/social/accounts/oauth/<account>` and `.../callback`,
+  chooser `/admin/social/accounts/choose/<account>`): the owner saves the app's client ID and client secret, presses
+  "Log in with Google/LinkedIn" (random state in an encrypted httpOnly SameSite=Lax cookie bound to the staff member,
+  10 minutes), approves at the provider, and the callback swaps the code for tokens and lists the locations / Pages
+  the login manages (one = connected at once; several = chooser; none or refused = the login is withdrawn). Stored
+  encrypted in `social.google_business_credentials` / `social.linkedin_credentials`: client id and secret, access and
+  refresh tokens with expiry, the chosen target and its name. Never a password. Audit: `social.account_app_saved`,
+  `social.account_connected` (account only). Disconnect revokes the login at the provider, then clears the setting.
+- Tokens: refreshed 5 minutes before expiry or after a 401 (once), saved back encrypted only while the same app and
+  target are still saved (`saveRefreshedSocialTokens`). No refresh token (or an expired one) = "Log in again on Social
+  accounts" and the account shows a problem.
+- Google `send`: `POST https://mybusiness.googleapis.com/v4/accounts/{accountId}/locations/{locationId}/localPosts`
+  with `languageCode` "en", `topicType` STANDARD, `summary` (caption within 1500), `callToAction` LEARN_MORE with the
+  tracked link, and `media` (the 1200x628 picture from `prepareSocialImage`) when the item has one. externalId = the
+  post `name`, externalUrl = `searchUrl`. `verify`: location title from the Business Information API. Listing: Account
+  Management API (accounts) + Business Information API (locations, `readMask=name,title`).
+- LinkedIn `send`: `POST https://api.linkedin.com/rest/posts` with `LinkedIn-Version` (`LINKEDIN_API_VERSION` in
+  `../oauth.ts`, YYYYMM: move it forward yearly) and `X-Restli-Protocol-Version: 2.0.0`; author = the Page URN,
+  commentary (caption within 3000, LinkedIn "little text": reserved characters escaped, #words as hashtags), PUBLIC,
+  MAIN_FEED, an article card (`source` = the tracked link, `title`), PUBLISHED. externalId = the `x-restli-id` header,
+  externalUrl = `https://www.linkedin.com/feed/update/<urn>/`. No picture is uploaded (the card has no thumbnail).
+  `verify`: the Page name (`/rest/organizations/{id}`). Listing: `organizationAcls?q=roleAssignee` (ADMINISTRATOR or
+  CONTENT_ADMINISTRATOR, APPROVED).
+- Errors: 401 refresh once, then "Log in again on Social accounts" (account problem); 403 "The app is not approved for
+  this, or the login does not manage this Page/Profile" (account problem); 429, 5xx and timeouts (20 s) tried again;
+  anything else fails with the provider's short message. Tokens are only in the Authorization header and never logged.

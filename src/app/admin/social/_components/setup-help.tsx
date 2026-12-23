@@ -1,6 +1,33 @@
 import { SectionCard } from "@/components/shared/section-card";
+import type { SocialOAuthAccount } from "@/modules/social/rules";
 
 type Step = { title: string; items: string[]; source: { label: string; href: string } };
+
+/** The optional accounts that connect by logging in (shown only while their switch is on). */
+const OAUTH_STEPS: Record<SocialOAuthAccount, Step> = {
+  google_business: {
+    title: "Google Business Profile",
+    items: [
+      "You need to be an owner or manager of the company's Business Profile on Google.",
+      "In Google Cloud, make a project and ask for Business Profile API access with Google's request form. Google reviews it once; this can take some days. Then turn on the My Business Account Management, Business Information and Google My Business APIs.",
+      "Make an OAuth client of type Web application and add the redirect address shown on the card. Set the consent screen to the company's details.",
+      "Save the client ID and client secret on the card, press Log in with Google and approve. Your password is typed at Google only.",
+      "Google updates allow up to 1500 characters; the caption is shortened to fit, with the link on a Learn more button.",
+    ],
+    source: { label: "Google: Business Profile APIs, prerequisites", href: "https://developers.google.com/my-business/content/prereqs" },
+  },
+  linkedin: {
+    title: "LinkedIn Page",
+    items: [
+      "You need to be an admin of the company's LinkedIn Page.",
+      "In the LinkedIn developer portal, make an app linked to the company Page and ask for the Community Management API product. LinkedIn reviews it once.",
+      "On the app's Auth tab, add the redirect address shown on the card. The login asks for w_organization_social, r_organization_social and rw_organization_admin (to list the Pages you manage).",
+      "Save the client ID and client secret on the card, press Log in with LinkedIn and approve. Your password is typed at LinkedIn only.",
+      "Without a refresh token from LinkedIn the login lasts about 60 days; the card then asks you to log in again.",
+    ],
+    source: { label: "LinkedIn: Posts API (Community Management)", href: "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api" },
+  },
+};
 
 const STEPS: Step[] = [
   {
@@ -44,12 +71,16 @@ const STEPS: Step[] = [
   },
 ];
 
-/** Owner setup steps for each account (plain English, with the official guide for each). */
-export function SocialSetupHelp() {
+/**
+ * Owner setup steps for each account (plain English, with the official guide for each). `oauthAccounts`: the optional
+ * login accounts whose switch is on (none = the steps exactly as before).
+ */
+export function SocialSetupHelp({ oauthAccounts = [] }: { oauthAccounts?: readonly SocialOAuthAccount[] }) {
+  const steps = [...STEPS, ...oauthAccounts.map((account) => OAUTH_STEPS[account])];
   return (
     <SectionCard title="How to connect each account" description="What the owner needs before pasting values below. Nothing is posted until an account is connected and its switch is on.">
       <div className="grid gap-6 md:grid-cols-2">
-        {STEPS.map((step) => (
+        {steps.map((step) => (
           <section key={step.title} className="space-y-2" aria-labelledby={`setup-${step.title.replace(/\s+/g, "-").toLowerCase()}`}>
             <h3 id={`setup-${step.title.replace(/\s+/g, "-").toLowerCase()}`} className="font-heading text-sm font-semibold">
               {step.title}

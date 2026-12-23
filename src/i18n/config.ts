@@ -103,6 +103,9 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
  * worker-whatsapp) follow the same rule: server-side, LOCALES only, client labels as props.
  * Wave 15: worker-cv-maker (/tools/cv-maker and /talent/cv-maker form words and the PDF headings) and worker-test-record
  * (the test details on the public certificate check) follow the same rule: server-side, LOCALES only, client labels as props.
+ * Wave 16: worker-telegram (the Telegram job alerts bot's messages, read on the server by the webhook), worker-care (care
+ * after flying: the check-in page words and the People Portal card) and worker-scanner (the document scanner's words,
+ * passed to the upload components as props) follow the same rule: server-side, LOCALES only, client labels as props.
  */
 export const NAMESPACES = [
   "common",
@@ -152,6 +155,9 @@ export const NAMESPACES = [
   "worker-interview",
   "worker-cv-maker",
   "worker-test-record",
+  "worker-telegram",
+  "worker-care",
+  "worker-scanner",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

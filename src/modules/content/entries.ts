@@ -9,6 +9,7 @@ import { cancelApprovalsForEntity, submitForApproval } from "@/modules/approvals
 import { audit } from "@/modules/audit";
 import type { StaffContext } from "@/modules/identity/authz";
 import { queueRequirementAlert } from "@/modules/push/queue";
+import { queueTelegramAlert } from "@/modules/telegram-alerts/queue";
 import { onSocialSourceOffline, onSocialSourcePublished, socialTypeForCollection } from "@/modules/social/publish-hooks";
 
 import { fixedSlugFor, getCollection, publicPathFor } from "./collections";
@@ -276,6 +277,7 @@ export async function publishVersionInTx(entry: CmsEntryRow, version: number, ac
   });
   // First publication of a requirement poster: phone alerts to subscribers (queued in a savepoint, never blocking).
   if (entry.collection === "requirement_posts" && !entry.publishedAt) await queueRequirementAlert(entry.id, tx);
+  if (entry.collection === "requirement_posts" && !entry.publishedAt) await queueTelegramAlert({ type: "requirement_post", id: entry.id }, tx);
   // Post everywhere: queue the "Also post to" channels (social posts on the first publication; savepoint, never blocking).
   const socialType = socialTypeForCollection(entry.collection);
   if (socialType) await onSocialSourcePublished({ type: socialType, id: entry.id }, tx, { actorUserId, firstPublication: !entry.publishedAt });

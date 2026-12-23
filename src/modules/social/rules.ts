@@ -6,11 +6,34 @@ import type { SettingKey } from "@/config/settings";
 import type { SocialChannel, SocialPostStatus, SocialSourceType } from "@/db/schema/social-posts";
 
 /** The accounts the owner connects on Social accounts (instagram_story posts through the Instagram account). */
-export const SOCIAL_ACCOUNTS = ["facebook", "instagram", "telegram", "google"] as const;
+export const SOCIAL_ACCOUNTS = ["facebook", "instagram", "telegram", "google", "google_business", "linkedin"] as const;
 export type SocialAccount = (typeof SOCIAL_ACCOUNTS)[number];
 
-/** Channels with a Test post button (Google takes job pages only, so it has Test connection only). */
-export const SOCIAL_TEST_POST_CHANNELS = ["facebook", "instagram", "telegram"] as const;
+/**
+ * Accounts connected by logging in with the provider (OAuth): the owner saves the app's client id and secret, then
+ * presses "Log in with ..."; only the tokens the provider returns are kept (encrypted), never a password.
+ */
+export const SOCIAL_OAUTH_ACCOUNTS = ["google_business", "linkedin"] as const;
+export type SocialOAuthAccount = (typeof SOCIAL_OAUTH_ACCOUNTS)[number];
+/** Accounts connected by pasting values (Page token, bot token, service-account key). */
+export type SocialKeyAccount = Exclude<SocialAccount, SocialOAuthAccount>;
+
+export function isSocialOAuthAccount(account: string): account is SocialOAuthAccount {
+  return (SOCIAL_OAUTH_ACCOUNTS as readonly string[]).includes(account);
+}
+
+/** Provider name on the login button and in messages. */
+export const SOCIAL_OAUTH_PROVIDER: Record<SocialOAuthAccount, string> = { google_business: "Google", linkedin: "LinkedIn" };
+
+/** Shown on the card and next to the ticks until the owner has connected the account. */
+export const SOCIAL_OAUTH_NOT_CONNECTED = "Needs a one-time approval and login";
+
+/** How a provider login ended (the callback sends the owner back to Social accounts with one of these codes). */
+export const SOCIAL_OAUTH_RESULTS = ["connected", "check_failed", "choose", "denied", "expired", "failed", "none", "not_approved"] as const;
+export type SocialOAuthResult = (typeof SOCIAL_OAUTH_RESULTS)[number];
+
+/** Channels with a Test post button (Google job notices take job pages only, so they have Test connection only). */
+export const SOCIAL_TEST_POST_CHANNELS = ["facebook", "instagram", "telegram", "google_business", "linkedin"] as const;
 export type SocialTestPostChannel = (typeof SOCIAL_TEST_POST_CHANNELS)[number];
 
 export const SOCIAL_ACCOUNT_LABELS: Record<SocialAccount, string> = {
@@ -18,6 +41,8 @@ export const SOCIAL_ACCOUNT_LABELS: Record<SocialAccount, string> = {
   instagram: "Instagram",
   telegram: "Telegram channel",
   google: "Google job page notices",
+  google_business: "Google Business Profile",
+  linkedin: "LinkedIn Page",
 };
 
 export const SOCIAL_CHANNEL_LABELS: Record<SocialChannel, string> = {
@@ -26,6 +51,8 @@ export const SOCIAL_CHANNEL_LABELS: Record<SocialChannel, string> = {
   instagram_story: "Instagram story",
   telegram: "Telegram",
   google: "Google",
+  google_business: "Google Business Profile",
+  linkedin: "LinkedIn",
 };
 
 export const SOCIAL_STATUS_LABELS: Record<SocialPostStatus, string> = {
@@ -65,6 +92,8 @@ export const SOCIAL_CHANNEL_SWITCH: Record<SocialChannel, FeatureKey> = {
   instagram_story: "social.instagram_story",
   telegram: "social.telegram",
   google: "social.google_indexing",
+  google_business: "social.google_business",
+  linkedin: "social.linkedin",
 };
 
 /** The switch shown on each account card. */
@@ -73,6 +102,8 @@ export const SOCIAL_ACCOUNT_SWITCH: Record<SocialAccount, FeatureKey> = {
   instagram: "social.instagram",
   telegram: "social.telegram",
   google: "social.google_indexing",
+  google_business: "social.google_business",
+  linkedin: "social.linkedin",
 };
 
 /** The account a channel posts through. */
@@ -90,6 +121,8 @@ export const SOCIAL_LIMIT_SETTING: Record<SocialAccount, SettingKey> = {
   instagram: "social.instagram_daily_limit",
   telegram: "social.telegram_daily_limit",
   google: "social.google_daily_limit",
+  google_business: "social.google_business_daily_limit",
+  linkedin: "social.linkedin_daily_limit",
 };
 
 export const SOCIAL_CREDENTIALS_SETTING = {
@@ -97,6 +130,8 @@ export const SOCIAL_CREDENTIALS_SETTING = {
   instagram: "social.instagram_credentials",
   telegram: "social.telegram_credentials",
   google: "social.google_credentials",
+  google_business: "social.google_business_credentials",
+  linkedin: "social.linkedin_credentials",
 } as const satisfies Record<SocialAccount, SettingKey>;
 
 /** Settings edited with the limits form on Social accounts (group "Social accounts"). */
@@ -110,6 +145,21 @@ export const SOCIAL_PATHS = {
   shareKit: "/admin/social/share-kit",
   modules: "/admin/settings/modules",
 } as const;
+
+/** Start of the provider login (GET, settings.integrations); the provider sends the owner back to the callback. */
+export function socialOAuthStartPath(account: SocialOAuthAccount): string {
+  return `${SOCIAL_PATHS.accounts}/oauth/${account}`;
+}
+
+/** The redirect address to register in the provider's app (absoluteUrl of this path). */
+export function socialOAuthCallbackPath(account: SocialOAuthAccount): string {
+  return `${socialOAuthStartPath(account)}/callback`;
+}
+
+/** Page to pick the location or Page when one login manages several. */
+export function socialOAuthChoosePath(account: SocialOAuthAccount): string {
+  return `${SOCIAL_PATHS.accounts}/choose/${account}`;
+}
 
 /** Posted to log filtered to one item (x4's "See in Posted to log" link uses the same parameters). */
 export function socialLogHref(filters: { sourceType?: SocialSourceType; sourceId?: string; channel?: SocialChannel; status?: SocialPostStatus } = {}): string {

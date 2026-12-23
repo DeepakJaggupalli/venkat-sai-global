@@ -6,6 +6,7 @@ import { OfficeWhatsAppLink } from "@/components/help-requests/help-numbers";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { TFunction } from "@/i18n/server";
+import type { ScannerConfig } from "@/modules/doc-scanner/types";
 import { CV_DOCUMENT_ACCEPT, CV_DOCUMENT_MAX_BYTES } from "@/modules/operations/cv-submission-schemas";
 import { cvKindName, cvKindOptions, uploaderLabels } from "@/modules/travel-documents/labels";
 import { cvTravelFile } from "@/modules/travel-documents/rules";
@@ -32,6 +33,7 @@ export function CvTravelCard({
   tDash,
   formatDate,
   formatIsoDate,
+  scanner = null,
 }: {
   cv: TravelCv;
   /** Used when the CV form had no expiry date. */
@@ -46,6 +48,8 @@ export function CvTravelCard({
   tDash: TFunction;
   formatDate: (d: Date) => string;
   formatIsoDate: (iso: string) => string;
+  /** The document scanner for the uploader (null while switched off). */
+  scanner?: ScannerConfig | null;
 }) {
   const file = cvTravelFile(cv.documents);
   const missing = file.required.filter((r) => !r.received).map((r) => r.kind);
@@ -113,6 +117,7 @@ export function CvTravelCard({
               <DocumentUploader
                 endpoint="/send-cv/documents/upload"
                 fields={{ token: cv.uploadToken }}
+                scanner={scanner}
                 kinds={cvKindOptions(t, { first: missing })}
                 maxBytes={CV_DOCUMENT_MAX_BYTES}
                 accept={CV_DOCUMENT_ACCEPT}

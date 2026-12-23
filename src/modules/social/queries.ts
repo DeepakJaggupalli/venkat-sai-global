@@ -6,7 +6,7 @@ import { db } from "@/db";
 import { socialPosts, type SocialChannel, type SocialPostAction, type SocialPostStatus, type SocialSourceType } from "@/db/schema/social-posts";
 import { paginated, type PageQuery, type Paginated } from "@/lib/http";
 
-import { channelsOfAccount, SOCIAL_ACCOUNTS, type SocialAccount } from "./rules";
+import { channelsOfAccount, SOCIAL_ACCOUNTS, SOCIAL_TEST_POST_CHANNELS, type SocialAccount } from "./rules";
 import type { SocialLogSearch } from "./schemas";
 
 /** Reads of the Posted to log. Callers authorise (content.view or settings.view) before calling. */
@@ -101,7 +101,7 @@ export async function latestTestPosts(): Promise<Map<SocialChannel, Pick<SocialL
       createdAt: socialPosts.createdAt,
     })
     .from(socialPosts)
-    .where(and(eq(socialPosts.sourceType, "test"), inArray(socialPosts.channel, ["facebook", "instagram", "telegram"])))
+    .where(and(eq(socialPosts.sourceType, "test"), inArray(socialPosts.channel, [...SOCIAL_TEST_POST_CHANNELS])))
     .orderBy(socialPosts.channel, desc(socialPosts.createdAt));
   return new Map(rows.map(({ channel, ...rest }) => [channel, rest]));
 }

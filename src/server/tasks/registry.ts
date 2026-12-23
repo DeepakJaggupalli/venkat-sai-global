@@ -43,6 +43,7 @@ import { tasks as workerQuestionsTasks } from "@/modules/worker-questions/tasks"
 import { tasks as campusDrivesTasks } from "@/modules/campus-drives/tasks";
 import { tasks as duplicatesTasks } from "@/modules/duplicates/tasks";
 import { tasks as complianceTasks } from "@/modules/compliance/tasks";
+import { tasks as telegramAlertsTasks } from "@/modules/telegram-alerts/tasks";
 
 import { tasks as systemTasks } from "./system-tasks";
 import type { TaskHandlers } from "./types";
@@ -83,6 +84,7 @@ export const taskHandlers: TaskHandlers = {
   ...campusDrivesTasks,
   ...duplicatesTasks,
   ...complianceTasks,
+  ...telegramAlertsTasks,
   ...commercialTasks,
   ...notificationsTasks,
   ...ownerReportTasks,

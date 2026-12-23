@@ -75,3 +75,4 @@ export * from "./online-interviews"; // 69 (online interviews with employers: me
 export * from "./skill-test-records"; // 70 (welding and trade test records: coupon, material, inspections and photos per skill assessment)
 export * from "./staff-attendance"; // 71 (staff attendance and leave: check in and out per office day, leave requests and decisions)
 export * from "./data-imports"; // 72 (import centre: Excel imports of employers and contacts (to Leads) and requirements, with undo)
+export * from "./telegram-alerts"; // 73 (Telegram job alerts bot: subscribers by chat id with their trades and countries, and sent alerts)

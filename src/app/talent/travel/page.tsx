@@ -15,6 +15,7 @@ import { helpContactsFor } from "@/modules/help-requests/help-lines";
 import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 import { todayInZone } from "@/modules/training/rules";
 import { getTravelOverview } from "@/modules/travel-documents/queries";
+import { scannerFor } from "@/modules/doc-scanner/config";
 import { TRAVEL_SOURCES_REVIEWED_ON } from "@/modules/travel-documents/sources";
 
 import { requireOnboardedCandidate } from "../_lib/guard";
@@ -87,6 +88,7 @@ export default async function TalentTravelPage() {
   }
 
   const helpLabels = workerHelpLabels(tHelp, { phoneLast4: null }).numbers;
+  const scanner = overview.cvs.some((cv) => cv.uploadToken) ? await scannerFor("talent", locale) : null;
   const destination = overview.mobilisations[0]?.destinationCountryCode ?? overview.cvs[0]?.countryCode ?? null;
 
   return (
@@ -108,6 +110,7 @@ export default async function TalentTravelPage() {
           ))}
           {overview.cvs.map((cv) => (
             <CvTravelCard
+              scanner={scanner}
               key={cv.id}
               cv={cv}
               profilePassportExpiry={candidate.passportExpiry}

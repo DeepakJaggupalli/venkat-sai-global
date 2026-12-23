@@ -43,6 +43,7 @@ import { talentLinkOn } from "../_lib/link-features";
 import { pickNextStep, type NextStepEvent } from "../_lib/next-step";
 import { ContractCheckPrompt } from "../_components/contract-check-prompt";
 import { SalaryCheckHomeCard } from "@/components/salary-checks/home-card";
+import { CareCheckinHomeCard } from "@/components/care/home-card";
 import { ReferFriendHomeCard } from "@/components/referrals/home-card";
 import { StoryHomeCard } from "@/components/worker-stories/home-card";
 import { HowItWorksCard } from "@/components/talent/how-it-works-card";
@@ -444,6 +445,7 @@ export default async function TalentDashboardPage() {
         </div>
       )}
       {minor ? null : <SalaryCheckHomeCard user={user} />}
+      {minor ? null : <CareCheckinHomeCard user={user} />}
     </>
   );
 

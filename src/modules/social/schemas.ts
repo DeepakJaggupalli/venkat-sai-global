@@ -4,7 +4,7 @@ import { SOCIAL_CHANNELS, SOCIAL_POST_STATUSES, SOCIAL_SOURCE_TYPES } from "@/db
 import { sp, type SearchParams } from "@/lib/http";
 import { f } from "@/lib/validation";
 
-import { SOCIAL_ACCOUNTS, SOCIAL_TEST_POST_CHANNELS } from "./rules";
+import { SOCIAL_ACCOUNTS, SOCIAL_OAUTH_ACCOUNTS, SOCIAL_OAUTH_RESULTS, SOCIAL_TEST_POST_CHANNELS } from "./rules";
 
 /**
  * Post everywhere form and filter schemas (client-safe). Account values are checked for shape only; Test connection
@@ -82,6 +82,45 @@ export const socialConnectSchema = z.discriminatedUnion("account", [facebookSche
 export type SocialConnectInput = z.output<typeof socialConnectSchema>;
 
 export const socialAccountSchema = z.object({ account: f.enumOf(SOCIAL_ACCOUNTS) });
+
+/**
+ * The app of an OAuth account (Google Business Profile, LinkedIn Page): client ID and client secret from the
+ * provider's developer console. App credentials only: the owner's password is typed at Google or LinkedIn, never here.
+ */
+export const socialOAuthAppSchema = z
+  .object({
+    account: f.enumOf(SOCIAL_OAUTH_ACCOUNTS),
+    clientId: z
+      .string()
+      .trim()
+      .min(8, "This does not look like a client ID (too short)")
+      .max(200, "This does not look like a client ID (too long)")
+      .regex(/^[A-Za-z0-9._-]+$/, "Paste the client ID only, without spaces or quotes"),
+    clientSecret: z
+      .string()
+      .trim()
+      .min(8, "This does not look like a client secret (too short)")
+      .max(200, "This does not look like a client secret (too long)")
+      .regex(/^[A-Za-z0-9._=+/-]+$/, "Paste the client secret only, without spaces or quotes"),
+  })
+  .superRefine((input, ctx) => {
+    if (input.account === "google_business" && !/\.apps\.googleusercontent\.com$/.test(input.clientId)) {
+      ctx.addIssue({ code: "custom", path: ["clientId"], message: "A Google client ID ends with .apps.googleusercontent.com" });
+    }
+  });
+export type SocialOAuthAppInput = z.output<typeof socialOAuthAppSchema>;
+
+/** The location or Page picked when one login manages several (checked against the saved list). */
+export const socialOAuthChooseSchema = z.object({
+  account: f.enumOf(SOCIAL_OAUTH_ACCOUNTS),
+  choice: z.string().trim().min(3, "Choose one").max(200, "Choose one of the listed options"),
+});
+
+/** The result of a provider login shown on Social accounts (a fixed code, never text from the address). */
+export const socialOAuthNoticeSchema = z.object({
+  oauth: z.enum(SOCIAL_OAUTH_RESULTS).optional().catch(undefined),
+  account: z.enum(SOCIAL_OAUTH_ACCOUNTS).optional().catch(undefined),
+});
 export const socialTestPostSchema = z.object({ channel: f.enumOf(SOCIAL_TEST_POST_CHANNELS) });
 export const socialPostIdSchema = z.object({ id: f.uuid() });
 

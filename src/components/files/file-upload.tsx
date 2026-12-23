@@ -13,6 +13,7 @@ import type { FileSummary, UploadedFile } from "@/modules/files/types";
 import { interpolate } from "./file-meta";
 import { FileUploadItem, type UploadItem } from "./file-upload-item";
 import { startUpload, UploadRequestError, type UploadHandle } from "./upload-client";
+import { FileUploadScan } from "@/components/doc-scanner/file-upload-scan";
 
 /**
  * Drag-and-drop / click file upload bound to a purpose. Files upload immediately (XHR with progress)
@@ -74,6 +75,8 @@ export type FileUploadProps = {
   messages?: Partial<FileUploadMessages>;
   onChange?: (files: FileSummary[]) => void;
   onUploadingChange?: (uploading: boolean) => void;
+  /** Offer the document scanner (needs a ScannerScope above and a policy that accepts PDF). */
+  scan?: boolean;
   className?: string;
 };
 
@@ -311,6 +314,7 @@ export function FileUpload(props: FileUploadProps) {
               {dragging ? msg("dropActive") : multiple ? msg("chooseMultiple") : msg("choose")}
             </label>
             <span className="text-sm text-muted-foreground">{multiple ? msg("dropHintMultiple") : msg("dropHint")}</span>
+            {props.scan ? <FileUploadScan purpose={purpose} disabled={disabled || full} onPdf={(file) => addFiles([file])} /> : null}
           </div>
           <p id={hintId} className="text-xs text-muted-foreground">
             {constraints}

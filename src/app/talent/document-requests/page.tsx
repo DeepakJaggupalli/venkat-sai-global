@@ -12,6 +12,7 @@ import { env } from "@/lib/env";
 import { formatDate } from "@/lib/format";
 import { listRequestsForPortal } from "@/modules/document-requests/queries";
 import { PORTAL_UPLOAD_PATH } from "@/modules/document-requests/rules";
+import { scannerFor } from "@/modules/doc-scanner/config";
 import { requireFeature } from "@/modules/settings/feature-gate";
 
 import { requireOnboardedCandidate } from "../_lib/guard";
@@ -44,6 +45,7 @@ export default async function TalentDocumentRequestsPage() {
   }
 
   const views = await listRequestsForPortal(session);
+  const scanner = views.length ? await scannerFor("talent", locale) : null;
   const phoneVerified = Boolean(session.user.phone && session.user.phoneVerifiedAt);
   const verifyPhone = phoneVerified ? null : (
     <Callout tone="info" action={{ label: t("portal.verifyPhoneLink"), href: "/account#contact" }}>
@@ -65,7 +67,7 @@ export default async function TalentDocumentRequestsPage() {
               tTravel={tTravel}
               headingLevel="h3"
               expiresText={formatDate(view.expiresAt, { timeZone, locale: intlLocale(locale) })}
-              upload={{ endpoint: PORTAL_UPLOAD_PATH, fields: { requestId: view.requestId } }}
+              upload={{ endpoint: PORTAL_UPLOAD_PATH, fields: { requestId: view.requestId }, scanner }}
             />
           </SectionCard>
         ))

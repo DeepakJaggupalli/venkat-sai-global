@@ -5,10 +5,17 @@ import { SocialDefaultsForm, type SocialDefaultsRow } from "@/components/admin/s
 import { Callout } from "@/components/shared/callout";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
-import { SOCIAL_TICK_CHANNELS } from "@/db/schema/social-posts";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { enabledFeatures, requireFeature } from "@/modules/settings/feature-gate";
-import { getSocialDefaultChannels, SOCIAL_CONTENT_TYPE_LABELS, SOCIAL_CONTENT_TYPE_SWITCH, SOCIAL_CONTENT_TYPES, SOCIAL_TICK_CHANNEL_LABELS, socialChannelsFor } from "@/modules/social/choices";
+import {
+  getSocialDefaultChannels,
+  SOCIAL_CONTENT_TYPE_LABELS,
+  SOCIAL_CONTENT_TYPE_SWITCH,
+  SOCIAL_CONTENT_TYPES,
+  SOCIAL_DEFAULT_CHANNELS,
+  SOCIAL_TICK_CHANNEL_LABELS,
+  socialDefaultChannelsFor,
+} from "@/modules/social/choices";
 
 export const metadata: Metadata = { title: "Post everywhere defaults" };
 
@@ -28,10 +35,12 @@ export default async function SocialDefaultsPage() {
     label: SOCIAL_CONTENT_TYPE_LABELS[type],
     switchOn: on.has(SOCIAL_CONTENT_TYPE_SWITCH[type]),
     switchKey: SOCIAL_CONTENT_TYPE_SWITCH[type],
-    channels: socialChannelsFor(type),
+    channels: socialDefaultChannelsFor(type),
     checked: defaults[type],
   }));
-  const columns = SOCIAL_TICK_CHANNELS.map((channel) => ({ channel, label: SOCIAL_TICK_CHANNEL_LABELS[channel] }));
+  // Google Business Profile and LinkedIn are optional: ticked per item only, never by default.
+  const columns = SOCIAL_DEFAULT_CHANNELS.map((channel) => ({ channel, label: SOCIAL_TICK_CHANNEL_LABELS[channel] }));
+  const optionalNote = on.has("social.google_business") || on.has("social.linkedin") ? " Google Business Profile and LinkedIn are never ticked by default: staff tick them for one item at a time." : "";
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
@@ -52,7 +61,7 @@ export default async function SocialDefaultsPage() {
       <SectionCard
         title="Default channels"
         headingLevel="h2"
-        description="Google is told about requirement posters only (job pages). Worker stories are posted with the trade, country and link only, never the name, words or photo; they start with no channels. A switch that is off stops that type being posted at all."
+        description={`Google is told about requirement posters only (job pages). Worker stories are posted with the trade, country and link only, never the name, words or photo; they start with no channels. A switch that is off stops that type being posted at all.${optionalNote}`}
       >
         <SocialDefaultsForm rows={rows} columns={columns} canEdit={canEdit} />
       </SectionCard>

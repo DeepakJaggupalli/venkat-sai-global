@@ -465,6 +465,40 @@ export const FEATURES = {
   // Final admin control sweep of the public website: parts that had no switch of their own.
   "site.language_picker": { default: true, name: "Language and region button in the website header (globe button: page language and region; off = no button, pages keep the language already chosen)", category: "Website" },
   "site.language_first_visit": { default: true, name: "Language and region: ask once on a visitor's first page (off = only the globe button; needs the Language and region button on)", category: "Website" },
+  // Wave 16. u1 Job feed for free job sites (src/modules/job-feed; open published requirement posters and jobs only).
+  "site.job_feed": { default: true, name: "Job feed for free job sites (/job-feed/feed.xml: open published requirement posters and jobs in the XML format Jooble, Careerjet, Talent.com and Adzuna read; never expired, private or draft items)", category: "Website" },
+  "job_feed.list_page": { default: true, name: "Job feed: plain list page of the same open jobs (/job-feed)", category: "Website" },
+  "job_feed.salary": { default: true, name: "Job feed: include the salary when it is published, always with its currency (off = no salaries in the feed)", category: "Website" },
+  "job_feed.jooble": { default: true, name: "Job feed: Jooble copy of the feed (apply links tagged for Jooble)", category: "Website" },
+  "job_feed.careerjet": { default: true, name: "Job feed: Careerjet copy of the feed (apply links tagged for Careerjet)", category: "Website" },
+  "job_feed.talent": { default: true, name: "Job feed: Talent.com copy of the feed (apply links tagged for Talent.com)", category: "Website" },
+  "job_feed.adzuna": { default: true, name: "Job feed: Adzuna copy of the feed (apply links tagged for Adzuna)", category: "Website" },
+  // u2 Google Business Profile and LinkedIn Page posting (src/modules/social; same queue, ticks, log and retries).
+  "social.google_business": { default: true, name: "Post to our Google Business Profile (an update with the link; needs Google's one-time API approval and the owner's login)", category: "Post everywhere" },
+  "social.linkedin": { default: true, name: "Post to our LinkedIn Page (needs LinkedIn's one-time approval of the app and the owner's login)", category: "Post everywhere" },
+  // u3 Telegram job alerts bot for workers (src/modules/telegram-alerts; only chats that pressed Start).
+  "telegram_alerts.bot": { default: true, name: "Telegram job alerts bot for workers (workers press Start, pick trades, countries and a language; stays off until the bot token is set on its admin page)", category: "Notifications" },
+  "telegram_alerts.sending": { default: true, name: "Telegram job alerts: send alerts (off = pause all sending; the bot still answers)", category: "Notifications" },
+  "telegram_alerts.requirements": { default: true, name: "Telegram job alerts: new requirement posters", category: "Notifications" },
+  "telegram_alerts.jobs": { default: true, name: "Telegram job alerts: new jobs on /jobs", category: "Notifications" },
+  "telegram_alerts.links": { default: true, name: "Telegram job alerts: Get alerts on Telegram link on the requirements page and the People Portal job alerts page", category: "Website" },
+  // u4 Care after flying (extends worker check-ins, help requests and salary checks).
+  "care.after_flying": { default: true, name: "Care after flying (check-ins after arrival and at month 1, 3 and 6 instead of the two classic check-ins; needs safety check-ins on)", category: "Recruitment" },
+  "care.arrival": { default: true, name: "Care after flying: arrival check-in (reached safely, accommodation OK)", category: "Recruitment" },
+  "care.month_1": { default: true, name: "Care after flying: month 1 check-in", category: "Recruitment" },
+  "care.month_3": { default: true, name: "Care after flying: month 3 check-in", category: "Recruitment" },
+  "care.month_6": { default: true, name: "Care after flying: month 6 check-in", category: "Recruitment" },
+  "care.accommodation_question": { default: true, name: "Care after flying: ask whether the accommodation is OK", category: "Recruitment" },
+  "care.notify": { default: true, name: "Care after flying: tell the worker's own People Portal account when a check-in is due (in-app, email and phone push)", category: "Notifications" },
+  "care.portal_card": { default: true, name: "Care after flying: check-in card on the People Portal home", category: "People Portal" },
+  "care.help_task": { default: true, name: "Care after flying: I need help also makes an urgent staff task", category: "Recruitment" },
+  // u5 Document scanner for workers (in the browser only; no outside service, no AI).
+  "files.doc_scanner": { default: true, name: "Document scanner for workers (camera or photo: crop, straighten, brighten, then one PDF under the upload limit)", category: "Website" },
+  "talent.doc_scanner": { default: true, name: "Document scanner in the People Portal (travel documents and profile papers)", category: "People Portal" },
+  "site.doc_scanner": { default: true, name: "Document scanner on the private upload links (/documents/<link> and the Send your CV documents page)", category: "Website" },
+  // u6 Site health watch (GitHub Actions check every 15 minutes; the workflow itself follows a repository variable).
+  "system.health_route": { default: true, name: "Public health check /api/v1/health (status, version and database reachability only; off = page not found)", category: "Command Centre" },
+  "system.health_card": { default: true, name: "Site health watch card on System (how the GitHub check works and a link to its run history)", category: "Command Centre" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

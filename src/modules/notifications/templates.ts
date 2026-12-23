@@ -925,6 +925,13 @@ Your billing dispute is now **{{statusLabel}}**.{{#resolution}} Resolution: {{re
     cta: "Open my leave",
     sample: { recipientName: S.recipientName, decision: "approved", dates: "29 to 31 December 2026", days: "3 days", note: "Sample note entered by the manager." },
   },
+  // Care after flying (src/modules/checkins/care.ts): to the worker's own account; the kind and the private link only.
+  "care.checkin_due": {
+    subject: "How are you doing abroad?",
+    body: `${HELLO}\n\n{{#kind}}It is time for your **{{kind}}** check-in. {{/kind}}Please tell us you are safe and well. It takes one minute, and only the Venkat Sai team sees your answers, never your employer.{{#link}}\n\nOpen your check-in: {{link}}{{/link}}\n\nIf you need help now, press I need help on the check-in page or message us on WhatsApp. We never charge workers for a job.`,
+    cta: "Answer now",
+    sample: { recipientName: S.recipientName, kind: "Month 1", link: "https://example.com/checkin/SAMPLECODE00" },
+  },
   "message.received": {
     subject: "New message{{#subject}}: {{subject}}{{/subject}}",
     body: "{{#senderName}}{{senderName}}{{/senderName}}{{^senderName}}Someone{{/senderName}} sent a new message{{#subject}} in \"{{subject}}\"{{/subject}}.{{#excerpt}}\n\n{{excerpt}}{{/excerpt}}",

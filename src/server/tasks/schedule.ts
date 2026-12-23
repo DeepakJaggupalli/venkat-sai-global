@@ -37,7 +37,7 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "exports.weekly", everyMinutes: 60, description: "Send the weekly export links on the day and hour each schedule sets (India time)", feature: "exports.schedules" },
   { type: "training.batch_reminders", everyMinutes: 1440, description: "Remind enrolled candidates about upcoming batches and assessments (reminders follow their switch; starting batches and expiring certificates always run)" },
   { type: "documents.auto_create", everyMinutes: 1440, description: "Create missing certificates and letters for finished courses and interns (they wait for approval)", feature: "documents.auto_create" },
-  { type: "checkins.create", everyMinutes: 1440, description: "Make the 7-day and 30-day safety check-ins for workers who travelled", feature: "ops.worker_checkins" },
+  { type: "checkins.create", everyMinutes: 1440, description: "Make the safety check-ins for workers who travelled (the classic two on the days in Settings, or with care after flying on, the arrival, month 1, month 3 and month 6 check-ins) and tell the worker's own account", feature: "ops.worker_checkins" },
   { type: "family_contacts.sync", everyMinutes: 15, description: "Message families when a worker abroad checks in safely (SMS when switched on, otherwise a WhatsApp message for staff)", feature: "ops.family_contacts" },
   { type: "family_contacts.cleanup", everyMinutes: 1440, description: "Delete family contacts after the retention period or when the worker did not travel" },
   { type: "employer_feedback.create", everyMinutes: 1440, description: "Ask employers for feedback on placed workers (90 days after travel by default)", feature: "ops.employer_feedback" },
@@ -59,4 +59,5 @@ export const RECURRING_TASKS: RecurringTask[] = [
   { type: "campus_drives.purge", everyMinutes: 1440, description: "Remove students' link sign-ups of campus drives that ended more than the days set in Settings" },
   { type: "duplicates.finalise", everyMinutes: 1440, description: "Close the undo window of CV merges older than the days set in Settings", feature: "ops.duplicate_merge" },
   { type: "compliance.daily", everyMinutes: 1440, description: "Remind staff of company compliance dates coming up or overdue, and of eMigrate permissions whose validity ends soon (each part has its own switch)", feature: "ops.compliance" },
+  { type: "telegram_alerts.cleanup", everyMinutes: 1440, description: "Delete Telegram job alert records older than 90 days and workers who stopped the bot more than 30 days ago" },
 ];

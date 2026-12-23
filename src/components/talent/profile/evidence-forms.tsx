@@ -67,7 +67,7 @@ export function CredentialForm({
         ]}
       />
       <p className="text-sm text-muted-foreground">{t("issuer.venkatSaiNote")}</p>
-      <FileUpload purpose="candidate_credential" name="fileId" label={t("field.credentialCopy")} description={t("field.credentialCopy.hint")} defaultFiles={item?.file ? [item.file] : []} />
+      <FileUpload scan purpose="candidate_credential" name="fileId" label={t("field.credentialCopy")} description={t("field.credentialCopy.hint")} defaultFiles={item?.file ? [item.file] : []} />
       {skills.length ? (
         <CheckboxGroup name="linkedSkillIds" legend={t("field.linkedSkills")} hint={t("field.linkedSkills.hint")} options={skills} defaultValue={linkedSkillIds} state={state} columns={3} />
       ) : null}
@@ -96,6 +96,7 @@ export function DocumentForm({ action, item, countries }: { action: FormAction; 
       </FieldGrid>
       <div>
         <FileUpload
+          scan
           purpose="candidate_document"
           name="fileId"
           label={item ? t("field.replaceFile") : t("field.documentFile")}

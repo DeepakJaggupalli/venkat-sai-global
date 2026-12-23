@@ -9,6 +9,7 @@ import { sp as pick, type SearchParams } from "@/lib/http";
 import { listDocumentsForLink, resolveCvDocumentLink } from "@/modules/operations/cv-submission-documents";
 import { CV_DOCUMENT_ACCEPT, CV_DOCUMENT_KIND_HINTS, CV_DOCUMENT_KIND_LABELS, CV_DOCUMENT_KIND_VALUES, CV_DOCUMENT_MAX_BYTES, CV_DOCUMENT_TYPES_LABEL } from "@/modules/operations/cv-submission-schemas";
 import { requireFeature } from "@/modules/settings/feature-gate";
+import { scannerFor } from "@/modules/doc-scanner/config";
 
 export const metadata: Metadata = {
   title: "Add your documents",
@@ -55,6 +56,7 @@ export default async function SendCvDocumentsPage({ searchParams }: { searchPara
                   className="mt-6"
                   endpoint="/send-cv/documents/upload"
                   fields={{ token }}
+                  scanner={await scannerFor("site")}
                   kinds={kinds}
                   maxBytes={CV_DOCUMENT_MAX_BYTES}
                   accept={CV_DOCUMENT_ACCEPT}

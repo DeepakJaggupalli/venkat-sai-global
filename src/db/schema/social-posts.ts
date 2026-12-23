@@ -16,12 +16,15 @@ import { check, index, pgTable, smallint, text, uniqueIndex, uuid } from "drizzl
 import { pk, timestamps, tstz } from "./_shared";
 import { files, users } from "./core";
 
-/** Where a row goes. instagram_story is queued with an instagram feed post while social.instagram_story is on. */
-export const SOCIAL_CHANNELS = ["facebook", "instagram", "instagram_story", "telegram", "google"] as const;
+/**
+ * Where a row goes. instagram_story is queued with an instagram feed post while social.instagram_story is on.
+ * google_business (Google Business Profile update) and linkedin (LinkedIn Page post) are optional, ticked per item.
+ */
+export const SOCIAL_CHANNELS = ["facebook", "instagram", "instagram_story", "telegram", "google", "google_business", "linkedin"] as const;
 export type SocialChannel = (typeof SOCIAL_CHANNELS)[number];
 
 /** The channels staff tick in "Also post to" (instagram_story follows its own switch). */
-export const SOCIAL_TICK_CHANNELS = ["facebook", "instagram", "telegram", "google"] as const;
+export const SOCIAL_TICK_CHANNELS = ["facebook", "instagram", "telegram", "google", "google_business", "linkedin"] as const;
 export type SocialTickChannel = (typeof SOCIAL_TICK_CHANNELS)[number];
 
 /** post = a social post; url_updated / url_deleted = Google Indexing API notices (channel google only). */

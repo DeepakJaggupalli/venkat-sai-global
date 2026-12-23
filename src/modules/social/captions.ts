@@ -49,7 +49,8 @@ export async function loadCaptionLines(): Promise<CaptionLines> {
 
 /**
  * The caption for one channel, with the no-fee line always included, the registration line, hashtags and the extra
- * Telugu/Hindi line when set, trimmed to the channel's limit (Telegram 1024, Instagram 2200, Facebook 5000).
+ * Telugu/Hindi line when set, trimmed to the channel's limit (CAPTION_LIMITS: Telegram 1024, Google Business Profile 1500, Instagram 2200,
+ * LinkedIn 3000, Facebook 5000).
  * `url` is the link to print (with tracking tags).
  */
 export async function renderSocialCaption(details: SocialSourceDetails, channel: SocialChannel, url: string): Promise<string> {

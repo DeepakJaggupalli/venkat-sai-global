@@ -57,13 +57,15 @@ export const BUILT_IN_CAPTION_TEMPLATES: Record<SocialContentType, string> = {
   training_batch: `{title}\nStarts: {date}\n\n{summary}\n\nJoin the batch: {link}\n\n${FOOTER}`,
 };
 
-/** Longest caption per channel: Telegram photo captions 1024, Instagram 2200, Facebook 5000. */
+/** Longest caption per channel: Telegram photo captions 1024, Google Business Profile updates 1500, Instagram 2200, LinkedIn 3000, Facebook 5000. */
 export const CAPTION_LIMITS: Record<SocialChannel, number> = {
   facebook: 5000,
   instagram: 2200,
   instagram_story: 2200,
   telegram: 1024,
   google: 5000,
+  google_business: 1500,
+  linkedin: 3000,
 };
 
 /** The lines from the Social captions settings (blank = not set; the no-fee line falls back to the default). */

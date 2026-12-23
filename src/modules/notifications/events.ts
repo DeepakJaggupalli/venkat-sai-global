@@ -226,6 +226,10 @@ export const NOTIFICATION_EVENTS = {
   // declined, with the manager's note.
   "leave.requested": e("A staff member asked for leave (managers)", "organization", ["in_app", "email"]),
   "leave.decided": e("Your leave request was approved or declined (staff)", "organization", ["in_app", "email"]),
+  // Wave 16. Care after flying (src/modules/care): to the worker's own account (linked by verified phone) when a care
+  // check-in is due; the kind and the private link only. Category "account" on purpose (as salary.check_due): it adds no
+  // channel to the recruitment preference defaults.
+  "care.checkin_due": e("Tell us how you are doing abroad (care check-in)", "account", ["in_app", "email"]),
 
   // Billing
   "billing.invoice_issued": e("Invoice issued", "billing", ["in_app", "email"], true),

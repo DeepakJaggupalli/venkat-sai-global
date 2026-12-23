@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { logger } from "@/lib/logger";
+import { isFeatureEnabled } from "@/modules/settings";
 
 import packageJson from "../../../../../package.json";
 
@@ -11,6 +12,8 @@ import packageJson from "../../../../../package.json";
  * secrets or internal error details.
  *   200 { status: "ok", version, uptimeSeconds, time, checks: { database: { status: "ok", latencyMs } } }
  *   503 { status: "error", …, checks: { database: { status: "error", latencyMs } } }
+ *   404 { status: "off" } while the switch system.health_route is off (Settings, Modules).
+ * Watched every 15 minutes by .github/workflows/site-health.yml (see src/modules/site-health/README.md).
  */
 export const dynamic = "force-dynamic";
 
@@ -35,7 +38,28 @@ async function pingDatabase(): Promise<{ status: "ok" | "error"; latencyMs: numb
   }
 }
 
+/**
+ * The switch is read from the database; when that read fails or takes longer than the ping timeout (database down),
+ * the route counts as on so the 503 is still reported.
+ */
+async function routeOn(): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      isFeatureEnabled("system.health_route"),
+      new Promise<boolean>((resolve) => {
+        timer = setTimeout(() => resolve(true), DB_TIMEOUT_MS);
+      }),
+    ]);
+  } catch {
+    return true;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function GET(): Promise<Response> {
+  if (!(await routeOn())) return Response.json({ status: "off" }, { status: 404, headers: { "Cache-Control": "no-store" } });
   const database = await pingDatabase();
   const ok = database.status === "ok";
   return Response.json(

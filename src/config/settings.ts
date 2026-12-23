@@ -407,6 +407,30 @@ export const SETTINGS = {
   // Import centre (t5).
   "imports.max_rows": { default: 2000, label: "Import centre: rows one Excel file may hold", group: "Import centre" },
   "imports.undo_hours": { default: 24, label: "Import centre: an import can be undone for this many hours", group: "Import centre" },
+  // Wave 16: job feed, Google Business Profile and LinkedIn posting, Telegram job alerts, care after flying, document scanner, site health.
+  // Job feed (u1).
+  "job_feed.cache_minutes": { default: 30, label: "Job feed: keep the built feed for this many minutes before building it again", group: "Job feed" },
+  "job_feed.max_items": { default: 500, label: "Job feed: most jobs in the feed (newest first)", group: "Job feed" },
+  // Google Business Profile and LinkedIn Page (u2; secrets written only by Social accounts).
+  "social.google_business_credentials": { default: "", label: "Google Business Profile connection (encrypted)", group: "Social account secrets" },
+  "social.linkedin_credentials": { default: "", label: "LinkedIn Page connection (encrypted)", group: "Social account secrets" },
+  "social.google_business_daily_limit": { default: 10, label: "Google Business Profile: posts per rolling 24 hours", group: "Social accounts" },
+  "social.linkedin_daily_limit": { default: 20, label: "LinkedIn Page: posts per rolling 24 hours", group: "Social accounts" },
+  // Telegram job alerts (u3; the bot token is written only by the Telegram job alerts page).
+  "telegram_alerts.bot_credentials": { default: "", label: "Telegram job alerts bot: token and webhook secret (encrypted)", group: "Telegram alerts secrets" },
+  "telegram_alerts.daily_cap": { default: 5, label: "Telegram job alerts: most alerts one worker gets in a day", group: "Telegram job alerts" },
+  "telegram_alerts.trades": { default: "", label: "Telegram job alerts: trades offered in the bot, separated by commas (blank = the trades on open requirement posters)", group: "Telegram job alerts" },
+  // Care after flying (u4).
+  "care.arrival_day": { default: 3, label: "Care after flying: arrival check-in (days after travel)", group: "Care after flying" },
+  "care.month1_day": { default: 30, label: "Care after flying: month 1 check-in (days after travel)", group: "Care after flying" },
+  "care.month3_day": { default: 90, label: "Care after flying: month 3 check-in (days after travel)", group: "Care after flying" },
+  "care.month6_day": { default: 180, label: "Care after flying: month 6 check-in (days after travel)", group: "Care after flying" },
+  "care.extra_contacts": { default: "", label: "Care after flying: our own help contact shown under the official ones (blank = none)", group: "Care after flying" },
+  // Document scanner (u5).
+  "scanner.max_pages": { default: 10, label: "Document scanner: most pages in one PDF", group: "Document scanner" },
+  "scanner.page_long_side": { default: 1600, label: "Document scanner: longest side of each page in pixels before the PDF is made", group: "Document scanner" },
+  // Site health watch (u6).
+  "site_health.repo_url": { default: "", label: "Site health watch: GitHub repository address for the run history link (blank = no link)", group: "Site health" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

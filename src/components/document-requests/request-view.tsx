@@ -8,6 +8,7 @@ import type { DocumentRequestItemStatus } from "@/db/schema/document-requests";
 import type { TFunction } from "@/i18n/server";
 import { itemName } from "@/modules/document-requests/i18n";
 import type { PersonRequestView } from "@/modules/document-requests/queries";
+import type { ScannerConfig } from "@/modules/doc-scanner/types";
 import { canUploadItem, itemCounts, UPLOAD_ACCEPT, UPLOAD_MAX_BYTES } from "@/modules/document-requests/rules";
 import { CV_DOCUMENT_KIND_HINTS } from "@/modules/operations/cv-submission-schemas";
 import { uploaderLabels } from "@/modules/travel-documents/labels";
@@ -45,7 +46,7 @@ export function DocumentRequestView({
   tTravel: TFunction;
   expiresText: string;
   /** The upload route and its fields; null when the page is read-only (closed request). */
-  upload: { endpoint: string; fields: Record<string, string> } | null;
+  upload: { endpoint: string; fields: Record<string, string>; scanner?: ScannerConfig | null } | null;
   headingLevel?: "h2" | "h3";
 }) {
   const Heading = headingLevel;
@@ -104,6 +105,7 @@ export function DocumentRequestView({
             key={uploadable.map((i) => `${i.id}:${i.status}`).join("|")}
             endpoint={upload.endpoint}
             fields={upload.fields}
+            scanner={upload.scanner}
             kinds={uploadable.map((i) => ({ value: i.id, label: itemName(tTravel, i) }))}
             maxBytes={UPLOAD_MAX_BYTES}
             accept={UPLOAD_ACCEPT}
