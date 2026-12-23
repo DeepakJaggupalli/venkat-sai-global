@@ -5,7 +5,7 @@ import { and, asc, count, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import type { FeatureKey } from "@/config/features";
 import { db } from "@/db";
 import { cmsEntries, countries, jobCategories, jobs } from "@/db/schema";
-import { telegramAlertSends, telegramSubscribers, type TelegramAlertLocale, type TelegramAlertSource } from "@/db/schema/telegram-alerts";
+import { TELEGRAM_ALERT_LOCALES, telegramAlertSends, telegramSubscribers, type TelegramAlertLocale, type TelegramAlertSource } from "@/db/schema/telegram-alerts";
 import { formatPay } from "@/components/public/requirements/data";
 import { absoluteUrl } from "@/lib/env";
 import { formatSalaryRange } from "@/lib/format";
@@ -17,7 +17,7 @@ import { loadCaptionLines } from "@/modules/social/captions";
 
 import { telegramCall, telegramFailureText, type TelegramCallResult } from "./api";
 import { loadBotCredentials } from "./credentials";
-import { telegramT } from "./i18n";
+import { loadTelegramT, type TelegramT } from "./i18n";
 
 /**
  * telegram_alerts.send { type, id }: the alert for one newly published requirement poster or job to every active
@@ -137,8 +137,8 @@ async function loadJob(id: string): Promise<AlertItem | null> {
   };
 }
 
-export function alertText(type: TelegramAlertSource, item: AlertItem, locale: TelegramAlertLocale, noFeeLine: string): string {
-  const t = telegramT(locale);
+/** The alert in one language (`t`: loadTelegramT of the subscriber's language). */
+export function alertText(type: TelegramAlertSource, item: AlertItem, t: TelegramT, noFeeLine: string): string {
   const lines = [t(type === "job" ? "alert.job" : "alert.requirement"), item.title.slice(0, 200)];
   if (item.countryName) lines.push(t("alert.country", { country: item.countryName }));
   if (item.trades.length) lines.push(t("alert.trades", { trades: item.trades.slice(0, 10).join(", ").slice(0, 1000) }));
@@ -168,14 +168,10 @@ export async function sendTelegramAlert(type: TelegramAlertSource, id: string): 
   if (!item) return null;
 
   const [cap, lines] = await Promise.all([getSetting("telegram_alerts.daily_cap"), loadCaptionLines()]);
-  const texts = new Map<TelegramAlertLocale, string>();
-  const textFor = (locale: TelegramAlertLocale) => {
-    const cached = texts.get(locale);
-    if (cached) return cached;
-    const text = alertText(type, item, locale, lines.noFeeLine);
-    texts.set(locale, text);
-    return text;
-  };
+  // The alert in every bot language, built once with the staff's Website text changes on top of the code text.
+  const translators = await Promise.all(TELEGRAM_ALERT_LOCALES.map((locale) => loadTelegramT(locale)));
+  const texts = new Map<TelegramAlertLocale, string>(TELEGRAM_ALERT_LOCALES.map((locale, i) => [locale, alertText(type, item, translators[i]!, lines.noFeeLine)]));
+  const textFor = (locale: TelegramAlertLocale) => texts.get(locale) ?? texts.get("en")!;
 
   let lastSendAt = 0;
   let afterId: string | null = null;

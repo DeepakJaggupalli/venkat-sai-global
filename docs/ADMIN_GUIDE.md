@@ -1159,7 +1159,17 @@ and nothing saved is deleted. Nothing here charges a worker; feed and alert text
   adds the **Open run history** link. GitHub pauses scheduled runs after 60 days without repository activity
   (re-enable on the Actions tab); on a private repository the check uses about 2,900 Actions minutes a month.
 - **Words:** the Hindi and Telugu of the Telegram bot, the care check-ins and the scanner were written by developers
-  and need a native speaker's review.
+  and need a native speaker's review. All three are editable in English, Hindi and Telugu in Website text
+  (`/admin/content/text`, §3w; scopes "Telegram job alerts (bot messages and link)", "Care after flying (worker
+  check-ins)" and "Document scanner"): a published change reaches the next bot message, alert, check-in page or
+  scanner. The stop words that end Telegram alerts stay as in the code whatever the text says.
+- **Privacy policy starter text**: the starter privacy policy now also says what the Telegram bot keeps (chat number
+  and choices only; deleted 30 days after stop), that care check-in answers are staff-only and never shown to
+  employers, that scanned photos stay on the phone until the worker uploads the PDF, and that for our social accounts
+  we keep only the providers' tokens, encrypted, never passwords. A live site keeps its published page: **owner
+  to-do** — open Content, Legal pages, Privacy policy and paste the three new list items ("Telegram job alerts",
+  "Check-ins after you travel", "Document scanner") after "Website chat", and the social accounts paragraph after the
+  first paragraph of "How we protect it" (all from `src/modules/content/seed-content/legal.ts`), then publish.
 
 ## 3zf. Privacy data map, fuller data downloads, office holidays on the calendar and cookie text
 

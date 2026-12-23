@@ -10,7 +10,7 @@ import { getSetting } from "@/modules/settings";
 import { telegramCall, type InlineButton, type InlineKeyboard } from "./api";
 import { botCountries, botTrades, tradeValue } from "./choices";
 import type { TelegramBotCredentials } from "./credentials";
-import { guessLocale, isStopText, isTelegramLocale, languageName, telegramT, type TelegramT } from "./i18n";
+import { guessLocale, isStopText, isTelegramLocale, languageName, loadTelegramT, type TelegramT } from "./i18n";
 import type { TelegramUpdate } from "./schemas";
 
 /**
@@ -58,8 +58,9 @@ function languageKeyboard(): InlineKeyboard {
 }
 
 /** The language question in all three languages (the worker has not chosen one yet). */
-function languagePrompt(): string {
-  return TELEGRAM_ALERT_LOCALES.map((locale) => telegramT(locale)("language.prompt")).join("\n");
+async function languagePrompt(): Promise<string> {
+  const translators = await Promise.all(TELEGRAM_ALERT_LOCALES.map((locale) => loadTelegramT(locale)));
+  return translators.map((t) => t("language.prompt")).join("\n");
 }
 
 /** Telegram allows 64 bytes of callback data. */
@@ -89,7 +90,7 @@ function countriesKeyboard(t: TelegramT, countries: { code: string; name: string
 }
 
 async function askTrades(ctx: Ctx, row: TelegramSubscriberRow): Promise<void> {
-  const t = telegramT(row.locale);
+  const t = await loadTelegramT(row.locale);
   const trades = await botTrades();
   if (!trades.length) {
     // Nothing to pick from yet: every trade, straight to the countries.
@@ -101,7 +102,7 @@ async function askTrades(ctx: Ctx, row: TelegramSubscriberRow): Promise<void> {
 }
 
 async function askCountries(ctx: Ctx, row: TelegramSubscriberRow): Promise<void> {
-  const t = telegramT(row.locale);
+  const t = await loadTelegramT(row.locale);
   const countries = await botCountries();
   if (!countries.length) {
     await finish(ctx, { ...row, countryCodes: [] });
@@ -112,7 +113,7 @@ async function askCountries(ctx: Ctx, row: TelegramSubscriberRow): Promise<void>
 
 /** Setup done: alerts on, and a confirmation with what was chosen, the daily cap, how to change and how to stop. */
 async function finish(ctx: Ctx, row: TelegramSubscriberRow): Promise<void> {
-  const t = telegramT(row.locale);
+  const t = await loadTelegramT(row.locale);
   await db
     .update(telegramSubscribers)
     .set({ status: "active", setupStep: "done", countryCodes: row.countryCodes, stoppedAt: null })
@@ -141,24 +142,24 @@ async function onStart(ctx: Ctx, languageCode: string | undefined): Promise<void
     .insert(telegramSubscribers)
     .values({ chatId: ctx.chatId, locale, status: "setting_up", setupStep: "language", startedAt: now })
     .onConflictDoUpdate({ target: telegramSubscribers.chatId, set: { status: "setting_up", setupStep: "language", stoppedAt: null, startedAt: now } });
-  const t = telegramT(locale);
-  await send(ctx, `${t("start")}\n${t("privacy")}\n\n${languagePrompt()}`, languageKeyboard());
+  const t = await loadTelegramT(locale);
+  await send(ctx, `${t("start")}\n${t("privacy")}\n\n${await languagePrompt()}`, languageKeyboard());
 }
 
 async function onSettings(ctx: Ctx, row: TelegramSubscriberRow | null, languageCode: string | undefined): Promise<void> {
   if (!isOn(row)) {
-    await send(ctx, telegramT(row?.locale ?? guessLocale(languageCode))("notStarted"));
+    await send(ctx, (await loadTelegramT(row?.locale ?? guessLocale(languageCode)))("notStarted"));
     return;
   }
   await db.update(telegramSubscribers).set({ setupStep: "language" }).where(eq(telegramSubscribers.id, row.id));
-  await send(ctx, languagePrompt(), languageKeyboard());
+  await send(ctx, await languagePrompt(), languageKeyboard());
 }
 
 async function onStop(ctx: Ctx, row: TelegramSubscriberRow | null, languageCode: string | undefined): Promise<void> {
   if (isOn(row)) {
     await db.update(telegramSubscribers).set({ status: "stopped", stoppedAt: new Date() }).where(eq(telegramSubscribers.id, row.id));
   }
-  await send(ctx, telegramT(row?.locale ?? guessLocale(languageCode))("stopped"));
+  await send(ctx, (await loadTelegramT(row?.locale ?? guessLocale(languageCode)))("stopped"));
 }
 
 async function onText(ctx: Ctx, text: string, languageCode: string | undefined): Promise<void> {
@@ -167,7 +168,7 @@ async function onText(ctx: Ctx, text: string, languageCode: string | undefined):
   const row = await findSubscriber(ctx.chatId);
   if (isStopText(value)) return onStop(ctx, row, languageCode);
   if (SETTINGS_RE.test(value)) return onSettings(ctx, row, languageCode);
-  const t = telegramT(row?.locale ?? guessLocale(languageCode));
+  const t = await loadTelegramT(row?.locale ?? guessLocale(languageCode));
   await send(ctx, isOn(row) ? t("help") : t("notStarted"));
 }
 
@@ -180,8 +181,8 @@ function toggle(list: readonly string[], value: string): string[] | "full" {
 /** Answers a button press. Returns the short notice to show on the button press, or undefined. */
 async function onButton(ctx: Ctx, messageId: number | null, data: string, languageCode: string | undefined): Promise<string | undefined> {
   const row = await findSubscriber(ctx.chatId);
-  if (!isOn(row)) return telegramT(row?.locale ?? guessLocale(languageCode))("notStarted");
-  const t = telegramT(row.locale);
+  if (!isOn(row)) return (await loadTelegramT(row?.locale ?? guessLocale(languageCode)))("notStarted");
+  const t = await loadTelegramT(row.locale);
   // Split at the first colon only: a trade value may itself contain one.
   const colon = data.indexOf(":");
   const kind = colon < 0 ? data : data.slice(0, colon);

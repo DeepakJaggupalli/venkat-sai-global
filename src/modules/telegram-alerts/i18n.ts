@@ -3,6 +3,7 @@ import "server-only";
 import { TELEGRAM_ALERT_LOCALES, type TelegramAlertLocale } from "@/db/schema/telegram-alerts";
 import { DEFAULT_LOCALE, LOCALE_LABELS, translate } from "@/i18n/config";
 import { MESSAGES } from "@/i18n/messages";
+import { overrideT } from "@/modules/public-text/runtime";
 
 /**
  * The bot's words (namespace worker-telegram, en/hi/te, server-side only; Hindi and Telugu await native-speaker
@@ -17,6 +18,11 @@ export function telegramT(locale: TelegramAlertLocale): TelegramT {
   const messages = MESSAGES[locale][NAMESPACE];
   const fallback = MESSAGES[DEFAULT_LOCALE][NAMESPACE];
   return (key, vars) => translate(messages, fallback, key, vars, locale);
+}
+
+/** telegramT with the staff's changes from Website text (scope worker-telegram) on top; the code text while none. */
+export async function loadTelegramT(locale: TelegramAlertLocale): Promise<TelegramT> {
+  return overrideT(telegramT(locale), NAMESPACE, locale);
 }
 
 export function isTelegramLocale(value: unknown): value is TelegramAlertLocale {

@@ -43,9 +43,8 @@ export type SocialAccountOverview = {
   choosing: boolean;
 };
 
-/** One account's last check (the setting's type lists the first four accounts; the same shape serves all of them). */
-type StatusEntry = NonNullable<SocialAccountStatusSetting["facebook"]>;
-type StatusMap = Partial<Record<SocialAccount, StatusEntry>>;
+/** One account's last check (indexing by SocialAccount stops compiling if the setting's type misses an account). */
+type StatusEntry = NonNullable<SocialAccountStatusSetting[SocialAccount]>;
 
 function assertCanConnect(ctx: StaffContext): void {
   if (!staffCan(ctx, "settings.integrations")) throw new ActionError("You do not have permission to connect social accounts.");
@@ -61,17 +60,17 @@ async function assertPostingOn(): Promise<void> {
  */
 export async function setSocialAccountStatus(account: SocialAccount, entry: StatusEntry): Promise<void> {
   const [row] = await db.select({ value: platformSettings.value }).from(platformSettings).where(eq(platformSettings.key, "social.account_status")).limit(1);
-  const current = (row?.value ?? {}) as StatusMap;
+  const current = (row?.value ?? {}) as SocialAccountStatusSetting;
   const error = entry.error ? entry.error.slice(0, 300) : undefined;
-  const next: StatusMap = { ...current, [account]: { ...entry, error } };
-  await setSetting("social.account_status", next as SocialAccountStatusSetting, null);
+  const next: SocialAccountStatusSetting = { ...current, [account]: { ...entry, error } };
+  await setSetting("social.account_status", next, null);
 }
 
 /** Plain-English status of every account for the Social accounts page (no secrets). */
 export async function getSocialAccountsOverview(): Promise<SocialAccountOverview[]> {
   const [credentials, status, googleBusiness, linkedin, ...switches] = await Promise.all([
     loadSocialCredentials(),
-    getSetting("social.account_status") as Promise<StatusMap>,
+    getSetting("social.account_status"),
     loadSocialOAuthStored("google_business"),
     loadSocialOAuthStored("linkedin"),
     ...SOCIAL_ACCOUNTS.map((account) => isFeatureEnabled(SOCIAL_ACCOUNT_SWITCH[account])),

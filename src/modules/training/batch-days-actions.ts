@@ -20,6 +20,8 @@ import { recordBatchTradeTestResults, scheduleBatchTradeTests } from "./batch-tr
  */
 
 const FEATURE = "training.batch_attendance" as const;
+/** Every action here is used only from /admin/training/batches pages: refused while the Training area is off. */
+const AREA = "admin.training" as const;
 
 function revalidateBatch(batchId: string): void {
   revalidatePath(`/admin/training/batches/${batchId}`, "layout");
@@ -39,7 +41,7 @@ function plural(n: number, one: string, many: string): string {
 
 export const saveBatchTimetableAction = createFormAction(batchTimetableSchema, async (input) => {
   const staff = await requireStaff("training.manage");
-  await assertFeature(FEATURE);
+  await assertFeature(AREA, FEATURE);
   await saveBatchTimetable(staff, input);
   revalidateBatch(input.batchId);
   return ok(undefined, "Trade and timetable saved.");
@@ -47,7 +49,7 @@ export const saveBatchTimetableAction = createFormAction(batchTimetableSchema, a
 
 export const recordDayAttendanceAction = createFormAction(dayAttendanceSchema, async (input) => {
   const staff = await requireStaff("training.manage");
-  await assertFeature(FEATURE);
+  await assertFeature(AREA, FEATURE);
   const { saved } = await recordDayAttendance(staff, input);
   revalidateBatch(input.batchId);
   return ok({ saved }, `Attendance saved for ${plural(saved, "trainee", "trainees")}.`);
@@ -55,7 +57,7 @@ export const recordDayAttendanceAction = createFormAction(dayAttendanceSchema, a
 
 export const enrolLearnersAction = createFormAction(enrolLearnersSchema, async (input) => {
   const staff = await requireStaff("training.manage");
-  await assertFeature(FEATURE);
+  await assertFeature(AREA, FEATURE);
   const { enrolled, failed } = await enrolCandidatesByStaff(staff, input.batchId, input.candidateIds);
   revalidateBatch(input.batchId);
   if (!enrolled) throw new ActionError(`Nobody was enrolled.${problems(failed)}`);
@@ -74,7 +76,7 @@ function scheduledInstant(staff: StaffContext, local: string, zones: (string | u
 
 export const scheduleBatchTradeTestsAction = createFormAction(batchTradeTestScheduleSchema, async ({ scheduledAtLocal, timezone, browserTimeZone, ...input }) => {
   const staff = await requireStaff("recruitment.assessments");
-  await assertFeature(FEATURE);
+  await assertFeature(AREA, FEATURE);
   const scheduledAt = scheduledInstant(staff, scheduledAtLocal, [timezone, browserTimeZone]);
   if (!scheduledAt) throw new ActionError("Enter a valid date and time.", { fieldErrors: { scheduledAtLocal: ["Enter a valid date and time"] } });
   const { scheduled, skipped, failed } = await scheduleBatchTradeTests(staff, { ...input, scheduledAt });
@@ -89,7 +91,7 @@ export const scheduleBatchTradeTestsAction = createFormAction(batchTradeTestSche
 
 export const recordBatchTradeTestResultsAction = createFormAction(batchTradeTestResultsSchema, async (input) => {
   const staff = await requireStaff("recruitment.assessments");
-  await assertFeature(FEATURE);
+  await assertFeature(AREA, FEATURE);
   const { saved, published, resultsUpdated, failed } = await recordBatchTradeTestResults(staff, input);
   revalidateBatch(input.batchId);
   revalidatePath("/admin/assessments");
@@ -100,7 +102,7 @@ export const recordBatchTradeTestResultsAction = createFormAction(batchTradeTest
 
 export const makeAttendanceCertificatesAction = createFormAction(attendanceCertificatesSchema, async (input) => {
   const staff = await requireStaff("training.certificates");
-  await assertFeature(FEATURE, "documents.enabled");
+  await assertFeature(AREA, FEATURE, "documents.enabled");
   const { made, skipped, notEligible, approved } = await makeAttendanceCertificates(staff, input);
   revalidateBatch(input.batchId);
   revalidatePath("/admin/documents");

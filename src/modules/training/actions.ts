@@ -67,7 +67,7 @@ async function actorFor(via: Via, staffPermission: PlatformPermission): Promise<
 
 /**
  * Actions that only the Command Centre Training pages call with `via: "admin"`: refused while admin.training is off
- * (after the guard). The Institution Portal, the Assessment centre (issue certificate) and campus drives never are.
+ * (after the guard). The Institution Portal and campus drives never are; issue certificate follows its own area.
  */
 async function trainingAreaActor(via: Via, staffPermission: PlatformPermission): Promise<TrainingActor> {
   const actor = await actorFor(via, staffPermission);
@@ -307,7 +307,10 @@ export const computeBatchResultsAction = createAction(withVia({ batchId: f.uuid(
 // ---------------------------------------------------------------------------
 
 export const issueCertificateAction = createFormAction(issueCertificateSchema.and(z.object({ via: viaField })), async ({ via, ...input }) => {
-  const cert = await issueCertificate(await actorFor(via, "training.certificates"), input);
+  const actor = await actorFor(via, "training.certificates");
+  // Staff issue from a batch (Training area) or from a skill assessment (Assessment centre): that area's switch applies.
+  if (via === "admin") await assertFeature(input.skillAssessmentId ? "admin.assessments" : "admin.training");
+  const cert = await issueCertificate(actor, input);
   revalidateTraining(via, "certificates");
   return ok({ id: cert.id, code: cert.code }, "Certificate issued. The learner has been notified.");
 });

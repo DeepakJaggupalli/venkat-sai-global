@@ -16,6 +16,7 @@ import { ActionError } from "@/lib/actions";
 import { env } from "@/lib/env";
 import { formatDate, formatMoney } from "@/lib/format";
 import { requireCandidate } from "@/modules/candidates/guard";
+import { scannerFor } from "@/modules/doc-scanner/config";
 import { getFiles, toFileSummary } from "@/modules/files";
 import { getApplicationForCandidate } from "@/modules/recruitment/queries";
 import { asCandidate } from "@/modules/recruitment/service";
@@ -79,6 +80,8 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
   const openOffers = app.offers.filter((o) => o.canRespond);
   // Standard items in the candidate's language (worker-travel, by template key); items staff added keep their words.
   const requested = (app.mobilisation?.checklist.filter((c) => c.responsibleParty === "candidate") ?? []).map((c) => ({ ...c, name: travelItemName(tTravel, c), text: travelItemText(tTravel, c) }));
+  // The document scanner on the signed-offer and requested-document uploads (null while files.doc_scanner or talent.doc_scanner is off).
+  const scanner = openOffers.length || requested.some((c) => c.status === "pending" || c.status === "rejected") ? await scannerFor("talent", locale) : null;
   const description = stageDescription(app.stage, locale);
   const helpHref = `/talent/support?application=${encodeURIComponent(app.code)}`;
 
@@ -151,7 +154,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
                   {offer.benefits ? <p className="text-sm whitespace-pre-line">{offer.benefits}</p> : null}
                   {letter ? <FileLink file={letter} /> : null}
                   <p className="text-xs text-muted-foreground">{t("offers.neverPay")}</p>
-                  <OfferResponse offerId={offer.id} />
+                  <OfferResponse offerId={offer.id} scanner={scanner} />
                 </li>
               );
             })}
@@ -200,7 +203,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
                       <StatusBadge tone={item.status === "verified" ? "success" : item.status === "rejected" ? "danger" : item.status === "submitted" ? "info" : "neutral"} size="sm">
                         {enumLabel(t, "checklistStatus", item.status)}
                       </StatusBadge>
-                      {item.status === "pending" || item.status === "rejected" ? <ChecklistSubmit itemId={item.id} itemName={item.name} /> : null}
+                      {item.status === "pending" || item.status === "rejected" ? <ChecklistSubmit itemId={item.id} itemName={item.name} scanner={scanner} /> : null}
                     </div>
                   </li>
                 ))}

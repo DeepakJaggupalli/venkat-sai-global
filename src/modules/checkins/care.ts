@@ -17,7 +17,7 @@ import { sendOne } from "@/modules/push/service";
 import { getSetting, getSettings } from "@/modules/settings";
 import { enabledFeatures, featureOff, featureOn } from "@/modules/settings/feature-gate";
 
-import { careTranslator } from "./i18n";
+import { getCareT } from "./i18n";
 import { CARE_KIND_DAY_SETTINGS, CARE_KIND_FEATURES, CARE_KIND_LABELS, CARE_KINDS_IN_ORDER, checkinPath, checkinQuestions, type CheckinQuestion } from "./labels";
 
 /**
@@ -92,7 +92,7 @@ async function pushToWorker(userId: string, checkinId: string, code: string): Pr
   for (const sub of subs) {
     if (!sub.topics.some((topic) => topic !== STAFF_TOPIC)) continue;
     const locale: Locale = isLocale(sub.locale) ? sub.locale : "en";
-    const t = careTranslator(locale);
+    const t = await getCareT(locale);
     await sendOne(sub, { title: t("push.title"), body: t("push.body"), url: `${checkinPath(code)}?lang=${locale}`, tag: `care-${checkinId}` });
   }
 }

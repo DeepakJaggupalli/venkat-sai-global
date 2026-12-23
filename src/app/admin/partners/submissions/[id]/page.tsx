@@ -141,7 +141,7 @@ export default async function PartnerSubmissionPage({ params }: { params: Promis
                     </div>
                     {f.status === "open" && canResolveFlags ? (
                       <div className="mt-2">
-                        <ReasonDialog action={resolveDuplicateFlagFormAction} hidden={{ flagId: f.id }} triggerLabel="Resolve" title="Resolve this duplicate flag" confirmLabel="Save decision" reasonName="resolutionNotes" reasonLabel="Resolution notes" reasonRequired={false} choice={{ name: "status", label: "Decision", options: FLAG_CHOICES, required: true }} />
+                        <ReasonDialog action={resolveDuplicateFlagFormAction} hidden={{ flagId: f.id, via: "partners" }} triggerLabel="Resolve" title="Resolve this duplicate flag" confirmLabel="Save decision" reasonName="resolutionNotes" reasonLabel="Resolution notes" reasonRequired={false} choice={{ name: "status", label: "Decision", options: FLAG_CHOICES, required: true }} />
                       </div>
                     ) : null}
                   </li>
@@ -172,7 +172,7 @@ export default async function PartnerSubmissionPage({ params }: { params: Promis
                       <div className="mt-2">
                         <ReasonDialog
                           action={updateAttributionFormAction}
-                          hidden={{ attributionId: at.id }}
+                          hidden={{ attributionId: at.id, via: "partners" }}
                           triggerLabel="Update attribution"
                           title="Update this attribution"
                           confirmLabel="Save"

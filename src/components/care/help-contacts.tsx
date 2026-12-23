@@ -5,7 +5,7 @@ import { getOfficeContact } from "@/components/help-requests/office-contact";
 import { helpWhatsappMessage, workerHelpLabels, workerHelpT } from "@/components/help-requests/worker-labels";
 import type { Locale } from "@/i18n/config";
 import { careExtraContacts } from "@/modules/checkins/care";
-import { careTranslator } from "@/modules/checkins/i18n";
+import { getCareT } from "@/modules/checkins/i18n";
 import { helpContactsFor, helpLineEntry } from "@/modules/help-requests/help-lines";
 import { featureOn } from "@/modules/settings/feature-gate";
 
@@ -21,7 +21,7 @@ const LINK = "font-medium text-teal-strong underline underline-offset-4";
  */
 export async function CareHelpContacts({ countryCode, locale }: { countryCode: string | null; locale: Locale }) {
   const [extra, helpOn] = await Promise.all([careExtraContacts(), featureOn("ops.help_requests")]);
-  const care = careTranslator(locale);
+  const care = await getCareT(locale);
   const t = workerHelpT(locale);
   const { numbers } = workerHelpLabels(t, { phoneLast4: null });
   const office = helpOn ? undefined : await getOfficeContact();

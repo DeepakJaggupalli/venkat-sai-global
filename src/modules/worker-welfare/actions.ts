@@ -36,7 +36,8 @@ export const saveCvWelfareAction = createFormAction(saveCvWelfareSchema, async (
 
 export const saveMobilisationWelfareAction = createFormAction(saveMobilisationWelfareSchema, async (input) => {
   const ctx = await requireStaff(WELFARE_PERMISSION);
-  await assertFeature(WELFARE_FEATURE);
+  // Used only from /admin/mobilisation/[id]: also refused while the Mobilisation area is off.
+  await assertFeature("admin.mobilisation", WELFARE_FEATURE);
   const { changed } = await saveMobilisationWelfare(ctx, input);
   revalidatePath(`/admin/mobilisation/${input.mobilisationId}`);
   revalidatePath(WELFARE_PATH);

@@ -1,6 +1,7 @@
 import { Plane } from "lucide-react";
 import type { Metadata } from "next";
 
+import { ScannerProvider } from "@/components/doc-scanner/scanner-context";
 import { HelpNumbers } from "@/components/help-requests/help-numbers";
 import { getOfficeContact } from "@/components/help-requests/office-contact";
 import { helpWhatsappMessage, workerHelpLabels } from "@/components/help-requests/worker-labels";
@@ -15,6 +16,7 @@ import { helpContactsFor } from "@/modules/help-requests/help-lines";
 import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 import { todayInZone } from "@/modules/training/rules";
 import { getTravelOverview } from "@/modules/travel-documents/queries";
+import { needsWorker } from "@/modules/travel-documents/rules";
 import { scannerFor } from "@/modules/doc-scanner/config";
 import { TRAVEL_SOURCES_REVIEWED_ON } from "@/modules/travel-documents/sources";
 
@@ -88,7 +90,9 @@ export default async function TalentTravelPage() {
   }
 
   const helpLabels = workerHelpLabels(tHelp, { phoneLast4: null }).numbers;
-  const scanner = overview.cvs.some((cv) => cv.uploadToken) ? await scannerFor("talent", locale) : null;
+  // The document scanner for the CV upload links and the checklist uploads (null while files.doc_scanner or talent.doc_scanner is off).
+  const scanner =
+    overview.cvs.some((cv) => cv.uploadToken) || overview.mobilisations.some((j) => j.mobilisation.checklist.some(needsWorker)) ? await scannerFor("talent", locale) : null;
   const destination = overview.mobilisations[0]?.destinationCountryCode ?? overview.cvs[0]?.countryCode ?? null;
 
   return (
@@ -96,18 +100,20 @@ export default async function TalentTravelPage() {
       {header}
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <div className="min-w-0 space-y-6 xl:col-span-2">
-          {overview.mobilisations.map((journey) => (
-            <MobilisationCard
-              key={journey.mobilisation.id}
-              journey={journey}
-              passportExpiry={candidate.passportExpiry}
-              today={today}
-              locale={locale}
-              t={t}
-              tJobs={tJobs}
-              formatIsoDate={formatIsoDate}
-            />
-          ))}
+          <ScannerProvider config={scanner}>
+            {overview.mobilisations.map((journey) => (
+              <MobilisationCard
+                key={journey.mobilisation.id}
+                journey={journey}
+                passportExpiry={candidate.passportExpiry}
+                today={today}
+                locale={locale}
+                t={t}
+                tJobs={tJobs}
+                formatIsoDate={formatIsoDate}
+              />
+            ))}
+          </ScannerProvider>
           {overview.cvs.map((cv) => (
             <CvTravelCard
               scanner={scanner}

@@ -41,9 +41,13 @@ export type DocumentTemplatesSetting = Record<string, { title?: string; body?: s
 /**
  * Post everywhere (src/modules/social): last connection check per account, written by Test connection and by the
  * posting task. state: not_connected | connected | error. name = Page, account or channel name shown to staff.
+ * Keys: every account of SOCIAL_ACCOUNTS in src/modules/social/rules.ts (kept in step by hand: this file is client-safe).
  */
 export type SocialAccountStatusSetting = Partial<
-  Record<"facebook" | "instagram" | "telegram" | "google", { state: "not_connected" | "connected" | "error"; name?: string; checkedAt?: string; error?: string }>
+  Record<
+    "facebook" | "instagram" | "telegram" | "google" | "google_business" | "linkedin",
+    { state: "not_connected" | "connected" | "error"; name?: string; checkedAt?: string; error?: string }
+  >
 >;
 /** Caption template per content type (requirement_post, news, ...); a missing type uses the built-in template. Placeholders in {braces}. */
 export type SocialCaptionTemplatesSetting = Partial<Record<string, string>>;

@@ -3,6 +3,7 @@ import "server-only";
 import { SETTINGS } from "@/config/settings";
 import { DEFAULT_LOCALE, translate, type Locale } from "@/i18n/config";
 import { MESSAGES } from "@/i18n/messages";
+import { overrideT } from "@/modules/public-text/runtime";
 import { getSettings } from "@/modules/settings";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
 
@@ -18,11 +19,16 @@ function clamp(value: number, min: number, max: number, fallback: number): numbe
   return Math.min(max, Math.max(min, Math.round(value)));
 }
 
-/** The worker-scanner words in one language (missing keys fall back to English). */
-export function scannerLabels(locale: Locale = DEFAULT_LOCALE): ScannerLabels {
+/** The worker-scanner code text in one language (missing keys fall back to English). */
+function scannerT(locale: Locale): (key: string) => string {
   const messages = MESSAGES[locale]?.["worker-scanner"] ?? {};
   const fallback = MESSAGES[DEFAULT_LOCALE]["worker-scanner"] ?? {};
-  return Object.fromEntries(SCANNER_LABEL_KEYS.map((key) => [key, translate(messages, fallback, key, undefined, locale)])) as ScannerLabels;
+  return (key) => translate(messages, fallback, key, undefined, locale);
+}
+
+/** The worker-scanner words in one language; `t` defaults to the code text (scannerFor passes the Website text one). */
+export function scannerLabels(locale: Locale = DEFAULT_LOCALE, t: (key: string) => string = scannerT(locale)): ScannerLabels {
+  return Object.fromEntries(SCANNER_LABEL_KEYS.map((key) => [key, t(key)])) as ScannerLabels;
 }
 
 /**
@@ -33,9 +39,10 @@ export function scannerLabels(locale: Locale = DEFAULT_LOCALE): ScannerLabels {
 export async function scannerFor(area: ScannerArea, locale?: Locale): Promise<ScannerConfig | null> {
   const on = await enabledFeatures();
   if (!on.has("files.doc_scanner") || !on.has(AREA_SWITCH[area])) return null;
-  const settings = await getSettings(["scanner.max_pages", "scanner.page_long_side"]);
+  const lang = locale ?? DEFAULT_LOCALE;
+  const [settings, t] = await Promise.all([getSettings(["scanner.max_pages", "scanner.page_long_side"]), overrideT(scannerT(lang), "worker-scanner", lang)]);
   return {
-    labels: scannerLabels(locale ?? DEFAULT_LOCALE),
+    labels: scannerLabels(lang, t),
     maxPages: clamp(Number(settings["scanner.max_pages"]), 1, 20, SETTINGS["scanner.max_pages"].default),
     pageLongSide: clamp(Number(settings["scanner.page_long_side"]), 1000, 2400, SETTINGS["scanner.page_long_side"].default),
   };

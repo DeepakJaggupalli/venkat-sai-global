@@ -7,6 +7,7 @@ import { createAction, createFormAction, ok } from "@/lib/actions";
 import { getRequestMeta } from "@/lib/request";
 import { f } from "@/lib/validation";
 import { requireOrgMember, requireStaff } from "@/modules/identity/authz";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 import {
   acceptPartnerAgreement,
@@ -147,6 +148,8 @@ export const issuePartnerAgreementToPartnersAction = createFormAction(
   partnerAgreementSchema.and(z.object({ organizationIds: uuidList(1000) })),
   async ({ organizationIds, ...input }) => {
     const staff = await requireStaff("partners.manage");
+    // Used only from /admin/partners/agreements: refused while the Partner assignments area is off.
+    await assertFeature("admin.partners");
     const result = await issuePartnerAgreementToPartners(staff, input, { organizationIds: organizationIds.length ? organizationIds : undefined });
     revalidateAgreements();
     return ok(result, `Issued to ${result.issued} partner(s)${result.skipped ? `; ${result.skipped} already had this version` : ""}.`);
@@ -155,6 +158,7 @@ export const issuePartnerAgreementToPartnersAction = createFormAction(
 
 export const terminatePartnerAgreementAction = createFormAction(terminatePartnerAgreementSchema, async (input) => {
   const staff = await requireStaff("partners.manage");
+  await assertFeature("admin.partners");
   await terminatePartnerAgreement(staff, input);
   revalidateAgreements();
   return ok(undefined, "Agreement terminated.");

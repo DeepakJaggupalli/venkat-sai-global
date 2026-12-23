@@ -6,6 +6,7 @@ import type { CareCheckinKind } from "@/db/schema/worker-checkins";
 import { DEFAULT_LOCALE, isLocale, translate, type Locale } from "@/i18n/config";
 import { MESSAGES } from "@/i18n/messages";
 import { getLocale, type TFunction } from "@/i18n/server";
+import { overrideT } from "@/modules/public-text/runtime";
 
 /**
  * Translations for the worker's private check-in page and the People Portal contract prompt (catalogue `checkin`,
@@ -78,6 +79,11 @@ export function careTranslator(locale: Locale): TFunction {
   const messages = MESSAGES[locale]["worker-care"];
   const fallback = MESSAGES[DEFAULT_LOCALE]["worker-care"];
   return (key, vars) => translate(messages, fallback, key, vars, locale);
+}
+
+/** careTranslator with the staff's changes from Website text (scope worker-care) on top; the code text while none. */
+export async function getCareT(locale: Locale): Promise<TFunction> {
+  return overrideT(careTranslator(locale), "worker-care", locale);
 }
 
 /** The care check-in form: the shared check-in words with the kind's own "reached safely" wording and the care questions. */

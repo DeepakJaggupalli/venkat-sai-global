@@ -419,7 +419,7 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "documents.trade_test_certificates": { area: "training", description: "Trade test certificates and wallet ID cards, labelled as a Venkat Sai assessment. Off: none are made.", parents: DOCUMENTS },
   "training.intern_tasks": { area: "private_links", description: "Weekly tasks for interns on private task pages. Off: the task pages are hidden." },
   "training.online_tests": { area: "training", description: "Online multiple-choice tests for courses. Off: the tests are hidden." },
-  "training.batch_attendance": { area: "training", description: "Training batches with timetable, daily attendance, final trade test and certificates of attendance. Off: these are hidden.", settingsHref: SET.training },
+  "training.batch_attendance": { area: "training", description: "Training batches with timetable, daily attendance, final trade test and certificates of attendance. Off: these are hidden. Needs the Command Centre Training area.", parents: ["admin.training"], settingsHref: SET.training },
 
   // Wave B: admin power tools.
   "site.text_overrides": { area: "website", description: "Staff replace the headings, intros and buttons of public pages in English, Hindi and Telugu, with revert and history. Off: every page shows the original text and the Website text page is hidden.", settingsHref: WAVE_B.text },

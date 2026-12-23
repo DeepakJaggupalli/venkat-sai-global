@@ -33,6 +33,10 @@ publish all, revert, discard).
 - `getT` (src/i18n/server.ts) for the editable namespaces (talent-jobs and talent-training: also in the People Portal).
 - `getMarketingT`, `getSafetyT`, `getStaffCheckT` (staff-check and public-safety), `getCallbackT`, `getOfferCheckT`,
   `getWorkerToolsT`. Sync builders (`callbackT(locale)` and friends, used by background work) keep the code text.
+- Wave 16: `loadTelegramT` (worker-telegram: the bot's replies and the alerts it sends; the link uses `getT`),
+  `getCareT` (worker-care: the check-in page, help numbers, portal card and phone push) and `scannerFor`
+  (worker-scanner labels). The sync `telegramT`, `careTranslator` and `scannerLabels()` keep the code text; the
+  Telegram stop words are always read from the code.
 - `PageHero`: plain-string title, eyebrow and intro of the listed English pages, only while the page passes exactly the
   recorded original (`HeroScope.original`). Keep that text in step when a page's hero changes in code.
 - Body scopes: `/employers`, `/partners`, `/agencies`, `/institutions` (`const tx = await bodyText("page:/employers")`,

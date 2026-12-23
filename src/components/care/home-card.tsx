@@ -6,7 +6,7 @@ import { SectionCard } from "@/components/dashboard";
 import { getLocale } from "@/i18n/server";
 import { logger } from "@/lib/logger";
 import { careCheckinForUser, type CareCheckinForUser } from "@/modules/checkins/care";
-import { careTranslator } from "@/modules/checkins/i18n";
+import { getCareT } from "@/modules/checkins/i18n";
 import { checkinPath } from "@/modules/checkins/labels";
 import type { SessionUser } from "@/modules/identity/session";
 
@@ -29,7 +29,7 @@ export async function CareCheckinHomeCard({ user }: { user: SessionUser }) {
   }
   if (!due) return null;
   const locale = await getLocale();
-  const t = careTranslator(locale);
+  const t = await getCareT(locale);
   const href = `${checkinPath(due.code)}?lang=${locale}`;
   return (
     <div id="care-checkin" className="scroll-mt-24" data-testid="talent-care-card" data-analytics-ignore>

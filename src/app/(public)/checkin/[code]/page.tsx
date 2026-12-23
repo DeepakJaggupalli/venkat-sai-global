@@ -11,7 +11,7 @@ import { StoryCheckinCard } from "@/components/worker-stories/checkin-card";
 import { LOCALES, LOCALE_LABELS } from "@/i18n/config";
 import type { SearchParams } from "@/lib/http";
 import { cn } from "@/lib/utils";
-import { careFormLabels, careTranslator, checkinFormLabels, getCheckinT } from "@/modules/checkins/i18n";
+import { careFormLabels, checkinFormLabels, getCareT, getCheckinT } from "@/modules/checkins/i18n";
 import { isMonthKind } from "@/modules/checkins/labels";
 import { getPublicCheckin } from "@/modules/checkins/service";
 import { contractQuestionDue } from "@/modules/contract-checks/service";
@@ -39,7 +39,7 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
   const c = await getPublicCheckin(code.toUpperCase());
   if (!c) notFound();
   const [{ t, locale }, askContract] = await Promise.all([getCheckinT(sp.lang), contractQuestionDue(c.code)]);
-  const care = c.kind ? careTranslator(locale) : null;
+  const care = c.kind ? await getCareT(locale) : null;
   const count = c.questions.length + (askContract ? 1 : 0);
   const salaryHref = c.kind && isMonthKind(c.kind) && (await salaryChecksOn()) ? salaryLinkPath(c.code, locale) : null;
   return (

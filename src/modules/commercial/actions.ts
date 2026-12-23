@@ -10,6 +10,7 @@ import { f } from "@/lib/validation";
 import { requireOrgMember, requireStaff, type OrgContext } from "@/modules/identity/authz";
 import { requireUser } from "@/modules/identity/session";
 import { assertFeature } from "@/modules/settings/feature-gate";
+import { memberBillingOffForInvoice } from "@/components/switched-off/billing-off";
 import { BILLING_SWITCH } from "@/components/switched-off/billing-switch";
 
 import { BILLING_MANAGE_PERMISSION, BILLING_PATHS, BILLING_VIEW_PERMISSION, ENTITLEMENT_KEY_LIST, PARTNER_SETTLEMENTS_PATH, PORTAL_BILLING_PATH } from "./constants";
@@ -310,6 +311,10 @@ export const updateDisputeAction = createFormAction(disputeDecisionSchema, async
 /** Start an online payment: Razorpay returns the checkout payload; Stripe returns the hosted checkout URL. */
 export const startCheckoutAction = createAction(checkoutSchema, async (input) => {
   const user = await requireUser();
+  // A member paying their organisation's invoice: refused while that portal's Billing switch is off (staff and individual
+  // buyers are never affected). Verifying a payment already made is never refused.
+  const billingOff = await memberBillingOffForInvoice(input.invoiceId);
+  if (billingOff) await assertFeature(billingOff.feature);
   const result = await service.startInvoiceCheckout(user, input);
   return ok(result);
 });

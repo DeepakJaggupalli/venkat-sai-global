@@ -21,7 +21,7 @@ import { PUBLIC_TEXT_LOCALES, PUBLIC_TEXT_SCOPE_RE, type PublicTextLocale } from
 
 export const PUBLIC_TEXT_ADMIN_PATH = "/admin/content/text";
 
-export const EDITABLE_NAMESPACES = ["public-marketing", "public-safety", "staff-check", "worker-callback", "worker-tools", "offer-check", "talent-jobs", "talent-training", "worker-english", "country-guides", "worker-time", "worker-money", "worker-journey", "worker-compare", "worker-questions", "worker-offline", "worker-cv-maker"] as const;
+export const EDITABLE_NAMESPACES = ["public-marketing", "public-safety", "staff-check", "worker-callback", "worker-tools", "offer-check", "talent-jobs", "talent-training", "worker-english", "country-guides", "worker-time", "worker-money", "worker-journey", "worker-compare", "worker-questions", "worker-offline", "worker-cv-maker", "worker-telegram", "worker-care", "worker-scanner"] as const;
 export type EditableNamespace = (typeof EDITABLE_NAMESPACES)[number];
 
 export const HERO_KEYS = ["hero.eyebrow", "hero.title", "hero.intro"] as const;
@@ -67,6 +67,10 @@ export const NAMESPACE_SCOPES: readonly NamespaceScope[] = [
   { kind: "namespace", scope: "worker-offline", label: "Get the app and offline tools", path: "/app", paths: ["/app", "/offline"], note: "Also the Install app button and the Save for offline card on Worker tools. Odia and Arabic visitors see English." },
   // Wave 15: the free CV maker (its translator wraps the code text with overrideT).
   { kind: "namespace", scope: "worker-cv-maker", label: "Free CV maker", path: "/tools/cv-maker", paths: ["/tools/cv-maker"], note: "The same words show on the CV maker in the People Portal. The words printed on the PDF CV are not edited here. Odia and Arabic visitors see English." },
+  // Wave 16: the Telegram job alerts bot, care after flying and the document scanner (their translators wrap the code text with overrideT).
+  { kind: "namespace", scope: "worker-telegram", label: "Telegram job alerts (bot messages and link)", path: "/requirements", paths: ["/requirements", "/talent/alerts"], note: "The messages the Telegram bot sends (welcome, questions, confirmations and the job alerts) and the Get job alerts on Telegram link on Latest requirements and the People Portal alerts page. The no-fee line in each alert comes from Social captions. Changing stopWords does not change which words stop the alerts: stop, /stop and the Hindi and Telugu stop words in the code always work." },
+  { kind: "namespace", scope: "worker-care", label: "Care after flying (worker check-ins)", path: "/talent", paths: ["/talent"], note: "The words of the private care check-in page each worker opens from their own link, the care card on the People Portal home, the help numbers heading and the phone notification. The official help numbers are sourced content and the office line is set in Settings; neither is edited here. Odia and Arabic visitors see English." },
+  { kind: "namespace", scope: "worker-scanner", label: "Document scanner", path: "/send-cv/documents", paths: ["/send-cv/documents"], note: "The scanner's words wherever workers upload papers: Send your CV documents, the private document links and the People Portal profile, travel and document request pages. Shown only while the scanner is switched on. Odia and Arabic visitors see English." },
 ];
 
 function hero(path: string, label: string, original: Partial<Record<HeroKey, string>>): HeroScope {

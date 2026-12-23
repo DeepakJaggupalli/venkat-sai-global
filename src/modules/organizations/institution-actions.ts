@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createFormAction, ok } from "@/lib/actions";
 import { requireOrgMember, requireStaff } from "@/modules/identity/authz";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 import { setCertificateIssuerAuthorisation, updateInstitutionProfile } from "./institution";
 import { ADMIN_TRAINING_INSTITUTIONS_PATH, adminOrganizationPath, ORG_PROFILE_PATH } from "./paths";
@@ -21,6 +22,8 @@ export const updateInstitutionProfileAction = createFormAction(institutionProfil
 
 export const setCertificateIssuerAuthorisationAction = createFormAction(issuerAuthorisationSchema, async (input) => {
   const staff = await requireStaff("orgs.verify");
+  // Used only from /admin/training/institutions: refused while the Training area is off.
+  await assertFeature("admin.training");
   await setCertificateIssuerAuthorisation(staff, input);
   revalidatePath(adminOrganizationPath(input.organizationId));
   revalidatePath(ADMIN_TRAINING_INSTITUTIONS_PATH, "layout");

@@ -1,16 +1,26 @@
 "use client";
 
 import { Check, Upload, X } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 
+import { ScannerProvider } from "@/components/doc-scanner/scanner-context";
 import { FileUpload } from "@/components/files";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
+import type { ScannerConfig } from "@/modules/doc-scanner/types";
 
 import { respondOfferAction, submitChecklistAction, withdrawAction } from "./actions";
+
+/**
+ * The document scanner for the uploads below: the page's `scanner` (scannerFor("talent"), null while
+ * files.doc_scanner or talent.doc_scanner is off) when given, else the nearest ScannerScope/ScannerProvider.
+ */
+function WithScanner({ scanner, children }: { scanner?: ScannerConfig | null; children: ReactNode }) {
+  return scanner === undefined ? children : <ScannerProvider config={scanner}>{children}</ScannerProvider>;
+}
 
 /** Withdraw an application, with an optional reason (shared with the hiring team as the candidate's own words). */
 export function WithdrawApplicationButton({ applicationId, jobTitle }: { applicationId: string; jobTitle: string }) {
@@ -45,8 +55,8 @@ export function WithdrawApplicationButton({ applicationId, jobTitle }: { applica
   );
 }
 
-/** Accept (optionally with a countersigned letter) or decline (optional reason) an issued offer. */
-export function OfferResponse({ offerId }: { offerId: string }) {
+/** Accept (optionally with a countersigned letter, which can be scanned) or decline (optional reason) an issued offer. */
+export function OfferResponse({ offerId, scanner }: { offerId: string; scanner?: ScannerConfig | null }) {
   const t = useT("talent-jobs");
   const reasonId = useId();
   const [signedFileId, setSignedFileId] = useState<string | null>(null);
@@ -67,13 +77,16 @@ export function OfferResponse({ offerId }: { offerId: string }) {
         successMessage={t("offers.accepted")}
         onConfirm={() => respondOfferAction({ offerId, response: "accept", signedOfferFileId: signedFileId })}
       >
-        <FileUpload
-          purpose="application_attachment"
-          name="signedOfferFileId"
-          label={t("offers.signedCopy")}
-          description={t("offers.signedCopyHint")}
-          onChange={(files) => setSignedFileId(files[0]?.id ?? null)}
-        />
+        <WithScanner scanner={scanner}>
+          <FileUpload
+            purpose="application_attachment"
+            name="signedOfferFileId"
+            label={t("offers.signedCopy")}
+            description={t("offers.signedCopyHint")}
+            onChange={(files) => setSignedFileId(files[0]?.id ?? null)}
+            scan
+          />
+        </WithScanner>
       </ConfirmDialog>
       <ConfirmDialog
         trigger={
@@ -105,8 +118,8 @@ export function OfferResponse({ offerId }: { offerId: string }) {
   );
 }
 
-/** Upload a requested document (mobilisation checklist item) for checking by Venkat Sai. */
-export function ChecklistSubmit({ itemId, itemName }: { itemId: string; itemName: string }) {
+/** Upload a requested document (mobilisation checklist item: passport, visa, medical papers…, which can be scanned) for checking by Venkat Sai. */
+export function ChecklistSubmit({ itemId, itemName, scanner }: { itemId: string; itemName: string; scanner?: ScannerConfig | null }) {
   const t = useT("talent-jobs");
   const noteId = useId();
   const [fileId, setFileId] = useState<string | null>(null);
@@ -131,7 +144,9 @@ export function ChecklistSubmit({ itemId, itemName }: { itemId: string; itemName
       }}
     >
       <div className="space-y-3">
-        <FileUpload purpose="mobilisation_document" name="fileId" label={t("documents.file")} onChange={(files) => setFileId(files[0]?.id ?? null)} />
+        <WithScanner scanner={scanner}>
+          <FileUpload purpose="mobilisation_document" name="fileId" label={t("documents.file")} onChange={(files) => setFileId(files[0]?.id ?? null)} scan />
+        </WithScanner>
         <div className="space-y-1.5">
           <Label htmlFor={noteId}>
             {t("documents.note")} <span className="text-xs font-normal text-muted-foreground">({t("form.optional")})</span>

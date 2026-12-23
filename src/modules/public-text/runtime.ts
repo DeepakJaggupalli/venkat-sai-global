@@ -40,7 +40,8 @@ const scopeTexts = cache(async (scope: string): Promise<ScopeTexts> => {
     if (!on.has(entry?.kind === "body" ? entry.feature : "site.text_overrides_heroes")) return NO_TEXTS;
   }
   try {
-    const preview = on.has("site.text_preview") && (await previewUntil()) !== null;
+    // Background work (npm run worker: Telegram alerts, care pushes) has no request cookies: no preview, live text.
+    const preview = on.has("site.text_preview") && (await previewUntil().catch(() => null)) !== null;
     const rows = await db
       .select({ key: publicTextOverrides.key, locale: publicTextOverrides.locale, value: publicTextOverrides.value, draftValue: publicTextOverrides.draftValue })
       .from(publicTextOverrides)

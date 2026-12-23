@@ -133,8 +133,18 @@ export async function reopenSubmissionFormAction(_prev: ActionState<undefined>, 
   return reopenDuplicateSubmissionAction({ submissionId: formText(fd, "submissionId") ?? "", reviewNotes: formText(fd, "reviewNotes") ?? formText(fd, "reason") });
 }
 
+/**
+ * Shared with /admin/candidates/[id]: only calls from the partner pages (`via=partners`) follow admin.partners, so the
+ * candidate page keeps working while the Partner assignments area is off.
+ */
+async function partnersAreaOff(fd: FormData): Promise<ActionResult<never> | null> {
+  return formText(fd, "via") === "partners" ? switchedOffResult("admin.partners") : null;
+}
+
 export async function resolveDuplicateFlagFormAction(_prev: ActionState<undefined>, fd: FormData): Promise<ActionResult<undefined>> {
   await requireStaff("candidates.manage");
+  const off = await partnersAreaOff(fd);
+  if (off) return off;
   return resolveDuplicateFlagAction({
     flagId: formText(fd, "flagId") ?? "",
     status: (formText(fd, "status") ?? "") as "confirmed_duplicate" | "not_duplicate" | "merged",
@@ -144,6 +154,8 @@ export async function resolveDuplicateFlagFormAction(_prev: ActionState<undefine
 
 export async function updateAttributionFormAction(_prev: ActionState<undefined>, fd: FormData): Promise<ActionResult<undefined>> {
   await requireStaff("partners.manage");
+  const off = await partnersAreaOff(fd);
+  if (off) return off;
   return updateAttributionAction({
     attributionId: formText(fd, "attributionId") ?? "",
     status: (formText(fd, "status") ?? "") as "active" | "expired" | "disputed" | "revoked",
