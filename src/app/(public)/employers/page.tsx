@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/public/forms/enquiry-form";
 import { LandingPage, type LandingCopy } from "@/components/public/landing";
 import { CtaLink } from "@/components/public/cta-link";
+import { IfLink } from "@/components/public/if-link";
 import { Section, SectionHeading } from "@/components/public/section";
 import { buildPageMetadata } from "@/components/public/server";
 import { REQUIREMENT_KIND_LABELS } from "@/modules/operations/constants";
@@ -82,13 +83,18 @@ export default async function EmployersPage() {
               title="However you need to hire"
               intro="Choose the model that fits the work. One requirement can include many roles."
             />
-            <div className="mt-8 flex flex-wrap gap-3">
-              <CtaLink href="/employers/request" cta="submit_workforce_requirement" location="employers_models" variant="primary" arrow>
-                Submit your workforce requirement
-              </CtaLink>
-              <CtaLink href="/requirements/submit" cta="post_requirement_poster" location="employers_models" variant="outline" arrow>
-                Post a requirement
-              </CtaLink>
+            {/* Each button follows its own page's switch (Settings, Modules); the row hides itself (CSS :has) while both are off. */}
+            <div className="mt-8 hidden flex-wrap gap-3 has-[a]:flex">
+              <IfLink href="/employers/request">
+                <CtaLink href="/employers/request" cta="submit_workforce_requirement" location="employers_models" variant="primary" arrow>
+                  Submit your workforce requirement
+                </CtaLink>
+              </IfLink>
+              <IfLink href="/requirements/submit">
+                <CtaLink href="/requirements/submit" cta="post_requirement_poster" location="employers_models" variant="outline" arrow>
+                  Post a requirement
+                </CtaLink>
+              </IfLink>
             </div>
           </div>
           <ul className="grid content-start gap-3 sm:grid-cols-2">

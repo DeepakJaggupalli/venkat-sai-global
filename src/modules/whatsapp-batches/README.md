@@ -142,48 +142,6 @@ deletes batches older than `keep_days` in chunks of 200.
   node scripts/test-db.mjs vsg_test_whatsapp --drop
   ```
 
-## Docs to add
-
-For the docs owner. This module does not edit `docs/*.md`.
-
-- **ADMIN_GUIDE §3f. WhatsApp messages to many people (`/admin/whatsapp`)**
-
-  > Send the same message to a group from your own WhatsApp, one chat at a time. Nothing is sent automatically. Needs
-  > `candidates.manage` and `candidates.view` (switch `ops.whatsapp_batches`); opening chats also needs
-  > `candidates.view_contact` and every opened chat is logged.
-  >
-  > - Start a batch with **WhatsApp many** on a requirement's or poster's matches, **WhatsApp these people** on a
-  >   shortlist, **WhatsApp everyone booked** on a booking slot, **WhatsApp available workers** on Returning workers,
-  >   **WhatsApp these** on a filtered Applicants list, **Message with a template** on a CV page, or **New batch**.
-  > - Tick the people (at most `whatsapp_batches.max_recipients`, default 100), choose a template and its language and
-  >   fill in the values it asks for. People who opted out, have no usable number, share a number with someone above,
-  >   got the same template in the last `whatsapp_batches.repeat_gap_days` days (default 3), or are under 18 (job
-  >   alerts) are left out with the reason.
-  > - In the queue press **Open WhatsApp**: the chat opens with the message typed in. Send it, then press **Sent**, or
-  >   **Skip** with a reason. **Replied STOP** and **Wrong number** put the number on the opt-out list. Each staff
-  >   member can open `whatsapp_batches.daily_opens_per_staff` chats a day (default 150).
-  > - **Close batch** when you are done; batches close by themselves after 14 days and are deleted after
-  >   `whatsapp_batches.keep_days` (default 365).
-  > - **Templates**: six standard templates (Hindi and Telugu pending native-speaker review) can be reworded per
-  >   language; staff with `notifications.templates` add, edit and archive templates. Never ask workers for money for
-  >   a job; never promise a visa, a salary or a job. **Opt-outs** lists numbers that asked us to stop.
-
-- **DATA_MODEL row 38:** `| 38 | `whatsapp-messages.ts` | feature | whatsapp_templates, whatsapp_batches, whatsapp_batch_recipients, whatsapp_opt_outs |`
-  and a brief under Domain briefs: "Office messaging (WhatsApp send to many): templates (standard keys plus our own),
-  batches with a copy of the text and shared values, recipients referencing a CV, profile or booking with an HMAC
-  hash of the number (no numbers, messages or links stored), and an opt-out list keyed by that hash. Batches and
-  recipients are deleted after `whatsapp_batches.keep_days`; opt-outs stay until removed."
-- **OPERATIONS (next to `SESSION_SECRET`):** "Rotating `SESSION_SECRET` also changes the HMAC hashes of phone numbers,
-  so every WhatsApp opt-out and the repeat-gap and duplicate checks of WhatsApp batches stop matching. Do not rotate it
-  while `whatsapp_opt_outs` has rows unless the opt-outs are re-keyed first: hash every number on file (CVs, People
-  Portal accounts, bookings) with the old secret, match the opt-outs, and rewrite them with the new secret in the same
-  maintenance window. There is no tool for this yet; it needs a one-off script. An opt-out whose number is no longer on
-  file cannot be re-keyed (only a masked copy is kept) and stops working after a rotation, so rotate only when you must
-  (for example after the secret leaked). Opted-out people must not be messaged again."
-- **Feature list / switches:** `ops.whatsapp_batches` with its pages and permissions (see Routes).
-- **Scheduled tasks:** `whatsapp_batches.daily`.
-- **DPDP data map:** the four `whatsapp_*` tables, the data-access log on every chat opening, the retention above.
-
 ## Follow-ups
 
 - Native-speaker review of the hi and te texts in `worker-whatsapp.json`.

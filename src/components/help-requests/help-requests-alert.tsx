@@ -5,13 +5,14 @@ import { formatRelative } from "@/lib/format";
 import { logger } from "@/lib/logger";
 import { countHelpRequests } from "@/modules/help-requests/queries";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 /**
  * Command Centre home banner while urgent help requests wait for someone to take them (candidates.manage only).
- * Shown even while ops.help_requests is off: requests already raised must still be handled.
+ * Hidden while ops.help_requests is off, like the help requests pages it links to.
  */
 export async function HelpRequestsAlert({ staff }: { staff: StaffContext }) {
-  if (!staffCan(staff, "candidates.manage")) return null;
+  if (!staffCan(staff, "candidates.manage") || !(await featureOn("ops.help_requests"))) return null;
   const counts = await countHelpRequests(staff).catch((error: unknown) => {
     logger.warn("Help request count failed", { errorName: error instanceof Error ? error.name : typeof error });
     return null;

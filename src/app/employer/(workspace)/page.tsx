@@ -249,7 +249,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
 
   const liveSubscription = billing?.subscriptions.find((s) => s.kind === "base") ?? billing?.subscriptions[0] ?? null;
   const showStartRow = Boolean(plan) || checklistOpen;
-  const howToUse = <HowToUse portal={copy.portal} steps={guideFor(copy.portal, permissions).quickSteps.filter((step) => linkOn(step.href))} />;
+  const howToUse = on.has("portals.how_to_use") ? <HowToUse portal={copy.portal} steps={guideFor(copy.portal, permissions).quickSteps.filter((step) => linkOn(step.href))} /> : null;
 
   return (
     <div className="space-y-8">
@@ -272,11 +272,11 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
 
       {showStartRow ? (
         <div className="grid gap-6 lg:grid-cols-5">
-          <div className="min-w-0 space-y-6 lg:col-span-3">
+          <div className={howToUse ? "min-w-0 space-y-6 lg:col-span-3" : "min-w-0 space-y-6 lg:col-span-5"}>
             {plan ? <VerificationNextStep plan={plan} /> : null}
             <GettingStarted title="Set up your workspace" description="Each step takes a few minutes. Tap a step to go straight there." items={checklist} />
           </div>
-          <div className="min-w-0 lg:col-span-2">{howToUse}</div>
+          {howToUse ? <div className="min-w-0 lg:col-span-2">{howToUse}</div> : null}
         </div>
       ) : null}
 

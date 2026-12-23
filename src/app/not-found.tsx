@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
+import { IfLink } from "@/components/public/if-link";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: true } };
 
@@ -24,12 +25,15 @@ export default function NotFound() {
           Go to the homepage
           <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </Link>
-        <Link
-          href="/jobs"
-          className="inline-flex min-h-12 items-center rounded-full border border-border bg-white px-6 text-[15px] font-semibold text-foreground transition-colors hover:border-[#c9cdd5] hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          Explore jobs
-        </Link>
+        {/* Follows the job board switch (Settings, Modules), so a switched-off page is never offered here. */}
+        <IfLink href="/jobs">
+          <Link
+            href="/jobs"
+            className="inline-flex min-h-12 items-center rounded-full border border-border bg-white px-6 text-[15px] font-semibold text-foreground transition-colors hover:border-[#c9cdd5] hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Explore jobs
+          </Link>
+        </IfLink>
       </div>
     </main>
   );

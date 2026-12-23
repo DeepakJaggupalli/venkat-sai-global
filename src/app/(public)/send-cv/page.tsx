@@ -20,7 +20,7 @@ import { listCountries, listJobCategories } from "@/modules/taxonomy/queries";
 import { CvConfirmation } from "./_components/cv-confirmation";
 import { SendCvForm } from "./_components/send-cv-form";
 import { customFieldsFor } from "@/modules/form-fields/read";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { enabledFeatures, requireFeature } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Apply for Gulf and overseas jobs (free)",
@@ -66,6 +66,9 @@ export default async function SendCvPage({ searchParams }: { searchParams: Promi
   const requirement = poster ? { slug: poster.card.slug, title: poster.card.title, countryName: poster.card.countryName } : null;
   const referralCode = normaliseReferralCode(pick(sp, "ref")) ?? normaliseReferralCode(cookieStore.get(CV_REFERRAL_COOKIE)?.value);
   const defaults = user && !user.isStaff ? { name: user.displayName, email: user.email ?? undefined, phone: user.phone ?? undefined } : {};
+  // The thank-you message links to CV status and the resume service only while their switches are on.
+  const on = await enabledFeatures();
+  const confirmationLinks = { status: on.has("site.cv_status"), resumeService: on.has("services.resume_writing") };
 
   return (
     <>
@@ -84,7 +87,7 @@ export default async function SendCvPage({ searchParams }: { searchParams: Promi
       <div className="container-page grid gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)]">
         <div className="min-w-0">
           {sent ? (
-            <CvConfirmation result={{ code: sentCode, name: "", trade: "", requirementTitle: null, hasCv: pick(sp, "nocv") !== "1" }} whatsappGroupUrl={whatsappGroupUrl} />
+            <CvConfirmation result={{ code: sentCode, name: "", trade: "", requirementTitle: null, hasCv: pick(sp, "nocv") !== "1" }} whatsappGroupUrl={whatsappGroupUrl} links={confirmationLinks} />
           ) : (
             <>
               {error ? (
@@ -109,6 +112,7 @@ export default async function SendCvPage({ searchParams }: { searchParams: Promi
                 referralCode={referralCode}
                 defaults={defaults}
                 customFields={customFields}
+                confirmationLinks={confirmationLinks}
               />
             </>
           )}
@@ -129,16 +133,18 @@ export default async function SendCvPage({ searchParams }: { searchParams: Promi
               <span>We never charge candidates to apply. Your details are only seen by our recruitment team.</span>
             </li>
           </ul>
-          <div className="rounded-xl border border-border bg-surface-subtle p-4">
-            <h3 className="flex items-center gap-2 font-heading text-base font-semibold text-navy">
-              <FilePen className="size-5 shrink-0" aria-hidden="true" />
-              No proper CV yet?
-            </h3>
-            <p className="mt-1 text-sm text-foreground">You can apply without one. If you want, we can also prepare a professional resume for you in Word and PDF. This is an optional paid service, separate from any job application.</p>
-            <Link href="/resume-service" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4" data-testid="resume-service-link">
-              Prepare my resume
-            </Link>
-          </div>
+          <IfFeature feature="services.resume_writing">
+            <div className="rounded-xl border border-border bg-surface-subtle p-4">
+              <h3 className="flex items-center gap-2 font-heading text-base font-semibold text-navy">
+                <FilePen className="size-5 shrink-0" aria-hidden="true" />
+                No proper CV yet?
+              </h3>
+              <p className="mt-1 text-sm text-foreground">You can apply without one. If you want, we can also prepare a professional resume for you in Word and PDF. This is an optional paid service, separate from any job application.</p>
+              <Link href="/resume-service" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4" data-testid="resume-service-link">
+                Prepare my resume
+              </Link>
+            </div>
+          </IfFeature>
           <IfFeature feature="site.install_app">
             <InstallAppButton />
           </IfFeature>

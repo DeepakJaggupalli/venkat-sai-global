@@ -117,24 +117,6 @@ The public `/refer` page and the payout bookkeeping support cash rewards (wordin
 by default). The worker pages show no rewards at all. The owner decides whether `/refer` keeps the reward wording
 and whether payouts are still recorded (no code change needed either way).
 
-## Docs to add (for the orchestrator)
-
-- **DATA_MODEL**: layer 43 `referral_attributions` (one row per CV that came with a referral code or was linked by
-  staff: cv_submission_id unique, referrer_id, phone_hash (keyed hash), outcome counted / self_referral /
-  already_known / monthly_limit, by_staff, decided_by_user_id, created_at; cascades with the CV and the referrer);
-  `referrers.source` (refer_page / people_portal / checkin_link, default refer_page).
-- **SCHEMA_NOTES §12 (0018)**: partial unique `referral_attributions_counted_phone_uq (phone_hash) where outcome =
-  'counted'` (race-safe one counted referral per number; services insert with ON CONFLICT DO NOTHING and fall back to
-  already_known); checks `phone_hash` 16 to 128 characters and `decided_by_user_id` only with `by_staff`; no
-  backfill (the hash needs the server secret), legacy referred CVs count through `referralCode`.
-- **ADMIN_GUIDE**: Referrals, Not counted (the three reasons and "Add a referral" to count one by hand); Source
-  filter and "This month n / limit"; Settings, Referrals, "Friends counted per referral link each month"; the
-  Referral card on a CV page; /send-cv now drops unknown or paused codes and keeps only counted ones, so a
-  not-counted CV cannot be marked paid until staff link it by hand.
-- **DPDP data map**: referral_attributions holds a keyed hash of the friend's number (no number, no name), kept as long
-  as the CV (deleted with it); worker referrers reuse the referrers row (name + number the worker already gave us,
-  privacy notice version). Privacy export rows for referral_attributions are a follow-up.
-
 ## Follow-ups (not this wave)
 
 - Backup "Source" column on the Referrers sheet (`src/modules/backup/**`).

@@ -306,7 +306,7 @@ export async function ClassicPartnerHome({ reminder = null }: { reminder?: React
 
       {checklist && needsSetup(checklist) ? <GettingStarted items={checklist} title="Set up your agency" description="Finish these steps to receive requirements and get paid for placements." /> : null}
 
-      <HowToUse portal="recruiter" steps={guideFor("recruiter", ctx.permissions).quickSteps.filter((step) => linkOn(step.href))} />
+      {linkOn("/recruiter/help") ? <HowToUse portal="recruiter" steps={guideFor("recruiter", ctx.permissions).quickSteps.filter((step) => linkOn(step.href))} /> : null}
 
       <PortalNoticesCard audience="recruiter" locale="en" timeZone={timeZone} />
 

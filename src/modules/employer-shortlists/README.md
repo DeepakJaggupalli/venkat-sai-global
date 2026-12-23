@@ -100,20 +100,6 @@ E2E: `e2e/e2-employer-shortlist.spec.ts` (desktop only).
 - `rules.test.ts`, `schemas.test.ts`, `tokens.test.ts`, `pdf.test.ts` (unit).
 - `service.integration.test.ts` (own database; `node scripts/test-db.mjs vsg_test_shortlists`).
 
-## Docs to add (the orchestrator consolidates)
-
-- `docs/DATA_MODEL.md` layer table: `| 36 | \`employer-shortlists.ts\` | feature | employer_shortlists, employer_shortlist_items, employer_shortlist_events |`
-- `docs/DATA_MODEL.md` entity notes: **employer_shortlists** (layer 36, `src/modules/employer-shortlists`): requirementId
-  (cascade), code (VSG-SHL-…), title, messageToEmployer, status (draft|shared|stopped), detailLevel (initials|full),
-  linkVersion (0 = never shared), linkIssuedAt, expiresAt, sharedAt/By, stoppedAt/By, respondentName/Role,
-  lastOpenedAt, lastAnsweredAt, createdByUserId. **employer_shortlist_items**: shortlistId (cascade), number (unique per
-  shortlist), exactly one of cvSubmissionId / candidateId, trade, experienceSummary, assessmentNote, includeDocuments,
-  cvCopyFileId (purpose `shortlist_cv`), consentMethod/At/ByUserId, decision (interview|maybe|not_suitable),
-  employerNote, decidedAt. **employer_shortlist_events**: shortlistId, itemId, kind (opened|pack_downloaded|answered),
-  ipHash (dedupe only), createdAt.
-- `docs/ADMIN_GUIDE.md` (Recruitment): "Shortlist links: open a requirement, New shortlist, add people, confirm each
-  person agreed, Share link, then Copy link or Email. The employer's answers show on the shortlist."
-
 ## Follow-ups
 
 - Privacy erasure and export of shortlist rows (contract follow-up; `src/modules/privacy/erasure.ts` is owned by e1

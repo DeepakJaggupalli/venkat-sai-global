@@ -464,11 +464,11 @@ export async function getTodayBoard(ctx: StaffContext, on: ReadonlySet<FeatureKe
   const planned: (Promise<TodayBlock> | null)[] = [
     on.has("ops.help_requests") && manage ? helpBlock(ctx, limit) : null,
     on.has("ops.staff_tasks") ? tasksBlock(ctx, now, limit) : null,
-    scheduleBlock(ctx, on, now, limit),
+    on.has("ops.today_board_schedule") ? scheduleBlock(ctx, on, now, limit) : null,
     on.has("ops.walkin_queue") && staffCan(ctx, QUEUE_PERMISSION) ? queueBlock(ctx, now, limit) : null,
     on.has("site.callbacks") && staffCan(ctx, CALLBACK_PERMISSION) ? callbacksBlock(ctx, now, limit) : null,
     on.has("ops.worker_checkins") && (on.has("ops.salary_checks") || on.has("ops.contract_checks")) && manage ? problemsBlock(ctx, on) : null,
-    documentsBlock(ctx, on, now, limit),
+    on.has("ops.today_board_documents") ? documentsBlock(ctx, on, now, limit) : null,
     on.has(MEDICAL_VISA_FEATURE) && staffCan(ctx, TRAVEL_STEPS_PERMISSION) ? travelBlock(ctx, now, limit) : null,
   ];
   const blocks = await Promise.all(planned.filter((p): p is Promise<TodayBlock> => p !== null));

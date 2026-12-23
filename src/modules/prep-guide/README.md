@@ -127,15 +127,3 @@ English with a note until Telugu is checked.
 Not linked yet (later, small changes): the interview and assessment emails/SMS (a `{{#prepareUrl}}` block), the People
 Portal interviews page, and a `{guide_link}` placeholder in the WhatsApp templates (wave 4 integration step). The guide
 deliberately does not link to the People Portal "interview preparation" career-service request.
-
-## Docs to add
-
-- `docs/ADMIN_GUIDE.md`, after the "Practice test translations" bullet: "- **Interview and trade test guide**
-  (`/prepare`, switch `site.prep_guide`; Hindi and Telugu `site.prep_guide_languages`; review sheet
-  `/admin/content/prep-guide`, `content.view`): a free printable guide for workers. It is linked from /book, from
-  interview and trade test booking confirmations and entry passes, from trade pages and from the footer. Hindi or
-  Telugu goes live only after a native speaker signs the review sheet and the developer records its code; any later
-  change to the English or the translation takes it offline until it is checked again."
-- `docs/SCHEMA_NOTES.md` (optional): "The interview and trade test guide (`site.prep_guide`,
-  `site.prep_guide_languages`) adds no tables."
-- Feature switch list: `site.prep_guide` and `site.prep_guide_languages` (Website, default on).

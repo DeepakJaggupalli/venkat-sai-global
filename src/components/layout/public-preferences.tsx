@@ -77,9 +77,10 @@ const CHIP =
  * languages, in their own script) and region. On a visitor's first public page the same dialog opens once by
  * itself (a bottom sheet on phones), only in the browser and never for crawlers or automated browsers. English,
  * Hindi and Telugu are saved like the portal switcher (LOCALE_COOKIE + profile); Odia and Arabic in
- * PUBLIC_LOCALE_COOKIE; the region in REGION_COOKIE. All cookies last a year.
+ * PUBLIC_LOCALE_COOKIE; the region in REGION_COOKIE. All cookies last a year. The first-visit dialog follows its own
+ * switch (site.language_first_visit, passed as `askOnFirstVisit`); the button follows site.language_picker.
  */
-export function PublicPreferences({ className }: { className?: string }) {
+export function PublicPreferences({ className, askOnFirstVisit = true }: { className?: string; askOnFirstVisit?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [firstVisit, setFirstVisit] = useState(false);
@@ -88,7 +89,7 @@ export function PublicPreferences({ className }: { className?: string }) {
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    if (readCookie(PREFS_SEEN_COOKIE) || readCookie(REGION_COOKIE)) return;
+    if (!askOnFirstVisit || readCookie(PREFS_SEEN_COOKIE) || readCookie(REGION_COOKIE)) return;
     if (navigator.webdriver || BOT.test(navigator.userAgent)) return;
     const timer = window.setTimeout(() => {
       setLanguage(currentLanguage());
@@ -97,7 +98,7 @@ export function PublicPreferences({ className }: { className?: string }) {
       setOpen(true);
     }, FIRST_VISIT_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [askOnFirstVisit]);
 
   function show() {
     setLanguage(currentLanguage());

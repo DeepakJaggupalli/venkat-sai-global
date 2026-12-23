@@ -16,6 +16,7 @@ import { ProgressRing } from "@/components/shared/progress-ring";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
+import { featureOn } from "@/modules/settings/feature-gate";
 import { getCandidateView } from "@/modules/candidates/viewer";
 import { RECOMMENDATION_LABELS } from "@/modules/recruitment/constants";
 import { getApplicationForStaff } from "@/modules/recruitment/queries";
@@ -60,6 +61,7 @@ export default async function CandidateRecordPage({ params }: { params: Promise<
     enrol: staffCan(staff, "training.manage"),
     verify: staffCan(staff, "candidates.verify"),
     open: staffCan(staff, "candidates.view_documents"),
+    packs: staffCan(staff, "candidates.view_documents") && (await featureOn("ops.document_packs")),
     contact: staffCan(staff, "candidates.view_contact"),
     manage: staffCan(staff, "candidates.manage"),
     attribution: staffCan(staff, "partners.manage"),
@@ -106,7 +108,7 @@ export default async function CandidateRecordPage({ params }: { params: Promise<
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            {can.open ? (
+            {can.packs ? (
               <>
                 <a href={`/admin/candidates/${id}/pack?type=cv`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm font-medium hover:bg-surface-subtle" data-testid="candidate-cv-pack">
                   <FileStack aria-hidden="true" className="size-4" /> Download CV pack

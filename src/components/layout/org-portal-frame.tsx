@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { PORTAL_LABEL } from "@/config/navigation";
 import { BRAND } from "@/config/site";
 import type { OrgContext } from "@/modules/identity/authz";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 
 import { OrgStatusBanner } from "./org-status-banner";
 import type { OrgPortalKey } from "./portal-config";
@@ -24,16 +25,18 @@ export function orgPortalMetadata(portal: OrgPortalKey): Metadata {
 /**
  * Portal shell for an employer / partner / institution workspace. The caller (layout) must already have
  * authorised the member with requireOrgMember() and passes that context in; this only loads display data
- * (portal links, organisation switcher, sidebar preference) and adds the verification status banner.
+ * (portal links, organisation switcher, sidebar preference) and adds the verification status banner. The
+ * switched-on features (Settings, Modules) go to the shell, so menu links to switched-off pages are hidden.
  */
 export async function OrgPortalFrame({ portal, ctx, children }: { portal: OrgPortalKey; ctx: OrgContext; children: ReactNode }) {
-  const [portals, org, collapsed] = await Promise.all([getPortalLinks(ctx.user), getOrgShellData(ctx), readSidebarCollapsed()]);
+  const [portals, org, collapsed, on] = await Promise.all([getPortalLinks(ctx.user), getOrgShellData(ctx), readSidebarCollapsed(), enabledFeatures()]);
   return (
     <PortalShell
       portal={portal}
       user={toShellUser(ctx.user)}
       portals={portals}
       permissions={Array.from(ctx.permissions)}
+      features={[...on]}
       organization={org.organization}
       memberships={org.memberships}
       defaultCollapsed={collapsed}

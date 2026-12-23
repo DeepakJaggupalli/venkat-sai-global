@@ -1144,3 +1144,10 @@ Additive only: 6 new tables, 15 foreign keys (all on the new tables), 16 indexes
   `worker-test-record`; the public path `/tools/cv-maker`; settings groups CV maker, Trade test records, Staff
   attendance and leave, and Import centre. Imports use the existing sources `import` on leads and requirements. The
   CV maker stores nothing of its own.
+
+## Final admin control sweep (no migration)
+
+- **TypeScript only (no SQL):** new switches `portals.how_to_use`, `admin.home_how_to_use`, `ops.today_board_schedule`,
+  `ops.today_board_documents`, `ops.document_packs`, `site.language_picker` and `site.language_first_visit`
+  (`src/config/features.ts`, `feature-meta.ts`). Switches live in the existing feature flag settings; no tables or
+  columns were added.

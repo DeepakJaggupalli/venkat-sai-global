@@ -13,15 +13,19 @@ import { checkInBookingAction, setBookingOutcomeAction } from "@/modules/booking
 import { getBookingForCheckin } from "@/modules/bookings/queries";
 import { formatSlotDate, formatTimeRange, venueNow } from "@/modules/bookings/rules";
 import { BOOKING_KIND_LABELS, BOOKING_OUTCOME_LABELS, BOOKING_OUTCOME_TONE, BOOKING_OUTCOME_VALUES, BOOKING_STATUS_LABELS, BOOKING_STATUS_TONE, BOOKINGS_ADMIN_PATH, BOOKINGS_PERMISSION } from "@/modules/bookings/schemas";
+import { enabledFeatures } from "@/modules/settings/feature-gate";
 
 export const metadata: Metadata = { title: "Check in" };
 
 /**
- * /admin/bookings/checkin/<booking code>: opened by scanning a person's entry pass. One big "Check in" button, and for
- * interview days the result buttons too.
+ * /admin/bookings/checkin/<booking code>: opened by scanning a person's entry pass (ops.qr_checkin) or day badge
+ * (ops.day_badges). One big "Check in" button, and for interview days the result buttons too. Page not found while
+ * both QR codes are switched off.
  */
 export default async function CheckinPage({ params }: { params: Promise<{ code: string }> }) {
   const ctx = await requireStaff(BOOKINGS_PERMISSION);
+  const on = await enabledFeatures();
+  if (!on.has("ops.qr_checkin") && !on.has("ops.day_badges")) notFound();
   const view = await getBookingForCheckin(ctx, decodeURIComponent((await params).code));
   if (!view) notFound();
   const { booking, slot } = view;

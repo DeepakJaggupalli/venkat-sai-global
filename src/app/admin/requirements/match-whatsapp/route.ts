@@ -1,10 +1,12 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
+import type { FeatureKey } from "@/config/features";
 import { ActionError } from "@/lib/actions";
 import { getStaffContext, staffCan } from "@/modules/identity/authz";
 import { STAFF_TWO_FACTOR_MESSAGE, staffTwoFactorMissing } from "@/modules/identity/staff-route";
 import { matchWhatsappHref, type MatchPersonKind, type MatchTargetKind } from "@/modules/operations/cv-matching";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * One-tap WhatsApp for a matched person: /admin/requirements/match-whatsapp?target=poster:<id>&person=cv:<id>.
@@ -29,6 +31,9 @@ export async function GET(request: NextRequest): Promise<Response> {
   if (await staffTwoFactorMissing(ctx)) return new Response(STAFF_TWO_FACTOR_MESSAGE, { status: 403 });
   const parsed = querySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
   if (!parsed.success) return new Response("Bad request", { status: 400 });
+  // Same switches as the matches pages this link sits on (posters also need requirement posters on).
+  const switches: FeatureKey[] = parsed.data.target.startsWith("poster:") ? ["ops.cv_matching", "site.requirements"] : ["ops.cv_matching"];
+  if (await featureOff(...switches)) return new Response("CV matching is switched off in Settings, Modules.", { status: 404 });
   try {
     const href = await matchWhatsappHref(ctx, split<MatchTargetKind>(parsed.data.target), split<MatchPersonKind>(parsed.data.person));
     return new Response(null, { status: 303, headers: { Location: href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });

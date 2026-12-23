@@ -13,7 +13,7 @@ import type { ActionResult, ActionState } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 import { CV_ACCEPT, CV_MAX_BYTES, CV_TYPES_LABEL, OTHER_TRADE, POSTER_TRADE_PREFIX, type CvSubmissionResult } from "@/modules/operations/cv-submission-schemas";
 
-import { CvConfirmation } from "./cv-confirmation";
+import { CvConfirmation, type CvConfirmationLinks } from "./cv-confirmation";
 import { CustomFields, type CustomFieldsProps } from "@/components/forms/custom-fields";
 
 type Option = { value: string; label: string };
@@ -59,6 +59,7 @@ export function SendCvForm({
   referralCode = null,
   defaults = {},
   customFields = null,
+  confirmationLinks,
 }: {
   trades: Option[];
   /** The poster's trades (values: category id or "other:<trade>"), offered first while applying for it. */
@@ -72,6 +73,8 @@ export function SendCvForm({
   defaults?: { name?: string; email?: string; phone?: string };
   /** Staff-defined extra questions (Settings, Form fields); null while switched off or when there are none. */
   customFields?: CustomFieldsProps | null;
+  /** Links on the thank-you message, each following its own switch. */
+  confirmationLinks: CvConfirmationLinks;
 }) {
   const [state, setState] = useState<ActionState<CvSubmissionResult>>(null);
   const [pending, startTransition] = useTransition();
@@ -85,7 +88,7 @@ export function SendCvForm({
   const fileInput = useRef<HTMLInputElement>(null);
 
   if (state?.ok && state.data) {
-    return <CvConfirmation result={state.data} whatsappGroupUrl={whatsappGroupUrl} />;
+    return <CvConfirmation result={state.data} whatsappGroupUrl={whatsappGroupUrl} links={confirmationLinks} />;
   }
 
   const cvErrors = fileError ? [fileError] : fieldErrorsFor(state, "cv");

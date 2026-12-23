@@ -601,7 +601,9 @@ export default async function TalentDashboardPage() {
 
   const sideCards = (
     <>
-      <HowToUse portal="talent" steps={guideFor("talent").quickSteps.filter((step) => linkOn(step.href))} title={t("home.howToUse.title")} description={t("home.howToUse.description")} />
+      {on.has("portals.how_to_use") ? (
+        <HowToUse portal="talent" steps={guideFor("talent").quickSteps.filter((step) => linkOn(step.href))} title={t("home.howToUse.title")} description={t("home.howToUse.description")} />
+      ) : null}
       <PortalNoticesCard audience="talent" locale={locale} timeZone={timeZone} />
       {minor ? null : <FamilyContactsHomeCard submissions={cvs} />}
       {minor ? null : <ReturningWorkerHomeCard user={user} />}

@@ -168,6 +168,11 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "portal.recruiter": { area: "portals", description: "The Partner Portal for recruitment partners. Off: the portal is closed for partners; their data is kept." },
   "portal.institution": { area: "portals", description: "The Institution Portal for training institutions. Off: the portal is closed for institutions; their data is kept." },
   "messages.portal": { area: "portals", description: "Messages between our staff and workers, employers, partners and institutions. Off: the Messages pages and links are hidden; earlier messages are kept." },
+  "portals.how_to_use": {
+    area: "portals",
+    description: "Step-by-step How to use guides for workers, employers, partners and institutions. Off: the guide pages, their menu links, the ? button and the How to use cards on the portal homes are hidden; the Command Centre guide stays.",
+    controls: ["? button in the portal top bar", "How to use card on each portal home"],
+  },
 
   // Sign-in
   "auth.google": { area: "sign_in", description: "Sign in with a Google account. Works only once the Google credentials are set.", settingsHref: SET.integrations },
@@ -590,6 +595,14 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "imports.leads": { area: "command_centre", description: "Each row (company, contact person, phone, email, country) becomes a lead in Leads and enquiries with source Import, checked against existing leads and employers by phone, email and company name. Off: this kind of import is hidden.", parents: ["admin.import_centre"] },
   "imports.requirements": { area: "command_centre", description: "Each row becomes a requirement with source Import and status Submitted for staff to review, checked against open requirements of the same company and title. Off: this kind of import is hidden.", parents: ["admin.import_centre"] },
   "imports.undo": { area: "command_centre", description: "An import can be undone within the hours set in Settings; records changed since the import are kept. Off: no Undo button.", parents: ["admin.import_centre"], settingsHref: WAVE_15.imports, controls: ["Undo button on import history"] },
+  // Final admin control sweep of the Command Centre.
+  "admin.home_how_to_use": { area: "command_centre", description: "The How to use card on the Command Centre home with a few quick steps for the viewer's role. Off: the card is hidden; the full guide stays under How to use.", controls: ["Command Centre home: How to use card"] },
+  "ops.today_board_schedule": { area: "command_centre", description: "Today's interviews, trade tests and training with their times on the Today board (from the office calendar, or today's booking dates while the calendar is off). Off: the block is hidden.", parents: ["ops.today_board"], controls: ["Today board: today's interviews, tests and training"] },
+  "ops.today_board_documents": { area: "command_centre", description: "Document request uploads and candidate documents waiting for approval on the Today board. Off: the block is hidden; the lists stay on their own pages.", parents: ["ops.today_board"], controls: ["Today board: documents to review"] },
+  "ops.document_packs": { area: "recruitment", description: "Download a person's CV pack or visa pack as one PDF from Applicants and CVs and from Candidates. Off: the download buttons are hidden and the downloads answer page not found.", controls: ["Download CV pack and Download visa pack buttons"] },
+  // Final admin control sweep of the public website.
+  "site.language_picker": { area: "website", description: "The globe button in the website header that opens the Language and region choice. Off: the button is hidden; a language already chosen stays.", controls: ["Website header: Language and region button"] },
+  "site.language_first_visit": { area: "website", description: "On a visitor's first public page the Language and region choice opens once by itself (never for search engines). Off: it opens only from the globe button.", parents: ["site.language_picker"], controls: ["Language and region choice on the first visit"] },
 };
 
 /** Pages that never sit behind a switch (core, legal and identity). */

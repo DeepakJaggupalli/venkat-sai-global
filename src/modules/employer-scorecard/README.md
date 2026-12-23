@@ -106,11 +106,3 @@ employer-page card and the watch-list row links disappear. No data changes.
 
 - Unit: `rules.test.ts`, `schemas.test.ts`, `privacy.test.ts`.
 - Integration: `scorecard.integration.test.ts` (isolated database, see the file header).
-
-## Docs to add
-
-- `docs/ADMIN_GUIDE.md`, section "Employer scorecards": where the page is (Recruitment, Employer scorecards; the card
-  on each employer page; the Scorecard link on watch-list rows), what each signal means, the rule and the four settings
-  (Settings, Recruitment), that only workers whose CV names the employer are counted, and that the signal never blocks
-  or flags anything by itself (use the watch list for that).
-- `docs/FEATURES.md` (or the switch list): `ops.employer_scorecard`, what switching it off hides.

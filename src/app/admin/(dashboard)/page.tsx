@@ -127,6 +127,7 @@ export default async function CommandCentreHomePage() {
     charts: on.has("admin.home_charts"),
     lists: on.has("admin.home_lists"),
     shortcuts: on.has("admin.home_shortcuts"),
+    howToUse: on.has("admin.home_how_to_use"),
   };
   const [s, traffic, board] = await Promise.all([
     getCommandCentreSnapshot(staff, now),
@@ -246,7 +247,7 @@ export default async function CommandCentreHomePage() {
         </Callout>
       ) : null}
 
-      <HowToUse portal="admin" steps={quickSteps} />
+      {show.howToUse ? <HowToUse portal="admin" steps={quickSteps} /> : null}
 
       {show.setup && s.setup ? <SetupChecklist staff={staff} setup={s.setup} on={on} /> : null}
 

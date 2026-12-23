@@ -162,24 +162,6 @@ Month names come from `Intl` in the worker's language. Admin pages, staff labels
   node scripts/test-db.mjs vsg_test_salary_checks --drop
   ```
 
-## Docs to add
-
-- **DATA_MODEL:** row 39 `worker_salary_checks`:
-  - one row per placement and salary month;
-  - status waiting / ok / open / resolved / no_answer;
-  - cascades with the CV, and the organisation is set null.
-- **SCHEMA_NOTES:**
-  - the unique `(cv_submission_id, salary_month)` with insert-on-conflict-do-nothing;
-  - the month CHECK (first of the month);
-  - the answer, resolved and text CHECKs.
-- **DPDP data map:** salary answers and notes (staff only), with 24-month retention and the access logs on phone reveals.
-- **ADMIN_GUIDE:** a "Monthly salary checks" section: when the question goes, sending on WhatsApp, handling problems, By employer and the watch list.
-- **Features / settings / tasks / notifications lists:**
-  - `ops.salary_checks` (needs `ops.worker_checkins`);
-  - `salary_checks.day_of_month` and `salary_checks.max_months`;
-  - `salary_checks.daily`;
-  - `salary.problem`, `salary.check_due` and `salary.checks_ready`.
-
 ## Follow-ups
 
 - Wire the WhatsApp opt-out check (`whatsappOptedOut(phone, "update")`) into `salaryCheckWhatsappHref`, and show "Opted out of WhatsApp" on To send rows. This is planned as the orchestrator's integration step.

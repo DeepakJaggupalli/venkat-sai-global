@@ -10,7 +10,7 @@ import { EntryCard, EntryGrid } from "../../news/_components/entry-card";
 import { PublicHero, PublicSection } from "../../news/_components/public-hero";
 import { assetFor, emptyEntryPage, listingMetadata, safeLoad, type PageSearchParams } from "../../news/_lib/cms";
 import { calendarDate, pageParam } from "../../news/_lib/text";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 export async function generateMetadata({ searchParams }: { searchParams: PageSearchParams }): Promise<Metadata> {
   const sp = await searchParams;
@@ -20,7 +20,10 @@ export async function generateMetadata({ searchParams }: { searchParams: PageSea
 export default async function GalleryPage({ searchParams }: { searchParams: PageSearchParams }) {
   await requireFeature("content.gallery");
   const sp = await searchParams;
-  const result = await safeLoad("gallery", () => getPublishedEntries("gallery_albums", { page: pageParam(sp.page), pageSize: 12 }), emptyEntryPage<"gallery_albums">());
+  const [result, eventsOn] = await Promise.all([
+    safeLoad("gallery", () => getPublishedEntries("gallery_albums", { page: pageParam(sp.page), pageSize: 12 }), emptyEntryPage<"gallery_albums">()),
+    featureOn("content.events"),
+  ]);
 
   return (
     <>
@@ -82,7 +85,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Page
               title="No albums published yet"
               description="Photos from our events and training sessions will appear here once they are published."
               primaryAction={{ label: "Watch videos", href: "/videos" }}
-              secondaryAction={{ label: "Upcoming events", href: "/events", variant: "outline" }}
+              secondaryAction={eventsOn ? { label: "Upcoming events", href: "/events", variant: "outline" } : undefined}
             />
           )}
         </PublicSection>

@@ -155,21 +155,3 @@ module changes how events store dates, change `sources/office.ts` too.
   on the day of the CV's latest move to Departed overall (an earlier move that a later one replaced is not shown).
 - Help request items show the owner's status label ("Waiting", "In progress") in the badge and "Taken by …" or
   "Not taken yet" as detail, so the status is not said twice.
-
-## Docs to add
-
-- **ADMIN_GUIDE**: an "Office calendar" section: what it shows, the kind filter, Month/Week/Agenda, "Still open from
-  earlier", times in your own time zone (Account security), and "Calendar link": make, copy, add to Google Calendar
-  (Other calendars → From URL), Outlook (Add calendar → Subscribe from web), iPhone (Open in calendar app on the
-  phone, or Settings → Calendar (Settings → Apps → Calendar on newer iPhones) → Calendar Accounts → Add Account →
-  Other → Add Subscribed Calendar); keep the link private; New link and Stop link; links stop after 365 days; calendar
-  apps refresh every few hours; admins with Security can stop anyone's link.
-- **Feature list / switches**: `ops.office_calendar` (Office calendar) and `ops.office_calendar_feed` (private calendar
-  links), both under Recruitment.
-- **DATA_MODEL**: layer 40 `staff_calendar_feeds` (one row per staff member: kinds, link version, issued, stopped,
-  last read).
-- **SCHEMA_NOTES**: `types` has no default on purpose (the service always writes at least one kind; the CHECK refuses
-  an empty array); one link per user (unique index); a version bump ends every copy.
-- **DPDP data map / privacy notice**: purpose "staff calendar subscription", data: account id, chosen kinds, link
-  times; retention "while the account exists"; third-party: the calendar app the staff member subscribes with
-  receives reference codes and kinds only.

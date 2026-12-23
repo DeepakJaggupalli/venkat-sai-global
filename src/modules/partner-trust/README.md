@@ -75,18 +75,3 @@ not made, the conduct gate is open, the trust pages return 404 and their links a
   `src/app/(public)/verify-staff/_lib/i18n.test.ts`.
 - Integration: `partner-trust.integration.test.ts` (own database, see the file header); the recruitment integration
   test accepts the code for its partner members and checks the gate.
-
-## Docs to add
-
-- DATA_MODEL (layer 42): `partner_check_entries` (one per partner organisation: public name, area, listed flag),
-  `partner_check_identifiers` (kind phone / email / partner_id, canonical value, unique per kind and value),
-  `partner_conduct_acceptances` (organisation, member, version, text SHA-256, typed name, IP hash, user agent, time;
-  unique per organisation, member and version).
-- ADMIN_GUIDE, Partners → Trust: adding a partner to the public check (agreement first, the partner's own contacts
-  only, VSP partner IDs), hiding while a report is looked into, reading the referral funnel, handling a money report
-  (call the candidate back on an office number before contacting the partner; never say who reported), and the code
-  of conduct (new versions mean everyone accepts again).
-- DPDP data map: `partner_conduct_acceptances` is a legal record (purpose: proof of the partner's agreement; kept for
-  the contract retention period); partner check contacts are business contacts published with the partner's
-  agreement.
-- Settings reference: `ops.partner_trust` (needs `site.staff_check` for the public parts).

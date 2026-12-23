@@ -281,15 +281,6 @@ Tests: `batch-days-rules.test.ts`, `attendance-sheet-pdf.test.ts`, `batch-days-i
 `../documents/attendance-certificate.test.ts`; integration `batch-days.integration.test.ts` (database
 `vsg_test_batch_attendance`).
 
-### Docs to add
-
-- Staff guide: setting a batch timetable and trade, taking the daily register, printing the attendance sheet (blank
-  sheet for paper registers), scheduling the final trade test for the batch and recording results, making
-  certificates of attendance and the minimum-percent setting.
-- Features list: the `training.batch_attendance` switch and what turning it off hides.
-- Notifications list: `training.attendance_missing` (staff, in-app, daily task).
-- Privacy notes: attendance sheets and certificates carry names and marks only; trainees see published results only.
-
 ## Tests
 
 ```powershell

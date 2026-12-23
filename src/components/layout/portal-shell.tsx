@@ -94,6 +94,8 @@ export function PortalShell({ portal, user, portals, permissions = NO_PERMISSION
   };
   // The Command Centre's support page is the staff support desk, so only link it for staff who can use it.
   const helpHref = portal === "admin" && !permissions.includes("support.view") ? null : PORTAL_SUPPORT_HREF[portal];
+  // The "?" guide button of the outside portals follows the How to use switch (portals.how_to_use); the Command Centre keeps its guide.
+  const guideHref = portal !== "admin" && features && !features.includes("portals.how_to_use") ? null : PORTAL_HELP_HREF[portal];
 
   const crumbs: BreadcrumbEntry[] = trail
     ? [{ label: portalLabel, href: homeHref }, ...trail]
@@ -167,7 +169,7 @@ export function PortalShell({ portal, user, portals, permissions = NO_PERMISSION
                 breadcrumb={<ShellBreadcrumbs entries={crumbs} label={t("shell.breadcrumb")} />}
                 portals={portals}
                 user={user}
-                guideHref={PORTAL_HELP_HREF[portal]}
+                guideHref={guideHref}
                 helpHref={helpHref}
                 notificationsHref={PORTAL_NOTIFICATIONS_HREF[portal]}
                 translate={translate}

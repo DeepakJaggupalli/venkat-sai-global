@@ -55,6 +55,8 @@ export default async function PublicLayout({ children }: { children: ReactNode }
         showSendCv={on.has("site.quick_apply")}
         showRequestWorkers={on.has("site.employer_request")}
         showInstallApp={on.has("site.install_app")}
+        showPreferences={on.has("site.language_picker")}
+        askPreferencesOnFirstVisit={on.has("site.language_first_visit")}
       />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}

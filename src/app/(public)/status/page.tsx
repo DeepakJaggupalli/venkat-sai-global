@@ -21,6 +21,7 @@ export default async function CvStatusPage({ searchParams }: { searchParams: Pro
   await requireFeature("site.cv_status");
   const ref = pick(await searchParams, "ref")?.toUpperCase();
   const defaultReference = ref && /^VSG-CV-\d{4,10}$/.test(ref) ? ref : undefined;
+  const [travelGuideOn, sendCvOn] = await Promise.all([featureOn("site.before_you_fly"), featureOn("site.quick_apply")]);
   return (
     <>
       <PageHero
@@ -30,15 +31,22 @@ export default async function CvStatusPage({ searchParams }: { searchParams: Pro
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Check your CV status" }]}
       />
       <div className="container-page max-w-3xl space-y-6 py-10 sm:py-14">
-        <CvStatusForm defaultReference={defaultReference} showTravelGuide={await featureOn("site.before_you_fly")} />
+        <CvStatusForm defaultReference={defaultReference} showTravelGuide={travelGuideOn} />
         <p className="flex items-start gap-2 text-sm text-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-navy" aria-hidden="true" />
           <span>
-            We only show your initials, trade and progress here. No reference yet?{" "}
-            <Link href="/send-cv" className="font-medium text-navy underline underline-offset-4">
-              Send your CV
-            </Link>
-            . We never charge candidates to apply.
+            We only show your initials, trade and progress here.{" "}
+            {/* The Send your CV link follows its own switch (Settings, Modules). */}
+            {sendCvOn ? (
+              <>
+                No reference yet?{" "}
+                <Link href="/send-cv" className="font-medium text-navy underline underline-offset-4">
+                  Send your CV
+                </Link>
+                .{" "}
+              </>
+            ) : null}
+            We never charge candidates to apply.
           </span>
         </p>
       </div>

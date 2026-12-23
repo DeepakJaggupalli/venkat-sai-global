@@ -92,13 +92,3 @@ before launch** (the red-flag wording is safety-relevant); until then the owner 
 `site.offer_check` (Website, default on). Off: the page is a 404, the send action refuses, the footer row, sitemap
 entry, `/before-you-fly` chip, `/safe-recruitment` callout and admin nav item are hidden. `/admin/offer-check` stays
 reachable (via Settings) so rates can be prepared before launch; the purge keeps running.
-
-## Docs to add
-
-- ADMIN_GUIDE: the Offer checker page (rates and their dates, the Old badge, blank removes a currency, keep period),
-  and the Offer letter check category on the support desk (high priority for serious red flags).
-- DPDP data map: `support_tickets` / `ticket_messages` rows of category `offer_check` (phone, optional name, employer
-  name, note; IP hash), kept until `offer_check.keep_days` (default 180) after close, then cleared.
-- Privacy notice: one line about the offer check (what is sent, consent, how long it is kept).
-- Settings reference: `site.offer_check`, `offer_check.exchange_rates`, `offer_check.keep_days`.
-- SCHEMA_NOTES: the `offer_check` ticket category is a text-enum value only (no SQL change).

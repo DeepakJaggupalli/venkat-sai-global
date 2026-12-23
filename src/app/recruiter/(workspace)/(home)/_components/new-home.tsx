@@ -128,7 +128,7 @@ export async function NewPartnerHome({ ctx, timeZone, reminder, reminderCard }: 
       reminder={reminderCard}
       notices={<PortalNoticesCard audience="recruiter" locale="en" timeZone={timeZone} />}
       setup={checklist && needsSetup(checklist) ? <GettingStarted items={checklist} title="Set up your agency" description="Finish these steps to receive requirements and get paid for placements." /> : null}
-      guide={<HowToUse portal="recruiter" steps={guideFor("recruiter", ctx.permissions).quickSteps.filter((step) => linkOn(step.href))} />}
+      guide={linkOn("/recruiter/help") ? <HowToUse portal="recruiter" steps={guideFor("recruiter", ctx.permissions).quickSteps.filter((step) => linkOn(step.href))} /> : null}
       requirements={
         assignments
           ? {

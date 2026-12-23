@@ -11,7 +11,7 @@ import { EntryCard, EntryGrid } from "../../news/_components/entry-card";
 import { PublicHero, PublicSection } from "../../news/_components/public-hero";
 import { assetFor, emptyEntryPage, listingMetadata, safeLoad, siteTimeZone, type PageSearchParams } from "../../news/_lib/cms";
 import { normaliseQuery, pageParam } from "../../news/_lib/text";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 function categoryParam(value: string | string[] | undefined): string | undefined {
   const raw = normaliseQuery(value, 60);
@@ -30,7 +30,10 @@ export default async function VideosPage({ searchParams }: { searchParams: PageS
   await requireFeature("content.gallery");
   const sp = await searchParams;
   const category = categoryParam(sp.category);
-  const result = await safeLoad("videos", () => getPublishedEntries("videos", { category, page: pageParam(sp.page), pageSize: 12 }), emptyEntryPage<"videos">());
+  const [result, blogOn] = await Promise.all([
+    safeLoad("videos", () => getPublishedEntries("videos", { category, page: pageParam(sp.page), pageSize: 12 }), emptyEntryPage<"videos">()),
+    featureOn("content.blog"),
+  ]);
   const tz = siteTimeZone();
 
   return (
@@ -93,8 +96,8 @@ export default async function VideosPage({ searchParams }: { searchParams: PageS
               titleAs="h2"
               title={category ? `No videos in ${category} yet` : "No videos published yet"}
               description="Videos will appear here once they are published."
-              primaryAction={{ label: "Read the blog", href: "/blog" }}
-              secondaryAction={{ label: "Photo gallery", href: "/gallery", variant: "outline" }}
+              primaryAction={blogOn ? { label: "Read the blog", href: "/blog" } : { label: "Photo gallery", href: "/gallery" }}
+              secondaryAction={blogOn ? { label: "Photo gallery", href: "/gallery", variant: "outline" } : undefined}
             />
           )}
         </PublicSection>

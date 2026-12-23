@@ -30,6 +30,9 @@ export type PublicHeaderProps = {
   showRequestWorkers?: boolean;
   /** Install-the-app button in the phone menu (its own switch in Modules). */
   showInstallApp?: boolean;
+  /** Globe "Language & region" button (site.language_picker) and its first-visit dialog (site.language_first_visit). */
+  showPreferences?: boolean;
+  askPreferencesOnFirstVisit?: boolean;
   /** Optional site-wide announcement shown above the header. */
   announcement?: Announcement | null;
   /** Signed-in visitor: swaps "Sign in" for a link to their portal. */
@@ -59,7 +62,7 @@ const PILL = "inline-flex h-10 items-center justify-center gap-1.5 rounded-full 
  * main links in the centre (xl+), a globe "Language & region" button, "Sign in" (outline pill) and "Send your CV" (black pill) on the right.
  * Below xl the links move into a sheet. The logo is the way home, so a "Home" item is not repeated in the bar.
  */
-export function PublicHeader({ navItems, announcement = null, account = null, showSendCv = true, showRequestWorkers = true, showInstallApp = true, logo = null }: PublicHeaderProps) {
+export function PublicHeader({ navItems, announcement = null, account = null, showSendCv = true, showRequestWorkers = true, showInstallApp = true, showPreferences = true, askPreferencesOnFirstVisit = true, logo = null }: PublicHeaderProps) {
   const pathname = usePathname();
   const scrolled = useScrolled();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -85,7 +88,7 @@ export function PublicHeader({ navItems, announcement = null, account = null, sh
           <PublicDesktopNav items={barItems} pathname={pathname} signedIn={!!account} className="hidden min-w-0 flex-1 justify-center xl:flex" />
 
           <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
-            <PublicPreferences />
+            {showPreferences ? <PublicPreferences askOnFirstVisit={askPreferencesOnFirstVisit} /> : null}
             {account ? (
               <>
                 <Link

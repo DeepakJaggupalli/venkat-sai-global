@@ -21,6 +21,9 @@ function confirmationWhatsAppMessage(result: Pick<CvSubmissionResult, "code" | "
   return parts.filter(Boolean).join(" ");
 }
 
+/** Links to other pages, each shown only while its switch (Settings, Modules) is on: CV status and the resume service. */
+export type CvConfirmationLinks = { status: boolean; resumeService: boolean };
+
 /**
  * Shown after an application was accepted: the team will call; WhatsApp (prefilled with name, trade and reference),
  * call, group. Without a CV file the WhatsApp step comes first: "send your CV here".
@@ -28,9 +31,11 @@ function confirmationWhatsAppMessage(result: Pick<CvSubmissionResult, "code" | "
 export function CvConfirmation({
   result,
   whatsappGroupUrl,
+  links,
 }: {
   result: Pick<CvSubmissionResult, "code" | "name" | "trade" | "requirementTitle" | "hasCv"> & { uploadToken?: string | null };
   whatsappGroupUrl: string | null;
+  links: CvConfirmationLinks;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -66,7 +71,7 @@ export function CvConfirmation({
           <WhatsAppButton message={message} label="Send my CV on WhatsApp" className="mt-3 min-h-14 w-full text-lg sm:w-auto" />
         </div>
       ) : null}
-      {result.code ? (
+      {result.code && links.status ? (
         <p className="mt-3 text-base text-foreground" data-testid="cv-status-link">
           Keep this reference. You can{" "}
           <Link href={`/status?ref=${encodeURIComponent(result.code)}`} prefetch={false} className="font-medium text-navy underline underline-offset-4">
@@ -94,16 +99,18 @@ export function CvConfirmation({
       </div>
       <FollowWhatsAppLink groupUrl={whatsappGroupUrl} className="mt-4 w-full sm:w-auto" />
       <JobAlertsButton defaultTrade={result.trade} className="mt-4" />
-      <p className="mt-6 flex items-start gap-2 text-sm text-foreground">
-        <FileText className="mt-0.5 size-4 shrink-0 text-navy" aria-hidden="true" />
-        <span>
-          No proper CV yet?{" "}
-          <Link href="/resume-service" className="font-medium text-navy underline underline-offset-4">
-            We can prepare a professional resume for you
-          </Link>{" "}
-          (a paid service, separate from any job application).
-        </span>
-      </p>
+      {links.resumeService ? (
+        <p className="mt-6 flex items-start gap-2 text-sm text-foreground">
+          <FileText className="mt-0.5 size-4 shrink-0 text-navy" aria-hidden="true" />
+          <span>
+            No proper CV yet?{" "}
+            <Link href="/resume-service" className="font-medium text-navy underline underline-offset-4">
+              We can prepare a professional resume for you
+            </Link>{" "}
+            (a paid service, separate from any job application).
+          </span>
+        </p>
+      ) : null}
       <p className="mt-6 text-sm text-muted-foreground">Venkat Sai never asks candidates for money to apply for a job, and no payment can guarantee a job or visa.</p>
     </div>
   );

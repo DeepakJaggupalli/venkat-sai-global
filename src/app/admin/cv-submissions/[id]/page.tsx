@@ -160,7 +160,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
                 </Button>
               </>
             ) : null}
-            {canOpenDocuments ? (
+            {canOpenDocuments && on.has("ops.document_packs") ? (
               <>
                 <Button asChild variant="outline" className="min-h-11 md:min-h-8">
                   <a href={`/admin/cv-submissions/${s.id}/pack?type=cv`} data-testid="cv-pack-download">

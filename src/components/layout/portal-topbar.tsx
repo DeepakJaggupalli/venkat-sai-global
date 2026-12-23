@@ -30,8 +30,8 @@ export type PortalTopbarProps = {
   breadcrumb: ReactNode;
   portals: readonly PortalLink[];
   user: ShellUser;
-  /** "How to use" guide of this portal: the "?" button (every screen size). */
-  guideHref: string;
+  /** "How to use" guide of this portal: the "?" button (every screen size); null hides it (guide switched off). */
+  guideHref: string | null;
   /** Support requests page (account menu "Help and support"); null hides it. */
   helpHref: string | null;
   notificationsHref: string;
@@ -89,18 +89,20 @@ export function PortalTopbar({
           {portals.length > 0 && (
             <PortalSwitcher current={portal} portals={portals} translate={translate} className="hidden sm:inline-flex" />
           )}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button asChild variant="ghost" size="icon" className={TOPBAR_ICON_BUTTON}>
-                <Link href={guideHref} aria-label={guideLabel} data-slot="portal-guide-link">
-                  <CircleHelp aria-hidden />
-                </Link>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" lang={lang}>
-              {guideLabel}
-            </TooltipContent>
-          </Tooltip>
+          {guideHref ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild variant="ghost" size="icon" className={TOPBAR_ICON_BUTTON}>
+                  <Link href={guideHref} aria-label={guideLabel} data-slot="portal-guide-link">
+                    <CircleHelp aria-hidden />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" lang={lang}>
+                {guideLabel}
+              </TooltipContent>
+            </Tooltip>
+          ) : null}
           {translate && <LanguageSwitcher locale={locale} compact />}
           <NotificationBell viewAllHref={notificationsHref} />
           <UserMenu user={user} helpHref={helpHref} className="ml-0.5 sm:ml-1.5" />

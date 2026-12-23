@@ -132,12 +132,3 @@ scores are never recorded. The event vocabulary in `src/modules/analytics/events
 
 Editing an English question later turns its checked translations `stale` (English is shown) until they are checked
 again.
-
-## Docs to add
-
-- `docs/ADMIN_GUIDE.md`, Website: "Practice test translations (`/admin/content/practice-tests`, `content.view`): which
-  Hindi and Telugu practice tests are live, a printable review sheet per test and language, and the page text sheet.
-  A translation goes live only after a native speaker who knows the trade signs its sheet and the developer records
-  the review code."
-- Feature switch list: `site.practice_tests_languages`, "Practice tests in Hindi and Telugu (checked translations
-  only)", default on.

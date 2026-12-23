@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { STAFF_PUSH_EVENTS } from "@/db/schema/notification-rules";
+import { isFeatureEnabled } from "@/modules/settings";
 import type { TaskHandlers } from "@/server/tasks/types";
 
 import { sendRequirementAlert } from "./service";
@@ -24,12 +25,17 @@ export const PUSH_QUEUE = "push";
 
 /**
  * push.requirement_published { entryId } — queued by queueRequirementAlert() when a requirement poster is first
- * published (any path: phone publish, editor, approval, schedule). Sends the alert to matching subscribers.
+ * published (any path: phone publish, editor, approval, schedule). Sends the alert to matching subscribers; nothing is
+ * sent while Browser push alerts (site.push_alerts) is off.
  */
 export const tasks: TaskHandlers = {
   [REQUIREMENT_ALERT_TASK]: async (payload, ctx) => {
     const entryId = typeof payload.entryId === "string" ? payload.entryId : null;
     if (!entryId) return;
+    if (!(await isFeatureEnabled("site.push_alerts"))) {
+      ctx.log("Requirement push alert skipped: Browser push alerts is off", { entryId });
+      return;
+    }
     const counts = await sendRequirementAlert(entryId);
     ctx.log("Requirement push alert sent", counts);
   },

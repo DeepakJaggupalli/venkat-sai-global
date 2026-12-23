@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { PublicMediaAsset } from "@/modules/content/types";
 
 import { CmsImage } from "./cms-media";
-import { publicNewLook } from "./server";
+import { linkCheck, publicNewLook } from "./server";
 import { heroOverrides } from "@/modules/public-text/runtime";
 import { Eyebrow } from "./section";
 import { StockImage } from "./stock-image";
@@ -86,6 +86,9 @@ export async function PageHero({
   const newLook = await publicNewLook();
   // Website text (switch site.text_overrides_heroes): staff changes to a plain-text heading, label or intro; none = as passed.
   const text = await heroOverrides({ title, eyebrow, intro });
+  // A breadcrumb to a page switched off in Settings, Modules stays as plain text, so it never leads to "page not found".
+  const linkOn = await linkCheck();
+  const crumbs = breadcrumbs?.map((crumb) => (crumb.href && !linkOn(crumb.href) ? { label: crumb.label } : crumb));
   const image = media && media.kind === "image" ? media : null;
   const side = image ? (
     <div className={FRAME}>
@@ -108,7 +111,7 @@ export async function PageHero({
         )}
       >
         <div className="min-w-0">
-          {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} className="mb-8" /> : null}
+          {crumbs?.length ? <Breadcrumbs items={crumbs} className="mb-8" /> : null}
           {text.eyebrow ? <Eyebrow>{text.eyebrow}</Eyebrow> : null}
           <h1
             className={cn(

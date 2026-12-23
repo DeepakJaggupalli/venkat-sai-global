@@ -6,12 +6,13 @@ import { NO_STORE_HEADERS, readBodyWithLimit } from "@/modules/analytics/http";
 import { getCurrentUser } from "@/modules/identity/session";
 import { pushSubscribeSchema } from "@/modules/push/schemas";
 import { pushPublicKey, savePushSubscription } from "@/modules/push/service";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 /**
  * GET  /api/v1/push/subscribe — { publicKey } (VAPID application server key), or { publicKey: null } when phone
- *      alerts are not configured (the button then hides itself).
+ *      alerts are not configured or Browser push alerts (site.push_alerts) is off (the button then hides itself).
  * POST /api/v1/push/subscribe — body { subscription: PushSubscription.toJSON(), topics?, trades?, countryCodes?, locale? }
- *      204 saved · 400 invalid · 403 cross-site · 404 not configured · 413 too large · 429 rate limited
+ *      204 saved · 400 invalid · 403 cross-site · 404 not configured or switched off · 413 too large · 429 rate limited
  * A signed-in visitor's subscription is linked to the account. No IP address or user agent is stored.
  */
 export const dynamic = "force-dynamic";
@@ -23,13 +24,14 @@ function clientIp(request: Request): string | null {
   return forwarded || request.headers.get("x-real-ip") || request.headers.get("cf-connecting-ip");
 }
 
-export function GET(): Response {
-  return Response.json({ publicKey: pushPublicKey() }, { headers: NO_STORE_HEADERS });
+export async function GET(): Promise<Response> {
+  const publicKey = (await featureOff("site.push_alerts")) ? null : pushPublicKey();
+  return Response.json({ publicKey }, { headers: NO_STORE_HEADERS });
 }
 
 export async function POST(request: Request): Promise<Response> {
   if (!isSameOrigin(request)) return Response.json({ error: "Cross-site requests are not allowed." }, { status: 403, headers: NO_STORE_HEADERS });
-  if (!pushPublicKey()) return Response.json({ error: "Phone alerts are not available." }, { status: 404, headers: NO_STORE_HEADERS });
+  if (!pushPublicKey() || (await featureOff("site.push_alerts"))) return Response.json({ error: "Phone alerts are not available." }, { status: 404, headers: NO_STORE_HEADERS });
 
   const body = await readBodyWithLimit(request, MAX_BODY_BYTES);
   if (!body.ok) return Response.json({ error: "Invalid request." }, { status: body.status, headers: NO_STORE_HEADERS });

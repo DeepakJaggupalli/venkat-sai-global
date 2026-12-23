@@ -556,6 +556,16 @@ all on** and **Turn all off** (asks first).
   interview reminders, staff reminders, document expiry alerts, training batch reminders.
 - **Settings.** Website: homepage requirement posters and worker reviews to show (3 to 12, default 6). Command Centre:
   Today board items per block (3 to 20, default 5).
+- **More switches (final sweep).** Website: **Language and region button** (`site.language_picker`, the globe in the
+  header) and **Ask once on the first visit** (`site.language_first_visit`). Portals: **How to use guides**
+  (`portals.how_to_use`: the guide pages, menu links, the ? button and the home cards in the People, Employer, Partner
+  and Institution Portals; the Command Centre guide stays). Command Centre: **How to use card** on the home
+  (`admin.home_how_to_use`), the Today board's **interviews, tests and training** block (`ops.today_board_schedule`)
+  and **documents to review** block (`ops.today_board_documents`). Recruitment: **CV pack and visa pack PDFs**
+  (`ops.document_packs`). **Browser push alerts** (`site.push_alerts`) now also stops new sign-ups and the job alerts
+  sent when a requirement is published; people can still unsubscribe. Menu links in the Employer, Agency, Partner and
+  Institution Portals now hide while their page is switched off, and a website breadcrumb to a switched-off page shows
+  as plain text.
 - **Change history** (`/admin/settings/modules/history`) lists every switch change (switched on or off, rules
   changed, whole-area changes) with when and by whom, filtered by area or switch. It is kept in the audit log and never
   purged.

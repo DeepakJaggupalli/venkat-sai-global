@@ -86,17 +86,6 @@ A new contract end clears `remindedAt`, so the reminder goes out again. Database
   node scripts/test-db.mjs vsg_test_returning --drop
   ```
 
-## Docs to add
-
-For the docs owner. This module does not edit `docs/*.md`.
-
-- **Feature list / switches:** add `ops.returning_workers`, with its permission, the page `/admin/returning-workers` and the People Portal page `/talent/next-job` (reached from the home card; there is no menu item).
-- **Settings:** add `returning_workers.remind_days_before` (default 45, 0 = off).
-- **Scheduled tasks:** add `returning_workers.daily`, which does the expiry and retention (also while the switch is off) and the reminders and digest.
-- **Notifications:** add `returning.worker_back`, `returning.contract_ending` (category account) and `returning.contracts_ending`.
-- **Data map / retention (DPDP):** add the table `worker_returns`, what it holds, the one-year expiry and deletion, and the logged WhatsApp reveal.
-- **Staff guide:** the portal guide already has a "Returning workers" section (`src/config/portal-guides.ts`).
-
 ## Follow-ups
 
 - The People Portal home still shows `UrgentHelpCard` and `ContractCheckPrompt` for a worker who has said they are back. They should hide once a return row is `available`. Those components belong to other modules.

@@ -85,11 +85,3 @@ per item per hour (dedupe key). Staff submissions send none.
 - E2E seed: `src/server/seed/e2e-travel-documents.ts` (`seedTravelDocumentsQa`; env `E2E_TRAVEL_WORKER_EMAIL` /
   `_PASSWORD`, `E2E_TRAVEL_APPLICATION_ID`, `E2E_TRAVEL_MOBILISATION_ID`, `E2E_TRAVEL_CV_ID`). Each run resets the
   worker's items to pending, re-sends the visa item if needed and puts the CV back at Visa with the photo only.
-
-## Docs to add (docs/*.md is edited separately)
-
-- docs/ADMIN_GUIDE.md §7, Mobilisation bullet: "Workers see the candidate-visible items under Travel documents in the
-  People Portal, standard items in their language and items you add in your words; you get a notification when a
-  worker or partner sends one."
-- docs/ADMIN_GUIDE.md §2 point 5 (Documents): "From Selected to Ticket a Travel file card shows which visa-file
-  documents are still needed; the worker sees the same list in the People Portal."

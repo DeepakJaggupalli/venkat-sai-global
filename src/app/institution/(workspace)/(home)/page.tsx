@@ -65,7 +65,7 @@ export default async function InstitutionDashboardPage({ searchParams }: { searc
   const now = new Date();
   // Switched-off areas (Settings, Modules): their tiles, cards, buttons and steps are hidden.
   const [on, linkOn] = await Promise.all([enabledFeatures(), portalLinkCheck()]);
-  const howToUse = <HowToUse portal="institution" steps={guideFor("institution", perms).quickSteps.filter((step) => linkOn(step.href))} />;
+  const howToUse = on.has("portals.how_to_use") ? <HowToUse portal="institution" steps={guideFor("institution", perms).quickSteps.filter((step) => linkOn(step.href))} /> : null;
 
   // Messages and support never block the page: a failing source only hides its badge.
   const [unreadMessages, openSupportRequests] = await Promise.all([

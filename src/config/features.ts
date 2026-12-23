@@ -11,6 +11,7 @@ export const FEATURES = {
   "portal.recruiter": { default: true, name: "Recruitment Partner Portal", category: "Portals" },
   "portal.institution": { default: true, name: "Institution & Training Portal", category: "Portals" },
   "messages.portal": { default: true, name: "Messages between our staff and workers, employers, partners and institutions (the Messages page in every portal and the Command Centre; message notifications; off = the pages and links are hidden, earlier messages are kept)", category: "Portals" },
+  "portals.how_to_use": { default: true, name: "How to use guides in the People, Employer, Partner and Institution Portals (the How to use page, its menu link, the ? button in the top bar and the How to use card on each portal home; the Command Centre guide is not affected)", category: "Portals" },
 
   // Sign-in methods
   "auth.google": { default: true, name: "Google sign-in (requires credentials)", category: "Authentication" },
@@ -456,6 +457,14 @@ export const FEATURES = {
   "imports.leads": { default: true, name: "Import centre: employers and contacts (each row becomes a lead in Leads and enquiries)", category: "Command Centre" },
   "imports.requirements": { default: true, name: "Import centre: requirements (each row becomes a requirement with source Import, for staff to review)", category: "Command Centre" },
   "imports.undo": { default: true, name: "Import centre: undo an import within the hours set in Settings (removes only the records nobody has changed since)", category: "Command Centre" },
+  // Final admin control sweep of the Command Centre: parts that had no switch of their own.
+  "admin.home_how_to_use": { default: true, name: "Command Centre home: How to use steps card (the full guide at /admin/help stays)", category: "Command Centre" },
+  "ops.today_board_schedule": { default: true, name: "Today board: today's interviews, trade tests and training block", category: "Command Centre" },
+  "ops.today_board_documents": { default: true, name: "Today board: documents to review block (document request uploads and candidate documents waiting for approval)", category: "Command Centre" },
+  "ops.document_packs": { default: true, name: "CV pack and visa pack PDFs (a person's documents in one file, from Applicants and CVs and from Candidates)", category: "Recruitment" },
+  // Final admin control sweep of the public website: parts that had no switch of their own.
+  "site.language_picker": { default: true, name: "Language and region button in the website header (globe button: page language and region; off = no button, pages keep the language already chosen)", category: "Website" },
+  "site.language_first_visit": { default: true, name: "Language and region: ask once on a visitor's first page (off = only the globe button; needs the Language and region button on)", category: "Website" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

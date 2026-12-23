@@ -88,11 +88,3 @@ win, then partners, then office contacts), the report form offers "A Venkat Sai 
 for money" (`partner_asked_money`) and a signed-in candidate can pick a partner that submitted them. Such reports
 stay `fraud_report` tickets, linked to the partner organisation. Staff entries cannot use a listed partner's
 contact and the other way round. See `src/modules/partner-trust/README.md`.
-
-## Docs to add
-
-- Staff guide: how to add, hide and remove team members, and why office numbers are not added to one person.
-- Support guide: the Fake job or agent report category, urgent reports where money was paid, the staff-only note,
-  and the purge after `staff_check.report_keep_days`.
-- Privacy notice: the report form, what is kept and for how long.
-- Settings reference: `site.staff_check` switch and `staff_check.report_keep_days`.
