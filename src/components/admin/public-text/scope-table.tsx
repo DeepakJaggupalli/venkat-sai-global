@@ -6,8 +6,11 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import type { ScopeSummary } from "@/modules/public-text/queries";
 import { scopeHref } from "@/modules/public-text/scopes";
 
-/** The editable pages of one kind: label, public link, texts changed and drafts waiting, and the link to edit them. */
-export function PublicTextScopeTable({ items, caption }: { items: ScopeSummary[]; caption: string }) {
+/**
+ * The editable pages of one kind: label, public link, texts changed and drafts waiting, and the link to edit them.
+ * `switchedOff`: scopes whose own switch is off (the page shows its original text until it is on again).
+ */
+export function PublicTextScopeTable({ items, caption, switchedOff }: { items: ScopeSummary[]; caption: string; switchedOff?: ReadonlySet<string> }) {
   if (!items.length) return <EmptyState variant="plain" size="sm" title="No pages of this kind." />;
   return (
     <div className="overflow-x-auto">
@@ -38,6 +41,13 @@ export function PublicTextScopeTable({ items, caption }: { items: ScopeSummary[]
               <td className="py-3 pe-4 align-top">
                 <span className="font-medium text-foreground">{entry.label}</span>
                 {entry.note ? <p className="mt-1 max-w-md text-xs text-muted-foreground">{entry.note}</p> : null}
+                {switchedOff?.has(entry.scope) ? (
+                  <p className="mt-1">
+                    <StatusBadge tone="warning" size="sm">
+                      Switched off: visitors see the original text
+                    </StatusBadge>
+                  </p>
+                ) : null}
               </td>
               <td className="py-3 pe-4 align-top">
                 <a href={entry.path} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-xs text-teal-strong underline-offset-4 hover:underline">

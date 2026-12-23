@@ -9,6 +9,8 @@ import { ActionError, createAction, createFormAction, ok } from "@/lib/actions";
 import { f } from "@/lib/validation";
 import { requireOrgMember, requireStaff, type OrgContext } from "@/modules/identity/authz";
 import { requireUser } from "@/modules/identity/session";
+import { assertFeature } from "@/modules/settings/feature-gate";
+import { BILLING_SWITCH } from "@/components/switched-off/billing-switch";
 
 import { BILLING_MANAGE_PERMISSION, BILLING_PATHS, BILLING_VIEW_PERMISSION, ENTITLEMENT_KEY_LIST, PARTNER_SETTLEMENTS_PATH, PORTAL_BILLING_PATH } from "./constants";
 import type { EntitlementKey } from "./entitlements";
@@ -63,7 +65,10 @@ const portalField = z.enum(["employer", "recruiter", "institution"], { error: "U
 async function memberContext(portal: keyof typeof PORTALS, level: "view" | "manage"): Promise<OrgContext> {
   const orgType = PORTALS[portal];
   const permission = (level === "manage" ? BILLING_MANAGE_PERMISSION[orgType] : BILLING_VIEW_PERMISSION[orgType]) as OrgPermissionFor<typeof orgType>;
-  return requireOrgMember(orgType, permission);
+  const ctx = await requireOrgMember(orgType, permission);
+  // Every caller is a portal Billing action: refused while that portal's Billing switch is off (data is kept).
+  await assertFeature(BILLING_SWITCH[orgType]);
+  return ctx;
 }
 
 /** Settlement list + detail pages for staff and the partner portal. */

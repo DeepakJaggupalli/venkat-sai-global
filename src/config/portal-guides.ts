@@ -385,6 +385,7 @@ const ADMIN: PortalGuide = {
       summary: "After selection: documents, visa, medical, emigration clearance, travel and arrival.",
       icon: Plane,
       permission: "recruitment.mobilisation",
+      feature: "admin.mobilisation",
       steps: [
         "Open Mobilisation and choose the selected candidate.",
         "Tick off the checklist as each document and step is done.",
@@ -465,6 +466,7 @@ const ADMIN: PortalGuide = {
       summary: "Courses, batches and certificates across all institutions and our own centre.",
       icon: GraduationCap,
       permission: "training.view",
+      feature: "admin.training",
       steps: [
         "Open Training to see every course, batch, enrolment and certificate.",
         "Each batch has an Excel download of its learners.",
@@ -1126,6 +1128,7 @@ const TALENT: PortalGuide = {
       topic: "Finding and applying for jobs",
       summary: "Search jobs, save the ones you like and apply.",
       icon: Search,
+      feature: "talent.find_jobs",
       steps: [
         "Open Find jobs. Search by trade, country or salary.",
         "Tap a job to read the details. Tap Save to keep it for later.",
@@ -1440,6 +1443,7 @@ const EMPLOYER: PortalGuide = {
       summary: "Invoices, payments and billing details.",
       icon: CreditCard,
       permission: "employer.billing.view",
+      feature: "employer.billing",
       steps: ["Open Billing to see your plan, invoices and payments.", "Keep your billing details (address, tax number) up to date."],
       links: [
         { label: "Billing", href: "/employer/billing" },

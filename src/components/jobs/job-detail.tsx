@@ -38,7 +38,9 @@ export type JobApplyCta =
   | { kind: "platform"; href: string; signedIn: boolean }
   | { kind: "external"; url: string }
   | { kind: "applied"; href: string }
-  | { kind: "closed" };
+  | { kind: "closed" }
+  /** Apply is switched off (talent.apply): a plain line, never "closed". */
+  | { kind: "off"; text: string };
 
 type JobDetailViewProps = {
   job: PublicJobDetail;
@@ -129,6 +131,10 @@ function ApplyPanel({ job, t, apply, shareUrl, viewer, closesLabel }: Pick<JobDe
             <Link href={apply.href}>{t("detail.viewApplication")}</Link>
           </Button>
         </>
+      ) : apply.kind === "off" ? (
+        <p role="status" className="rounded-lg bg-surface-subtle px-3 py-2 text-sm text-foreground">
+          {apply.text}
+        </p>
       ) : (
         <p className="rounded-lg bg-surface-subtle px-3 py-2 text-sm text-muted-foreground">{t("detail.closed")}</p>
       )}

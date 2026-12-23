@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { deleteExportScheduleAction, toggleExportScheduleAction } from "@/modules/exports/actions";
-import { EXPORT_FORMAT_LABELS, EXPORT_SCHEDULES_PATH, EXPORTS_PATH, exportList, exportScheduleDownloadPath } from "@/modules/exports/centre";
+import { EXPORT_FORMAT_LABELS, EXPORT_SCHEDULES_PATH, EXPORTS_PATH, exportChoiceLabel, exportList, exportScheduleDownloadPath } from "@/modules/exports/centre";
 import { exportColumnOptions } from "@/modules/exports/columns";
 import { canEditSchedule, exportRecipientOptions, getExportSchedule, savedFilterOptions } from "@/modules/exports/schedule-queries";
 import { EXPORT_WEEKDAY_LABELS, exportHourLabel } from "@/modules/exports/schedule-schemas";
@@ -94,7 +94,7 @@ export default async function ExportSchedulePage({ params }: { params: Promise<{
               ),
             },
             { label: "File", value: EXPORT_FORMAT_LABELS[schedule.format === "csv" && on.has("exports.csv") ? "csv" : "xlsx"] },
-            { label: "Rows", value: schedule.query ? "A saved filter" : "All rows" },
+            { label: "Rows", value: exportChoiceLabel(def, schedule.query) ?? (schedule.query ? "A saved filter" : "All rows") },
             { label: "Columns", value: schedule.columns.length ? schedule.columns.map((c) => columnLabels.get(c) ?? c).join(", ") : "Every column" },
             { label: "Who gets it", value: schedule.recipientUserIds.map((u) => names.get(u) ?? "Former staff member").join(", ") },
             { label: "Last sent", value: schedule.lastSentAt ? <DateText value={schedule.lastSentAt} mode="datetime" /> : "Not yet" },

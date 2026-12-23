@@ -33,8 +33,8 @@ function placeOf(job: JobCard): string {
   return [job.location.city, job.location.stateRegion, job.location.countryName].filter(Boolean).join(", ") || "Visakhapatnam, India";
 }
 
-/** One opening; its title and Details link open the job page only while the job board is on (Settings, Modules). */
-function OpeningCard({ job, jobLinks }: { job: JobCard; jobLinks: boolean }) {
+/** One opening; its title and Details link open the job page only while the job board is on, Apply only while People Portal Apply is on (Settings, Modules). */
+function OpeningCard({ job, jobLinks, applyOn }: { job: JobCard; jobLinks: boolean; applyOn: boolean }) {
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-border bg-white p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="careers-opening">
       <div className="min-w-0">
@@ -64,11 +64,13 @@ function OpeningCard({ job, jobLinks }: { job: JobCard; jobLinks: boolean }) {
             Details<span className="sr-only">: {job.title}</span>
           </Link>
         ) : null}
-        <Button asChild>
-          <Link href={`/talent/apply/${job.id}`}>
-            Apply<span className="sr-only">: {job.title}</span>
-          </Link>
-        </Button>
+        {applyOn ? (
+          <Button asChild>
+            <Link href={`/talent/apply/${job.id}`}>
+              Apply<span className="sr-only">: {job.title}</span>
+            </Link>
+          </Button>
+        ) : null}
       </div>
     </li>
   );
@@ -85,6 +87,7 @@ export default async function CareersPage({ searchParams }: { searchParams: Page
   await requireFeature("site.careers");
   const sp = await searchParams;
   const jobsOn = await featureOn("site.job_board");
+  const applyOn = await featureOn("talent.apply");
   const [detail, openings] = await Promise.all([safeLoad("careers.page", () => loadEntry("pages", SLUG, readPreview(sp)), null), safeLoad("careers.openings", loadOpenings, [])]);
   const internship = openings.find((j) => j.employmentType === "internship");
   const page = detail?.entry;
@@ -136,7 +139,7 @@ export default async function CareersPage({ searchParams }: { searchParams: Page
           {openings.length ? (
             <ul className="grid gap-3" data-testid="careers-openings">
               {openings.map((job) => (
-                <OpeningCard key={job.id} job={job} jobLinks={jobsOn} />
+                <OpeningCard key={job.id} job={job} jobLinks={jobsOn} applyOn={applyOn} />
               ))}
             </ul>
           ) : (

@@ -42,12 +42,15 @@ export function OpportunitiesSection({
   courses,
   heading,
   t = EN_MARKETING,
+  tradeIcons = false,
 }: {
   jobs: readonly JobCard[];
   internships: readonly JobCard[];
   courses: readonly CatalogueCourse[];
   heading?: string | null;
   t?: MarketingT;
+  /** Trade icons on the job and internship cards (switch site.trade_icons_cards); false = the previous cards. */
+  tradeIcons?: boolean;
 } & { tone?: SectionTone }) {
   const max = OPPORTUNITIES_PER_COLUMN;
   const columns = [jobs.length, internships.length, courses.length].filter(Boolean).length;
@@ -68,14 +71,14 @@ export function OpportunitiesSection({
         {jobs.length ? (
           <Column id="home-opp-jobs" icon={<Briefcase />} title={t("opportunities.jobs")} more={{ href: "/jobs", label: t("opportunities.seeMore"), cta: "view_all_jobs" }}>
             {jobs.slice(0, max).map((job) => (
-              <JobMiniCard key={job.id} job={job} headingLevel="h4" showDeadline={false} />
+              <JobMiniCard key={job.id} job={job} headingLevel="h4" showDeadline={false} tradeIcons={tradeIcons} />
             ))}
           </Column>
         ) : null}
         {internships.length ? (
           <Column id="home-opp-internships" icon={<GraduationCap />} title={t("opportunities.internships")} more={{ href: "/jobs?type=internship", label: t("opportunities.seeMore"), cta: "view_all_internships" }}>
             {internships.slice(0, max).map((job) => (
-              <JobMiniCard key={job.id} job={job} headingLevel="h4" showDeadline={false} />
+              <JobMiniCard key={job.id} job={job} headingLevel="h4" showDeadline={false} tradeIcons={tradeIcons} />
             ))}
           </Column>
         ) : null}

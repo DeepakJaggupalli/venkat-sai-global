@@ -31,7 +31,7 @@ export default async function RecruiterRequirementsPage({ searchParams }: { sear
   const rawStatus = sp(params, "status");
   const status = STATUS_VALUES.includes(rawStatus as AssignmentStatus) ? (rawStatus as AssignmentStatus) : undefined;
   const page = parsePage(params, { defaultSize: 21 });
-  const [result, countries] = await Promise.all([listAssignmentsForPartner(ctx, { status }, page), countryOptions()]);
+  const [result, countries, tradeIcons] = await Promise.all([listAssignmentsForPartner(ctx, { status }, page), countryOptions(), featureOn("partner.trade_icons")]);
   const countryName = new Map(countries.map((c) => [c.value, c.label]));
   const verified = ctx.organization.status === "verified";
   const canSubmit = verified && ctx.permissions.has("partner.candidates.submit");
@@ -52,6 +52,7 @@ export default async function RecruiterRequirementsPage({ searchParams }: { sear
       <RequirementCards
         items={result.items}
         label="Requirements assigned to your agency"
+        tradeIcons={tradeIcons}
         place={(a) => {
           const cc = a.job?.countryCode ?? a.requirement?.countryCode;
           return [a.job?.city ?? a.requirement?.locations, cc ? (countryName.get(cc) ?? cc) : null].filter(Boolean).join(", ") || null;

@@ -19,6 +19,11 @@ export type CalendarItem = {
   id: string;
   /** Command Centre page where the item is worked. */
   href: string;
+  /**
+   * False: shown without a link on the web, because the viewer cannot open the page (CALENDAR_SOURCES linkPermissions).
+   * A calendar link then points to the office calendar instead. Missing = linked.
+   */
+  linked?: boolean;
   /** Web only: may name the person, exactly as the linked page shows them to the same permission. */
   title: string;
   /** Calendar link (feed) only: reference codes and kinds, never a name, phone number, note or task title. */

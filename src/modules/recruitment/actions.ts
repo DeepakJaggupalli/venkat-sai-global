@@ -7,6 +7,7 @@ import { ActionError, createAction, createFormAction, ok } from "@/lib/actions";
 import { toMinorUnits } from "@/lib/format";
 import { assertGuardianConsentIfMinor, requireCandidate } from "@/modules/candidates/guard";
 import { requireOrgMember, requireStaff } from "@/modules/identity/authz";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 import { asCandidate, asEmployer, asPartner, asStaff } from "./actors";
 import { assignApplicationOwner, bulkTransitionApplications, createApplication, shareApplicationsWithEmployer, transitionApplication, updateApplicationReview, withdrawApplication } from "./applications";
@@ -122,6 +123,7 @@ function revalidateMobilisation(): void {
 
 export const applyToJobAction = createFormAction(candidateApplyFormSchema, async (input) => {
   const session = await requireCandidate();
+  await assertFeature("talent.apply");
   // Applying shares a child's profile with an employer: refused until a guardian consents (DPDP Act s.9).
   await assertGuardianConsentIfMinor(session.candidate);
   const actor = asCandidate(session);
@@ -400,7 +402,9 @@ export const updatePartnerAssignmentAction = createAction(updateAssignmentSchema
 });
 
 export const startSubmissionReviewAction = createAction(z.object({ submissionId: uuid }), async ({ submissionId }) => {
-  await startSubmissionReview(await requireStaff("recruitment.manage"), submissionId);
+  const staff = await requireStaff("recruitment.manage");
+  await assertFeature("admin.partners");
+  await startSubmissionReview(staff, submissionId);
   revalidatePath("/admin/partners", "layout");
   return ok(undefined, "Submission marked as under review.");
 });
@@ -455,7 +459,9 @@ export const addChecklistItemAction = createAction(addChecklistItemSchema, async
 });
 
 export const reviewChecklistItemAction = createAction(reviewChecklistItemSchema, async (input) => {
-  await reviewChecklistItem(await requireStaff("recruitment.mobilisation"), input);
+  const staff = await requireStaff("recruitment.mobilisation");
+  await assertFeature("admin.mobilisation");
+  await reviewChecklistItem(staff, input);
   revalidateMobilisation();
   return ok(undefined, "Checklist item updated.");
 });

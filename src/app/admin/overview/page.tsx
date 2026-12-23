@@ -21,6 +21,7 @@ import { bucketSeries, fillDailySeries, plural, tileColumns } from "@/components
 import { RankedBars } from "@/components/admin/command-centre/ranked-bars";
 import { EmptyState, SectionCard, StatGrid, StatTile } from "@/components/dashboard";
 import { ChartCard } from "@/components/dashboard/chart-card";
+import { portalLinkCheck } from "@/components/layout/portal-links";
 import { LinkTabs } from "@/components/shared/link-tabs";
 import { MoneyText } from "@/components/shared/money-text";
 import { PageHeader } from "@/components/shared/page-header";
@@ -56,7 +57,8 @@ export default async function OwnerOverviewPage({ searchParams }: { searchParams
   const days = parseOverviewPeriod(typeof sp.days === "string" ? sp.days : undefined);
   const now = new Date();
   const o = await getOwnerOverview(ctx, days, now);
-  const link = (href: string, permission: Parameters<typeof staffCan>[1]) => (staffCan(ctx, permission) ? href : undefined);
+  const pathOn = await portalLinkCheck();
+  const link = (href: string, permission: Parameters<typeof staffCan>[1]) => (staffCan(ctx, permission) && pathOn(href) ? href : undefined);
   const period = `last ${days} days`;
   const canCvs = staffCan(ctx, "candidates.view");
 

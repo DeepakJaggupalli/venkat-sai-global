@@ -11,7 +11,7 @@ import { env } from "@/lib/env";
 import { CONTENT_ADMIN_PATHS } from "@/modules/content/links";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { listScopeSummaries } from "@/modules/public-text/queries";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { enabledFeatures, requireFeature } from "@/modules/settings/feature-gate";
 
 import { SettingsGroupCard } from "../../settings/_components/settings-group-card";
 import { loadSettingStates } from "../../settings/_lib/settings-admin";
@@ -28,15 +28,19 @@ const SETTING_KEYS = (Object.keys(SETTINGS) as SettingKey[]).filter((key) => SET
 export default async function WebsiteTextPage() {
   const ctx = await requireStaff("content.view");
   await requireFeature("site.text_overrides");
-  const [summaries, states] = await Promise.all([listScopeSummaries(), loadSettingStates(SETTING_KEYS)]);
+  const [summaries, states, on] = await Promise.all([listScopeSummaries(), loadSettingStates(SETTING_KEYS), enabledFeatures()]);
   const timeZone = ctx.user.timezone ?? env().DEFAULT_TIMEZONE;
   const translated = summaries.filter((s) => s.entry.kind === "namespace");
   const heroes = summaries.filter((s) => s.entry.kind === "hero");
+  const bodies = summaries.filter((s) => s.entry.kind === "body");
+  const bodiesOff = new Set(bodies.flatMap(({ entry }) => (entry.kind === "body" && !on.has(entry.feature) ? [entry.scope] : [])));
 
   return (
     <div className="space-y-6">
       <div className="space-y-3">
         <FeatureOffNotice feature="site.text_overrides_heroes" />
+        <FeatureOffNotice feature="site.text_overrides_landing" />
+        <FeatureOffNotice feature="site.text_overrides_help_pages" />
       </div>
       <PageHeader
         title="Website text"
@@ -62,6 +66,15 @@ export default async function WebsiteTextPage() {
         contentClassName="px-4 pb-2 sm:px-6"
       >
         <PublicTextScopeTable items={heroes} caption="Page headings" />
+      </SectionCard>
+
+      <SectionCard
+        title="Page text"
+        description="The whole text of English pages: headings, buttons, steps, cards and closing bands. A Hindi or Telugu version shows to visitors who chose that language."
+        flush
+        contentClassName="px-4 pb-2 sm:px-6"
+      >
+        <PublicTextScopeTable items={bodies} caption="Page text" switchedOff={bodiesOff} />
       </SectionCard>
 
       <SettingsGroupCard

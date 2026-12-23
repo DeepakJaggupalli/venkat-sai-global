@@ -2,6 +2,7 @@
 
 import { toMinorUnits } from "@/lib/format";
 import type { ActionResult, ActionState } from "@/lib/actions";
+import { switchedOffResult } from "@/components/switched-off/action-guard";
 import { requireStaff } from "@/modules/identity/authz";
 import {
   acceptPartnerSubmissionAction,
@@ -41,6 +42,8 @@ function commissionFrom(fd: FormData): CreateInput["commissionTerms"] {
 
 export async function createAssignmentFormAction(_prev: ActionState<unknown>, fd: FormData): Promise<ActionResult<unknown>> {
   await requireStaff("partners.assign");
+  const off = await switchedOffResult("admin.partners");
+  if (off) return off;
   if (formNumber(fd, "commissionAmount") !== undefined && !formText(fd, "commissionCurrency")) {
     return { ok: false, error: "A fixed amount needs a currency.", fieldErrors: { commissionCurrency: ["Choose the currency"] } };
   }
@@ -67,6 +70,8 @@ export async function createAssignmentFormAction(_prev: ActionState<unknown>, fd
 
 export async function updateAssignmentFormAction(_prev: ActionState<undefined>, fd: FormData): Promise<ActionResult<undefined>> {
   await requireStaff("partners.assign");
+  const off = await switchedOffResult("admin.partners");
+  if (off) return off;
   const input: Record<string, unknown> = { assignmentId: formText(fd, "assignmentId") };
   const status = formText(fd, "status");
   if (status) input.status = status;
@@ -84,6 +89,8 @@ export async function updateAssignmentFormAction(_prev: ActionState<undefined>, 
 /** Button form for status changes (pause / resume / complete / revoke with a reason). */
 export async function setAssignmentStatusFormAction(_prev: ActionState<undefined>, fd: FormData): Promise<ActionResult<undefined>> {
   await requireStaff("partners.assign");
+  const off = await switchedOffResult("admin.partners");
+  if (off) return off;
   return updatePartnerAssignmentAction({
     assignmentId: formText(fd, "assignmentId") ?? "",
     status: formText(fd, "status") as "active" | "paused" | "completed" | "revoked",
@@ -93,6 +100,8 @@ export async function setAssignmentStatusFormAction(_prev: ActionState<undefined
 
 export async function acceptSubmissionFormAction(_prev: ActionState<unknown>, fd: FormData): Promise<ActionResult<unknown>> {
   await requireStaff("recruitment.manage");
+  const off = await switchedOffResult("admin.partners");
+  if (off) return off;
   const result = await acceptPartnerSubmissionAction({
     submissionId: formText(fd, "submissionId") ?? "",
     jobId: formText(fd, "jobId") ?? null,
@@ -107,6 +116,8 @@ export async function acceptSubmissionFormAction(_prev: ActionState<unknown>, fd
 
 export async function rejectSubmissionFormAction(_prev: ActionState<undefined>, fd: FormData): Promise<ActionResult<undefined>> {
   await requireStaff("recruitment.manage");
+  const off = await switchedOffResult("admin.partners");
+  if (off) return off;
   return rejectPartnerSubmissionAction({
     submissionId: formText(fd, "submissionId") ?? "",
     rejectionReasonCode: (formText(fd, "rejectionReasonCode") ?? "") as Parameters<typeof rejectPartnerSubmissionAction>[0]["rejectionReasonCode"],
@@ -117,6 +128,8 @@ export async function rejectSubmissionFormAction(_prev: ActionState<undefined>, 
 
 export async function reopenSubmissionFormAction(_prev: ActionState<undefined>, fd: FormData): Promise<ActionResult<undefined>> {
   await requireStaff(["recruitment.manage", "partners.manage"]);
+  const off = await switchedOffResult("admin.partners");
+  if (off) return off;
   return reopenDuplicateSubmissionAction({ submissionId: formText(fd, "submissionId") ?? "", reviewNotes: formText(fd, "reviewNotes") ?? formText(fd, "reason") });
 }
 

@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!ctx) return new Response("Sign in as staff to download the attendance sheet.", { status: 401 });
   if (!staffCan(ctx, ["training.view", "training.manage"], "any")) return new Response("You do not have permission to do this.", { status: 403 });
   if (await staffTwoFactorMissing(ctx)) return new Response(STAFF_TWO_FACTOR_MESSAGE, { status: 403 });
-  if (await featureOff("training.batch_attendance")) return new Response("Not found", { status: 404 });
+  if (await featureOff("admin.training", "training.batch_attendance")) return new Response("Not found", { status: 404 });
   const { id } = await params;
   if (!isUuid(id)) return new Response("Not found", { status: 404 });
   const search = request.nextUrl.searchParams;

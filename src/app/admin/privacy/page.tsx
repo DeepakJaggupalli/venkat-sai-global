@@ -1,3 +1,4 @@
+import { ScrollText } from "lucide-react";
 import type { Metadata } from "next";
 
 import { DataTable } from "@/components/shared/data-table";
@@ -14,6 +15,7 @@ import { requireStaff } from "@/modules/identity/authz";
 import { DATA_REQUEST_TYPE_LABELS, DATA_REQUEST_TYPE_VALUES } from "@/modules/privacy/constants";
 import { dataRequestCounts, listDataRequests } from "@/modules/privacy/queries";
 import { staffDataRequestFiltersSchema, type StaffDataRequestFilters } from "@/modules/privacy/schemas";
+import { featureOn } from "@/modules/settings/feature-gate";
 
 import { DataRequestStatusBadge, DataRequestSlaBadge } from "./_components/badges";
 
@@ -45,7 +47,11 @@ export default async function PrivacyRequestsPage({ searchParams }: { searchPara
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Privacy requests" description="Requests from people to access, export, correct or delete their personal data. Deadlines follow the data request setting." />
+      <PageHeader
+        title="Privacy requests"
+        description="Requests from people to access, export, correct or delete their personal data. Deadlines follow the data request setting."
+        actions={(await featureOn("privacy.data_map")) ? [{ label: "Data map", href: "/admin/privacy/data-map", icon: <ScrollText />, variant: "outline" }] : undefined}
+      />
       <StatGrid columns={4}>
         <StatCard label="Open" value={counts.open} href={BASE} />
         <StatCard label="Overdue" value={counts.overdue} href={href("overdue")} />

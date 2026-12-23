@@ -12,14 +12,16 @@ import { logger } from "@/lib/logger";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
 
 import { previewUntil } from "./preview";
-import { heroScopeForPath, isEditableNamespace, isTextLocale } from "./scopes";
+import { findScope, heroScopeForPath, isEditableNamespace, isTextLocale } from "./scopes";
 
 /**
- * The override layer of the public pages (switch site.text_overrides; heroes site.text_overrides_heroes; staff draft
- * preview site.text_preview). Translators keep building the code text; this module only wraps their result:
+ * The override layer of the public pages (switch site.text_overrides; heroes site.text_overrides_heroes; body scopes
+ * their own switch; staff draft preview site.text_preview). Translators keep building the code text; this module only
+ * wraps their result:
  *   getT / the page translators      overrideT(t, namespace, locale)
  *   getMarketingT                    overrideMarketingT(mt)   (keeps `.locale`)
  *   PageHero                         heroOverrides({ title, eyebrow, intro })
+ *   landing pages, Contact, FAQs     bodyText("page:<path>") → tx(key)
  * No override (or a switch off, or Odia / Arabic, or the database not reachable) = the translator unchanged.
  * Must not import "@/i18n/server": getT loads this module with a dynamic import.
  */
@@ -33,7 +35,10 @@ const NO_TEXTS: ScopeTexts = new Map();
 const scopeTexts = cache(async (scope: string): Promise<ScopeTexts> => {
   const on = await enabledFeatures();
   if (!on.has("site.text_overrides")) return NO_TEXTS;
-  if (scope.startsWith("page:") && !on.has("site.text_overrides_heroes")) return NO_TEXTS;
+  if (scope.startsWith("page:")) {
+    const entry = findScope(scope);
+    if (!on.has(entry?.kind === "body" ? entry.feature : "site.text_overrides_heroes")) return NO_TEXTS;
+  }
   try {
     const preview = on.has("site.text_preview") && (await previewUntil()) !== null;
     const rows = await db
@@ -122,4 +127,21 @@ export async function heroOverrides(hero: HeroText): Promise<HeroText> {
     return own?.get(key) ?? english?.get(key) ?? value;
   };
   return { title: pick("title"), eyebrow: pick("eyebrow"), intro: pick("intro") };
+}
+
+/**
+ * The text of a body scope (scope "page:<path>": the landing pages, Contact, FAQs) as a lookup by key. Language as
+ * for heroes: the visitor's own override, else the English override, else the recorded original (the page's code
+ * text). An unknown key gives "" (pages fall back to their code text). Switch off or no override: the original.
+ */
+export async function bodyText(scope: `page:${string}`): Promise<(key: string) => string> {
+  const entry = findScope(scope);
+  const original: Readonly<Record<string, string>> = entry?.kind === "body" ? entry.original : {};
+  const fromCode = (key: string): string => (Object.hasOwn(original, key) ? original[key]! : "");
+  const texts = entry?.kind === "body" ? await scopeTexts(scope) : NO_TEXTS;
+  if (!texts.size) return fromCode;
+  const locale = await visitorLocale();
+  const own = isTextLocale(locale) ? texts.get(locale) : undefined;
+  const english = texts.get(DEFAULT_LOCALE);
+  return (key) => own?.get(key) ?? english?.get(key) ?? fromCode(key);
 }

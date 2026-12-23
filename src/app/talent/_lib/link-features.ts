@@ -19,6 +19,7 @@ const TALENT_PAGES: readonly (readonly [prefix: string, keys: readonly FeatureKe
   ["/talent/travel", ["ops.travel_documents"]],
   ["/talent/family", ["ops.worker_checkins", "ops.family_contacts"]],
   ["/talent/next-job", ["ops.returning_workers"]],
+  ["/talent/apply", ["talent.apply"]],
 ];
 
 function under(path: string, prefix: string): boolean {

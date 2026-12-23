@@ -127,7 +127,7 @@ export default async function CommandCentreHomePage() {
     charts: on.has("admin.home_charts"),
     lists: on.has("admin.home_lists"),
     shortcuts: on.has("admin.home_shortcuts"),
-    howToUse: on.has("admin.home_how_to_use"),
+    howToUse: on.has("admin.home_how_to_use") && on.has("admin.help"),
   };
   const [s, traffic, board] = await Promise.all([
     getCommandCentreSnapshot(staff, now),
@@ -535,6 +535,7 @@ function glanceTiles(s: CommandCentreSnapshot, traffic: AnalyticsOverview | null
           label: "Placements, last 30 days",
           value: s.placements30d,
           href: "/admin/mobilisation",
+          feature: "admin.mobilisation",
           icon: Plane,
           tone: "positive",
           hint: "Workers placed with employers",

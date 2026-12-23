@@ -24,6 +24,8 @@ type JobSearchLayoutProps = {
   empty: ReactNode;
   /** Optional content above the results (e.g. "create an alert for this search"). */
   aside?: ReactNode;
+  /** Trade icons on the job cards (switch site.trade_icons_cards); false = the previous cards. */
+  tradeIcons?: boolean;
 };
 
 /**
@@ -31,7 +33,7 @@ type JobSearchLayoutProps = {
  * location and sort on top, filters in a sidebar (sheet on phones), result count (announced), cards,
  * pagination. Every control is URL-synced; results dim while the next page loads.
  */
-export function JobSearchLayout({ result, options, t, locale, pathname, searchParams, viewer, hrefFor, empty, aside }: JobSearchLayoutProps) {
+export function JobSearchLayout({ result, options, t, locale, pathname, searchParams, viewer, hrefFor, empty, aside, tradeIcons = false }: JobSearchLayoutProps) {
   const from = result.total === 0 ? 0 : (result.page - 1) * result.pageSize + 1;
   const to = Math.min(result.total, result.page * result.pageSize);
   return (
@@ -54,7 +56,7 @@ export function JobSearchLayout({ result, options, t, locale, pathname, searchPa
                 <ul className="grid gap-3 xl:grid-cols-2" aria-label={t("results.listLabel")}>
                   {result.items.map((job) => (
                     <li key={job.id} className="flex">
-                      <JobCardView job={job} t={t} locale={locale} href={hrefFor(job)} viewer={viewer} headingLevel="h2" className="w-full" />
+                      <JobCardView job={job} t={t} locale={locale} href={hrefFor(job)} viewer={viewer} headingLevel="h2" tradeIcons={tradeIcons} className="w-full" />
                     </li>
                   ))}
                 </ul>

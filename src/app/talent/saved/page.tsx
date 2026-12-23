@@ -27,7 +27,7 @@ export default async function SavedJobsPage({ searchParams }: PageProps) {
   await requireFeature("talent.saved_jobs");
   const { user, candidate } = await requireOnboardedCandidate();
   const sp = await searchParams;
-  const [t, locale, alertsOn] = await Promise.all([getT("talent-jobs"), getLocale(), featureOn("talent.job_alerts")]);
+  const [t, locale, alertsOn, tradeIcons] = await Promise.all([getT("talent-jobs"), getLocale(), featureOn("talent.job_alerts"), featureOn("site.trade_icons_cards")]);
   const result = await listSavedJobs(user, parsePage(sp, { defaultSize: 20, maxSize: 50 }), { candidateId: candidate.id });
 
   return (
@@ -45,7 +45,7 @@ export default async function SavedJobsPage({ searchParams }: PageProps) {
           <ul className="grid gap-3 xl:grid-cols-2" aria-label={t("saved.title")}>
             {result.items.map((job) => (
               <li key={job.id} className="flex">
-                <JobCardView job={job} t={t} locale={locale} href={`/talent/jobs/${job.slug}`} viewer={{ signedIn: true, returnTo: "/talent/saved" }} headingLevel="h2" className="w-full" />
+                <JobCardView job={job} t={t} locale={locale} href={`/talent/jobs/${job.slug}`} viewer={{ signedIn: true, returnTo: "/talent/saved" }} headingLevel="h2" className="w-full" tradeIcons={tradeIcons} />
               </li>
             ))}
           </ul>

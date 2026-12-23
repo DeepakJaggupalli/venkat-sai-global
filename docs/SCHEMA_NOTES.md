@@ -1181,3 +1181,18 @@ a new table), 4 indexes and 3 unique indexes (one partial on `worker_checkins`).
   `/job-feed/feed.xml` and `/job-feed`; settings groups Job feed, Telegram job alerts (+ the secret group Telegram
   alerts secrets), Care after flying, Document scanner and Site health, plus four Social settings. The job feed,
   document scanner and site health watch store nothing.
+
+## 25. Privacy and office tidy (wave 17, no migration)
+
+- **No SQL change.** The newest migration stays `0030_feeds_alerts_care`; `src/db/schema/**` is unchanged.
+- **staff_calendar_feeds.types:** gains the value `office_holiday` (TypeScript list `CALENDAR_FEED_TYPES`). The column
+  is free text with only `staff_calendar_feeds_types_chk` (cardinality 1 to 20), so no migration; unknown words are
+  dropped on read (`knownTypes`).
+- **Reads only:** the privacy downloads read `document_requests`, `document_request_items`, `interview_scores`,
+  `interview_score_sheets`, `slot_bookings`, `booking_slots`, `callback_requests` and `cv_travel_steps` with the People
+  Portal linking rule; columns the schema comments mark staff-only (notes, link versions, interviewer names, visa
+  numbers, eMigrate references, flight details, medical centre) are never selected.
+- **TypeScript only (no SQL):** switches `privacy.download_more`, `ops.calendar_holidays`, `privacy.data_map` (and the
+  rest of wave 17's switches, ADMIN_GUIDE §3zf); calendar source `office_holiday`; the calendar sources `interview`,
+  `skill_assessment` and `mobilisation` now carry the area switches `admin.interviews`, `admin.assessments`,
+  `admin.mobilisation`.

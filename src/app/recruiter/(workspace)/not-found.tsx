@@ -5,5 +5,5 @@ import { NotFoundView } from "@/components/shared/not-found-view";
  * whether a record exists). Rendered inside the portal shell so the menu stays available.
  */
 export default function RecruiterNotFound() {
-  return <NotFoundView homeHref="/recruiter" secondary={{ label: "How to use", href: "/recruiter/help" }} />;
+  return <NotFoundView homeHref="/recruiter" secondary={{ label: "Support", href: "/recruiter/support" }} />;
 }

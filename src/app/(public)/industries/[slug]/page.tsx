@@ -18,7 +18,7 @@ import { getPublishedEntryBySlug } from "@/modules/content/queries";
 import type { PublishedEntry } from "@/modules/content/types";
 import { searchJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
 
@@ -54,7 +54,7 @@ function TagCloud({ items }: { items: readonly string[] }) {
 
 export default async function IndustryPage({ params, searchParams }: Props) {
   await requireFeature("content.industries");
-  const linkOn = await linkCheck();
+  const [linkOn, tradeIcons] = await Promise.all([linkCheck(), featureOn("site.trade_icons_cards")]);
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const detail = await load(slug, previewTokenFrom(sp));
   if (!detail) notFound();
@@ -150,7 +150,7 @@ export default async function IndustryPage({ params, searchParams }: Props) {
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="industry-jobs">
               {jobs.items.map((job) => (
                 <li key={job.id}>
-                  <JobMiniCard job={job} />
+                  <JobMiniCard job={job} tradeIcons={tradeIcons} />
                 </li>
               ))}
             </ul>

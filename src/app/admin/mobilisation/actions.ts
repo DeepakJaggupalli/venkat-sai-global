@@ -1,6 +1,7 @@
 "use server";
 
 import type { ActionResult, ActionState } from "@/lib/actions";
+import { switchedOffResult } from "@/components/switched-off/action-guard";
 import { requireStaff } from "@/modules/identity/authz";
 import { addChecklistItemAction, reviewChecklistItemAction, startMobilisationAction, submitChecklistItemAction, updateMobilisationAction } from "@/modules/recruitment/actions";
 
@@ -41,6 +42,8 @@ const KEEP_WHEN_BLANK = new Set(["status", "visaStatus", "medicalStatus", "emigr
 
 export async function updateMobilisationFormAction(_prev: ActionState<undefined>, fd: FormData): Promise<ActionResult<undefined>> {
   const staff = await requireStaff("recruitment.mobilisation");
+  const off = await switchedOffResult("admin.mobilisation");
+  if (off) return off;
   const patch: Record<string, unknown> = { mobilisationId: formText(fd, "mobilisationId") };
   for (const key of TEXT_KEYS) {
     const value = formPatch(fd, key);
@@ -61,6 +64,8 @@ export async function updateMobilisationFormAction(_prev: ActionState<undefined>
 
 export async function addChecklistItemFormAction(_prev: ActionState<unknown>, fd: FormData): Promise<ActionResult<unknown>> {
   await requireStaff("recruitment.mobilisation");
+  const off = await switchedOffResult("admin.mobilisation");
+  if (off) return off;
   return addChecklistItemAction({
     mobilisationId: formText(fd, "mobilisationId") ?? "",
     item: formText(fd, "item") ?? "",
@@ -75,6 +80,8 @@ export async function addChecklistItemFormAction(_prev: ActionState<unknown>, fd
 
 export async function reviewChecklistItemFormAction(_prev: ActionState<undefined>, fd: FormData): Promise<ActionResult<undefined>> {
   await requireStaff("recruitment.mobilisation");
+  const off = await switchedOffResult("admin.mobilisation");
+  if (off) return off;
   return reviewChecklistItemAction({
     itemId: formText(fd, "itemId") ?? "",
     decision: (formText(fd, "decision") ?? "") as "verified" | "rejected" | "not_applicable" | "pending",
@@ -85,6 +92,8 @@ export async function reviewChecklistItemFormAction(_prev: ActionState<undefined
 
 export async function submitChecklistItemFormAction(_prev: ActionState<undefined>, fd: FormData): Promise<ActionResult<undefined>> {
   await requireStaff("recruitment.mobilisation");
+  const off = await switchedOffResult("admin.mobilisation");
+  if (off) return off;
   return submitChecklistItemAction({ portal: "admin", itemId: formText(fd, "itemId") ?? "", fileId: formText(fd, "fileId") ?? null, note: formText(fd, "note") });
 }
 
@@ -100,5 +109,7 @@ export async function startMobilisationFormAction(_prev: ActionState<unknown>, f
 /** Board move: changes the status only; the module validates the value and enforces the gates. */
 export async function moveMobilisationAction(input: { mobilisationId: string; status: string }): Promise<ActionResult<undefined>> {
   await requireStaff("recruitment.mobilisation");
+  const off = await switchedOffResult("admin.mobilisation");
+  if (off) return off;
   return updateMobilisationAction({ mobilisationId: input.mobilisationId, status: input.status } as Parameters<typeof updateMobilisationAction>[0]);
 }

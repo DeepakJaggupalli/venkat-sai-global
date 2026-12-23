@@ -28,7 +28,7 @@ export const CALENDAR_VIEWS = ["month", "week", "agenda"] as const;
 export const VIEW_LABELS = { month: "Month", week: "Week", agenda: "Agenda" } as const satisfies Record<CalendarView, string>;
 
 /** The kinds of dates (the type filter), in display order. */
-export const CALENDAR_TYPES = ["interview", "trade_test", "training", "travel", "requirement", "contract_end", "passport", "help_request", "follow_up", "event", "staff_leave"] as const;
+export const CALENDAR_TYPES = ["interview", "trade_test", "training", "travel", "requirement", "contract_end", "passport", "help_request", "follow_up", "event", "staff_leave", "office_holiday"] as const;
 
 export const CALENDAR_TYPE_LABELS = {
   interview: "Interviews",
@@ -42,6 +42,7 @@ export const CALENDAR_TYPE_LABELS = {
   follow_up: "Follow-ups and tasks",
   event: "Events",
   staff_leave: "Staff leave",
+  office_holiday: "Office closed",
 } as const satisfies Record<CalendarType, string>;
 
 /** One item's kind, said before its title to screen readers and written into the calendar link. */
@@ -57,13 +58,14 @@ export const CALENDAR_TYPE_ITEM_LABELS = {
   follow_up: "Follow-up",
   event: "Event",
   staff_leave: "Staff leave",
+  office_holiday: "Office hours",
 } as const satisfies Record<CalendarType, string>;
 
 /**
  * Kinds a calendar link may carry: every kind except help requests (urgent welfare matters handled through alerts,
  * whose kind itself is sensitive). rules.test.ts keeps this equal to CALENDAR_TYPES without help_request.
  */
-export const CALENDAR_FEED_TYPES = ["interview", "trade_test", "training", "travel", "requirement", "contract_end", "passport", "follow_up", "event", "staff_leave"] as const satisfies readonly CalendarType[];
+export const CALENDAR_FEED_TYPES = ["interview", "trade_test", "training", "travel", "requirement", "contract_end", "passport", "follow_up", "event", "staff_leave", "office_holiday"] as const satisfies readonly CalendarType[];
 export type CalendarFeedType = (typeof CALENDAR_FEED_TYPES)[number];
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -87,6 +89,7 @@ export const CALENDAR_SOURCE_KEYS = [
   "cms_event",
   "compliance_item",
   "staff_leave",
+  "office_holiday",
 ] as const;
 
 export type CalendarSourceDef = {
@@ -105,13 +108,34 @@ export type CalendarSourceDef = {
   path: string;
   /** Query keys itemHref may add. */
   query?: readonly string[];
+  /**
+   * A source open to all staff whose target page has its own rule: items link to `path` only for viewers with all of
+   * these permissions; others see the item without a link (`CalendarItem.linked` false).
+   */
+  linkPermissions?: readonly PlatformPermission[];
 };
 
 export const CALENDAR_SOURCES = {
   booking_slot: { types: ["interview", "trade_test", "training"], permissions: [BOOKINGS_PERMISSION], mode: "all", inFeed: true, path: "/admin/bookings/[id]" },
-  interview: { types: ["interview"], permissions: ["recruitment.view", "recruitment.manage"], mode: "any", inFeed: true, path: "/admin/interviews/[id]" },
-  skill_assessment: { types: ["trade_test"], permissions: ["recruitment.assessments", "recruitment.view"], mode: "any", inFeed: true, path: "/admin/assessments/[id]" },
-  mobilisation: { types: ["travel"], permissions: ["recruitment.mobilisation", "recruitment.view"], mode: "any", inFeed: true, path: "/admin/mobilisation/[id]" },
+  // The Command Centre area switches (admin.interviews, admin.assessments, admin.mobilisation): an area switched off
+  // takes its dates off the calendar too.
+  interview: { types: ["interview"], permissions: ["recruitment.view", "recruitment.manage"], mode: "any", feature: "admin.interviews", inFeed: true, path: "/admin/interviews/[id]" },
+  skill_assessment: {
+    types: ["trade_test"],
+    permissions: ["recruitment.assessments", "recruitment.view"],
+    mode: "any",
+    feature: "admin.assessments",
+    inFeed: true,
+    path: "/admin/assessments/[id]",
+  },
+  mobilisation: {
+    types: ["travel"],
+    permissions: ["recruitment.mobilisation", "recruitment.view"],
+    mode: "any",
+    feature: "admin.mobilisation",
+    inFeed: true,
+    path: "/admin/mobilisation/[id]",
+  },
   cv_departure: { types: ["travel"], permissions: ["candidates.view"], mode: "all", inFeed: true, path: "/admin/cv-submissions/[id]" },
   // Medical appointments and planned travel dates of the medical and visa tracker (the CV page's card).
   cv_travel_step: { types: ["travel"], permissions: ["candidates.view"], mode: "all", feature: "ops.medical_visa_tracker", inFeed: true, path: "/admin/cv-submissions/[id]" },
@@ -136,6 +160,17 @@ export const CALENDAR_SOURCES = {
   compliance_item: { types: ["follow_up"], permissions: ["settings.view"], mode: "all", feature: "ops.compliance_calendar_dates", inFeed: true, path: "/admin/compliance" },
   // Approved staff leave (src/modules/staff-attendance): name and dates only, open to all staff.
   staff_leave: { types: ["staff_leave"], permissions: [], mode: "all", feature: "hr.leave_calendar", inFeed: true, path: "/admin/leave" },
+  // Office closed days and special hours (src/modules/office-hours): public office text, shown to every staff member.
+  // Only settings.view holders get the link to Office hours. The switch's parents include site.office_hours.
+  office_holiday: {
+    types: ["office_holiday"],
+    permissions: [],
+    mode: "all",
+    feature: "ops.calendar_holidays",
+    inFeed: true,
+    path: "/admin/settings/office-hours",
+    linkPermissions: ["settings.view"],
+  },
 } as const satisfies Record<CalendarSourceKey, CalendarSourceDef>;
 
 /** Booking slot kinds sit with the kind of the same name. */
@@ -228,6 +263,12 @@ export function itemHref(source: CalendarSourceKey, parts: { id?: string; collec
   const allowed = def.query ?? [];
   const query = Object.entries(parts.query ?? {}).filter(([key]) => allowed.includes(key));
   return query.length ? `${path}?${new URLSearchParams(query).toString()}` : path;
+}
+
+/** False when the source links only for some viewers (`linkPermissions`) and this viewer lacks one of them. */
+export function itemLinked(source: CalendarSourceKey, permissions: ReadonlySet<string>): boolean {
+  const def: CalendarSourceDef = CALENDAR_SOURCES[source];
+  return (def.linkPermissions ?? []).every((p) => permissions.has(p));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

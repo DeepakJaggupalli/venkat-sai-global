@@ -10,17 +10,26 @@ same 24 x 24 grid, 2px round stroke and `currentColor` as the lucide icons aroun
 |---|---|---|
 | `site.trade_icons` (parent `site.landing_pages`) | /trade-jobs hub cards; the badge in the hero of each trade page and country-trade page | the wrench on the hub cards, no badge |
 | `site.trade_icons_home` (parents `site.trade_icons`, `site.home_destinations`) | homepage trade rows ("Where our people work") | the hard hat on every trade |
+| `site.trade_icons_cards` (parent `site.trade_icons`) | requirement poster cards (an icon before each trade row: /requirements, the landing pages' openings, "More requirements"); job cards (/jobs, People Portal jobs and saved jobs: an icon before the title; the small job cards on landing, destination and industry pages: a tile beside the title) | the previous cards |
+| `site.trade_icons_english` (parents `site.trade_icons`, `site.work_english`) | a tile beside each trade word group heading on /tools/english-for-work (not printed) | no icons |
+| `partner.trade_icons` (parents `site.trade_icons`, `partner.new_look`) | a tile beside the title of each Partner Portal requirement card (new look: home and Assigned requirements) | the previous cards |
+
+The cards take a `tradeIcons` prop (default false = the previous look); the server page or loader that renders them
+reads the switch once and passes it. Jobs are matched on their category name first, then their title
+(`tradeSlugForTexts`); posters on each trade row's text; nothing matched = the generic toolbox (only while on).
+The worker tools hub has its own matching set: `../tool-icons` (switch `site.tool_icons`).
 
 ## Use
 
 ```tsx
 import { TradeIcon } from "@/components/brand/trade-icons/trade-icon";
-import { TradeBadge } from "@/components/brand/trade-icons/trade-badge";
-import { tradeIcon, tradeIconForText } from "@/components/brand/trade-icons";
+import { TradeBadge, TradeTile } from "@/components/brand/trade-icons/trade-badge";
+import { tradeIcon, tradeIconForText, tradeSlugForTexts } from "@/components/brand/trade-icons";
 
 <TradeIcon slug="welder" className="size-5" />        // by trade slug (TRADES in the seo-landing registry)
 <TradeIcon text="6G Welder" className="size-4" />     // by free text, matched with the trades' poster keywords
 <TradeBadge trade={trade} />                          // icon tile + trade name (hero meta row)
+<TradeTile slug={tradeSlugForTexts(job.category?.name, job.title)} />  // the tile alone (first text naming a trade)
 <ToolCard icon={tradeIcon("rigger")} ... />           // anywhere a LucideIcon component is taken
 ```
 

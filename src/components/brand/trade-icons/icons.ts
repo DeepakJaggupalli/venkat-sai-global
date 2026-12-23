@@ -7,8 +7,8 @@ import { createLucideIcon, type LucideIcon, type SVGAttributes } from "lucide-re
 
 type Shape = readonly [tag: "path" | "circle" | "rect", attributes: SVGAttributes];
 
-/** One icon from its shapes (React keys added by position). */
-function drawIcon(name: string, shapes: readonly Shape[]): LucideIcon {
+/** One icon from its shapes (React keys added by position). Also draws the tool icons (`../tool-icons`). */
+export function drawIcon(name: string, shapes: readonly Shape[]): LucideIcon {
   return createLucideIcon(
     name,
     shapes.map(([tag, attributes], i) => [tag, { ...attributes, key: `${name}-${i}` }]),

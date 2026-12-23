@@ -57,7 +57,7 @@ function SourceLinks({ sources }: { sources?: readonly Source[] }) {
 
 export async function OpeningsBlock({ id = "openings", heading, intro, openings, emptyTitle, emptyText }: { id?: string; heading: string; intro?: string; openings: Openings; emptyTitle: string; emptyText: string }) {
   const { linkCheck } = await import("../server");
-  const [canApply, linkOn] = await Promise.all([featureOn("site.quick_apply"), linkCheck()]);
+  const [canApply, tradeIcons, linkOn] = await Promise.all([featureOn("site.quick_apply"), featureOn("site.trade_icons_cards"), linkCheck()]);
   const posters = openings.posters.filter((p) => linkOn(p.href));
   const jobs = linkOn("/jobs") ? openings.jobs : [];
   return (
@@ -65,12 +65,12 @@ export async function OpeningsBlock({ id = "openings", heading, intro, openings,
       <SectionHeading id={`${id}-heading`} title={heading} intro={intro} />
       {posters.length || jobs.length ? (
         <div className="mt-8 space-y-10" data-testid="landing-openings">
-          {posters.length ? <PosterGrid posters={posters} label={heading} priorityCount={0} canApply={canApply} /> : null}
+          {posters.length ? <PosterGrid posters={posters} label={heading} priorityCount={0} canApply={canApply} tradeIcons={tradeIcons} /> : null}
           {jobs.length ? (
             <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {jobs.map((job) => (
                 <li key={job.id} className="flex">
-                  <JobMiniCard job={job} />
+                  <JobMiniCard job={job} tradeIcons={tradeIcons} />
                 </li>
               ))}
             </ul>

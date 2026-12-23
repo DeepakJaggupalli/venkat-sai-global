@@ -1,8 +1,20 @@
 import "server-only";
 
-import type { ExportListKey } from "./centre";
+import { TAXONOMIES, TAXONOMY_KINDS } from "@/app/admin/settings/taxonomies/_lib/config";
+
+import { exportChoiceValue, exportList, type ExportListKey } from "./centre";
 import { CV_SUBMISSION_EXPORT_HEADERS } from "./cv-submissions";
-import { CALL_BACK_EXPORT_HEADERS, REQUIREMENT_EXPORT_HEADERS } from "./lists/headers";
+import {
+  ANALYTICS_EXPORT_HEADERS,
+  AUDIT_LOG_EXPORT_HEADERS,
+  BOOKING_EXPORT_HEADERS,
+  CALL_BACK_EXPORT_HEADERS,
+  FORM_ENTRY_EXPORT_HEADERS,
+  OFFICE_EXPENSE_EXPORT_HEADERS,
+  PIPELINE_EXPORT_HEADERS,
+  REQUIREMENT_EXPORT_HEADERS,
+  TRAINING_BATCH_EXPORT_HEADERS,
+} from "./lists/headers";
 
 /**
  * Column choice of a download (exports.columns). A column id is the slug of its header ("Passport No" ->
@@ -50,20 +62,48 @@ const EXPORT_LIST_HEADERS: Record<ExportListKey, readonly string[]> = {
   resume_requests: [...PERSON_HEADERS, "Price", "Payment reference", "Status", "Reference", "Received"],
   call_backs: CALL_BACK_EXPORT_HEADERS,
   requirements: REQUIREMENT_EXPORT_HEADERS,
+  bookings: BOOKING_EXPORT_HEADERS,
+  pipeline: PIPELINE_EXPORT_HEADERS,
+  training_batches: TRAINING_BATCH_EXPORT_HEADERS,
+  audit_log: Object.values(AUDIT_LOG_EXPORT_HEADERS).flat(),
+  office_expenses: OFFICE_EXPENSE_EXPORT_HEADERS,
+  form_entries: FORM_ENTRY_EXPORT_HEADERS,
+  taxonomies: TAXONOMY_KINDS.flatMap((kind) => TAXONOMIES[kind].csv.map(([header]) => header)),
+  analytics: Object.values(ANALYTICS_EXPORT_HEADERS).flat(),
+};
+
+/**
+ * Lists whose columns depend on their choice (which log, reference list or dataset): the headers per value. A query
+ * naming a value offers that value's columns; otherwise every list's columns are offered once (unknown ids are
+ * ignored when the file is made).
+ */
+const EXPORT_FILTERED_HEADERS: Partial<Record<ExportListKey, Record<string, readonly string[]>>> = {
+  audit_log: AUDIT_LOG_EXPORT_HEADERS,
+  taxonomies: Object.fromEntries(TAXONOMY_KINDS.map((kind) => [kind, TAXONOMIES[kind].csv.map(([header]) => header)])),
+  analytics: ANALYTICS_EXPORT_HEADERS,
 };
 
 export type ExportColumnOption = { id: string; label: string };
 
-/** The columns of a list as checkbox options, in file order. */
-export function exportColumnOptions(key: ExportListKey): ExportColumnOption[] {
-  return EXPORT_LIST_HEADERS[key].map((label) => ({ id: columnId(label), label }));
+/** The columns of a list as checkbox options, in file order, each id once (for its choice when the query names one). */
+export function exportColumnOptions(key: ExportListKey, query?: string): ExportColumnOption[] {
+  const value = query ? exportChoiceValue(exportList(key), query) : null;
+  const headers = (value && EXPORT_FILTERED_HEADERS[key]?.[value]) || EXPORT_LIST_HEADERS[key];
+  const seen = new Set<string>();
+  return headers.flatMap((label) => {
+    const id = columnId(label);
+    if (seen.has(id)) return [];
+    seen.add(id);
+    return [{ id, label }];
+  });
 }
 
 /** Known column ids of the list, each once, in file order (for saving a schedule). Empty = every column. */
 export function cleanColumnIds(key: ExportListKey, ids: readonly string[]): string[] {
   const wanted = new Set(ids);
-  const known = exportColumnOptions(key).filter((c) => wanted.has(c.id));
-  return known.length === EXPORT_LIST_HEADERS[key].length ? [] : known.map((c) => c.id);
+  const options = exportColumnOptions(key);
+  const known = options.filter((c) => wanted.has(c.id));
+  return known.length === options.length ? [] : known.map((c) => c.id);
 }
 
 /** Column ids from a link: `cols=a,b` (or repeated `cols`), lower case, at most MAX_COLUMN_IDS. Null = not given. */

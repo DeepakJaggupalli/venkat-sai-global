@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 
-import { SUPER_ADMIN_ROLE_KEY } from "@/config/permissions";
+import { SUPER_ADMIN_ROLE_KEY, type PlatformPermission } from "@/config/permissions";
 import { db } from "@/db";
 import { exportSchedules, roles, userRoles, users, type ExportScheduleRow } from "@/db/schema";
 import { staffCan, type StaffContext } from "@/modules/identity/authz";
@@ -96,8 +96,11 @@ export async function countExportSchedules(): Promise<number> {
 
 export type RecipientOption = { value: string; label: string; description?: string };
 
-/** Active staff who hold the list's permission (super admins hold every permission). */
-export async function exportRecipientOptions(def: ExportListDef): Promise<RecipientOption[]> {
+/**
+ * Active staff who hold the list's permission (super admins hold every permission), and `extra` when given (the own
+ * permission of a list's choice, e.g. call-back answers).
+ */
+export async function exportRecipientOptions(def: ExportListDef, extra?: PlatformPermission): Promise<RecipientOption[]> {
   const rows = await db
     .select({ id: users.id, name: users.displayName, permissions: roles.permissions, roleKey: roles.key })
     .from(users)
@@ -114,14 +117,28 @@ export async function exportRecipientOptions(def: ExportListDef): Promise<Recipi
   }
   const needed = typeof def.permission === "string" ? [def.permission] : [...def.permission];
   const holds = (e: { permissions: Set<string>; superAdmin: boolean }) =>
-    e.superAdmin || (def.mode === "any" ? needed.some((p) => e.permissions.has(p)) : needed.every((p) => e.permissions.has(p)));
+    e.superAdmin || ((def.mode === "any" ? needed.some((p) => e.permissions.has(p)) : needed.every((p) => e.permissions.has(p))) && (!extra || e.permissions.has(extra)));
   return [...byUser].filter(([, e]) => holds(e)).map(([id, e]) => ({ value: id, label: e.name }));
 }
 
-export type SavedFilterOption = { id: string; name: string; query: string };
+/** `preset`: one value of the list's choice (which log, form, reference list or dataset), not a saved filter. */
+export type SavedFilterOption = { id: string; name: string; query: string; preset?: boolean };
 
-/** The staff member's own saved filters of the list (table tools), when the list has them and they are switched on. */
+/** Id of a choice value among the filter options (no saved filter id has a colon: they are uuids). */
+const CHOICE_ID_PREFIX = "choice:";
+
+/**
+ * The filters offered for a list: for a list with a choice, its values this staff member may open (the option's own
+ * permission and switch); otherwise the staff member's own saved filters (table tools), when the list has them.
+ */
 export async function savedFilterOptions(ctx: StaffContext, def: ExportListDef): Promise<SavedFilterOption[]> {
+  const choice = def.choice;
+  if (choice) {
+    const on = await enabledFeatures();
+    return choice.options
+      .filter((o) => (!o.permission || staffCan(ctx, o.permission)) && (!o.feature || on.has(o.feature)))
+      .map((o) => ({ id: `${CHOICE_ID_PREFIX}${o.value}`, name: o.label, query: new URLSearchParams({ [choice.param]: o.value }).toString(), preset: true }));
+  }
   if (!def.tableKey) return [];
   const view = await getTableView(ctx, def.tableKey);
   return (view?.savedFilters ?? []).map((f) => ({ id: f.id, name: f.name, query: f.query }));

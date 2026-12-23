@@ -17,7 +17,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   if (!ctx) return new Response("Sign in as staff to download certificates.", { status: 401 });
   if (!staffCan(ctx, "training.certificates")) return new Response("You do not have permission to do this.", { status: 403 });
   if (await staffTwoFactorMissing(ctx)) return new Response(STAFF_TWO_FACTOR_MESSAGE, { status: 403 });
-  if (await featureOff("training.batch_attendance", "documents.enabled")) return new Response("Not found", { status: 404 });
+  if (await featureOff("admin.training", "training.batch_attendance", "documents.enabled")) return new Response("Not found", { status: 404 });
   const { id } = await params;
   if (!isUuid(id)) return new Response("Not found", { status: 404 });
   const limit = await rateLimit(`admin:attendance-certificates:${ctx.user.id}`, 20, 3600);

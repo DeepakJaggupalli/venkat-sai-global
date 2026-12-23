@@ -176,6 +176,11 @@ processor. Recurring tasks are listed in `src/server/tasks/schedule.ts`:
 | `staff_tasks.cleanup`, `document_requests.daily`, `owner_report.weekly_email`, `worker_stories.daily`, `callbacks.daily`, `interview_scores.daily` | daily | Delete finished staff tasks, expire document request links (reminders only while `ops.document_requests` is on), email the weekly owner report on Mondays (off by default), close unanswered story wording changes, close and delete old call-backs, delete old interview scores. Retention deletes run while a feature is switched off too |
 | `social.send_queued` | 5 min | Send waiting posts to Facebook, Instagram, Telegram and Google within each account's 24-hour limit and retry failed ones (needs `social.posting`; ADMIN_GUIDE §3v) |
 | `social.cleanup` | daily | Delete Posted to log rows older than `social.keep_days` with their prepared pictures (runs while switched off too) |
+| `telegram_alerts.cleanup` | daily | Delete Telegram job alert records older than 90 days and workers who stopped the bot more than 30 days ago (runs while switched off too; §13.2) |
+
+The full list of what each deletion task removes, and after how long, is on Privacy, **Data map**
+(`/admin/privacy/data-map`, ADMIN_GUIDE §3zf), read live from the settings and the code. `src/server/tasks/schedule.ts`
+stays the source for every recurring task.
 
 Plus one-off tasks queued by the app (`notifications.dispatch`, `files.process`, `privacy.export`, …). A failed
 task retries with increasing delay up to 5 attempts (3 for recurring ones), then becomes **dead**.
@@ -371,6 +376,31 @@ short). No files (CVs, photos) and no audit logs: use `pg_dump` and the Blob cop
 | Security | `/admin/audit/security` | Lock-outs and quarantined files are rare and explainable |
 | Database size and compute | Neon console → Monitoring | Within the plan's storage and compute hours |
 | Blob usage | Vercel → Storage | Within the plan's size and bandwidth |
+| Site health watch | GitHub → Actions → "Site health watch"; card on `/admin/system` | Green runs every 15 minutes (§9.1) |
+
+### 9.1 Site health watch (GitHub Actions)
+
+`.github/workflows/site-health.yml` checks three addresses every 15 minutes, for free: the home page, a jobs page and
+`/api/v1/health` (which must answer `"status":"ok"`, so the database answered). A failed check fails the run, and
+GitHub emails the person who last changed the schedule in that file (normally the repository owner) when their
+GitHub notification settings allow it. The site itself sends nothing. No secrets are needed.
+
+Repository **variables** (GitHub → repository → Settings → Secrets and variables → Actions → Variables):
+
+| Variable | Default | What it does |
+|---|---|---|
+| `APP_URL` | `https://venkat-sai-global.vercel.app` | The site address (the same variable the task scheduler uses; set it when the custom domain goes live) |
+| `HEALTH_JOBS_PATH` | `/requirements` | The jobs page to check, starting with `/` |
+| `SITE_HEALTH_CHECK` | unset (on) | `off` stops the check; any other value or unset = on |
+
+- The health route has its own switch (`system.health_route`, Settings → Modules). While it is off the route answers
+  404 and the watch fails, so set `SITE_HEALTH_CHECK` to `off` at the same time. GitHub cannot read the site's
+  switches.
+- The card on `/admin/system` (`system.health_card`, permission `system.jobs`) links to the run history when the
+  setting `site_health.repo_url` (group "Site health") holds `https://github.com/<owner>/<repository>`.
+- GitHub pauses scheduled runs after 60 days without repository activity: re-enable the workflow on the Actions tab.
+  On a private repository the check uses about 2,900 Actions minutes a month.
+- Run it by hand from the Actions tab ("Run workflow") after changing a variable.
 
 ## 10. Incident checklist
 
@@ -432,3 +462,42 @@ short). No files (CVs, photos) and no audit logs: use `pg_dump` and the Blob cop
   re-encoded but marked "not scanned".
 - **Invoice PDFs** are produced by the browser's print dialog ("Print or save as PDF" on `/billing/invoices/<id>`).
 - **Neon compute pauses when idle** on small plans; the first request after a quiet period is slower.
+
+## 13. Owner set-up for outside services
+
+Nothing here costs money or needs a secret in Vercel; each part has its own switch in Settings → Modules.
+
+### 13.1 Job feed for free job sites (`site.job_feed`)
+
+1. Open `/admin/job-feed` (`content.view`). It shows the feed address `https://<domain>/job-feed/feed.xml`, how
+   many jobs are in it now, and one row per site: Jooble, Careerjet, Talent.com and Adzuna (each with its own switch
+   `job_feed.jooble`, `job_feed.careerjet`, `job_feed.talent`, `job_feed.adzuna`; the on/off buttons need
+   `settings.flags`).
+2. For each site, copy that site's own address from its row (`/job-feed/feed.xml?site=<key>`, so its apply links are
+   tagged for that site), open the site's home page from the row, find its page for employers or job feeds and send
+   the address there. Whether a site accepts the feed is up to that site; nothing is sent automatically.
+3. Use the custom domain in the address once it is live (`APP_URL`). New jobs appear in the feed after
+   `job_feed.cache_minutes` (default 30). The feed holds only open published jobs and requirement posters, never
+   personal data; salary only while `job_feed.salary` is on and only when published, with its currency.
+
+### 13.2 Telegram job alerts bot (`telegram_alerts.bot`)
+
+1. In Telegram, open @BotFather, send `/newbot`, choose a name and a username, and copy the token it gives. Use a
+   different bot from the Post everywhere channel bot (a bot has one webhook, and it would move to this feature).
+2. Open `/admin/telegram-alerts` (connect needs `settings.manage`), paste the token and save. The site stores it
+   encrypted (`telegram_alerts.bot_credentials`) and sets the bot's webhook to `${APP_URL}/api/v1/telegram/webhook`
+   with a new secret. `APP_URL` must be the public https address; otherwise Telegram refuses it and the page says so.
+3. The page then shows the bot's state, the counts and the last failure. **Pause all sending**
+   (`telegram_alerts.sending`, `settings.flags`) stops alerts while the bot still answers; Disconnect removes the token.
+4. After moving to the custom domain, save the token again so the webhook follows the new address.
+5. Records are deleted by the daily `telegram_alerts.cleanup` (§4).
+
+### 13.3 Privacy: data map, downloads and the cookie policy (wave 17)
+
+- `/admin/privacy/data-map` (`privacy.requests`, switch `privacy.data_map`) lists every retention period and the task
+  that enforces it; check it after changing any keep setting.
+- The worker's own data download adds document requests, interview scores, call-backs and travel steps while
+  `privacy.download_more` is on; the staff data request export always has them (ADMIN_GUIDE §3zf).
+- **Owner to-do:** the starter cookie policy gained three paragraphs (accessibility choices, job site links, staff
+  text preview). A live site keeps its published page, so paste them in Content → Legal pages → Cookie policy, before
+  "Website chat", and publish. `npm run content:refresh` never touches legal pages (§3.3).

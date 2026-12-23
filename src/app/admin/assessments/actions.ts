@@ -6,6 +6,7 @@ import { z } from "zod";
 import { ActionError, createFormAction, ok } from "@/lib/actions";
 import { f } from "@/lib/validation";
 import { requireStaff } from "@/modules/identity/authz";
+import { assertFeature } from "@/modules/settings/feature-gate";
 import { SKILL_ASSESSMENT_TYPES } from "@/modules/training/constants";
 import { rescheduleSkillAssessment, scheduleSkillAssessment } from "@/modules/training/skill-assessments";
 
@@ -55,6 +56,7 @@ const batchScheduleSchema = z
  */
 export const scheduleAssessmentsAction = createFormAction(batchScheduleSchema, async (input) => {
   const staff = await requireStaff("recruitment.assessments");
+  await assertFeature("admin.assessments");
   const scheduledAt = localToIsoInstant(input.scheduledAtLocal, input.timezone || input.browserTimeZone, staffTimeZone(staff));
   if (!scheduledAt) throw new ActionError("Enter a valid date and time.", { fieldErrors: { scheduledAtLocal: ["Enter a valid date and time"] } });
   // applicationIds[] are "candidateId:applicationId" pairs so a scheduled test stays linked to the application.
@@ -116,6 +118,7 @@ const rescheduleSchema = z
 
 export const rescheduleAssessmentAction = createFormAction(rescheduleSchema, async (input) => {
   const staff = await requireStaff("recruitment.assessments");
+  await assertFeature("admin.assessments");
   const scheduledAt = localToIsoInstant(input.scheduledAtLocal, input.timezone || input.browserTimeZone, staffTimeZone(staff));
   if (!scheduledAt) throw new ActionError("Enter a valid date and time.", { fieldErrors: { scheduledAtLocal: ["Enter a valid date and time"] } });
   await rescheduleSkillAssessment(staff, {

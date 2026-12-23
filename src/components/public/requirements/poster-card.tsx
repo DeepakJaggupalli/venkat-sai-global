@@ -1,6 +1,7 @@
 import { ArrowRight, Globe2 } from "lucide-react";
 import Link from "next/link";
 
+import { TradeIcon } from "@/components/brand/trade-icons/trade-icon";
 import { absoluteUrl } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
@@ -35,10 +36,13 @@ export function PosterCard({
   sizes = DEFAULT_SIZES,
   t = EN_MARKETING,
   canApply = true,
+  tradeIcons = false,
 }: {
   poster: PosterCardData;
   /** The Apply button (off while quick apply is switched off in Modules; WhatsApp stays). */
   canApply?: boolean;
+  /** Our trade icon before each trade (switch site.trade_icons_cards); false = the previous card. */
+  tradeIcons?: boolean;
   headingLevel?: "h2" | "h3";
   priority?: boolean;
   /** `sizes` of the poster image (match the grid's columns). */
@@ -101,7 +105,15 @@ export function PosterCard({
           <ul className="pub-spec mt-2 text-sm text-foreground in-[.pub-site]:mt-3" aria-label={t("card.trades")}>
             {trades.map((trade, i) => (
               <li key={`${trade.trade}-${i}`}>
-                <bdi className="font-medium in-[.pub-site]:min-w-0">{trade.trade}</bdi>
+                {tradeIcons ? (
+                  // Our trade icon before the trade (switch site.trade_icons_cards); no matching trade = the toolbox.
+                  <span className="in-[.pub-site]:min-w-0">
+                    <TradeIcon text={trade.trade} className="me-1.5 inline-block size-4 -translate-y-px align-middle text-teal-strong" />
+                    <bdi className="font-medium">{trade.trade}</bdi>
+                  </span>
+                ) : (
+                  <bdi className="font-medium in-[.pub-site]:min-w-0">{trade.trade}</bdi>
+                )}
                 {trade.pay ? <bdi className="text-muted-foreground tabular-nums in-[.pub-site]:text-end">{trade.pay}</bdi> : null}
               </li>
             ))}
@@ -139,9 +151,12 @@ export function PosterGrid({
   priorityCount = 2,
   t = EN_MARKETING,
   canApply = true,
+  tradeIcons = false,
 }: {
   posters: PosterCardData[];
   canApply?: boolean;
+  /** Trade icons on the cards (switch site.trade_icons_cards). */
+  tradeIcons?: boolean;
   label: string;
   className?: string;
   headingLevel?: "h2" | "h3";
@@ -155,7 +170,7 @@ export function PosterGrid({
     <ul aria-label={label} className={cn("grid gap-6 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4", className)}>
       {posters.map((p, i) => (
         <li key={p.id} className="flex">
-          <PosterCard poster={p} headingLevel={headingLevel} priority={i < priorityCount} sizes={sizes} t={t} canApply={canApply} />
+          <PosterCard poster={p} headingLevel={headingLevel} priority={i < priorityCount} sizes={sizes} t={t} canApply={canApply} tradeIcons={tradeIcons} />
         </li>
       ))}
     </ul>

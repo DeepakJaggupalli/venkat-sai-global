@@ -117,14 +117,16 @@ export default async function WorkerReviewsPage({ searchParams }: { searchParams
         description="Ask workers who have travelled for a review on WhatsApp. Their reviews show on the website only after you approve them, and only when the worker allowed it."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link
-              href="/admin/reviews/google"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-5 text-sm font-semibold text-foreground hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              data-testid="google-reviews-link"
-            >
-              <Star className="size-4" aria-hidden="true" />
-              Google reviews
-            </Link>
+            <IfFeature feature="admin.google_reviews">
+              <Link
+                href="/admin/reviews/google"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-5 text-sm font-semibold text-foreground hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                data-testid="google-reviews-link"
+              >
+                <Star className="size-4" aria-hidden="true" />
+                Google reviews
+              </Link>
+            </IfFeature>
             <IfFeature feature="site.worker_stories">
               <Link
                 href="/admin/reviews/stories"

@@ -2,6 +2,8 @@ import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AreaSwitchedOff } from "@/components/switched-off/area-switched-off";
+import { memberBillingOffForInvoice } from "@/components/switched-off/billing-off";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/format";
 import { sp, type SearchParams } from "@/lib/http";
@@ -31,6 +33,14 @@ export default async function CheckoutSuccessPage({ searchParams }: { searchPara
   const query = new URLSearchParams({ provider, ...(provider === "stripe" ? { session_id: reference } : { order_id: reference }) }).toString();
   const user = await requireUser({ returnTo: `${BILLING_PATHS.checkoutSuccess}?${query}` });
   const status: CheckoutStatus = REFERENCE_RE.test(reference) ? await getCheckoutStatus(user, { provider, reference }) : { status: "unknown", invoiceId: null, invoiceCode: null, amountMinor: null, currency: null, failureReason: null };
+  const billingOff = await memberBillingOffForInvoice(status.invoiceId);
+  if (billingOff) {
+    return (
+      <BillingFrame>
+        <AreaSwitchedOff feature={billingOff.feature} portalHome={billingOff.portalHome} />
+      </BillingFrame>
+    );
+  }
   const amount = status.amountMinor !== null && status.currency ? formatMoney(status.amountMinor, status.currency) : null;
 
   const view = {

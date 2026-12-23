@@ -19,14 +19,23 @@ for one poster's applicants), `/admin/candidates/export`, `/admin/pipeline/expor
 
 | File | Public API |
 |---|---|
-| `centre.ts` (client-safe) | `EXPORT_LISTS` / `exportList(key)` (8 lists: label, download route, list page, permission + mode, own switch `exports.list_*`, whitelisted filter keys, table-tools key, "every row" query), `cleanListQuery`, `exportDownloadHref(def, { query, columns, format })`, paths |
-| `columns.ts` | `columnId(header)` (slug of the header), `exportColumnOptions(key)`, `cleanColumnIds`, `parseColumnParam(url)`, `pickColumns(columns, ids)`; the header lists mirror the routes: keep them in step |
+| `centre.ts` (client-safe) | `EXPORT_LISTS` / `exportList(key)` (16 lists: label, download route, list page, permission + mode, own switch `exports.list_*`, whitelisted filter keys, table-tools key, "every row" query, and for lists that are several sheets a `choice`: the parameter and its values, each with an optional own permission and switch), `cleanListQuery`, `exportDownloadHref(def, { query, columns, format })`, `exportChoiceValue` / `exportChoiceLabel` / `exportChoiceOption`, paths |
+| `columns.ts` | `columnId(header)` (slug of the header), `exportColumnOptions(key, query?)` (per choice value for audit_log, taxonomies and analytics when the query names one, else every value's columns once), `cleanColumnIds`, `parseColumnParam(url)`, `pickColumns(columns, ids)`; the header lists mirror the routes: keep them in step |
 | `csv.ts` | `buildCsv`, `csvFilename`, `csvResponse` (UTF-8 with BOM, CRLF, formula neutralising, row cap, no title rows) |
 | `http.ts` | `staffExport({ ..., url })`: with the request URL, `cols=<id,id>` keeps those columns (exports.columns) and `format=csv` returns CSV (exports.csv); without it the file is exactly as before. Logs gain `format` and `columns` |
 | `lists/call-backs.ts`, `lists/requirements.ts` | sheets for `/admin/exports/download/call-backs` (candidates.manage; phone masked without candidates.view_contact; no staff notes) and `/admin/exports/download/requirements` (requirements.view; no internal notes or contact details) |
+| `lists/filters.ts` | `parseExportFilters(schema, params, keys)` (whitelisted keys only; a bad value answers 400 text), `optionalDay`, `optionalSearch`, `filterLabels`, `likeText` |
+| `lists/bookings.ts` | `/admin/exports/download/bookings` (BOOKINGS_PERMISSION; every booking of every date or `slot`/`kind`/`status`/`from`/`to`/`q`; phone and email masked without candidates.view_contact; no staff or outcome notes) |
+| `lists/pipeline.ts` | `/admin/exports/download/pipeline` (requirements.view + candidates.view; one row per board card through `loadRequirementPipeline`, people not going ahead included with the reason; every open requirement, at most 100 boards, or `requirement`; `column`, `q`) |
+| `lists/training-batches.ts` | `/admin/exports/download/training-batches` (training.view or .manage; every enrolment or `batch`/`course`/`status`; person columns as the other candidate lists) |
+| `lists/audit-log.ts` | `/admin/exports/download/audit-log` (audit.view; `log` (audit, security or data-access) and the log page's own filter schemas; details as JSON text) |
+| `lists/office-expenses.ts` | `/admin/exports/download/office-expenses` (owner only, OFFICE_EXPENSES_PERMISSION; `from`/`to`, this month by default; amounts next to their currency, never added) |
+| `lists/form-entries.ts` | `/admin/exports/download/form-entries` (`form` (requirement or callback); the form's records' permission checked again, call-back answers also need site.callbacks; question columns added at run time, kept only when no column is chosen) |
+| `lists/taxonomies.ts` | `/admin/exports/download/taxonomies` (settings.view; `kind=<reference list>`; the import file's headers and values, so a CSV can be imported again) |
+| `lists/analytics.ts` | `/admin/exports/download/analytics` (analytics.export; `dataset` (daily_metrics, events or sessions), the dashboards' `range`/`from`/`to`; pseudonymous, the analytics CSV's columns, newest first) |
 | `schedule-schemas.ts` | `exportScheduleSchema`, weekday and hour labels, `KEEP_FILTER` |
-| `schedule-queries.ts` | `availableExportLists(ctx)`, `listExportSchedules(ctx)`, `getExportSchedule(ctx, id)`, `canEditSchedule`, `exportRecipientOptions(def)`, `savedFilterOptions(ctx, def)` |
-| `schedules.ts` | `saveExportSchedule`, `setExportScheduleEnabled`, `deleteExportSchedule` (audited `export.schedule_*`), `resolveScheduleDownload(ctx, id)`, `runWeeklyExports(now)` |
+| `schedule-queries.ts` | `availableExportLists(ctx)`, `listExportSchedules(ctx)`, `getExportSchedule(ctx, id)`, `canEditSchedule`, `exportRecipientOptions(def, extra?)` (`extra`: the chosen value's own permission), `savedFilterOptions(ctx, def)` (for a list with a choice: its values the person may open, `preset`) |
+| `schedules.ts` | `saveExportSchedule`, `setExportScheduleEnabled`, `deleteExportSchedule` (audited `export.schedule_*`), `resolveScheduleDownload(ctx, id)`, `runWeeklyExports(now)` (a list with a choice: the saved value's own switch pauses the schedule and its own permission is needed at save, send and open) |
 | `actions.ts` | `saveExportScheduleAction`, `toggleExportScheduleAction`, `deleteExportScheduleAction` |
 | `tasks.ts` | `exports.weekly` (hourly; switch `exports.schedules`) |
 

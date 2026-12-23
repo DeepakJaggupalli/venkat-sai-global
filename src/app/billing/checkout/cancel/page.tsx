@@ -2,6 +2,8 @@ import { CircleSlash } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AreaSwitchedOff } from "@/components/switched-off/area-switched-off";
+import { memberBillingOffForInvoice } from "@/components/switched-off/billing-off";
 import { Button } from "@/components/ui/button";
 import { sp, type SearchParams } from "@/lib/http";
 import { BILLING_PATHS } from "@/modules/commercial/constants";
@@ -26,6 +28,14 @@ export default async function CheckoutCancelPage({ searchParams }: { searchParam
   const invoiceId = sp(params, "invoice");
   const safeInvoiceId = invoiceId && UUID_RE.test(invoiceId) ? invoiceId : null;
   await requireUser({ returnTo: `${BILLING_PATHS.checkoutCancel}${safeInvoiceId ? `?invoice=${safeInvoiceId}` : ""}` });
+  const billingOff = await memberBillingOffForInvoice(safeInvoiceId);
+  if (billingOff) {
+    return (
+      <BillingFrame>
+        <AreaSwitchedOff feature={billingOff.feature} portalHome={billingOff.portalHome} />
+      </BillingFrame>
+    );
+  }
 
   return (
     <BillingFrame>

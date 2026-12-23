@@ -344,6 +344,12 @@ Switch `ops.office_calendar`; you only see dates from pages your role can open. 
   Subscribed Calendar). It carries reference codes and kinds only, never names or phone numbers, and leaves out help
   requests. Keep it private. **New link** ends every older copy; **Stop link** ends it. A link works for 365 days and
   calendar apps refresh it every few hours. Admins with `users.security` see every working link and can stop one.
+- **Office closed** (switch `ops.calendar_holidays`, needs `site.office_hours`): closed days and special hours from
+  Office hours (`/admin/settings/office-hours`) show as all-day items to every staff member ("Closed: Diwali",
+  "Special hours: Diwali, 9:00 am to 1:00 pm", with the public note). Only staff with `settings.view` can press them
+  to open Office hours. Calendar links can carry them (holiday names are public office text).
+- Interview, skill assessment and mobilisation dates follow the Command Centre area switches (`admin.interviews`,
+  `admin.assessments`, `admin.mobilisation`): an area switched off takes its dates off the calendar too.
 
 ## 3i. Token queue for interview and test days (`/admin/queue`)
 
@@ -1155,6 +1161,75 @@ and nothing saved is deleted. Nothing here charges a worker; feed and alert text
 - **Words:** the Hindi and Telugu of the Telegram bot, the care check-ins and the scanner were written by developers
   and need a native speaker's review.
 
+## 3zf. Privacy data map, fuller data downloads, office holidays on the calendar and cookie text
+
+Each part has its own switch in Modules; switched off, the page, button, download or calendar is exactly as before
+and nothing saved is changed or deleted.
+
+- **Data map** (`/admin/privacy/data-map`, menu Engagement after Privacy requests and a **Data map** button on
+  Privacy requests; permission `privacy.requests`; switch `privacy.data_map`): one printable table of what each
+  feature keeps (plain words and table names, never personal data), for how long and which scheduled task deletes it,
+  with the feature's switch shown as On or Off. Periods come from the code: a setting (today's value, with a link to
+  its settings group for staff with `settings.view`), a fixed number in the code (named), "While the account is
+  open", "Kept by law" (the erase form's retention reasons) or "Kept until staff delete it" when the code has no
+  automatic delete. Switching a feature off never stops its deletion task. Use it to answer "how long do you keep my
+  data" and before changing a keep setting.
+- **Fuller data download** (switch `privacy.download_more`, needs `privacy.self_service`): the worker's own JSON file
+  (`/talent/privacy/download`) also lists their document requests (items asked, status, dates, the note shown to
+  them), interview scores (day, trade, date, the scores per criterion, the decision and the result), call-back
+  requests (topic, language, preferred time, status, dates) and medical and visa tracker steps (current step and
+  dates). Never staff notes, link tokens, who called or scored, the interview employer, visa numbers, eMigrate
+  references or flight details. Records are found by the account, the profile and the verified phone only. The staff
+  export of a data request always holds the same four lists.
+- **Office closed on the calendar** (switch `ops.calendar_holidays`, needs `ops.office_calendar` and
+  `site.office_hours`): see §3h.
+- **Cookie policy starter text**: the starter cookie policy now also describes the accessibility choices cookie, the
+  job site links cookie and the staff text preview cookie (the website chat and campaign paragraphs were checked
+  against the code). A live site keeps its published page: **owner to-do** — open Content, Legal pages, Cookie
+  policy and paste the three new paragraphs ("Accessibility choices", "Job site links", "Staff text preview", from
+  `src/modules/content/seed-content/legal.ts`) before "Website chat", then publish.
+- **Wave 17 switches** (all on by default; Modules): website text for the landing pages and help pages
+  (`site.text_overrides_landing`, `site.text_overrides_help_pages`); trade icons on cards and English for work
+  (`site.trade_icons_cards`, `site.trade_icons_english`), tool icons (`site.tool_icons`), Partner Portal trade icons
+  (`partner.trade_icons`); export centre lists (`exports.list_bookings`, `exports.list_pipeline`,
+  `exports.list_training_batches`, `exports.list_audit_log`, `exports.list_office_expenses`,
+  `exports.list_form_entries`, `exports.list_taxonomies`, `exports.list_analytics`); Command Centre areas
+  (`admin.training`, `admin.assessments`, `admin.interviews`, `admin.mobilisation`, `admin.partners`, `admin.help`,
+  `admin.google_reviews`); People Portal Find jobs and Apply (`talent.find_jobs`, `talent.apply`); portal Billing
+  (`employer.billing`, `partner.billing`, `institution.billing`); this section's `privacy.download_more`,
+  `ops.calendar_holidays` and `privacy.data_map`.
+
+## 3zg. Landing page text, trade and tool icons, more export lists and the last switches
+
+Each part has its own switch in Modules (listed in §3zf); switched off, the page or card is exactly as before and
+nothing saved is changed or deleted.
+
+- **Landing page text** (Website text, `/admin/content/text`, same permissions as §3w): the body of For employers,
+  For partners, For agencies and For institutions (section headings, cards, steps, who can join, buttons;
+  `site.text_overrides_landing`) and the headings and intros of Contact and FAQs (`site.text_overrides_help_pages`;
+  the questions and answers stay in Content) can be edited in English, Hindi and Telugu with drafts, preview, revert
+  and history. Links, icons and photos are not editable. The lines that state the no-fee promise can be reworded but
+  never left blank.
+- **Trade icons** next to the trades on requirement poster cards and job cards (public website and People Portal;
+  `site.trade_icons_cards`), beside the trade word groups of English for work (`site.trade_icons_english`) and on the
+  Partner Portal requirement cards (new look; `partner.trade_icons`). A job or poster that names no known trade gets
+  the general toolbox icon. **Tool icons** (`site.tool_icons`): our own drawn icons on the worker tools page cards.
+- **Export centre** (`/admin/exports`, §3zb): eight more lists, each with its own permission and switch — test and
+  training bookings (phone and email masked without contact permission), requirement pipeline boards, training batch
+  enrolments, the audit trail / security events / data-access log, the office expense book (owner only; each amount
+  next to its currency, never added), answers to extra form questions (each form keeps its own permission), the
+  reference lists in Settings (same columns as the import file) and website analytics (pseudonymous). Lists made of
+  several sheets ask which one (log, form, reference list or dataset); a weekly export of one pauses while that
+  sheet's switch is off.
+- **Area switches**: Training, Assessment centre, Interviews, Mobilisation, Partner assignments, How to use and
+  Google reviews in the Command Centre; Find jobs and Apply in the People Portal; Billing in the Company / Travel
+  Agency, Partner and Institution portals. Off: the menu item and links are hidden, the pages say the area is
+  switched off (staff with `settings.flags` get a link to Modules; outside portals show the `features.off_message`
+  text), changes are refused and nothing is deleted. With Apply off, job pages show "Applying online is switched
+  off" instead of the Apply button. Billing off never affects staff or individual buyers.
+- The "page not found" pages of the Company, Partner and Institution portals now offer **Support** instead of How to
+  use.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,
@@ -1227,6 +1302,11 @@ correction form for details they cannot edit themselves (legal name, date of bir
 certificate we issued, a CV sent to the office), what we must keep before a deletion, and the grievance officer.
 On the request page, correction requests show the picked details as chips; deletion requests show **What we must
 keep** (worked out live) and prefill the records-kept text.
+
+The staff export always holds the person's document requests, interview scores, call-back requests and medical and
+visa tracker steps (a legal duty, no switch). The worker's own **Download as a file** holds them only while
+`privacy.download_more` is on (§3zf). **Data map** (button on this page, switch `privacy.data_map`) lists what each
+feature keeps and for how long (§3zf).
 
 ## 7. Requirements and the recruitment pipeline
 

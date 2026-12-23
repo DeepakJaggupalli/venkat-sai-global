@@ -125,7 +125,7 @@ export default async function TalentDashboardPage() {
     quickActions: on.has("talent.home_quick_actions"),
     checklist: on.has("talent.home_checklist"),
     chart: on.has("talent.home_chart"),
-    jobs: on.has("talent.home_jobs"),
+    jobs: on.has("talent.home_jobs") && linkOn("/talent/jobs"),
     requirements: !minor && on.has("talent.home_requirements") && linkOn("/requirements"),
     tools: nextOn && on.has("talent.home_tools"),
     messages: linkOn("/talent/messages"),
@@ -597,7 +597,7 @@ export default async function TalentDashboardPage() {
       items={applicationItems}
       limit={5}
       viewAll={{ label: t("viewAll"), href: "/talent/applications" }}
-      empty={{ title: t("home.applications.empty"), description: t("home.applications.emptyDescription"), action: { label: t("action.findJobs"), href: "/talent/jobs" }, icon: ClipboardList }}
+      empty={{ title: t("home.applications.empty"), description: t("home.applications.emptyDescription"), action: linkOn("/talent/jobs") ? { label: t("action.findJobs"), href: "/talent/jobs" } : undefined, icon: ClipboardList }}
     />
   );
 

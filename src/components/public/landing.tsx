@@ -45,13 +45,16 @@ import { Section, SectionHeading } from "./section";
 import { linkCheck, publicNewLook, settle, switchOn } from "./server";
 import { IMAGE_CREDITS } from "@/content/image-credits";
 import { getPublishedEntries } from "@/modules/content/queries";
+import { LANDING_LABEL_DEFAULTS } from "@/modules/public-text/landing";
 
 /**
  * One template for the audience landing pages (/candidates, /employers, /agencies, /partners, /institutions):
  * hero with quick highlights, an interactive "how it works" walkthrough, playful benefit cards, a clickable tour of
  * the portal (from the portal's "How to use" guide), a "who can join" self-check, page-specific sections, the
  * audience's published FAQs and a closing CTA, with a small "Ready to start?" pill once the visitor scrolls.
- * Copy describes how the platform works — never results, figures or names.
+ * Copy describes how the platform works — never results, figures or names. The copy of the employer, partner,
+ * agency and institution pages lives in src/content/page-text; those pages apply the staff overrides themselves
+ * (applyLandingText, switch site.text_overrides_landing).
  */
 
 export type LandingCta = { label: string; href: string; id: string };
@@ -283,7 +286,7 @@ export async function LandingPage({ copy, children, afterSteps, heroAfter }: { c
               }
             >
               <Rocket aria-hidden="true" className="size-4 text-teal-strong" />
-              {fill(l.stepsBadge ?? "{n} simple steps to start", { n: steps.length })}
+              {fill(l.stepsBadge ?? LANDING_LABEL_DEFAULTS.stepsBadge, { n: steps.length })}
             </span>
           ) : null
         }
@@ -310,7 +313,7 @@ export async function LandingPage({ copy, children, afterSteps, heroAfter }: { c
       />
 
       <Section tone="subtle" labelledBy="landing-steps-title">
-        <SectionHeading id="landing-steps-title" eyebrow={l.howItWorks ?? "How it works"} title={copy.steps.title} intro={copy.steps.intro} />
+        <SectionHeading id="landing-steps-title" eyebrow={l.howItWorks ?? LANDING_LABEL_DEFAULTS.howItWorks} title={copy.steps.title} intro={copy.steps.intro} />
         <div className="mt-10">
           <StepWalkthrough
             steps={steps}
@@ -318,13 +321,13 @@ export async function LandingPage({ copy, children, afterSteps, heroAfter }: { c
             finish={heroPrimary}
             newLook={newLook}
             labels={{
-              stepOf: l.stepOf ?? "Step {n} of {total}",
-              next: l.next ?? "Next",
-              back: l.back ?? "Back",
-              pause: l.pause ?? "Pause",
-              play: l.play ?? "Play",
-              ready: l.ready ?? "That's it. You're ready to start.",
-              hint: l.walkHint ?? "Tap any step to see what happens",
+              stepOf: l.stepOf ?? LANDING_LABEL_DEFAULTS.stepOf,
+              next: l.next ?? LANDING_LABEL_DEFAULTS.next,
+              back: l.back ?? LANDING_LABEL_DEFAULTS.back,
+              pause: l.pause ?? LANDING_LABEL_DEFAULTS.pause,
+              play: l.play ?? LANDING_LABEL_DEFAULTS.play,
+              ready: l.ready ?? LANDING_LABEL_DEFAULTS.ready,
+              hint: l.walkHint ?? LANDING_LABEL_DEFAULTS.walkHint,
             }}
           />
         </div>
@@ -332,16 +335,16 @@ export async function LandingPage({ copy, children, afterSteps, heroAfter }: { c
       </Section>
 
       <Section labelledBy="landing-benefits-title">
-        <SectionHeading id="landing-benefits-title" eyebrow={l.whyUs ?? "Why Venkat Sai"} title={copy.benefits.title} intro={copy.benefits.intro} />
+        <SectionHeading id="landing-benefits-title" eyebrow={l.whyUs ?? LANDING_LABEL_DEFAULTS.whyUs} title={copy.benefits.title} intro={copy.benefits.intro} />
         <BenefitCards items={copy.benefits.items} icons={BENEFIT_ICONS[copy.audience]} newLook={newLook} />
       </Section>
 
       <Section tone="subtle" labelledBy="landing-tour-title">
         <SectionHeading
           id="landing-tour-title"
-          eyebrow={l.tourEyebrow ?? "Look inside"}
-          title={l.tourTitle ?? "Take a quick tour of your portal"}
-          intro={l.tourIntro ?? "Click each area to see what it does and exactly how to use it. This is the portal you get after you sign up."}
+          eyebrow={l.tourEyebrow ?? LANDING_LABEL_DEFAULTS.tourEyebrow}
+          title={l.tourTitle ?? LANDING_LABEL_DEFAULTS.tourTitle}
+          intro={l.tourIntro ?? LANDING_LABEL_DEFAULTS.tourIntro}
         />
         <div className="mt-10">
           <PortalTour
@@ -350,12 +353,12 @@ export async function LandingPage({ copy, children, afterSteps, heroAfter }: { c
             location={location}
             cta={heroPrimary}
             labels={{
-              explored: l.tourExplored ?? "You have explored {n} of {total} areas",
-              howTo: l.tourHowTo ?? "How to use it",
-              allDone: l.tourAllDone ?? "You have seen the whole portal. Ready when you are!",
-              clickHint: l.tourClickHint ?? "Click any area",
-              preview: l.tourPreview ?? "Preview",
-              linksLabel: l.tourLinks ?? "In the menu:",
+              explored: l.tourExplored ?? LANDING_LABEL_DEFAULTS.tourExplored,
+              howTo: l.tourHowTo ?? LANDING_LABEL_DEFAULTS.tourHowTo,
+              allDone: l.tourAllDone ?? LANDING_LABEL_DEFAULTS.tourAllDone,
+              clickHint: l.tourClickHint ?? LANDING_LABEL_DEFAULTS.tourClickHint,
+              preview: l.tourPreview ?? LANDING_LABEL_DEFAULTS.tourPreview,
+              linksLabel: l.tourLinks ?? LANDING_LABEL_DEFAULTS.tourLinks,
             }}
           />
         </div>
@@ -364,15 +367,15 @@ export async function LandingPage({ copy, children, afterSteps, heroAfter }: { c
       {copy.eligible ? (
         <Section labelledBy="landing-eligible-title">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-            <SectionHeading id="landing-eligible-title" eyebrow={l.whoCanJoin ?? "Who can join"} title={copy.eligible.title} intro={copy.eligible.intro} />
+            <SectionHeading id="landing-eligible-title" eyebrow={l.whoCanJoin ?? LANDING_LABEL_DEFAULTS.whoCanJoin} title={copy.eligible.title} intro={copy.eligible.intro} />
             <FitChecker
               items={copy.eligible.items}
               location={location}
               cta={heroPrimary}
               labels={{
-                hint: l.fitHint ?? "Tap everything that describes you",
-                none: l.fitNone ?? "Pick at least one to check if this is for you.",
-                yes: l.fitYes ?? "Great, this is for you. Let's get you started!",
+                hint: l.fitHint ?? LANDING_LABEL_DEFAULTS.fitHint,
+                none: l.fitNone ?? LANDING_LABEL_DEFAULTS.fitNone,
+                yes: l.fitYes ?? LANDING_LABEL_DEFAULTS.fitYes,
               }}
             />
           </div>
@@ -381,13 +384,13 @@ export async function LandingPage({ copy, children, afterSteps, heroAfter }: { c
 
       {children}
 
-      {faqsOn ? <AudienceFaqs audience={copy.faqAudience} eyebrow={l.questions ?? "Questions"} title={l.faqTitle ?? "Frequently asked questions"} /> : null}
+      {faqsOn ? <AudienceFaqs audience={copy.faqAudience} eyebrow={l.questions ?? LANDING_LABEL_DEFAULTS.questions} title={l.faqTitle ?? LANDING_LABEL_DEFAULTS.faqTitle} /> : null}
 
       <div data-sticky-stop>
         <CtaBand tone="subtle" location={`${location}_cta_band`} heading={copy.cta.heading} body={copy.cta.body} primary={copy.cta.primary} secondary={copy.cta.secondary} />
       </div>
 
-      <StickyStart prompt={l.readyPrompt ?? "Ready to start?"} cta={heroPrimary} location={location} />
+      <StickyStart prompt={l.readyPrompt ?? LANDING_LABEL_DEFAULTS.readyPrompt} cta={heroPrimary} location={location} />
     </RevealScope>
   );
 }

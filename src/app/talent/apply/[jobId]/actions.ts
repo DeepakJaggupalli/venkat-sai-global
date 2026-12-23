@@ -7,6 +7,7 @@ import { createFormAction, ok } from "@/lib/actions";
 import { toMinorUnits } from "@/lib/format";
 import { candidateApplyFormSchema } from "@/modules/recruitment/schemas";
 import { asCandidate, createApplication } from "@/modules/recruitment/service";
+import { assertFeature } from "@/modules/settings/feature-gate";
 
 import { requireConsentedCandidate } from "../../_lib/guard";
 
@@ -32,6 +33,7 @@ const applyFormSchema = candidateApplyFormSchema.and(
  */
 export const submitApplicationAction = createFormAction(applyFormSchema, async (input) => {
   const session = await requireConsentedCandidate();
+  await assertFeature("talent.apply");
   const expectedSalary =
     input.expectedSalaryAmount !== undefined && input.expectedSalaryCurrency && input.expectedSalaryPeriod
       ? { amountMinor: toMinorUnits(input.expectedSalaryAmount, input.expectedSalaryCurrency), currency: input.expectedSalaryCurrency, period: input.expectedSalaryPeriod }

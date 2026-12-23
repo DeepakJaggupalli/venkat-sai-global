@@ -1,6 +1,7 @@
 "use server";
 
 import { listStaffOptions } from "@/components/admin/queries";
+import { switchedOffResult } from "@/components/switched-off/action-guard";
 import type { ActionResult, ActionState } from "@/lib/actions";
 import { requireStaff } from "@/modules/identity/authz";
 import { cancelInterviewAction, completeInterviewAction, rescheduleInterviewAction, scheduleInterviewAction, submitInterviewFeedbackAction } from "@/modules/recruitment/actions";
@@ -18,6 +19,8 @@ type ScheduleInput = Parameters<typeof scheduleInterviewAction>[0];
 
 export async function scheduleInterviewFormAction(_prev: ActionState<unknown>, fd: FormData): Promise<ActionResult<unknown>> {
   const staff = await requireStaff("recruitment.manage");
+  const off = await switchedOffResult("admin.interviews");
+  if (off) return off;
   const participants: NonNullable<ScheduleInput["participants"]> = [];
   const coordinatorUserId = formText(fd, "coordinatorUserId");
   if (coordinatorUserId) {
@@ -47,6 +50,8 @@ export async function scheduleInterviewFormAction(_prev: ActionState<unknown>, f
 
 export async function rescheduleInterviewFormAction(_prev: ActionState<unknown>, fd: FormData): Promise<ActionResult<unknown>> {
   const staff = await requireStaff("recruitment.manage");
+  const off = await switchedOffResult("admin.interviews");
+  if (off) return off;
   return rescheduleInterviewAction({
     portal: "admin",
     interviewId: formText(fd, "interviewId") ?? "",
@@ -62,11 +67,15 @@ export async function rescheduleInterviewFormAction(_prev: ActionState<unknown>,
 
 export async function cancelInterviewFormAction(_prev: ActionState<unknown>, fd: FormData): Promise<ActionResult<unknown>> {
   await requireStaff("recruitment.manage");
+  const off = await switchedOffResult("admin.interviews");
+  if (off) return off;
   return cancelInterviewAction({ portal: "admin", interviewId: formText(fd, "interviewId") ?? "", reason: formText(fd, "reason") ?? "" });
 }
 
 export async function completeInterviewFormAction(_prev: ActionState<unknown>, fd: FormData): Promise<ActionResult<unknown>> {
   await requireStaff("recruitment.manage");
+  const off = await switchedOffResult("admin.interviews");
+  if (off) return off;
   return completeInterviewAction({
     portal: "admin",
     interviewId: formText(fd, "interviewId") ?? "",
@@ -77,6 +86,8 @@ export async function completeInterviewFormAction(_prev: ActionState<unknown>, f
 
 export async function interviewFeedbackFormAction(_prev: ActionState<unknown>, fd: FormData): Promise<ActionResult<unknown>> {
   await requireStaff(["recruitment.manage", "recruitment.view"], "any");
+  const off = await switchedOffResult("admin.interviews");
+  if (off) return off;
   const rating = formNumber(fd, "rating");
   return submitInterviewFeedbackAction({
     portal: "admin",

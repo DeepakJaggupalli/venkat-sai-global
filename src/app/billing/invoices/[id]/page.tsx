@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Callout } from "@/components/shared/callout";
+import { AreaSwitchedOff } from "@/components/switched-off/area-switched-off";
+import { memberBillingOff } from "@/components/switched-off/billing-off";
 import { env } from "@/lib/env";
 import { formatMoney } from "@/lib/format";
 import { getInvoiceFooter } from "@/modules/commercial/config";
@@ -38,6 +40,14 @@ export default async function InvoicePage({ params }: PageProps) {
   const data = await getInvoiceForViewer(id);
   if (!data) notFound();
   const { document: doc, access } = data;
+  const billingOff = await memberBillingOff(access);
+  if (billingOff) {
+    return (
+      <BillingFrame>
+        <AreaSwitchedOff feature={billingOff.feature} portalHome={billingOff.portalHome} />
+      </BillingFrame>
+    );
+  }
   const timeZone = user.timezone ?? env().DEFAULT_TIMEZONE;
   const footer = await getInvoiceFooter();
 

@@ -6,6 +6,7 @@ import { candidatePeople, EMPTY_PERSON, type PersonColumns } from "@/modules/exp
 import { SUBMISSION_STATUS_LABELS, SUBMISSION_STATUS_OPTIONS } from "@/modules/recruitment/constants";
 import type { StaffSubmissionReviewItem } from "@/modules/recruitment/partner-queries";
 import { listSubmissionsForStaff } from "@/modules/recruitment/queries";
+import { featureOff } from "@/modules/settings/feature-gate";
 
 import { isUuid, pickEnum } from "../../../pipeline/_shared/server";
 
@@ -28,6 +29,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     slug: "partner-submissions",
     dataCategory: "contact",
     build: async (ctx) => {
+      if (await featureOff("admin.partners")) return null;
       const result = await listSubmissionsForStaff(ctx, filters, { page: 1, pageSize: EXPORT_FETCH_LIMIT, offset: 0 });
       const people = await candidatePeople(ctx, result.items.map((s) => s.candidate.id));
       const partnerName = filters.partnerOrganizationId ? result.items[0]?.partner.name : null;

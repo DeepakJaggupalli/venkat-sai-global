@@ -15,8 +15,15 @@ type Props = {
   columns: { id: string; label: string }[];
   /** CSV offered (exports.csv). */
   csv: boolean;
-  /** The staff member's own saved filters of this list (queries already whitelisted on the server). */
-  savedFilters: { id: string; name: string; query: string }[];
+  /**
+   * The staff member's own saved filters of this list (queries already whitelisted on the server), or for a list with a
+   * choice (which log, form, reference list or dataset) the values they may open (`preset`).
+   */
+  savedFilters: { id: string; name: string; query: string; preset?: boolean }[];
+  /** A list with a choice: its label ("Log", "Form"); the first value is chosen at first and there is no "All rows". */
+  choiceLabel?: string;
+  /** A list with a choice: the column checkboxes of each value (by filter id), when its columns depend on it. */
+  columnsByFilter?: Record<string, { id: string; label: string }[]>;
 };
 
 const SELECT =
@@ -26,11 +33,19 @@ const SELECT =
  * Columns, file type and filter for one download. The button is a plain link to the list's own download route (which
  * checks the permission, masks for this person and logs the download), updated as the choices change.
  */
-export function ExportBuilder({ listKey, columns, csv, savedFilters }: Props) {
+export function ExportBuilder({ listKey, columns: allColumns, csv, savedFilters, choiceLabel, columnsByFilter }: Props) {
   const ids = useId();
+  const columnsFor = (id: string) => columnsByFilter?.[id] ?? allColumns;
+  const [filterId, setFilterId] = useState(() => (choiceLabel ? (savedFilters[0]?.id ?? "") : ""));
+  const columns = columnsFor(filterId);
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(columns.map((c) => c.id)));
   const [format, setFormat] = useState<"xlsx" | "csv">("xlsx");
-  const [filterId, setFilterId] = useState("");
+
+  const chooseFilter = (id: string) => {
+    setFilterId(id);
+    // Another log, list or dataset has other columns: start again from every column.
+    if (columnsByFilter) setChosen(new Set(columnsFor(id).map((c) => c.id)));
+  };
 
   const all = chosen.size === columns.length;
   const none = columns.length > 0 && chosen.size === 0;
@@ -48,17 +63,18 @@ export function ExportBuilder({ listKey, columns, csv, savedFilters }: Props) {
   return (
     <div className="space-y-6" data-testid="export-builder">
       <div className="space-y-2">
-        <Label htmlFor={`${ids}-filter`}>Rows</Label>
-        <select id={`${ids}-filter`} value={filterId} onChange={(e) => setFilterId(e.target.value)} className={SELECT} aria-describedby={`${ids}-filter-hint`}>
-          <option value="">All rows</option>
+        <Label htmlFor={`${ids}-filter`}>{choiceLabel ?? "Rows"}</Label>
+        <select id={`${ids}-filter`} value={filterId} onChange={(e) => chooseFilter(e.target.value)} className={SELECT} aria-describedby={`${ids}-filter-hint`}>
+          {choiceLabel ? null : <option value="">All rows</option>}
           {savedFilters.map((f) => (
             <option key={f.id} value={f.id}>
-              Saved filter: {f.name}
+              {f.preset ? f.name : `Saved filter: ${f.name}`}
             </option>
           ))}
         </select>
         <p id={`${ids}-filter-hint`} className="text-sm text-muted-foreground">
-          {savedFilters.length ? "Your own saved filters of this list are offered here." : "Save a filter on the list page to offer it here."} At most 5,000 rows per file.
+          {choiceLabel ? "Each one is its own file." : savedFilters.length ? "Your own saved filters of this list are offered here." : "Save a filter on the list page to offer it here."} At most
+          5,000 rows per file.
         </p>
       </div>
 

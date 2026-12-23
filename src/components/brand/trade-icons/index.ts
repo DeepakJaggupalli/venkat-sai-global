@@ -72,6 +72,18 @@ export function tradeSlugForText(text: string): string | null {
   return best?.slug ?? null;
 }
 
+/**
+ * The trade named by the first text that names one, or null: e.g. a job's category, then its title ("Construction"
+ * names no trade, "6G Welder" does). Empty and missing texts are skipped.
+ */
+export function tradeSlugForTexts(...texts: readonly (string | null | undefined)[]): string | null {
+  for (const text of texts) {
+    const slug = text?.trim() ? tradeSlugForText(text) : null;
+    if (slug) return slug;
+  }
+  return null;
+}
+
 /** The icon for a free-text trade ("6G Welder", "Gas Cutter"); no match = the generic toolbox. */
 export function tradeIconForText(text: string): LucideIcon {
   return tradeIcon(tradeSlugForText(text));

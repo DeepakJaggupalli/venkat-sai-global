@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 
 import { ActionForm } from "@/components/admin/action-form";
 import { FeatureOffNotice } from "@/components/admin/feature-off-notice";
+import { AreaSwitchedOff } from "@/components/switched-off/area-switched-off";
 import { CopyButton } from "@/components/shared/copy-button";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
-import { featureOn } from "@/modules/settings/feature-gate";
+import { featureOff, featureOn } from "@/modules/settings/feature-gate";
 import { getGoogleReviewUrl } from "@/modules/worker-reviews/google";
 import { googleReviewMessage } from "@/modules/worker-reviews/google-link";
 import { WORKER_REVIEWS_ADMIN_PATH } from "@/modules/worker-reviews/service";
@@ -24,6 +25,7 @@ export const metadata: Metadata = { title: "Google reviews" };
  */
 export default async function GoogleReviewsPage() {
   const ctx = await requireStaff("candidates.manage");
+  if (await featureOff("admin.google_reviews")) return <AreaSwitchedOff feature="admin.google_reviews" />;
   const canManage = staffCan(ctx, "settings.manage");
   const [link, promptsOn] = await Promise.all([getGoogleReviewUrl(), featureOn("site.google_review_prompts")]);
   const message = link ? googleReviewMessage(link) : "";

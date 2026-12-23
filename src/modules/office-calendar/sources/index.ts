@@ -12,6 +12,7 @@ import { loadTravelSteps } from "./travel-steps";
 import { loadContractEnds, loadHelpRequests, loadPassports } from "./workers";
 import { loadComplianceItems } from "./compliance";
 import { loadStaffLeave } from "./staff-leave";
+import { loadOfficeHolidays } from "./office-hours";
 
 /** One read-only loader per source (adding a source: one loader here plus one CALENDAR_SOURCES entry). */
 export const SOURCE_LOADERS: Record<CalendarSourceKey, (q: SourceQuery) => Promise<SourceResult>> = {
@@ -31,6 +32,7 @@ export const SOURCE_LOADERS: Record<CalendarSourceKey, (q: SourceQuery) => Promi
   cms_event: loadEvents,
   compliance_item: loadComplianceItems,
   staff_leave: loadStaffLeave,
+  office_holiday: loadOfficeHolidays,
 };
 
 export type LoadCalendarInput = {

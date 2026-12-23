@@ -4,7 +4,6 @@ import { and, count, eq, inArray, isNotNull, ne, or, type SQL } from "drizzle-or
 
 import { db } from "@/db";
 import {
-  candidateProfiles,
   certificates,
   cvSubmissions,
   cvTravelSteps,
@@ -17,12 +16,12 @@ import {
   placements,
   resumeRequests,
   upiPayments,
-  users,
   workerContractChecks,
   workerSalaryChecks,
 } from "@/db/schema";
 
 import { DELETION_HOLD_KEYS, type DeletionHold, type DeletionHoldKey } from "./constants";
+import { linkedRecords } from "./linked-records";
 
 /**
  * What we must keep if a person asks us to delete their data (DPDP Act s.8(7) and s.12(3): erasure unless retention
@@ -41,12 +40,9 @@ async function countOf(query: Promise<{ value: number }[]>): Promise<number> {
 }
 
 export async function deletionHolds(userId: string): Promise<DeletionHold[]> {
-  const [user] = await db.select({ phone: users.phone, phoneVerifiedAt: users.phoneVerifiedAt }).from(users).where(eq(users.id, userId)).limit(1);
-  if (!user) return [];
-  const [candidate] = await db.select({ id: candidateProfiles.id }).from(candidateProfiles).where(eq(candidateProfiles.userId, userId)).limit(1);
-  const phone = user.phone && user.phoneVerifiedAt ? user.phone : null;
-  const cvIds = phone ? (await db.select({ id: cvSubmissions.id }).from(cvSubmissions).where(eq(cvSubmissions.phone, phone)).limit(200)).map((r) => r.id) : [];
-  const candidateId = candidate?.id ?? null;
+  const linked = await linkedRecords(userId);
+  if (!linked) return [];
+  const { phone, candidateId, cvIds } = linked;
   const zero = Promise.resolve(0);
 
   const upiOwner: SQL[] = [];

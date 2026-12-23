@@ -13,7 +13,7 @@ import { absoluteUrl } from "@/lib/env";
 import { getCandidateByUserId } from "@/modules/candidates/guard";
 import { getCurrentUser } from "@/modules/identity/session";
 import { getPublicJobBySlug } from "@/modules/jobs/queries";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -43,6 +43,7 @@ export default async function PublicJobPage({ params }: PageProps) {
   if (!job) notFound();
   const ld = await jobPostingScript(job);
   const path = `/jobs/${job.slug}`;
+  const [applyOn, tOff] = await Promise.all([featureOn("talent.apply"), getT("worker-switched-off")]);
 
   return (
     <div className="bg-surface-subtle">
@@ -59,7 +60,7 @@ export default async function PublicJobPage({ params }: PageProps) {
           job={job}
           t={t}
           locale={locale}
-          apply={applyCtaFor(job, !!user)}
+          apply={applyCtaFor(job, !!user, applyOn, tOff("applyOff"))}
           shareUrl={absoluteUrl(path)}
           viewer={{ signedIn: !!user, returnTo: path }}
           timeZone={viewerTimeZone(user)}

@@ -499,6 +499,40 @@ export const FEATURES = {
   // u6 Site health watch (GitHub Actions check every 15 minutes; the workflow itself follows a repository variable).
   "system.health_route": { default: true, name: "Public health check /api/v1/health (status, version and database reachability only; off = page not found)", category: "Command Centre" },
   "system.health_card": { default: true, name: "Site health watch card on System (how the GitHub check works and a link to its run history)", category: "Command Centre" },
+  // Wave 17. v1 Edit the rest of the public text (src/modules/public-text; body scopes "page:<path>" next to the heroes).
+  "site.text_overrides_landing": { default: true, name: "Website text editing: the body of the For employers, For partners, For agencies and For institutions pages (sections, cards, steps and buttons; needs Website text editing on)", category: "Website" },
+  "site.text_overrides_help_pages": { default: true, name: "Website text editing: the headings and intros on the Contact and FAQs pages (needs Website text editing on)", category: "Website" },
+  // v2 Trade icons everywhere (src/components/brand/trade-icons and a matching tool icon set; off = the previous look).
+  "site.trade_icons_cards": { default: true, name: "Trade icons on requirement poster cards and job cards (public website and People Portal; off = the previous cards)", category: "Website" },
+  "site.trade_icons_english": { default: true, name: "Trade icons on the trade word groups of English for work (off = no icons, as before)", category: "Website" },
+  "site.tool_icons": { default: true, name: "Our own tool icons on the worker tools page cards (off = the previous general icons)", category: "Website" },
+  "partner.trade_icons": { default: true, name: "Partner Portal: trade icons on the requirement cards (new look; off = the previous cards)", category: "Partner Portal" },
+  // v3 Export centre for every list (src/modules/exports; each list keeps its own permission and switches).
+  "exports.list_bookings": { default: true, name: "Export centre list: test and training bookings", category: "Command Centre" },
+  "exports.list_pipeline": { default: true, name: "Export centre list: requirement pipeline boards (the people on each requirement's board and their column)", category: "Command Centre" },
+  "exports.list_training_batches": { default: true, name: "Export centre list: training batch enrolments", category: "Command Centre" },
+  "exports.list_audit_log": { default: true, name: "Export centre list: audit trail, security events and data-access log", category: "Command Centre" },
+  "exports.list_office_expenses": { default: true, name: "Export centre list: office expense book (owner only, as the book itself)", category: "Command Centre" },
+  "exports.list_form_entries": { default: true, name: "Export centre list: answers to extra questions on forms", category: "Command Centre" },
+  "exports.list_taxonomies": { default: true, name: "Export centre list: reference lists (countries, trades, skills, languages and the other lists in Settings)", category: "Command Centre" },
+  "exports.list_analytics": { default: true, name: "Export centre list: website analytics (events, daily figures and sessions; pseudonymous)", category: "Command Centre" },
+  // v4 Last switches (off = menu item hidden, pages show the switched-off notice, actions refused; data is never touched).
+  "admin.training": { default: true, name: "Command Centre: Training (/admin/training: courses, batches, attendance, tests, institutions and certificates)", category: "Command Centre" },
+  "admin.assessments": { default: true, name: "Command Centre: Assessment centre (/admin/assessments: trade test assessments and centres)", category: "Command Centre" },
+  "admin.interviews": { default: true, name: "Command Centre: Interviews (/admin/interviews)", category: "Command Centre" },
+  "admin.mobilisation": { default: true, name: "Command Centre: Mobilisation (/admin/mobilisation: documents, visa, medical, emigration clearance, travel and arrival)", category: "Command Centre" },
+  "admin.partners": { default: true, name: "Command Centre: Partner assignments (/admin/partners: assignments, submissions, agreements, performance and trust)", category: "Command Centre" },
+  "admin.help": { default: true, name: "Command Centre: How to use guide (/admin/help)", category: "Command Centre" },
+  "admin.google_reviews": { default: true, name: "Command Centre: Google reviews page (/admin/reviews/google: review link, WhatsApp message and QR poster; the prompts on the website follow their own switch)", category: "Command Centre" },
+  "talent.find_jobs": { default: true, name: "People Portal: Find jobs (/talent/jobs and its job pages)", category: "People Portal" },
+  "talent.apply": { default: true, name: "People Portal: Apply for jobs (/talent/apply and the Apply buttons; applications already sent are kept)", category: "People Portal" },
+  "employer.billing": { default: true, name: "Employer Portal: Billing (/employer/billing and /agency/billing)", category: "Employer Portal" },
+  "partner.billing": { default: true, name: "Partner Portal: Billing (/recruiter/billing)", category: "Partner Portal" },
+  "institution.billing": { default: true, name: "Institution Portal: Billing (/institution/billing)", category: "Institution Portal" },
+  // v5 Privacy and office tidy (src/modules/privacy, src/modules/office-calendar).
+  "privacy.download_more": { default: true, name: "Privacy self-service: the worker's own data download also holds document requests, interview scores, call-back requests and travel steps (the staff data request download always holds them)", category: "People Portal" },
+  "ops.calendar_holidays": { default: true, name: "Office calendar: office closed days and special hours from Office hours (shown to every staff member)", category: "Command Centre" },
+  "privacy.data_map": { default: true, name: "Privacy data map (/admin/privacy/data-map: what each feature keeps and for how long, read from the retention settings)", category: "Command Centre" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

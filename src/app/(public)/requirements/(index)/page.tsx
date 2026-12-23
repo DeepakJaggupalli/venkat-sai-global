@@ -41,7 +41,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function RequirementsPage({ searchParams }: Props) {
   await requireFeature("site.requirements");
   const linkOn = await linkCheck();
-  const canApply = await featureOn("site.quick_apply");
+  const [canApply, tradeIcons] = await Promise.all([featureOn("site.quick_apply"), featureOn("site.trade_icons_cards")]);
   const sp = await searchParams;
   const { country, page } = parseFilters(sp);
   const [result, countries, settings] = await Promise.all([loadPosterPage({ page, pageSize: 12, country }), loadPosterCountries(), getSiteSettings()]);
@@ -81,7 +81,7 @@ export default async function RequirementsPage({ searchParams }: Props) {
         {result.items.length ? (
           <>
             <h2 className="sr-only">{countryName ? `Requirements in ${countryName}` : "All requirements"}</h2>
-            <PosterGrid posters={result.items} label={countryName ? `Requirements in ${countryName}` : "Latest requirements"} canApply={canApply} />
+            <PosterGrid posters={result.items} label={countryName ? `Requirements in ${countryName}` : "Latest requirements"} canApply={canApply} tradeIcons={tradeIcons} />
             <Pagination className="mt-10" pathname="/requirements" searchParams={sp} page={result.page} pageCount={result.pageCount} total={result.total} pageSize={result.pageSize} itemLabel="requirements" />
           </>
         ) : (

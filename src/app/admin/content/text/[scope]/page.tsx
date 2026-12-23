@@ -15,7 +15,7 @@ import { CONTENT_ADMIN_PATHS } from "@/modules/content/links";
 import { requireStaff, staffCan } from "@/modules/identity/authz";
 import { publishScopeAction } from "@/modules/public-text/actions";
 import { loadScopeTexts } from "@/modules/public-text/queries";
-import { historyHref, PUBLIC_TEXT_ADMIN_PATH, scopeFromParam, scopeHref } from "@/modules/public-text/scopes";
+import { historyHref, PUBLIC_TEXT_ADMIN_PATH, scopeFromParam, scopeHref, sectionLabel } from "@/modules/public-text/scopes";
 import { requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ scope: string }>; searchParams: Promise<SearchParams> };
@@ -51,9 +51,9 @@ export default async function WebsiteTextScopePage({ params, searchParams }: Pro
 
   return (
     <div className="space-y-6">
-      {entry.kind === "hero" ? (
+      {entry.kind !== "namespace" ? (
         <div className="space-y-3">
-          <FeatureOffNotice feature="site.text_overrides_heroes" />
+          <FeatureOffNotice feature={entry.kind === "body" ? entry.feature : "site.text_overrides_heroes"} />
         </div>
       ) : null}
       <PageHeader
@@ -61,7 +61,9 @@ export default async function WebsiteTextScopePage({ params, searchParams }: Pro
         description={
           entry.kind === "hero"
             ? "The heading block at the top of this English page. A change shows while the page still uses the original text below; a Hindi or Telugu version shows to visitors who chose that language."
-            : (entry.note ?? "Every text of this page, in English, Hindi and Telugu. A language without its own change shows its original text.")
+            : entry.kind === "body"
+              ? `${entry.note ?? ""} English page: a Hindi or Telugu version shows to visitors who chose that language, others see the English text.`.trim()
+              : (entry.note ?? "Every text of this page, in English, Hindi and Telugu. A language without its own change shows its original text.")
         }
         breadcrumbs={[
           { label: "Command Centre", href: "/admin" },
@@ -115,7 +117,7 @@ export default async function WebsiteTextScopePage({ params, searchParams }: Pro
           activeHref={scopeHref(entry.scope, { section, changed: filter })}
           items={sections.map((s) => ({
             href: scopeHref(entry.scope, { section: s, changed: filter }),
-            label: s,
+            label: sectionLabel(entry, s),
             count: shown.filter((item) => item.section === s && (item.changed || item.hasDraft)).length || null,
           }))}
         />

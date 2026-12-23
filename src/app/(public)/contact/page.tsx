@@ -22,6 +22,7 @@ import { OpenNowBadge } from "@/components/public/office-hours/open-now-badge";
 import { loadContactOfficeHours } from "@/modules/office-hours/queries";
 import { BranchList } from "@/components/public/branches/branch-list";
 import { loadContactBranches } from "@/modules/branches/queries";
+import { bodyText } from "@/modules/public-text/runtime";
 
 export const metadata: Metadata = listingMetadata(
   "Contact us",
@@ -50,6 +51,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
   const office = await loadContactOfficeHours();
   // Our other offices (site.branch_contact): null while off or none is listed, so the page stays as before.
   const branchList = await loadContactBranches();
+  // The headings: staff edit them on Website text (switch site.text_overrides_help_pages); no override = src/content/page-text/contact.ts.
+  const tx = await bodyText("page:/contact");
 
   return (
     <>
@@ -70,13 +73,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
         }}
       />
       <PublicHero
-        eyebrow="Contact"
-        title="Talk to Venkat Sai"
-        description={
-          formOn
-            ? "Call, WhatsApp or email us, visit our centre in Autonagar, Gajuwaka, or send a message below. We reply to every message."
-            : "Call, WhatsApp or email us, or visit our centre in Autonagar, Gajuwaka. We reply to every message."
-        }
+        eyebrow={tx("hero.eyebrow")}
+        title={tx("hero.title")}
+        description={formOn ? tx("hero.description") : tx("hero.descriptionNoForm")}
         breadcrumbs={[{ label: "Contact" }]}
       >
         {office?.showBadge ? <OpenNowBadge status={office.status} zone={office.zone} className="mt-6" /> : null}
@@ -121,7 +120,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
         <aside className="space-y-6" aria-label="Contact details">
           <section aria-labelledby="contact-details-title" className="card-surface rounded-3xl p-6" data-testid="contact-details">
             <h2 id="contact-details-title" className="font-heading text-lg font-bold tracking-tight text-foreground">
-              Contact details
+              {tx("details.title")}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">{name}</p>
             <ContactList contact={office ? { ...contact, hours: null } : contact} className="mt-5" />
@@ -133,7 +132,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
           <section aria-labelledby="contact-quick-title" className="rounded-3xl border border-border bg-surface-subtle p-6">
             <h2 id="contact-quick-title" className="flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-foreground">
               <Handshake className="size-5 text-teal-strong" aria-hidden="true" />
-              Looking for something specific?
+              {tx("quick.title")}
             </h2>
             <ul className="mt-4 space-y-4">
               {quickLinks.map((link) => (
@@ -155,9 +154,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Page
       </div>
 
       <section aria-labelledby="contact-map-title" className="container-page pt-6 pb-16 sm:pb-24">
-        <p className="label-dot">Visit us</p>
+        <p className="label-dot">{tx("map.eyebrow")}</p>
         <h2 id="contact-map-title" className="mt-4 font-display text-[2rem] text-foreground sm:text-[2.75rem]">
-          Find our centre
+          {tx("map.title")}
         </h2>
         <p className="mt-3 text-base text-muted-foreground">{contact.addressLines.join(", ")}</p>
         <MapEmbed contact={contact} className="mt-8 shadow-card" frameClassName="sm:aspect-[21/9]" />

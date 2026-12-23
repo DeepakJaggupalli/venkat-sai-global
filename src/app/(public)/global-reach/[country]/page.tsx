@@ -25,7 +25,7 @@ import { searchJobs } from "@/modules/jobs/queries";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import { countryByCode, countryPath } from "@/modules/seo-landing/registry";
 import { listCountries, listIndustries, listJobCategories, listLanguages } from "@/modules/taxonomy/queries";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 type Props = { params: Promise<{ country: string }>; searchParams: Promise<SearchParams> };
 
@@ -64,7 +64,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function DestinationPage({ params, searchParams }: Props) {
   await requireFeature("content.destinations");
-  const linkOn = await linkCheck();
+  const [linkOn, tradeIcons] = await Promise.all([linkCheck(), featureOn("site.trade_icons_cards")]);
   const [{ country }, sp] = await Promise.all([params, searchParams]);
   const detail = await load(country, previewTokenFrom(sp));
   if (!detail) notFound();
@@ -275,7 +275,7 @@ export default async function DestinationPage({ params, searchParams }: Props) {
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="destination-jobs">
               {jobs.items.map((job) => (
                 <li key={job.id}>
-                  <JobMiniCard job={job} />
+                  <JobMiniCard job={job} tradeIcons={tradeIcons} />
                 </li>
               ))}
             </ul>

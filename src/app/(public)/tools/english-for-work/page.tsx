@@ -75,6 +75,7 @@ export default async function EnglishForWorkPage({ searchParams }: Props) {
   const jobHref = new Map(jobLinks.map((l) => [l.slug, l.href]));
   const hubOn = on.has("site.worker_tools");
   const cardsOn = on.has("site.work_english_flashcards");
+  const tradeIconsOn = on.has("site.trade_icons_english");
   const url = absoluteUrl(canonicalToolsPath(ENGLISH_FOR_WORK_PATH, locale));
   const hubHref = `${WORKER_TOOLS_PATH}?lang=${locale}`;
   const pageHref = `${ENGLISH_FOR_WORK_PATH}?lang=${locale}`;
@@ -148,6 +149,7 @@ export default async function EnglishForWorkPage({ searchParams }: Props) {
                   words={g.words}
                   labels={tableLabels}
                   link={name && jobs ? { href: jobs, label: t("group.trade.jobs", { trade: name }) } : null}
+                  tradeSlug={tradeIconsOn ? g.trade : null}
                 />
               );
             })

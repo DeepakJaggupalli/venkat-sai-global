@@ -51,6 +51,7 @@ import en_worker_test_record from "./en/worker-test-record.json";
 import en_worker_telegram from "./en/worker-telegram.json";
 import en_worker_care from "./en/worker-care.json";
 import en_worker_scanner from "./en/worker-scanner.json";
+import en_worker_switched_off from "./en/worker-switched-off.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -101,6 +102,7 @@ import hi_worker_test_record from "./hi/worker-test-record.json";
 import hi_worker_telegram from "./hi/worker-telegram.json";
 import hi_worker_care from "./hi/worker-care.json";
 import hi_worker_scanner from "./hi/worker-scanner.json";
+import hi_worker_switched_off from "./hi/worker-switched-off.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -151,6 +153,7 @@ import te_worker_test_record from "./te/worker-test-record.json";
 import te_worker_telegram from "./te/worker-telegram.json";
 import te_worker_care from "./te/worker-care.json";
 import te_worker_scanner from "./te/worker-scanner.json";
+import te_worker_switched_off from "./te/worker-switched-off.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -208,6 +211,7 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-telegram": en_worker_telegram as Messages,
     "worker-care": en_worker_care as Messages,
     "worker-scanner": en_worker_scanner as Messages,
+    "worker-switched-off": en_worker_switched_off as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -260,6 +264,7 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-telegram": hi_worker_telegram as Messages,
     "worker-care": hi_worker_care as Messages,
     "worker-scanner": hi_worker_scanner as Messages,
+    "worker-switched-off": hi_worker_switched_off as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -312,6 +317,7 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-telegram": te_worker_telegram as Messages,
     "worker-care": te_worker_care as Messages,
     "worker-scanner": te_worker_scanner as Messages,
+    "worker-switched-off": te_worker_switched_off as Messages,
   },
 };
 

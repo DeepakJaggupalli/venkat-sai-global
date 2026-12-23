@@ -2,7 +2,7 @@
  * Icon and tone of each kind of date (client-safe). The words carry the meaning; the tone is only a left border and
  * an icon tint, never the only signal.
  */
-import { CalendarClock, CalendarOff, ClipboardCheck, GraduationCap, HardHat, IdCard, ListTodo, Megaphone, Plane, PlaneLanding, Siren, type LucideIcon } from "lucide-react";
+import { CalendarClock, CalendarOff, ClipboardCheck, DoorClosed, GraduationCap, HardHat, IdCard, ListTodo, Megaphone, Plane, PlaneLanding, Siren, type LucideIcon } from "lucide-react";
 
 import type { Tone } from "@/components/shared/tones";
 import type { CalendarType } from "@/modules/office-calendar/types";
@@ -19,6 +19,7 @@ export const TYPE_ICONS: Record<CalendarType, LucideIcon> = {
   follow_up: ListTodo,
   event: Megaphone,
   staff_leave: CalendarOff,
+  office_holiday: DoorClosed,
 };
 
 export const TYPE_TONES: Record<CalendarType, Tone> = {
@@ -33,4 +34,5 @@ export const TYPE_TONES: Record<CalendarType, Tone> = {
   follow_up: "neutral",
   event: "brand",
   staff_leave: "neutral",
+  office_holiday: "neutral",
 };

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { TradeTile } from "@/components/brand/trade-icons/trade-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { WorkWord } from "@/modules/work-english/content";
@@ -50,6 +51,7 @@ export function WordGroupSection({
   words,
   labels,
   link,
+  tradeSlug,
 }: {
   id: string;
   title: string;
@@ -57,11 +59,14 @@ export function WordGroupSection({
   words: readonly WorkWord[];
   labels: WordTableLabels;
   link?: { href: string; label: string } | null;
+  /** The trade's icon beside the heading (switch site.trade_icons_english); left out = no icon, as before. */
+  tradeSlug?: string | null;
 }) {
   const headingId = `${id}-heading`;
   return (
     <section id={id} aria-labelledby={headingId} className="scroll-mt-24" data-testid={`work-english-group-${id}`}>
-      <h2 id={headingId} className="font-heading text-2xl font-semibold text-navy">
+      <h2 id={headingId} className={cn("font-heading text-2xl font-semibold text-navy", tradeSlug && "flex items-center gap-3")}>
+        {tradeSlug ? <TradeTile slug={tradeSlug} className="print:hidden" /> : null}
         {title}
       </h2>
       <p className="mt-2 max-w-3xl leading-relaxed text-foreground/85">{text}</p>

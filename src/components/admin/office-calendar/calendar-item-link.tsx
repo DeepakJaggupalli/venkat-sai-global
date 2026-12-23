@@ -22,7 +22,8 @@ type Props = {
 
 /**
  * One calendar item as a link to the page where it is worked. Its kind is said in words (screen readers) and shown with
- * an icon and a coloured stripe, never by colour alone. Past days are muted (still AA).
+ * an icon and a coloured stripe, never by colour alone. Past days are muted (still AA). An item the viewer cannot open
+ * (`linked` false, e.g. office holidays without settings.view) is the same block without a link.
  */
 export function CalendarItemLink({ item, zone, today, variant = "stack" }: Props) {
   const Icon = TYPE_ICONS[item.type];
@@ -30,18 +31,15 @@ export function CalendarItemLink({ item, zone, today, variant = "stack" }: Props
   const time = timeLabel(item, zone);
   const past = isPastDay(item.date, today);
   const cell = variant === "cell";
-  return (
-    <Link
-      href={item.href}
-      data-testid="calendar-item"
-      data-source={item.source}
-      data-type={item.type}
-      className={cn(
-        "group flex min-w-0 items-start gap-1.5 rounded-md px-1 py-0.5 text-sm transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-        variant === "row" && "gap-3 px-2 py-2",
-        past ? "text-muted-foreground" : "text-foreground",
-      )}
-    >
+  const linked = item.linked !== false;
+  const className = cn(
+    "group flex min-w-0 items-start gap-1.5 rounded-md px-1 py-0.5 text-sm",
+    linked && "transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+    variant === "row" && "gap-3 px-2 py-2",
+    past ? "text-muted-foreground" : "text-foreground",
+  );
+  const body = (
+    <>
       <span aria-hidden="true" className={cn("w-1 shrink-0 self-stretch rounded-full", tone.dot)} />
       <Icon aria-hidden="true" className={cn("mt-0.5 size-3.5 shrink-0", tone.text)} />
       {variant === "row" ? <span className="w-28 shrink-0 text-xs leading-5 tabular-nums sm:w-40">{time}</span> : null}
@@ -71,6 +69,16 @@ export function CalendarItemLink({ item, zone, today, variant = "stack" }: Props
           {item.status.label}
         </StatusBadge>
       ) : null}
+    </>
+  );
+  const data = { "data-testid": "calendar-item", "data-source": item.source, "data-type": item.type };
+  return linked ? (
+    <Link href={item.href} className={className} {...data}>
+      {body}
     </Link>
+  ) : (
+    <div className={className} {...data}>
+      {body}
+    </div>
   );
 }

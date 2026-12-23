@@ -1,6 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 
+import { toolIcon } from "@/components/brand/tool-icons";
 import { JsonLd } from "@/components/public/json-ld";
 import { LanguageSwitch } from "@/components/public/language-switch";
 import { PageHero } from "@/components/public/page-hero";
@@ -13,7 +14,7 @@ import { absoluteUrl } from "@/lib/env";
 import type { SearchParams } from "@/lib/http";
 import { getPublicRates } from "@/modules/offer-check/rates";
 import { breadcrumbJsonLd, webPageJsonLd } from "@/modules/seo-landing/structured-data";
-import { filterLinks, requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, filterLinks, requireFeature } from "@/modules/settings/feature-gate";
 import { canonicalToolsPath, getWorkerToolsT, toolsLanguageAlternates, WORKER_TOOLS_LOCALES } from "@/modules/worker-tools/i18n";
 import { CURRENCY_CONVERTER_PATH, toolsPrintCss, WORKER_TOOL_GROUPS, WORKER_TOOLS, WORKER_TOOLS_PATH } from "@/modules/worker-tools/registry";
 
@@ -32,10 +33,17 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function WorkerToolsPage({ searchParams }: Props) {
   await requireFeature("site.worker_tools");
   const { t, locale } = await getWorkerToolsT((await searchParams).lang);
-  const [allowed, rates] = await Promise.all([filterLinks(WORKER_TOOLS), getPublicRates()]);
+  const [allowed, rates, ownIcons] = await Promise.all([filterLinks(WORKER_TOOLS), getPublicRates(), featureOn("site.tool_icons")]);
+  // Our own tool icons while site.tool_icons is on; off = each tool's lucide icon, as before.
   const tools = allowed
     .filter((tool) => tool.href !== CURRENCY_CONVERTER_PATH || rates.length > 0)
-    .map((tool) => ({ ...tool, link: tool.lang ? `${tool.href}?lang=${locale}` : tool.href, title: t(`tool.${tool.id}.title`), text: t(`tool.${tool.id}.text`) }));
+    .map((tool) => ({
+      ...tool,
+      icon: ownIcons ? toolIcon(tool.id, tool.icon) : tool.icon,
+      link: tool.lang ? `${tool.href}?lang=${locale}` : tool.href,
+      title: t(`tool.${tool.id}.title`),
+      text: t(`tool.${tool.id}.text`),
+    }));
   const groups = WORKER_TOOL_GROUPS.map((group) => ({ group, tools: tools.filter((tool) => tool.group === group) })).filter((g) => g.tools.length > 0);
   const url = absoluteUrl(canonicalToolsPath(WORKER_TOOLS_PATH, locale));
 

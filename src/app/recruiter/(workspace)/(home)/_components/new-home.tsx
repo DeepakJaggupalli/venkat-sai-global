@@ -32,7 +32,13 @@ export async function NewPartnerHome({ ctx, timeZone, reminder, reminderCard }: 
   const can = (p: string) => ctx.permissions.has(p);
   const org = ctx.organization;
   const now = new Date();
-  const [data, linkOn, trackerOn, countries] = await Promise.all([loadPartnerDashboard(ctx, timeZone, now), portalLinkCheck(), featureOn("partner.submission_tracker"), countryOptions()]);
+  const [data, linkOn, trackerOn, countries, tradeIcons] = await Promise.all([
+    loadPartnerDashboard(ctx, timeZone, now),
+    portalLinkCheck(),
+    featureOn("partner.submission_tracker"),
+    countryOptions(),
+    featureOn("partner.trade_icons"),
+  ]);
   const countryName = new Map(countries.map((c) => [c.value, c.label]));
   const { assignments, submissions, interviews, documents, settlements, performance, overview, agreements, licences } = data;
   const stages = submissions?.recent.length
@@ -138,6 +144,7 @@ export async function NewPartnerHome({ ctx, timeZone, reminder, reminderCard }: 
                   items={assignments.recent}
                   label="Open requirements"
                   now={now}
+                  tradeIcons={tradeIcons}
                   place={(a) => {
                     const cc = a.job?.countryCode ?? a.requirement?.countryCode;
                     return [a.job?.city ?? a.requirement?.locations, cc ? (countryName.get(cc) ?? cc) : null].filter(Boolean).join(", ") || null;

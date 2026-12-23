@@ -11,7 +11,8 @@ type Props = {
   /** Column options (empty while exports.columns is off). */
   columns: { id: string; label: string }[];
   csv: boolean;
-  savedFilters: { id: string; name: string }[];
+  /** Saved filters, or for a list with a choice its values (`preset`). */
+  savedFilters: { id: string; name: string; query: string; preset?: boolean }[];
   recipients: SelectOption[];
   maxRecipients: number;
 };
@@ -21,10 +22,33 @@ const HOURS: SelectOption[] = Array.from({ length: 24 }, (_, h) => ({ value: Str
 
 /** New or edit form of a weekly export (saveExportScheduleAction). The list is fixed once the schedule exists. */
 export function ScheduleForm({ def, schedule, columns, csv, savedFilters, recipients, maxRecipients }: Props) {
+  // A list with a choice (which log, form, reference list or dataset) always names one: the one it has, else the first.
+  const choice = def.choice;
   const filterOptions: SelectOption[] = [
-    ...(schedule?.query ? [{ value: KEEP_FILTER, label: "Keep the filter it has now" }] : []),
-    ...savedFilters.map((f) => ({ value: f.id, label: `Saved filter: ${f.name}` })),
+    ...(schedule?.query && !choice ? [{ value: KEEP_FILTER, label: "Keep the filter it has now" }] : []),
+    ...savedFilters.map((f) => ({ value: f.id, label: f.preset ? f.name : `Saved filter: ${f.name}` })),
   ];
+  const filterField: AdminFieldSpec = choice
+    ? {
+        name: "filter",
+        label: choice.label,
+        kind: "select",
+        required: true,
+        options: filterOptions,
+        defaultValue: (savedFilters.find((f) => f.query === schedule?.query) ?? savedFilters[0])?.id ?? null,
+        hint: "Each one is its own file.",
+      }
+    : {
+        name: "filter",
+        label: "Rows",
+        kind: "select",
+        optional: true,
+        allowClear: true,
+        options: filterOptions,
+        placeholder: "All rows",
+        defaultValue: schedule?.query ? KEEP_FILTER : null,
+        hint: "All rows, or one of your saved filters of this list.",
+      };
   const fields: AdminFieldSpec[] = [
     { name: "name", label: "Name", required: true, defaultValue: schedule?.name ?? null, placeholder: "Monday CV list", hint: `Shown in the email and the notice. Up to ${EXPORT_SCHEDULE_NAME_MAX} characters.` },
     {
@@ -39,21 +63,7 @@ export function ScheduleForm({ def, schedule, columns, csv, savedFilters, recipi
     },
     { name: "weekday", label: "Day", kind: "select", required: true, options: WEEKDAYS, defaultValue: String(schedule?.weekday ?? 1) },
     { name: "hour", label: "Time (India)", kind: "select", required: true, options: HOURS, defaultValue: String(schedule?.hour ?? 8), hint: "The notice goes out within the hour." },
-    ...(filterOptions.length
-      ? [
-          {
-            name: "filter",
-            label: "Rows",
-            kind: "select",
-            optional: true,
-            allowClear: true,
-            options: filterOptions,
-            placeholder: "All rows",
-            defaultValue: schedule?.query ? KEEP_FILTER : null,
-            hint: "All rows, or one of your saved filters of this list.",
-          } satisfies AdminFieldSpec,
-        ]
-      : []),
+    ...(filterOptions.length ? [filterField] : []),
     ...(columns.length
       ? [
           {

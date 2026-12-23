@@ -13,7 +13,7 @@ import { loadStaffContextForUser } from "@/modules/privacy/staff-context";
 import { getSetting, isFeatureEnabled } from "@/modules/settings";
 import { assertFeature, featureOn } from "@/modules/settings/feature-gate";
 
-import { cleanListQuery, EXPORT_FORMAT_LABELS, exportDownloadHref, exportList, exportScheduleDownloadPath, isExportListKey, listPermission } from "./centre";
+import { cleanListQuery, EXPORT_FORMAT_LABELS, exportChoiceOption, exportChoiceValue, exportDownloadHref, exportList, exportScheduleDownloadPath, isExportListKey, listPermission } from "./centre";
 import { cleanColumnIds } from "./columns";
 import { canEditSchedule, canOpenList, countExportSchedules, exportRecipientOptions, getExportSchedule, savedFilterOptions } from "./schedule-queries";
 import { KEEP_FILTER, type ExportScheduleInput } from "./schedule-schemas";
@@ -53,10 +53,15 @@ export async function saveExportSchedule(ctx: StaffContext, input: ExportSchedul
     if (!saved) throw new ActionError("That saved filter no longer exists.", { fieldErrors: { filter: ["Choose another filter"] } });
     query = cleanListQuery(def, saved.query);
   }
+  // A list with a choice (which log, form, reference list or dataset) always names one value the author may open.
+  if (def.choice && !exportChoiceValue(def, query)) {
+    throw new ActionError(`Choose a ${def.choice.label.toLowerCase()}.`, { fieldErrors: { filter: ["Choose one"] } });
+  }
+  const option = exportChoiceOption(def, query);
 
   const recipients = [...new Set(input.recipients)];
   if (recipients.length > maxRecipients) throw new ActionError(`Choose at most ${maxRecipients} people.`, { fieldErrors: { recipients: [`Choose at most ${maxRecipients} people`] } });
-  const allowed = new Set((await exportRecipientOptions(def)).map((o) => o.value));
+  const allowed = new Set((await exportRecipientOptions(def, option?.permission)).map((o) => o.value));
   if (recipients.some((id) => !allowed.has(id))) {
     throw new ActionError("Everyone chosen must be active staff who can open this list.", { fieldErrors: { recipients: ["Choose only people from the list"] } });
   }
@@ -119,7 +124,12 @@ export async function resolveScheduleDownload(ctx: StaffContext, id: string): Pr
   const def = exportList(row.listKey);
   if (!(await featureOn("admin.export_centre")) || !(await featureOn("exports.schedules")) || !(await featureOn(def.feature))) return notFound;
   if (!row.recipientUserIds.includes(ctx.user.id)) return { ok: false, status: 403, message: "This weekly export is not sent to you." };
-  if (!staffCan(ctx, listPermission(def), def.mode)) return { ok: false, status: 403, message: "You do not have permission to download this list." };
+  // A list's choice can have its own switch and permission (call-back answers: site.callbacks, candidates.manage).
+  const option = exportChoiceOption(def, row.query);
+  if (option?.feature && !(await featureOn(option.feature))) return notFound;
+  if (!staffCan(ctx, listPermission(def), def.mode) || (option?.permission && !staffCan(ctx, option.permission))) {
+    return { ok: false, status: 403, message: "You do not have permission to download this list." };
+  }
   return { ok: true, href: exportDownloadHref(def, { query: row.query, columns: row.columns, format: row.format }) };
 }
 
@@ -166,9 +176,12 @@ export async function runWeeklyExports(now: Date = new Date()): Promise<WeeklyEx
     const def = exportList(row.listKey);
     // A list switched off pauses its schedules; they send again in a later week once it is on.
     if (!(await isFeatureEnabled(def.feature))) continue;
+    // So does the own switch of its choice (call-back answers need site.callbacks); its own permission is needed too.
+    const option = exportChoiceOption(def, row.query);
+    if (option?.feature && !(await isFeatureEnabled(option.feature))) continue;
     for (const userId of row.recipientUserIds) {
       const staff = await loadStaffContextForUser(userId);
-      if (!staff || !staffCan(staff, listPermission(def), def.mode)) {
+      if (!staff || !staffCan(staff, listPermission(def), def.mode) || (option?.permission && !staffCan(staff, option.permission))) {
         skipped += 1;
         continue;
       }

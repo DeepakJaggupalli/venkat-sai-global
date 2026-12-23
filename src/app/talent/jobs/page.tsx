@@ -77,7 +77,7 @@ export default async function TalentJobsPage({ searchParams }: PageProps) {
           <ul className="grid gap-3 md:grid-cols-2">
             {recommended.map(({ job, reasons }) => (
               <li key={job.id} className="flex">
-                <JobCardView job={job} t={t} locale={locale} href={`/talent/jobs/${job.slug}`} viewer={viewer} reasons={reasons} showSave={on.has("talent.saved_jobs")} className="w-full" />
+                <JobCardView job={job} t={t} locale={locale} href={`/talent/jobs/${job.slug}`} viewer={viewer} reasons={reasons} showSave={on.has("talent.saved_jobs")} className="w-full" tradeIcons={on.has("site.trade_icons_cards")} />
               </li>
             ))}
           </ul>
@@ -95,6 +95,7 @@ export default async function TalentJobsPage({ searchParams }: PageProps) {
           searchParams={sp}
           viewer={viewer}
           hrefFor={(job) => `/talent/jobs/${job.slug}`}
+          tradeIcons={on.has("site.trade_icons_cards")}
           aside={
             hasCriteria && alertsOn ? (
               <Link href={alertHref} className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-strong underline-offset-2 hover:underline">

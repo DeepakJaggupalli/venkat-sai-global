@@ -11,6 +11,7 @@ import type { CvSubmissionStatus } from "@/db/schema/cv-submissions";
 import { env } from "@/lib/env";
 import type { CandidateSession } from "@/modules/candidates/types";
 import { getConsentState } from "@/modules/identity/consent";
+import type { MoreRecords } from "@/modules/privacy/export-more";
 import { listThreads, unreadThreadCount } from "@/modules/operations/queries";
 import { listApplicationsForCandidate } from "@/modules/recruitment/queries";
 import { asCandidate } from "@/modules/recruitment/service";
@@ -132,8 +133,11 @@ export async function buildMyDataSummary(session: CandidateSession, opts: { mode
   };
 }
 
-/** The summary as plain JSON values for the download (dates as ISO strings). */
-export function myDataForFile(summary: MyDataSummary): Record<string, unknown> {
+/**
+ * The summary as plain JSON values for the download (dates as ISO strings). `more` (document requests, interview
+ * scores, call-backs, travel steps) is passed only while privacy.download_more is on; without it the file is as before.
+ */
+export function myDataForFile(summary: MyDataSummary, more?: MoreRecords): Record<string, unknown> {
   return {
     cvs: summary.cvs,
     applications: {
@@ -145,5 +149,6 @@ export function myDataForFile(summary: MyDataSummary): Record<string, unknown> {
     consents: summary.consents,
     messages: { threads: summary.messages.threads, lastMessageAt: summary.messages.lastMessageAt, items: summary.messages.items },
     notifications: summary.notifications,
+    ...more,
   };
 }

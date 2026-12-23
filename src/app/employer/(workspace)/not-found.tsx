@@ -13,7 +13,7 @@ export default function EmployerNotFound() {
       // Same words as the access page (forbidden.tsx); e2e checks them.
       homeLabel="Go to your dashboard"
       description="The record may have been removed, or the link may be out of date or belong to another organisation."
-      secondary={{ label: "How to use", href: "/employer/help" }}
+      secondary={{ label: "Support", href: "/employer/support" }}
     />
   );
 }

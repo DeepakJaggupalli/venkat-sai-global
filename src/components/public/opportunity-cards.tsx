@@ -2,6 +2,8 @@ import { BookOpen, Briefcase, CalendarClock, GraduationCap, MapPin, Plane, Shiel
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { tradeSlugForTexts } from "@/components/brand/trade-icons";
+import { TradeTile } from "@/components/brand/trade-icons/trade-badge";
 import { SalaryRangeText } from "@/components/shared/money-text";
 import { CourseCover } from "@/components/training/course-cover";
 import { humanize } from "@/lib/format";
@@ -46,13 +48,23 @@ export function JobMiniCard({
   job,
   headingLevel: Heading = "h3",
   showDeadline = true,
+  tradeIcons = false,
 }: {
   job: JobCard;
   headingLevel?: "h3" | "h4";
   /** "Apply by <date>" line (left out on the homepage strip). */
   showDeadline?: boolean;
+  /** The job's trade icon beside the title (switch site.trade_icons_cards); false = the previous card. */
+  tradeIcons?: boolean;
 }) {
   const closes = showDeadline ? shortDate(job.closesAt) : null;
+  const title = (
+    <Heading className={cn("line-clamp-2 font-heading text-base font-bold tracking-tight break-words text-foreground", tradeIcons ? "min-w-0 self-center" : "mt-3")}>
+      <Link href={`/jobs/${job.slug}`} className="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2">
+        {job.title}
+      </Link>
+    </Heading>
+  );
   return (
     <article className={`${CARD} lift group relative flex h-full min-w-0 flex-col overflow-hidden p-5`} data-testid="job-mini-card">
       <div className="flex flex-wrap gap-1.5">
@@ -64,11 +76,14 @@ export function JobMiniCard({
         ) : null}
         <Chip>{humanize(job.employmentType)}</Chip>
       </div>
-      <Heading className="mt-3 line-clamp-2 font-heading text-base font-bold tracking-tight break-words text-foreground">
-        <Link href={`/jobs/${job.slug}`} className="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2">
-          {job.title}
-        </Link>
-      </Heading>
+      {tradeIcons ? (
+        <div className="mt-3 flex items-start gap-3">
+          <TradeTile slug={tradeSlugForTexts(job.category?.name, job.title)} />
+          {title}
+        </div>
+      ) : (
+        title
+      )}
       <p className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
         <span className="min-w-0 truncate">{job.employer.name}</span>
         {job.employer.verified || job.verifiedEmployer ? (

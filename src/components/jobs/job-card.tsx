@@ -1,6 +1,8 @@
 import { Briefcase, Building2, CalendarClock, CheckCircle2, Clock, Laptop, MapPin, Plane, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import Link from "next/link";
 
+import { tradeSlugForTexts } from "@/components/brand/trade-icons";
+import { TradeIcon } from "@/components/brand/trade-icons/trade-icon";
 import { OrgAvatar } from "@/components/shared/avatars";
 import { formatRelativeTime } from "@/components/layout/time";
 import { cn } from "@/lib/utils";
@@ -24,6 +26,8 @@ type JobCardViewProps = {
   /** "Why this job" reasons for recommended jobs. */
   reasons?: RecommendationReason[];
   showSave?: boolean;
+  /** The job's trade icon before the title (switch site.trade_icons_cards); false = the previous card. */
+  tradeIcons?: boolean;
   now?: Date;
   className?: string;
 };
@@ -93,7 +97,7 @@ export function jobLocationText(job: Pick<JobCard, "location" | "workMode">, t: 
  * `job-card` is a style hook: inside the public layout (`.pub-site`, globals.css) the card takes the public radius,
  * shadow and hover lift; the People Portal lists keep this look unchanged.
  */
-export function JobCardView({ job, t, locale, href, viewer, headingLevel = "h3", reasons, showSave = true, now = new Date(), className }: JobCardViewProps) {
+export function JobCardView({ job, t, locale, href, viewer, headingLevel = "h3", reasons, showSave = true, tradeIcons = false, now = new Date(), className }: JobCardViewProps) {
   const Heading = headingLevel;
   const salary = salaryText(t, job.salary, locale);
   const experience = experienceText(t, job.experienceMinYears, job.experienceMaxYears);
@@ -119,6 +123,7 @@ export function JobCardView({ job, t, locale, href, viewer, headingLevel = "h3",
         )}
         <div className="min-w-0 flex-1 space-y-1">
           <Heading className="font-heading text-base leading-snug font-semibold text-navy sm:text-lg">
+            {tradeIcons ? <TradeIcon slug={tradeSlugForTexts(job.category?.name, job.title)} className="me-1.5 inline-block size-5 -translate-y-px align-middle text-teal-strong" /> : null}
             <Link href={href} className="rounded-sm outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:underline">
               {job.title}
             </Link>

@@ -23,7 +23,7 @@ function refreshPartner(organizationId: string): void {
 
 export const savePartnerCheckEntryAction = createFormAction(partnerCheckEntryFormSchema, async (input) => {
   const ctx = await requireStaff("partners.manage");
-  await assertFeature("ops.partner_trust");
+  await assertFeature("admin.partners", "ops.partner_trust");
   const { organizationId } = await savePartnerCheckEntry(ctx, input);
   refreshPartner(organizationId);
   // `id` is the organisation: the form opens the partner's trust page after adding.
@@ -32,7 +32,7 @@ export const savePartnerCheckEntryAction = createFormAction(partnerCheckEntryFor
 
 export const setPartnerCheckListedAction = createAction(setPartnerListedSchema, async ({ id, listed }) => {
   const ctx = await requireStaff("partners.manage");
-  await assertFeature("ops.partner_trust");
+  await assertFeature("admin.partners", "ops.partner_trust");
   const { organizationId } = await setPartnerCheckListed(ctx, id, listed);
   refreshPartner(organizationId);
   return ok(undefined, listed ? "Shown on the public check." : "Hidden from the public check.");
@@ -40,7 +40,7 @@ export const setPartnerCheckListedAction = createAction(setPartnerListedSchema, 
 
 export const removePartnerCheckEntryAction = createAction(partnerEntryIdSchema, async ({ id }) => {
   const ctx = await requireStaff("partners.manage");
-  await assertFeature("ops.partner_trust");
+  await assertFeature("admin.partners", "ops.partner_trust");
   const { organizationId } = await removePartnerCheckEntry(ctx, id);
   refreshPartner(organizationId);
   return ok(undefined, "Removed from the public check.");

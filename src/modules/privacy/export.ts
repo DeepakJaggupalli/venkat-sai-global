@@ -24,14 +24,14 @@ import { storiesForExport } from "@/modules/worker-stories/queries";
 import { questionsForExport } from "@/modules/worker-questions/queries";
 
 import { exportExpiresAt } from "./constants";
+import { iso, moreRecordsForExport } from "./export-more";
 
 /**
  * Personal data bundle for an access / export request: everything the person can see about themselves
  * across modules. Internal notes, staff ratings, rejection reasons, knockout flags and other parties'
- * data are never included. The candidate part comes from the candidates module (which audits it).
+ * data are never included. The candidate part comes from the candidates module (which audits it). Document requests,
+ * interview scores, call-back requests and travel steps (export-more.ts) are always in: a legal duty, no switch.
  */
-
-const iso = (v: Date | null | undefined): string | null => (v ? v.toISOString() : null);
 
 export type PersonalDataBundle = {
   format: "venkat-sai-global.personal-data";
@@ -49,6 +49,10 @@ export type PersonalDataBundle = {
   supportRequests: Record<string, unknown>[];
   workerStories: Record<string, unknown>[];
   workerQuestions: Record<string, unknown>[];
+  documentRequests: Record<string, unknown>[];
+  interviewScores: Record<string, unknown>[];
+  callBacks: Record<string, unknown>[];
+  travelSteps: Record<string, unknown>[];
   analytics: unknown;
   files: Record<string, unknown>[];
   notes: string[];
@@ -78,7 +82,7 @@ export async function buildPersonalDataBundle(ctx: StaffContext, userId: string,
   const [profile] = await db.select({ id: candidateProfiles.id }).from(candidateProfiles).where(eq(candidateProfiles.userId, userId)).limit(1);
   const reason = `Data request ${request.code}`;
 
-  const [candidate, apps, memberships, consents, prefs, notes, tickets, analytics, ownedFiles] = await Promise.all([
+  const [candidate, apps, memberships, consents, prefs, notes, tickets, analytics, ownedFiles, more] = await Promise.all([
     profile ? buildCandidateDataExport({ kind: "staff", ctx, candidateId: profile.id, reason }) : Promise.resolve(null),
     profile
       ? db
@@ -136,6 +140,7 @@ export async function buildPersonalDataBundle(ctx: StaffContext, userId: string,
       .select({ id: files.id, name: files.originalName, type: files.mimeType, size: files.sizeBytes, purpose: files.purpose, uploadedAt: files.createdAt })
       .from(files)
       .where(and(eq(files.ownerUserId, userId), isNull(files.deletedAt))),
+    moreRecordsForExport(userId),
   ]);
 
   // Public messages of the person's tickets only (internal notes are never exported).
@@ -170,6 +175,10 @@ export async function buildPersonalDataBundle(ctx: StaffContext, userId: string,
     })),
     workerStories: await storiesForExport(userId),
     workerQuestions: await questionsForExport(userId),
+    documentRequests: more.documentRequests,
+    interviewScores: more.interviewScores,
+    callBacks: more.callBacks,
+    travelSteps: more.travelSteps,
     analytics,
     files: ownedFiles.map((f) => ({ ...f, uploadedAt: iso(f.uploadedAt) })),
     notes: [

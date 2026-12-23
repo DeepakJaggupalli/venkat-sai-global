@@ -20,6 +20,8 @@ list of links in use for `users.security`). Feed: `GET /api/v1/calendar/<token>.
 | `ops.employer_papers`     | Employer paper expiry items.                                                                        |
 | `ops.returning_workers`   | Contract end items.                                                                                 |
 | `content.events`          | CMS event items.                                                                                    |
+| `admin.interviews`, `admin.assessments`, `admin.mobilisation` | Interview, skill assessment and mobilisation items (the Command Centre area switches; training items come from booking slots and stay). |
+| `ops.calendar_holidays`   | Office closed days and special hours (parents `ops.office_calendar`, `site.office_hours`).           |
 
 A source whose switch is off is not queried and its kind disappears from the filter and from links.
 
@@ -45,6 +47,7 @@ mirrors that page's `requireStaff()` rule, and `source-permissions.test.ts` read
 | `lead_follow_up`      | follow_up                        | `leads.nextFollowUpAt` (open leads)               | `leads.view`                                           | `/admin/leads/<id>`                        |
 | `staff_task`          | follow_up                        | `tasks.dueAt` (the viewer's own open tasks)       | none (every staff member has My tasks)                 | `/admin/tasks?task=<id>`                   |
 | `cms_event`           | event                            | event `startsAt`/`endsAt`                         | `content.view` + `content.events`                      | `/admin/content/events/<entryId>`          |
+| `office_holiday`      | office_holiday ("Office closed")  | `office_holidays.day` (all day, a date in the office time zone), read with `listHolidays` of the office-hours module | none (every staff member) + `ops.calendar_holidays` | `/admin/settings/office-hours` for `settings.view` holders (`linkPermissions`); others see the item without a link |
 
 Why each is in: these are the dates the office already acts on (interviews and tests to staff, people travelling,
 papers and passports running out, contracts ending, people asking for help, promised follow-ups, public events). The
@@ -153,5 +156,10 @@ module changes how events store dates, change `sources/office.ts` too.
   required two-factor set-up away, so the notice could never show. The feed still refuses them.
 - CV departures count only while the CV is still "departed" (a move made by mistake and undone is not a travel date),
   on the day of the CV's latest move to Departed overall (an earlier move that a later one replaced is not shown).
+- Office holiday items say "Closed: <name>" or "Special hours: <name>, 9:00 am to 1:00 pm" with the public note as
+  detail. Names and notes are public office text, so the calendar link carries them. The source reads the upcoming
+  list and the latest 50 earlier dates of `listHolidays`, so a range further back than those 50 dates shows none.
+  `source-permissions.test.ts` needs an exemption for this source (open to all staff, linked only with
+  `settings.view`; the page also needs `site.office_hours`, a parent of `ops.calendar_holidays`).
 - Help request items show the owner's status label ("Waiting", "In progress") in the badge and "Taken by …" or
   "Not taken yet" as detail, so the status is not said twice.

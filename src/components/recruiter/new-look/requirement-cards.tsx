@@ -2,6 +2,8 @@ import { CalendarClock, MapPin, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { tradeSlugForTexts } from "@/components/brand/trade-icons";
+import { TradeTile } from "@/components/brand/trade-icons/trade-badge";
 import { ASSIGNMENT_STATUS, daysUntil, labelOf } from "@/components/recruiter/labels";
 import { DateText } from "@/components/shared/date-text";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -35,6 +37,7 @@ export function RequirementCards({
   canSubmit,
   label,
   empty,
+  tradeIcons = false,
   now = new Date(),
 }: {
   items: readonly PartnerAssignmentListItem[];
@@ -44,6 +47,8 @@ export function RequirementCards({
   canSubmit: (a: PartnerAssignmentListItem) => boolean;
   label: string;
   empty: ReactNode;
+  /** The trade icon of each requirement beside its title (switch partner.trade_icons); false = the previous cards. */
+  tradeIcons?: boolean;
   now?: Date;
 }) {
   if (!items.length) return <>{empty}</>;
@@ -54,18 +59,28 @@ export function RequirementCards({
         const due = dueText(a, now);
         const where = place(a);
         const title = a.title || "Requirement";
+        const heading = (
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">{a.requirement?.code ?? a.job?.code}</p>
+            <Link
+              href={`/recruiter/requirements/${a.id}`}
+              className="font-heading font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {title}
+            </Link>
+          </div>
+        );
         return (
           <li key={a.id} className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:p-5">
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">{a.requirement?.code ?? a.job?.code}</p>
-                <Link
-                  href={`/recruiter/requirements/${a.id}`}
-                  className="font-heading font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  {title}
-                </Link>
-              </div>
+              {tradeIcons ? (
+                <div className="flex min-w-0 items-start gap-3">
+                  <TradeTile slug={tradeSlugForTexts(a.job?.title, a.requirement?.title, a.title)} />
+                  {heading}
+                </div>
+              ) : (
+                heading
+              )}
               <StatusBadge tone={st.tone} size="sm">
                 {st.label}
               </StatusBadge>

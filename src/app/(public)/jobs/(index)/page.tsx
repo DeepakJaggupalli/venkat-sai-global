@@ -13,7 +13,7 @@ import { getCurrentUser } from "@/modules/identity/session";
 import { parseJobSearchParams } from "@/modules/jobs/schemas";
 import { searchJobs } from "@/modules/jobs/search";
 import type { JobSearchAudience } from "@/modules/jobs/types";
-import { requireFeature } from "@/modules/settings/feature-gate";
+import { featureOn, requireFeature } from "@/modules/settings/feature-gate";
 
 type PageProps = { searchParams: Promise<SearchParams> };
 
@@ -47,7 +47,7 @@ export default async function PublicJobsPage({ searchParams }: PageProps) {
   await requireFeature("site.job_board");
   const linkOn = await linkCheck();
   const sp = await searchParams;
-  const [t, locale, user, options] = await Promise.all([getT("talent-jobs"), getLocale(), getCurrentUser(), loadJobFilterOptions()]);
+  const [t, locale, user, options, tradeIcons] = await Promise.all([getT("talent-jobs"), getLocale(), getCurrentUser(), loadJobFilterOptions(), featureOn("site.trade_icons_cards")]);
   const candidate = user ? await getCandidateByUserId(user.id) : null;
   const audience: JobSearchAudience = user ? { kind: "talent", userId: user.id, candidateId: candidate?.id ?? null } : { kind: "public" };
   const filters = parseJobSearchParams(sp);
@@ -83,6 +83,7 @@ export default async function PublicJobsPage({ searchParams }: PageProps) {
           searchParams={sp}
           viewer={{ signedIn: !!user, returnTo }}
           hrefFor={(job) => `/jobs/${job.slug}`}
+          tradeIcons={tradeIcons}
           aside={
             hasCriteria ? (
               <Link

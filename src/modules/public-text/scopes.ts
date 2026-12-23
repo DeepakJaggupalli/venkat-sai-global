@@ -1,9 +1,10 @@
+import { AGENCIES_ORIGINAL, CONTACT_ORIGINAL, EMPLOYERS_ORIGINAL, FAQS_ORIGINAL, INSTITUTIONS_ORIGINAL, PARTNERS_ORIGINAL } from "@/content/page-text";
 import { PUBLIC_TEXT_LOCALES, PUBLIC_TEXT_SCOPE_RE, type PublicTextLocale } from "@/db/schema/public-text";
 
 /**
  * Which public text staff can replace on /admin/content/text (client-safe: no server imports).
  *
- * Two kinds of scope:
+ * Three kinds of scope:
  *  - "namespace": a message catalogue read by a public page through its translator (getT, getMarketingT, getSafetyT,
  *    getStaffCheckT, getCallbackT, getOfferCheckT, getWorkerToolsT). Every key of the catalogue can be overridden in
  *    English, Hindi and Telugu; the code text in src/i18n/messages stays the fallback.
@@ -11,6 +12,9 @@ import { PUBLIC_TEXT_LOCALES, PUBLIC_TEXT_SCOPE_RE, type PublicTextLocale } from
  *    text the page passes to PageHero today: an override is used only while the page still passes exactly that text,
  *    so a code change (or a second wording on the same page, e.g. /send-cv for one job) never shows a stale override.
  *    Keep `original` in step with the page when its hero text changes in code.
+ *  - "body": the whole designed text of an English page, scope "page:<path>" (the landing pages, Contact, FAQs), with
+ *    its own switch. `original` comes from src/content/page-text, the same constants the page renders, so it cannot
+ *    drift. A path has a hero scope or a body scope, never both (body scopes carry their own `hero.*` keys).
  *
  * The list is explicit on purpose: each scope has a page label and a public path.
  */
@@ -35,7 +39,9 @@ type ScopeBase = {
 
 export type NamespaceScope = ScopeBase & { kind: "namespace"; scope: EditableNamespace };
 export type HeroScope = ScopeBase & { kind: "hero"; scope: `page:${string}`; original: Partial<Record<HeroKey, string>> };
-export type EditableScope = NamespaceScope | HeroScope;
+export type BodyFeature = "site.text_overrides_landing" | "site.text_overrides_help_pages";
+export type BodyScope = ScopeBase & { kind: "body"; scope: `page:${string}`; original: Readonly<Record<string, string>>; feature: BodyFeature };
+export type EditableScope = NamespaceScope | HeroScope | BodyScope;
 
 const OTHER_LANGUAGES_NOTE = "Odia and Arabic visitors keep the original text.";
 
@@ -131,7 +137,24 @@ export const HERO_SCOPES: readonly HeroScope[] = [
   }),
 ];
 
-export const EDITABLE_SCOPES: readonly EditableScope[] = [...NAMESPACE_SCOPES, ...HERO_SCOPES];
+const LANDING_NOTE =
+  "The whole page below the menu: heading, buttons, steps, cards, who can join and the closing band. The questions come from Content, FAQs and the portal tour from the portal's How to use guide.";
+
+function body(path: string, label: string, original: Readonly<Record<string, string>>, feature: BodyFeature, note: string): BodyScope {
+  return { kind: "body", scope: `page:${path}`, label, path, paths: [path], original, feature, note };
+}
+
+// Wave 17: the body text of the landing pages and the headings on Contact and FAQs (not in HERO_BY_PATH: PageHero ignores them).
+export const BODY_SCOPES: readonly BodyScope[] = [
+  body("/employers", "For employers", EMPLOYERS_ORIGINAL, "site.text_overrides_landing", `${LANDING_NOTE} The hiring model names and the enquiry form are not edited here.`),
+  body("/partners", "For recruitment partners", PARTNERS_ORIGINAL, "site.text_overrides_landing", `${LANDING_NOTE} Also the verification and commercial terms sections.`),
+  body("/agencies", "For travel agencies", AGENCIES_ORIGINAL, "site.text_overrides_landing", `${LANDING_NOTE} The manpower section is shared with the homepage and is not edited here.`),
+  body("/institutions", "For institutions", INSTITUTIONS_ORIGINAL, "site.text_overrides_landing", LANDING_NOTE),
+  body("/contact", "Contact us", CONTACT_ORIGINAL, "site.text_overrides_help_pages", "The headings of the page. The address, phone numbers and office hours come from Settings."),
+  body("/faqs", "FAQs", FAQS_ORIGINAL, "site.text_overrides_help_pages", "The headings and help texts of the page. The questions, answers and audience names are written in Content, FAQs."),
+];
+
+export const EDITABLE_SCOPES: readonly EditableScope[] = [...NAMESPACE_SCOPES, ...HERO_SCOPES, ...BODY_SCOPES];
 
 const BY_SCOPE = new Map<string, EditableScope>(EDITABLE_SCOPES.map((s) => [s.scope, s]));
 const HERO_BY_PATH = new Map<string, HeroScope>(HERO_SCOPES.map((s) => [s.path, s]));
@@ -183,15 +206,48 @@ export function keySection(key: string): string {
   return key.split(".")[0] ?? key;
 }
 
+/** Readable names of the sections of body scopes (the first part of the key); other scopes show the raw section. */
+const BODY_SECTION_LABELS: Readonly<Record<string, string>> = {
+  hero: "Heading",
+  primary: "Main button",
+  secondary: "Second button",
+  highlights: "Highlights",
+  steps: "How it works",
+  benefits: "Why us cards",
+  eligible: "Who can join",
+  section: "Own sections",
+  cta: "Closing band",
+  labels: "Small labels",
+  breadcrumb: "Breadcrumb",
+  details: "Contact details",
+  quick: "Quick links",
+  map: "Map",
+  tabs: "Audience tabs",
+  empty: "No questions yet",
+  help: "Still have a question",
+};
+
+export function sectionLabel(entry: EditableScope, section: string): string {
+  return entry.kind === "body" ? (BODY_SECTION_LABELS[section] ?? section) : section;
+}
+
 /** public-safety keys that state the promise itself (title, page description, the promise list), besides the "fee" keys. */
 const NO_FEE_PROMISE_KEY_RE = /^(meta\.title|meta\.description|hero\.title|hero\.description|promise\..+)$/;
 
+/** Body text that states the no-fee promise ("never charged", "no fees from candidates", "must not collect any payment"). */
+const NO_FEE_BODY_RE = /never charged|no fees? from candidates|placement fee|collect any payment/i;
+
 /**
  * Keys that carry the promise that candidates never pay a fee (public-safety keys containing "fee", plus the promise
- * lines themselves): the wording can change, the text can never be blank, and staff are reminded to keep the promise.
+ * lines themselves; on body scopes the lines that state it and the title of their card, e.g. "Fair to candidates"):
+ * the wording can change, the text can never be blank, and staff are reminded to keep the promise.
  */
 export function isLockedKey(scope: string, key: string): boolean {
-  return scope === "public-safety" && (/fee/i.test(key) || NO_FEE_PROMISE_KEY_RE.test(key));
+  if (scope === "public-safety") return /fee/i.test(key) || NO_FEE_PROMISE_KEY_RE.test(key);
+  const entry = BY_SCOPE.get(scope);
+  if (entry?.kind !== "body") return false;
+  const promise = (k: string) => NO_FEE_BODY_RE.test(entry.original[k] ?? "");
+  return promise(key) || (key.endsWith(".title") && promise(key.replace(/\.title$/, ".description")));
 }
 
 /** The `{name}` placeholders of a text, sorted and unique. */
