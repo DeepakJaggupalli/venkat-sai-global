@@ -1,0 +1,12 @@
+import type { ReactNode } from "react";
+
+import { COMPLIANCE_FEATURE } from "@/modules/compliance/labels";
+import { requireStaff } from "@/modules/identity/authz";
+import { requireFeature } from "@/modules/settings/feature-gate";
+
+/** Checks the switch and the permission before the loading skeleton streams (a real 404 / 403). The page checks again. */
+export default async function ComplianceLayout({ children }: { children: ReactNode }) {
+  await requireFeature(COMPLIANCE_FEATURE);
+  await requireStaff("settings.view");
+  return children;
+}

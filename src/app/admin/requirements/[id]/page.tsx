@@ -15,6 +15,7 @@ import { RequirementDocumentRequestsCard } from "@/components/admin/document-req
 import { RequirementShortlistsCard } from "@/components/admin/employer-shortlists/requirement-shortlists-card";
 import { RequirementScoresCard } from "@/components/admin/interview-scores/requirement-scores-card";
 import { RequirementPipelineLinkCard } from "@/components/admin/requirement-pipeline/requirement-pipeline-link-card";
+import { RequirementQuotesCard } from "@/components/admin/quotes/requirement-quotes-card";
 import { PortalBreadcrumb } from "@/components/layout/portal-breadcrumb";
 import { Callout } from "@/components/shared/callout";
 import { DataTable } from "@/components/shared/data-table";
@@ -59,6 +60,7 @@ import { assignPartnerFormAction, linkLineJobFormAction, saveRequirementLineForm
 import { listJobOptionsForRequirement, listVerifiedPartnerOptions } from "../_lib/queries";
 import { URGENCY_TONE } from "../_lib/tones";
 import { EmployerPapersCard } from "../_components/employer-papers-card";
+import { RequirementEmigrateCard } from "@/components/admin/compliance/requirement-emigrate-card";
 
 type Params = Promise<{ id: string }>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -274,6 +276,7 @@ export default async function RequirementDetailPage({ params }: { params: Params
           <RequirementShortlistsCard ctx={ctx} requirement={r} />
           <RequirementScoresCard ctx={ctx} requirement={r} />
           <RequirementDocumentRequestsCard ctx={ctx} requirementId={r.id} />
+          <RequirementEmigrateCard ctx={ctx} requirement={r} />
 
           <SectionCard title="Details">
             <KeyValueList
@@ -416,6 +419,7 @@ export default async function RequirementDetailPage({ params }: { params: Params
             </div>
           </SectionCard>
 
+          <RequirementQuotesCard ctx={ctx} requirement={r} />
           <SectionCard title="Quotation" description="Fee quoted to the client for this requirement.">
             <div className="space-y-4">
               <p className="text-sm">

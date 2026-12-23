@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { SheetLinkProblem } from "@/components/interview-scores/link-problem";
 import { SheetDayFacts, SheetPeopleList, SheetPrivacyNote } from "@/components/interview-scores/sheet-people-list";
+import { OnlineInterviewSheetNote } from "@/components/public/online-interviews/sheet-note";
 import { Callout } from "@/components/shared/callout";
 import { formatSlotDate } from "@/modules/bookings/rules";
 import { SCALE_HINT, SCORES_FEATURES } from "@/modules/interview-scores/constants";
@@ -37,6 +38,7 @@ export default async function InterviewScoresListPage({ params }: { params: Prom
         <p className="label-dot">Venkat Sai Global · interview score sheet</p>
         <h1 className="font-display text-3xl text-foreground">{view.slot.title}</h1>
         <SheetDayFacts slot={view.slot} />
+        <OnlineInterviewSheetNote slotId={view.slot.id} />
       </header>
       {canScoreToday(view.slot.date) ? (
         <p className="text-muted-foreground">

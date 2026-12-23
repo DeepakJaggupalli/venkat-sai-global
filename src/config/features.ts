@@ -399,6 +399,39 @@ export const FEATURES = {
   "ops.branch_filters": { default: true, name: "Branches: branch filter on the bookings, token queue and Applicants and CVs lists", category: "Command Centre" },
   "site.branch_contact": { default: true, name: "Branches: list our branches on the contact page (address, phone, WhatsApp and map of each)", category: "Website" },
   "reports.branch_summary": { default: true, name: "Branches: summary per branch (/admin/branches/summary: dates, seats, tokens and CVs per branch for a period; counts only)", category: "Reports" },
+  // Wave 14: quotes and agreements, compliance tracker, worker insurance and emergencies, online interviews, accounts export.
+  // s1 Quotations and service agreements (src/modules/quotes; extends requirements, employer contracts and invoices).
+  "commercial.quotes": { default: true, name: "Quotes for employers (/admin/commercial/quotes and a Quotes card on each requirement: fee per worker for each trade in one currency, validity, payment terms and terms text)", category: "Commercial" },
+  "commercial.quote_links": { default: true, name: "Quotes: private quote link for the employer (/quote/<link>: read the quote and accept it with name, email and an emailed code, or decline it; off = the links show page not found)", category: "Commercial" },
+  "commercial.quote_agreements": { default: true, name: "Quotes: make the service agreement from an accepted quote (an employer contract with the quote's fees and terms)", category: "Commercial" },
+  "commercial.quote_invoices": { default: true, name: "Quotes: make the advance invoice from an accepted quote (a draft in the invoice editor; staff issue it as before)", category: "Commercial" },
+  "commercial.quote_alerts": { default: true, name: "Tell staff when an employer accepts or declines a quote (in-app and email)", category: "Notifications" },
+  "employer.quotes": { default: true, name: "Employer Portal: Quotes page (/employer/quotes and /agency/quotes: read and accept the office's quotes; members with billing access)", category: "Employer Portal" },
+  // s2 Compliance tracker (src/modules/compliance; extends employer papers and the office calendar).
+  "ops.compliance": { default: true, name: "Compliance calendar (/admin/compliance: the company's own dates such as registration renewal, GST, trade licence, insurance and bank guarantee, with the dates and links the owner sets)", category: "Command Centre" },
+  "ops.compliance_reminders": { default: true, name: "Compliance calendar: daily reminders of dates coming up and overdue (in-app and email to the staff member in charge and settings staff)", category: "Notifications" },
+  "ops.compliance_calendar_dates": { default: true, name: "Compliance calendar: show the compliance dates on the office calendar", category: "Command Centre" },
+  "ops.emigrate_permissions": { default: true, name: "eMigrate permissions per requirement (demand reference, permission number, validity and approved workers, with workers cleared so far; card on each requirement and /admin/emigrate-permissions)", category: "Recruitment" },
+  "ops.emigrate_reminders": { default: true, name: "eMigrate permissions: daily reminder of permissions whose validity ends soon (in-app and email)", category: "Notifications" },
+  // s3 Worker insurance and emergencies (src/modules/worker-welfare; extends the medical and visa tracker, mobilisation and help requests).
+  "ops.worker_welfare": { default: true, name: "Worker insurance and PDOT (policy number, insurer, helpline and dates for workers going abroad, PBBY for ECR passport holders; PDOT attendance for website CVs; cards on CV and mobilisation pages and /admin/welfare)", category: "Recruitment" },
+  "ops.welfare_reminders": { default: true, name: "Worker insurance: daily reminder of policies ending soon (in-app and email)", category: "Notifications" },
+  "talent.welfare_card": { default: true, name: "People Portal: my insurance and PDOT card on the travel page (insurer, helpline, dates and official help links)", category: "People Portal" },
+  "ops.emergencies": { default: true, name: "Emergency cases for workers abroad (/admin/emergencies: hospital, legal, missing, death and repatriation, with a checklist and official contacts)", category: "Recruitment" },
+  "ops.emergency_from_help": { default: true, name: "Emergency cases: open a case from a help request", category: "Recruitment" },
+  "ops.emergency_alerts": { default: true, name: "Tell staff when an emergency case is opened or has no update for the hours set in Settings (in-app and email)", category: "Notifications" },
+  // s4 Online interviews with employers (src/modules/online-interviews; extends interview days and score sheets).
+  "ops.online_interviews": { default: true, name: "Online interviews with employers (video link, the employer's time zone and a time for each person on an interview day; /admin/online-interviews)", category: "Recruitment" },
+  "ops.online_interview_reminders": { default: true, name: "Online interviews: reminders (staff in-app before the day starts, and an email to the employer with the link and the times in their time zone)", category: "Notifications" },
+  "ops.online_interview_whatsapp": { default: true, name: "Online interviews: WhatsApp reminder for each person (time in India and the link when they join on their own phone)", category: "Recruitment" },
+  "site.online_interview_pass": { default: true, name: "Online interviews: the worker's entry pass shows their interview time and, when they join on their own phone, the link", category: "Website" },
+  "ops.online_interview_sheet": { default: true, name: "Online interviews: the employer's score sheet link shows the video link and each person's time in the employer's time zone", category: "Recruitment" },
+  // s5 Accounts export for the accountant (src/modules/accounts-export; reads invoices, payments, expenses and costs).
+  "commercial.accounts_export": { default: true, name: "Accounts export for the accountant (/admin/commercial/accounts-export: one month of invoices, payments and expenses as Excel, with totals per currency)", category: "Commercial" },
+  "accounts.invoices": { default: true, name: "Accounts export: invoices and credit notes (tax as recorded on each invoice)", category: "Commercial" },
+  "accounts.payments": { default: true, name: "Accounts export: payments received (invoice payments and confirmed UPI payments)", category: "Commercial" },
+  "accounts.expenses": { default: true, name: "Accounts export: expenses (office expense book and requirement costs, each while its own switch is on)", category: "Commercial" },
+  "accounts.tally_csv": { default: true, name: "Accounts export: Tally-friendly CSV (one voucher row per entry with the ledger names set in Settings)", category: "Commercial" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

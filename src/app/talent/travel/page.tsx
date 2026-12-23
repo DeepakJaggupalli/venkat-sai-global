@@ -22,6 +22,7 @@ import { CvTravelCard } from "./_components/cv-travel-card";
 import { MobilisationCard } from "./_components/mobilisation-card";
 import { OfficialLinks } from "./_components/official-links";
 import { ProfileDocumentsCard } from "./_components/profile-documents-card";
+import { WorkerWelfareCard } from "@/components/talent/worker-welfare/worker-welfare-card";
 import { WorkerTravelSteps } from "@/components/talent/travel-steps/worker-step-card";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -124,6 +125,7 @@ export default async function TalentTravelPage() {
         </div>
         <aside className="min-w-0 space-y-6">
           <ProfileDocumentsCard documents={overview.profileDocuments} today={today} t={t} tProfile={tProfile} formatIsoDate={formatIsoDate} />
+          <WorkerWelfareCard cvs={overview.cvs} mobilisations={overview.mobilisations.map((j) => j.mobilisation)} today={today} formatIsoDate={formatIsoDate} />
           <HelpNumbers contacts={helpContactsFor(destination)} labels={helpLabels} office={office} whatsappMessage={helpWhatsappMessage(tHelp, null)} />
           <OfficialLinks t={t} beforeYouFly={beforeYouFlyOn} checkedOn={formatIsoDate(TRAVEL_SOURCES_REVIEWED_ON)} />
         </aside>

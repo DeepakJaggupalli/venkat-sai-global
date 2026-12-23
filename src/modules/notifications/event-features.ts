@@ -61,6 +61,12 @@ export const EVENT_FEATURES: Partial<Record<NotificationEvent, FeatureKey>> = {
   "campus_drive.results_shared": "ops.campus_drive_results",
   "live_chat.started": "ops.live_chat_alerts",
   "export.schedule_ready": "exports.schedules",
+  "quote.responded": "commercial.quote_alerts",
+  "compliance.due_digest": "ops.compliance_reminders",
+  "emigrate_permissions.expiry_digest": "ops.emigrate_reminders",
+  "welfare.insurance_digest": "ops.welfare_reminders",
+  "emergency.case_alert": "ops.emergency_alerts",
+  "online_interview.starting": "ops.online_interview_reminders",
   "booking.received": "site.bookings",
   "resume.requested": "services.resume_writing",
 };

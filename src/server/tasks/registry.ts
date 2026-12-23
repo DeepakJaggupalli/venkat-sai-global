@@ -13,8 +13,10 @@ import { tasks as documentsTasks } from "@/modules/documents/tasks";
 import { tasks as familyContactsTasks } from "@/modules/family-contacts/tasks";
 import { tasks as filesTasks } from "@/modules/files/tasks";
 import { tasks as helpRequestsTasks } from "@/modules/help-requests/tasks";
+import { tasks as workerWelfareTasks } from "@/modules/worker-welfare/tasks";
 import { tasks as identityTasks } from "@/modules/identity/tasks";
 import { tasks as interviewScoresTasks } from "@/modules/interview-scores/tasks";
+import { tasks as onlineInterviewsTasks } from "@/modules/online-interviews/tasks";
 import { tasks as jobsTasks } from "@/modules/jobs/tasks";
 import { tasks as notificationsTasks } from "@/modules/notifications/tasks";
 import { tasks as offerCheckTasks } from "@/modules/offer-check/tasks";
@@ -40,6 +42,7 @@ import { tasks as backgroundTasksTasks } from "@/modules/background-tasks/tasks"
 import { tasks as workerQuestionsTasks } from "@/modules/worker-questions/tasks";
 import { tasks as campusDrivesTasks } from "@/modules/campus-drives/tasks";
 import { tasks as duplicatesTasks } from "@/modules/duplicates/tasks";
+import { tasks as complianceTasks } from "@/modules/compliance/tasks";
 
 import { tasks as systemTasks } from "./system-tasks";
 import type { TaskHandlers } from "./types";
@@ -53,12 +56,14 @@ export const taskHandlers: TaskHandlers = {
   ...jobsTasks,
   ...recruitmentTasks,
   ...interviewScoresTasks,
+  ...onlineInterviewsTasks,
   ...trainingTasks,
   ...documentsTasks,
   ...documentRequestsTasks,
   ...familyContactsTasks,
   ...checkinsTasks,
   ...helpRequestsTasks,
+  ...workerWelfareTasks,
   ...employerFeedbackTasks,
   ...employerPapersTasks,
   ...returningWorkersTasks,
@@ -77,6 +82,7 @@ export const taskHandlers: TaskHandlers = {
   ...workerQuestionsTasks,
   ...campusDrivesTasks,
   ...duplicatesTasks,
+  ...complianceTasks,
   ...commercialTasks,
   ...notificationsTasks,
   ...ownerReportTasks,

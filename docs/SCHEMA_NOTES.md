@@ -1063,3 +1063,49 @@ constraints (one on the new cv_submissions columns). Nothing dropped or altered 
   the `vsg_chat` cookie, settings `global_search.per_group` / `_min_chars`, `duplicates.undo_days`,
   `exports.max_schedules` / `_max_recipients`, `live_chat.greeting` / `_presence_minutes` / `_poll_seconds` /
   `_keep_days`, `branches.contact_heading` / `_summary_days`. Staff search stores nothing.
+
+## 22. Quotes, compliance, worker welfare and online interviews (migration `0028_quotes_compliance_welfare`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 9 new tables, 41 foreign keys (all on the new tables, including the self references
+`employer_quotes_replaces_fk` and `compliance_items_previous_fk`), 43 indexes, 7 unique indexes (some partial) and 53
+CHECK constraints. No column added to or changed on an existing table; nothing dropped.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 66 | employer-quotes.ts | employer_quotes, employer_quote_lines | `commercial.quotes` (`commercial.quote_links`, `_agreements`, `_invoices`, `_alerts`, `employer.quotes`) |
+| 67 | compliance.ts | emigrate_permissions, compliance_items | `ops.emigrate_permissions`, `ops.compliance` (`ops.compliance_reminders`, `ops.compliance_calendar_dates`, `ops.emigrate_reminders`) |
+| 68 | worker-welfare.ts | worker_welfare, emergency_cases, emergency_case_updates | `ops.worker_welfare`, `ops.emergencies` (`ops.welfare_reminders`, `talent.welfare_card`, `ops.emergency_from_help`, `ops.emergency_alerts`) |
+| 69 | online-interviews.ts | online_interviews, online_interview_times | `ops.online_interviews` (`ops.online_interview_reminders`, `_whatsapp`, `site.online_interview_pass`, `ops.online_interview_sheet`) |
+
+- **employer_quotes:** unique code; partial unique `employer_quotes_one_accepted_uq` (one accepted quote per
+  requirement); requirement_id has no delete action (a requirement with quotes cannot be deleted); `_replaces_chk`,
+  `_title_chk`, `_total_chk`, `_payment_terms_chk` (0–365), `_advance_chk` (1–10000 basis points),
+  `_replacement_chk` (1–730), `_email_chk` (lower-case), `_link_version_chk`, `_code_tries_chk`, `_code_chk` (hash and
+  expiry together), `_sent_chk` (sent needs sent_at and a link), `_portal_chk`, `_declined_chk`, `_withdrawn_chk`.
+  Text enums `EMPLOYER_QUOTE_STATUSES`, `EMPLOYER_QUOTE_ACCEPT_VIA` (TS only).
+- **employer_quote_lines:** quote_id cascade, requirement_line_id set null; `_label_chk`, `_amount_chk` (≥ 0). Text
+  enum `EMPLOYER_QUOTE_LINE_KINDS` (TS only).
+- **emigrate_permissions:** partial index on valid_until (approved, not removed, for the expiry digest);
+  `_demand_chk`, `_number_chk`, `_workers_chk` (1–10000), `_dates_chk`, `_valid_chk`, `_notes_chk`. Text enum
+  `EMIGRATE_PERMISSION_STATUSES` (TS only).
+- **compliance_items:** partial index on due_on (open, not removed); `_title_chk`, `_remind_chk` (0–365), `_done_chk`,
+  `_amount_chk` (amount and currency together), `_url_chk` (https, ≤ 500), `_previous_chk`. Text enums
+  `COMPLIANCE_ITEM_KINDS`, `COMPLIANCE_ITEM_STATUSES`, `COMPLIANCE_REPEATS` (TS only).
+- **worker_welfare:** unique `worker_welfare_cv_uq` and `worker_welfare_mobilisation_uq`; partial index on
+  policy_ends_on; `_subject_chk` (exactly one of CV or mobilisation), `_pdot_track_chk` (PDOT on the CV track only),
+  `_policy_dates_chk`, `_policy_scheme_chk`. Text enums `WORKER_INSURANCE_SCHEMES`, `PDOT_STATUSES` (TS only).
+- **emergency_cases:** unique code; `_name_chk` (≤ 120), `_checklist_chk` (jsonb object), `_closed_chk`. Text enums
+  `EMERGENCY_CASE_KINDS`, `EMERGENCY_CASE_STATUSES` (TS only).
+- **emergency_case_updates:** case_id cascade; `_body_chk` (≤ 2000), `_step_chk` (step key only on step rows),
+  `_content_chk`. Text enum `EMERGENCY_UPDATE_KINDS` (TS only).
+- **online_interviews:** unique `online_interviews_slot_uq`; `_url_chk` (https, ≤ 500), `_note_chk`, `_zone_chk`,
+  `_contact_chk`, `_email_chk`, `_minutes_chk` (5–120). Text enum `ONLINE_INTERVIEW_WORKER_JOINS` (TS only).
+- **online_interview_times:** unique `online_interview_times_booking_uq`; `_start_chk` ("HH:MM"), `_note_chk` (≤ 200).
+  Text enum `ONLINE_INTERVIEW_JOIN_RESULTS` (TS only).
+- **TypeScript only (no SQL):** file purpose `compliance_document`; codes `QTE` and `EMG`; notification events
+  `quote.responded`, `compliance.due_digest`, `emigrate_permissions.expiry_digest`, `welfare.insurance_digest`,
+  `emergency.case_alert`, `online_interview.starting`; scheduled tasks `compliance.daily`, `worker_welfare.daily`,
+  `online_interviews.reminders`; office calendar source `compliance_item`; i18n namespaces `worker-welfare` and
+  `worker-interview`; the public path `/quote/`; settings groups Quotes, Compliance, Worker welfare, Online interviews
+  and Accounts export. The accounts export stores nothing.

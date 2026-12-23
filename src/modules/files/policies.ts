@@ -570,6 +570,21 @@ export const FILE_POLICIES: Record<FilePurpose, FilePolicy> = {
     upload: [{ kind: "staff", permissions: ["commercial.office_expenses"] }],
     staffView: ["commercial.office_expenses"],
   },
+  // Compliance tracker (src/modules/compliance): proof or certificate of a company compliance date (registration,
+  // GST filing, trade licence, insurance, bank guarantee). Internal business record: uploaded by staff who manage
+  // settings, read by staff who view them; never shared with organisations. Phone photos and PDFs.
+  compliance_document: {
+    ...base,
+    purpose: "compliance_document",
+    label: "Compliance document",
+    allowedMimeTypes: SCANS,
+    maxBytes: 10 * MB,
+    imageVariants: ["thumb"],
+    sensitive: true,
+    dataCategory: "organization_documents",
+    upload: [{ kind: "staff", permissions: ["settings.manage"] }],
+    staffView: ["settings.view"],
+  },
   social_image: {
     ...base,
     purpose: "social_image",

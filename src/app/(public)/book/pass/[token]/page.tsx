@@ -7,6 +7,7 @@ import { PageHero } from "@/components/public/page-hero";
 import { CONTACT_BUTTON_STYLES } from "@/components/public/requirements/contact-buttons";
 import { PrintButton } from "@/components/public/seo-landing/print-button";
 import { PrepGuideLink } from "@/components/public/prep-guide/prep-guide-link";
+import { OnlineInterviewPassNote } from "@/components/public/online-interviews/pass-note";
 import { getLocale } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { calendarLinkLabels } from "@/modules/bookings/calendar-i18n";
@@ -65,6 +66,7 @@ export default async function BookingPassPage({ params }: { params: Promise<{ to
               </div>
             ) : null}
             <PrepGuideLink kind={pass.slot.kind} />
+            <OnlineInterviewPassNote bookingCode={pass.code} locale={locale} />
             {calendar ? (
               <div className="print:hidden" lang={locale}>
                 <a href={calendar.href} rel="nofollow" className={cn(CONTACT_BUTTON_STYLES.outline, "min-h-12")} aria-describedby="pass-calendar-hint" data-testid="pass-add-to-calendar">

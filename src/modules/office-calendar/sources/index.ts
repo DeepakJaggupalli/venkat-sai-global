@@ -10,6 +10,7 @@ import { loadEmployerPapers, loadEvents, loadLeadFollowUps, loadMyTasks, loadReq
 import { loadBookingSlots, loadCvDepartures, loadInterviews, loadMobilisations, loadSkillAssessments } from "./recruitment";
 import { loadTravelSteps } from "./travel-steps";
 import { loadContractEnds, loadHelpRequests, loadPassports } from "./workers";
+import { loadComplianceItems } from "./compliance";
 
 /** One read-only loader per source (adding a source: one loader here plus one CALENDAR_SOURCES entry). */
 export const SOURCE_LOADERS: Record<CalendarSourceKey, (q: SourceQuery) => Promise<SourceResult>> = {
@@ -27,6 +28,7 @@ export const SOURCE_LOADERS: Record<CalendarSourceKey, (q: SourceQuery) => Promi
   lead_follow_up: loadLeadFollowUps,
   staff_task: loadMyTasks,
   cms_event: loadEvents,
+  compliance_item: loadComplianceItems,
 };
 
 export type LoadCalendarInput = {

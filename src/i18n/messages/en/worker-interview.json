@@ -1,0 +1,20 @@
+{
+  "pass.title": "Online interview (video call)",
+  "pass.time": "Your interview time: {time} India time (IST)",
+  "pass.timeLater": "Our office will tell you your interview time.",
+  "pass.office": "You join the video call from our office. Please come to the office before your time. Our staff will help you join.",
+  "pass.ownPhone": "You join the video call from your own phone. Open the link below a few minutes before your time.",
+  "pass.link": "Open the video call",
+  "pass.newTab": "opens in a new tab",
+  "pass.note": "Meeting details:",
+  "pass.tips": "Sit in a quiet place with good light and a good internet connection. Keep your phone charged.",
+  "pass.neverPay": "Never pay anyone for a job or an interview. Venkat Sai never charges workers.",
+  "wa.hello": "Hello {name}, this is Venkat Sai Global.",
+  "wa.when": "Your online interview for {title} is on {date} at {time} India time (IST).",
+  "wa.office": "You join the video call from our office. Please come to the office before your time: {venue}",
+  "wa.ownPhone": "You join the video call from your own phone. Open this link a few minutes before your time: {link}",
+  "wa.note": "Meeting details: {note}",
+  "wa.tips": "Sit in a quiet place with good light and a good internet connection. Keep your phone charged.",
+  "wa.code": "Your booking code: {code}",
+  "wa.neverPay": "Never pay anyone for a job or an interview. Venkat Sai never charges workers."
+}

@@ -38,6 +38,7 @@ import { PersonDocumentRequestsCard } from "@/components/admin/document-requests
 import { CvReferralCard } from "@/components/referrals/cv-referral-card";
 import { CvStoryCard } from "@/components/admin/worker-stories/cv-story-card";
 import { CvDuplicatesCard } from "@/components/admin/duplicates/cv-duplicates-card";
+import { CvWelfareCard } from "@/components/admin/worker-welfare/cv-welfare-card";
 import { enabledFeatures } from "@/modules/settings/feature-gate";
 import { SKILL_VIDEO_STATUS_LABELS, SKILL_VIDEO_STATUS_TONE } from "@/modules/skill-videos/links";
 import { listVideosFor } from "@/modules/skill-videos/service";
@@ -402,6 +403,7 @@ export default async function CvSubmissionPage({ params, searchParams }: { param
       <RecordBranchCard ctx={ctx} kind="cv_submission" recordId={s.id} />
       <CvTravelFileSummary submissionId={s.id} status={s.status} />
       <CvTravelStepsCard cvSubmissionId={s.id} status={s.status} />
+      <CvWelfareCard cvSubmissionId={s.id} status={s.status} />
       <DocumentsCard submissionId={s.id} code={s.code} name={s.name} phone={s.phone} documents={documents} canManage={canManage} />
     </div>
   );

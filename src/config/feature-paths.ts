@@ -52,6 +52,8 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/app", "site.app_page"],
   ["/offline", "site.offline_tools"],
   ["/drive/", "site.campus_drive_signup"],
+  // Wave 14: the employer's private quote link.
+  ["/quote/", "commercial.quote_links"],
   ["/tools", "site.worker_tools"],
   ["/resume-service", "services.resume_writing"],
   ["/blog", "content.blog"],

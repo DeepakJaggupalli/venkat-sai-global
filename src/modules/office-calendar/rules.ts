@@ -83,6 +83,7 @@ export const CALENDAR_SOURCE_KEYS = [
   "lead_follow_up",
   "staff_task",
   "cms_event",
+  "compliance_item",
 ] as const;
 
 export type CalendarSourceDef = {
@@ -128,6 +129,8 @@ export const CALENDAR_SOURCES = {
   // Only the viewer's own tasks: /admin/tasks is open to every staff member.
   staff_task: { types: ["follow_up"], permissions: [], mode: "all", inFeed: true, path: "/admin/tasks", query: ["task"] },
   cms_event: { types: ["event"], permissions: ["content.view"], mode: "all", feature: "content.events", inFeed: true, path: "/admin/content/[collection]/[entryId]" },
+  // Open company compliance dates (src/modules/compliance; the page's rule is settings.view).
+  compliance_item: { types: ["follow_up"], permissions: ["settings.view"], mode: "all", feature: "ops.compliance_calendar_dates", inFeed: true, path: "/admin/compliance" },
 } as const satisfies Record<CalendarSourceKey, CalendarSourceDef>;
 
 /** Booking slot kinds sit with the kind of the same name. */

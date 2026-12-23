@@ -17,6 +17,7 @@ import { WhatsappManyButton } from "@/components/admin/whatsapp-batches/whatsapp
 import { SlotQueueLink } from "@/components/admin/walkin-queue/slot-queue-link";
 import { SlotScoresCard } from "@/components/admin/interview-scores/slot-scores-card";
 import { RecordBranchCard } from "@/components/admin/branches/record-branch-card";
+import { OnlineInterviewCard } from "@/components/admin/online-interviews/online-interview-card";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -195,6 +196,7 @@ export default async function SlotPage({ params, searchParams }: { params: Promi
       />
       {isInterview ? <EmployerWatchBanner target={{ employerName: slot.employerName }} /> : null}
       {isInterview && scoresOn ? <SlotScoresCard ctx={ctx} slotId={slot.id} cancelled={cancelled} /> : null}
+      {isInterview ? <OnlineInterviewCard ctx={ctx} slotId={slot.id} cancelled={cancelled} /> : null}
 
       {created ? (
         <Callout tone="success" title="The date is open for booking" action={{ label: "Share on WhatsApp", href: shareHref, external: true }}>

@@ -68,3 +68,7 @@ export * from "./branches"; // 62 (branches: office locations and the branch of 
 export * from "./cv-merges"; // 63 (duplicate finder: CV merges with their undo record, and pairs marked not the same person)
 export * from "./export-schedules"; // 64 (export centre: weekly scheduled exports, settings only)
 export * from "./live-chats"; // 65 (live chat with the office: website chats, messages and staff availability)
+export * from "./employer-quotes"; // 66 (quotations and service agreements for employers: quotes, lines, online acceptance)
+export * from "./compliance"; // 67 (compliance tracker: eMigrate permissions per requirement and company compliance dates)
+export * from "./worker-welfare"; // 68 (worker insurance and PDOT per CV or mobilisation, emergency cases and their timeline)
+export * from "./online-interviews"; // 69 (online interviews with employers: meeting link per interview day and a time per person)

@@ -98,6 +98,9 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
  * accessibility bar on the public website and in the People Portal) follow the same rule.
  * Wave 13: worker-chat (the website chat window: labels, offline choices, consent line) follows the same rule:
  * server-side, LOCALES only (Odia and Arabic visitors see English), client labels as props.
+ * Wave 14: worker-welfare (the People Portal travel page card: insurance, PDOT and official help links) and
+ * worker-interview (online interview words on the entry pass and the WhatsApp reminder template, read raw like
+ * worker-whatsapp) follow the same rule: server-side, LOCALES only, client labels as props.
  */
 export const NAMESPACES = [
   "common",
@@ -143,6 +146,8 @@ export const NAMESPACES = [
   "worker-offline",
   "campus-drive",
   "worker-chat",
+  "worker-welfare",
+  "worker-interview",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

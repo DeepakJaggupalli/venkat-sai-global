@@ -942,6 +942,80 @@ nothing saved is deleted (merged CVs stay hidden, because they are merged).
   hours and the main contact details stay office-wide.
 - **Words:** the Hindi and Telugu of the website chat were written by developers and need a native speaker's review.
 
+## 3zc. Quotes, compliance, insurance and emergencies, online interviews and the accounts export
+
+Each part has its own switch in Modules; switched off, the page, card, button or link is exactly as before and
+nothing saved is deleted. Nothing here is seeded: every date, reference, number, link and fee is typed by staff from
+real papers. The system never states a legal rule, due date, tax rate or guarantee.
+
+- **Quotes** (`/admin/commercial/quotes`, Business menu after Invoices; see with `commercial.view`, write with
+  `commercial.invoices`; switch `commercial.quotes`): a formal quote for one requirement in ONE currency (fee per
+  worker for each trade, or fixed amounts), valid until a date, payment terms, optional advance and replacement
+  period, terms and the tax wording you type. Every quote says workers never pay. The requirement page shows its
+  quotes above the old Quotation card. **Share** gives a private link (`/quote/<token>`, `commercial.quote_links`);
+  the employer types their name and a 6-digit code emailed to the quote's recipient to accept or decline. **Share
+  again** gives a new link and stops the old one; **Stop link** stops it at once. **Employer Portal** (`/employer/quotes`,
+  Company menu, `employer.quotes`): members with `employer.billing.view` see sent quotes; members with
+  `employer.billing.manage` accept or decline. An answer alerts staff (`quote.responded`, `commercial.quote_alerts`).
+  Accepting never approves the requirement, issues an invoice or activates a contract; it only copies the total to
+  the requirement's quoted fee. Then **Make service agreement** (`commercial.quote_agreements`, a draft employer
+  contract, then Activate) and **Make advance invoice** (`commercial.quote_invoices`, a draft in the invoice editor,
+  issued there). A declined or withdrawn quote can be revised into a new one. Settings, group "Quotes":
+  `quotes.valid_days` (30, 1 to 180), `quotes.link_days` (90, 7 to 365), `quotes.code_minutes` (15, 5 to 60),
+  `quotes.code_tries` (5, 3 to 10), `quotes.standard_terms` (also editable on the quotes page).
+- **Compliance calendar** (`/admin/compliance`, Administration menu after Branches; see with `settings.view`, change
+  with `settings.manage`; switch `ops.compliance`): the company's own dates (registration renewal, GST, trade licence,
+  insurance, bank guarantee, other) with reminder days, repeat, reference, issuing office, an optional amount with
+  its currency, an official https link, the person in charge, notes and a proof file. Tabs Upcoming, Overdue, Done
+  and not needed; **Done** on a repeating date makes the next one. The daily task `compliance.daily` sends a digest
+  of dates coming up or overdue (`ops.compliance_reminders`, each date once per stage) to staff with `settings.view`
+  and the person in charge. Open dates show on the office calendar as Follow-ups (`ops.compliance_calendar_dates`).
+  Setting `compliance.remind_days` (30, 1 to 180).
+- **eMigrate permissions** (`/admin/emigrate-permissions`, Recruitment menu after Requirements; see with
+  `requirements.view`, change with `requirements.manage`; switch `ops.emigrate_permissions`): per requirement, the
+  demand reference, permission number, status, dates, workers approved, an optional demand letter from Employer
+  papers and a scan. The requirement page card compares workers approved with workers cleared (emigration "granted"
+  on the medical and visa tracker or on the mobilisation; counted, never stored). Digest of approved permissions
+  ending soon (`emigrate_permissions.expiry_digest`, `ops.emigrate_reminders`; runs inside `compliance.daily`, so it
+  pauses while `ops.compliance` is off). Setting `emigrate.warning_days` (30, 1 to 120).
+- **Insurance and PDOT** (`/admin/welfare`, Recruitment menu after Medical and visa; `recruitment.mobilisation`;
+  switch `ops.worker_welfare`): on a CV (under travel steps) and a mobilisation (above Travel and arrival) record the
+  insurance as printed (PBBY or another), policy number, insurer, the insurer's helpline and cover dates; PDOT on the
+  CV (placements keep PDOT on the mobilisation checklist). The policy copy stays in CV documents or the mobilisation
+  checklist. The system never decides who needs PBBY; the official pages are linked. A daily digest of policies
+  ending soon (`ops.welfare_reminders`, codes and dates only). Workers see their own cover on the People Portal
+  travel page (`talent.welfare_card`), policy number masked except the last 4. Setting
+  `welfare.insurance_warning_days` (30, 1 to 120).
+- **Emergency cases** (`/admin/emergencies`, Recruitment menu after Help requests; `candidates.manage`, every view
+  logged; switch `ops.emergencies`): hospital, legal, death, missing, other. Each case has a checklist per kind
+  (reminders only), official contacts (help lines, the Indian embassy, MADAD, eMigrate and the insurer's helpline from
+  the worker's policy), an owner, a status and a timeline. Open one blank or from a help request
+  (`ops.emergency_from_help`; the request's status is not changed). Staff alerts when a case opens or has no update
+  for `emergencies.stale_hours` (24, 2 to 168; `ops.emergency_alerts`; code and kind only, never health, legal or
+  death details). Task `worker_welfare.daily` runs both reminders, each behind its own switch.
+- **Online interviews** (`/admin/online-interviews`, Recruitment menu after Test & training bookings;
+  `recruitment.assessments`; switch `ops.online_interviews`): on an interview day page, paste the employer's meeting
+  link (never made by the system), choose the employer's time zone and where workers join (our office or their own
+  phone), give each booked person a time (shown in India time and the employer's clock), then mark Joined / No
+  answer / Connection problem (Joined and No answer also set attendance). Reminders (`ops.online_interview_reminders`,
+  task `online_interviews.reminders`): staff in-app `online_interviews.staff_remind_minutes` before (60, 10 to 1440) and
+  one email to the employer `online_interviews.employer_remind_hours` before (24, 1 to 72; only when their email is
+  filled in; times and numbers, never names). WhatsApp reminder links in the worker's language
+  (`ops.online_interview_whatsapp`). The worker's entry pass shows their own time (`site.online_interview_pass`; the
+  link only when they join on their own phone); the employer's score sheet shows the link and times by candidate
+  number (`ops.online_interview_sheet`). Setting `online_interviews.default_minutes` (15, 5 to 120).
+- **Accounts export** (`/admin/commercial/accounts-export`, Business menu after Office expenses; `commercial.reports`;
+  switch `commercial.accounts_export`): pick a month (or up to 12 months) and download one Excel workbook with
+  Invoices (`accounts.invoices`), Payments received (`accounts.payments`), Expenses (`accounts.expenses`; office
+  expense rows also need `commercial.office_expenses`) and Totals per currency, or a Tally-friendly voucher CSV
+  (`accounts.tally_csv`). Tax columns show only what was recorded on the invoice; no rate is computed. Currencies are
+  never added or converted; void documents and petty cash top-ups never count. Nothing is stored except the audit
+  entry. Settings, group "Accounts export": `accounts.sales_ledger`, `accounts.receipt_ledger`,
+  `accounts.expense_ledger` (exactly as named in your Tally company; blank leaves the Ledger column empty) and
+  `accounts.max_rows` (5000, 100 to 20,000 rows per sheet; totals are never cut).
+- **Words:** the Hindi and Telugu of the worker insurance card and the online interview notes were written by
+  developers and need a native speaker's review.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,

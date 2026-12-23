@@ -370,6 +370,28 @@ export const SETTINGS = {
   // Branches (r5).
   "branches.contact_heading": { default: "", label: "Branches: heading of the branch list on the contact page (blank = Our branches)", group: "Branches" },
   "branches.summary_days": { default: 30, label: "Branches: days shown on the branch summary unless a period is chosen", group: "Branches" },
+  // Wave 14: quotes, compliance, worker welfare, online interviews, accounts export (settings home).
+  // Quotes (s1).
+  "quotes.valid_days": { default: 30, label: "Quotes: a new quote is valid for this many days (each quote's date can be changed)", group: "Quotes" },
+  "quotes.link_days": { default: 90, label: "Quotes: a shared quote link works for this many days", group: "Quotes" },
+  "quotes.code_minutes": { default: 15, label: "Quotes: an email confirmation code works for this many minutes", group: "Quotes" },
+  "quotes.code_tries": { default: 5, label: "Quotes: wrong codes allowed before a new code must be sent", group: "Quotes" },
+  "quotes.standard_terms": { default: "", label: "Quotes: standard terms put on each new quote (blank = none; staff can change them per quote)", group: "Quotes" },
+  // Compliance (s2).
+  "compliance.remind_days": { default: 30, label: "Compliance calendar: start reminding this many days before a date (unless the item sets its own)", group: "Compliance" },
+  "emigrate.warning_days": { default: 30, label: "eMigrate permissions: remind this many days before a permission's validity ends", group: "Compliance" },
+  // Worker welfare (s3).
+  "welfare.insurance_warning_days": { default: 30, label: "Worker insurance: remind this many days before a policy ends", group: "Worker welfare" },
+  "emergencies.stale_hours": { default: 24, label: "Emergency cases: remind staff when an open case has no update for this many hours", group: "Worker welfare" },
+  // Online interviews (s4).
+  "online_interviews.default_minutes": { default: 15, label: "Online interviews: minutes per person used to suggest times", group: "Online interviews" },
+  "online_interviews.staff_remind_minutes": { default: 60, label: "Online interviews: remind staff this many minutes before the day starts", group: "Online interviews" },
+  "online_interviews.employer_remind_hours": { default: 24, label: "Online interviews: email the employer this many hours before the day starts", group: "Online interviews" },
+  // Accounts export (s5).
+  "accounts.sales_ledger": { default: "", label: "Accounts export: Tally ledger name for invoices (blank = left blank in the file)", group: "Accounts export" },
+  "accounts.receipt_ledger": { default: "", label: "Accounts export: Tally ledger name for money received (blank = left blank in the file)", group: "Accounts export" },
+  "accounts.expense_ledger": { default: "", label: "Accounts export: Tally ledger name for expenses (blank = left blank in the file)", group: "Accounts export" },
+  "accounts.max_rows": { default: 5000, label: "Accounts export: rows per sheet (at most)", group: "Accounts export" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

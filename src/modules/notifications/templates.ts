@@ -545,11 +545,33 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "Download the file",
     sample: { recipientName: S.recipientName, scheduleName: "Monday CV list", listLabel: "Applicants and CVs", formatLabel: "Excel" },
   },
+  "compliance.due_digest": {
+    subject: "Compliance dates coming up or overdue: {{count}}",
+    body: "Company compliance dates coming up or overdue, as entered in the compliance calendar:\n\n{{items}}\n\nCheck each date against the official source and mark it done when it is finished. Open the compliance calendar in the Command Centre (sign-in required).",
+    cta: "Open the compliance calendar",
+    sample: {
+      count: 2,
+      items: "Trade licence: Trade licence 2027 (ref TL-0001): due on 2027-01-15 (in 12 days)\nGST: Monthly return for November: was due on 2026-12-20 (overdue by 2 days)",
+    },
+  },
+  "emigrate_permissions.expiry_digest": {
+    subject: "eMigrate permissions ending soon: {{count}}",
+    body: "eMigrate permissions whose validity ends soon{{#days}} (within {{days}} days){{/days}}, as recorded on the requirements:\n\n{{items}}\n\nCheck each one on eMigrate in good time. Open the requirements in the Command Centre (sign-in required).",
+    cta: "Open eMigrate permissions",
+    sample: { count: 1, days: 30, items: "VSG-REQ-000123 (demand D-0001, permission P-0001): valid until 2027-01-15 (12 days left)" },
+  },
   "campus_drive.requested": {
     subject: "Campus drive request from {{institution}}",
     body: "{{institution}} asked for a campus drive.\n\n- Trades or courses: {{trades}}\n- Students expected: {{students}}\n\nOpen Campus drives in the Command Centre to schedule it or decline it with a reason (sign-in required).",
     cta: "Open the request",
     sample: { institution: S.organizationName, trades: "ITI Welder, Fitter", students: 60 },
+  },
+  // Online interviews (src/modules/online-interviews): staff in-app only; the day, times and counts, never names or links.
+  "online_interview.starting": {
+    subject: "Online interview starts at {{time}}: {{title}}",
+    body: "An online interview day starts soon.\n\n- Day: {{title}} ({{code}})\n- Starts: {{time}}{{#employerTime}} ({{employerTime}} for the employer){{/employerTime}}\n- People booked: {{people}}\n- People with an interview time: {{timed}}{{#joins}}\n- Workers join: {{joins}}{{/joins}}\n\nCheck that the meeting link works and that everyone has been reminded. Open the interview day in the Command Centre (sign-in required).",
+    cta: "Open the interview day",
+    sample: { title: "Interview day: Welders for a sample company", code: "VSG-SLT-000123", time: "11:00 am India time", employerTime: "9:30 am Dubai time", people: 12, timed: 12, joins: "At our office (staff help them join)" },
   },
   "campus_drive.request_decided": {
     subject: "Your campus drive request was {{decision}}",
@@ -563,11 +585,30 @@ export const DEFAULT_TEMPLATES: Partial<Record<NotificationEvent, DefaultTemplat
     cta: "See the results",
     sample: { recipientName: S.recipientName, driveTitle: "Campus drive at Sample organisation", students: 40, attended: 35, selected: 12 },
   },
+  // Quotes (src/modules/quotes): staff with commercial.view; quote code, requirement code, organisation, answer and reason.
+  "quote.responded": {
+    subject: "Quote {{quoteCode}} {{answer}} by {{organisation}}",
+    body: "{{#accepted}}{{organisation}} accepted quote **{{quoteCode}}** (requirement {{requirementCode}}).\n\nOpen the quote to make the service agreement and the advance invoice. The requirement's status is not changed: update it as usual.{{/accepted}}{{#declined}}{{organisation}} declined quote **{{quoteCode}}** (requirement {{requirementCode}}).\n\nReason: {{reason}}\n\nOpen the quote to make a revised one if it helps.{{/declined}}\n\nSign-in required.",
+    cta: "Open the quote",
+    sample: { quoteCode: "VSG-QTE-000123", requirementCode: "VSG-REQ-000045", organisation: S.organizationName, answer: "accepted", accepted: true, declined: false, reason: "" },
+  },
   "live_chat.started": {
     subject: "New website chat {{code}}",
     body: "Someone started a chat from the website chat button.\n\n- Chat: {{code}}{{#page}}\n- Started on the page: {{page}}{{/page}}\n\nOpen Website chat in the Command Centre to read it and reply (sign-in required).",
     cta: "Open the chat",
     sample: { code: "VSG-CHT-000123", page: "/jobs" },
+  },
+  "welfare.insurance_digest": {
+    subject: "Worker insurance ending soon: {{count}}",
+    body: "Insurance policies of workers abroad that end soon{{#days}} (within {{days}} days){{/days}}:\n\n{{items}}\n\nAsk the worker or the employer about renewal in good time, then save the new dates on the CV or mobilisation page. Open Insurance and PDOT in the Command Centre (sign-in required).",
+    cta: "Open Insurance and PDOT",
+    sample: { count: 2, days: 30, items: "VSG-CV-000123: ends 2027-01-15 (in 12 days)\nVSG-MOB-000045: ends 2027-01-20 (in 17 days)" },
+  },
+  "emergency.case_alert": {
+    subject: "{{#stale}}No update on emergency case {{code}}{{/stale}}{{^stale}}Emergency case opened: {{code}}{{/stale}}",
+    body: "{{#stale}}Emergency case {{code}} ({{kindText}}) has had no update{{#hours}} for more than {{hours}} hours{{/hours}}. Call the family or the employer and add what you learn to the timeline.{{/stale}}{{^stale}}A new emergency case {{code}} ({{kindText}}) was opened. Check that someone owns it and start the checklist.{{/stale}}\n\nDetails are in the Command Centre only (sign-in required).",
+    cta: "Open the case",
+    sample: { code: "VSG-EMG-000123", kindText: "In hospital", stale: true, hours: 24 },
   },
   "resume.requested": {
     subject: "Resume request {{code}}{{#name}} - {{name}}{{/name}}",

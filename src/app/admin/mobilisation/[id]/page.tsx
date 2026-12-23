@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/admin/action-button";
 import { EmployerWatchBanner } from "@/components/admin/employer-watch/watch-banner";
+import { MobilisationWelfareCard } from "@/components/admin/worker-welfare/mobilisation-welfare-card";
 import { InternalNotesPanel } from "@/components/admin/internal-notes";
 import { listStaffOptions } from "@/components/admin/queries";
 import { FileLink } from "@/components/files";
@@ -220,6 +221,8 @@ export default async function MobilisationDetailPage({ params }: { params: Promi
               )}
             </SectionCard>
           </div>
+
+          <MobilisationWelfareCard mobilisationId={m.id} />
 
           <SectionCard title="Travel and arrival">
             {canEdit ? (

@@ -44,6 +44,8 @@ import en_a11y_bar from "./en/a11y-bar.json";
 import en_worker_offline from "./en/worker-offline.json";
 import en_campus_drive from "./en/campus-drive.json";
 import en_worker_chat from "./en/worker-chat.json";
+import en_worker_welfare from "./en/worker-welfare.json";
+import en_worker_interview from "./en/worker-interview.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -87,6 +89,8 @@ import hi_a11y_bar from "./hi/a11y-bar.json";
 import hi_worker_offline from "./hi/worker-offline.json";
 import hi_campus_drive from "./hi/campus-drive.json";
 import hi_worker_chat from "./hi/worker-chat.json";
+import hi_worker_welfare from "./hi/worker-welfare.json";
+import hi_worker_interview from "./hi/worker-interview.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -130,6 +134,8 @@ import te_a11y_bar from "./te/a11y-bar.json";
 import te_worker_offline from "./te/worker-offline.json";
 import te_campus_drive from "./te/campus-drive.json";
 import te_worker_chat from "./te/worker-chat.json";
+import te_worker_welfare from "./te/worker-welfare.json";
+import te_worker_interview from "./te/worker-interview.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -180,6 +186,8 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-offline": en_worker_offline as Messages,
     "campus-drive": en_campus_drive as Messages,
     "worker-chat": en_worker_chat as Messages,
+    "worker-welfare": en_worker_welfare as Messages,
+    "worker-interview": en_worker_interview as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -225,6 +233,8 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-offline": hi_worker_offline as Messages,
     "campus-drive": hi_campus_drive as Messages,
     "worker-chat": hi_worker_chat as Messages,
+    "worker-welfare": hi_worker_welfare as Messages,
+    "worker-interview": hi_worker_interview as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -270,6 +280,8 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-offline": te_worker_offline as Messages,
     "campus-drive": te_campus_drive as Messages,
     "worker-chat": te_worker_chat as Messages,
+    "worker-welfare": te_worker_welfare as Messages,
+    "worker-interview": te_worker_interview as Messages,
   },
 };
 

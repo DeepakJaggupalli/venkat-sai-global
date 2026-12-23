@@ -205,6 +205,22 @@ export const NOTIFICATION_EVENTS = {
   // Export centre weekly exports (src/modules/exports). The staff chosen on a schedule: a link to download the list;
   // the list name and the schedule name only, never rows.
   "export.schedule_ready": e("Your weekly export is ready to download (staff chosen on the schedule)", "recruitment", ["email", "in_app"]),
+  // Wave 14. Quotes (src/modules/quotes). Staff (commercial.view): an employer accepted or declined a quote; quote code,
+  // requirement code, organisation name and the answer only.
+  "quote.responded": e("An employer accepted or declined a quote (staff)", "billing", ["in_app", "email"]),
+  // Compliance tracker (src/modules/compliance). Daily digests: company compliance dates coming up or overdue (staff with
+  // settings.view and the person in charge; titles and dates only), and eMigrate permissions ending soon
+  // (requirements.view; requirement codes and dates only).
+  "compliance.due_digest": e("Company compliance dates coming up or overdue (staff digest)", "organization", ["in_app", "email"]),
+  "emigrate_permissions.expiry_digest": e("eMigrate permissions ending soon (staff digest)", "recruitment", ["in_app", "email"]),
+  // Worker insurance and emergencies (src/modules/worker-welfare). Staff only. Insurance digest (recruitment.mobilisation):
+  // counts and CV / mobilisation codes, never policy numbers. Emergency case opened or without an update (candidates.manage):
+  // case code and kind only, never health, legal or death details.
+  "welfare.insurance_digest": e("Worker insurance policies ending soon (staff digest)", "recruitment", ["in_app", "email"]),
+  "emergency.case_alert": e("An emergency case was opened or has had no update (staff)", "recruitment", ["in_app", "email"]),
+  // Online interviews (src/modules/online-interviews). Staff (recruitment.assessments, in-app): an online interview day
+  // starts soon; slot code, title and time only.
+  "online_interview.starting": e("An online interview day starts soon (staff)", "interviews", ["in_app"]),
 
   // Billing
   "billing.invoice_issued": e("Invoice issued", "billing", ["in_app", "email"], true),

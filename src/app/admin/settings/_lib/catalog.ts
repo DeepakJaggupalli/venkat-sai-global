@@ -257,6 +257,23 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "live_chat.keep_days": { min: 7, max: 365, hint: "A daily task deletes closed chats with their messages, names and phone numbers after this many days." },
   "branches.contact_heading": { maxLength: 60 },
   "branches.summary_days": { min: 7, max: 365 },
+  // Wave 14: quotes, compliance, worker welfare, online interviews, accounts export.
+  "quotes.valid_days": { min: 1, max: 180 },
+  "quotes.link_days": { min: 7, max: 365, hint: "Share again gives a new link and stops the old one." },
+  "quotes.code_minutes": { min: 5, max: 60 },
+  "quotes.code_tries": { min: 3, max: 10 },
+  "quotes.standard_terms": { maxLength: 2000, hint: "Plain words. Never promise a visa, a job or a result, and never state a tax rate here: invoices use the tax rates set in the database." },
+  "compliance.remind_days": { min: 1, max: 180 },
+  "emigrate.warning_days": { min: 1, max: 120 },
+  "welfare.insurance_warning_days": { min: 1, max: 120 },
+  "emergencies.stale_hours": { min: 2, max: 168 },
+  "online_interviews.default_minutes": { min: 5, max: 120 },
+  "online_interviews.staff_remind_minutes": { min: 10, max: 1440 },
+  "online_interviews.employer_remind_hours": { min: 1, max: 72, hint: "Sent once, only when the employer's email is filled in." },
+  "accounts.sales_ledger": { maxLength: 60, hint: "Exactly as the ledger is named in your Tally company." },
+  "accounts.receipt_ledger": { maxLength: 60 },
+  "accounts.expense_ledger": { maxLength: 60 },
+  "accounts.max_rows": { min: 100, max: 20000 },
 };
 
 function baseKind(value: unknown): SettingInputKind {
