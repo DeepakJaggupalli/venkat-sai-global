@@ -25,6 +25,7 @@ import { ReasonDialog } from "../../pipeline/_shared/reason-dialog";
 import { StaffForm } from "../../pipeline/_shared/staff-form";
 import { humanize, statusTone } from "../../pipeline/_shared/status";
 import { rescheduleAssessmentAction } from "../actions";
+import { AssessmentTestRecordCard } from "@/components/admin/skill-test-records/assessment-test-record-card";
 
 export const metadata: Metadata = { title: "Assessment · Assessment centre" };
 
@@ -136,6 +137,8 @@ export default async function AssessmentDetailPage({ params }: { params: Promise
               </div>
             ) : null}
           </SectionCard>
+
+          <AssessmentTestRecordCard staff={staff} assessmentId={a.id} />
 
           {canAssess && (a.status === "scheduled" || (recorded && !a.resultPublishedAt)) ? (
             <SectionCard title={recorded ? "Correct the result" : "Record the result"} description="A pass verifies the assessed skill on the candidate's profile.">

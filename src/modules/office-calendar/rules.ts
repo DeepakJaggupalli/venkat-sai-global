@@ -28,7 +28,7 @@ export const CALENDAR_VIEWS = ["month", "week", "agenda"] as const;
 export const VIEW_LABELS = { month: "Month", week: "Week", agenda: "Agenda" } as const satisfies Record<CalendarView, string>;
 
 /** The kinds of dates (the type filter), in display order. */
-export const CALENDAR_TYPES = ["interview", "trade_test", "training", "travel", "requirement", "contract_end", "passport", "help_request", "follow_up", "event"] as const;
+export const CALENDAR_TYPES = ["interview", "trade_test", "training", "travel", "requirement", "contract_end", "passport", "help_request", "follow_up", "event", "staff_leave"] as const;
 
 export const CALENDAR_TYPE_LABELS = {
   interview: "Interviews",
@@ -41,6 +41,7 @@ export const CALENDAR_TYPE_LABELS = {
   help_request: "Help requests",
   follow_up: "Follow-ups and tasks",
   event: "Events",
+  staff_leave: "Staff leave",
 } as const satisfies Record<CalendarType, string>;
 
 /** One item's kind, said before its title to screen readers and written into the calendar link. */
@@ -55,13 +56,14 @@ export const CALENDAR_TYPE_ITEM_LABELS = {
   help_request: "Help request",
   follow_up: "Follow-up",
   event: "Event",
+  staff_leave: "Staff leave",
 } as const satisfies Record<CalendarType, string>;
 
 /**
  * Kinds a calendar link may carry: every kind except help requests (urgent welfare matters handled through alerts,
  * whose kind itself is sensitive). rules.test.ts keeps this equal to CALENDAR_TYPES without help_request.
  */
-export const CALENDAR_FEED_TYPES = ["interview", "trade_test", "training", "travel", "requirement", "contract_end", "passport", "follow_up", "event"] as const satisfies readonly CalendarType[];
+export const CALENDAR_FEED_TYPES = ["interview", "trade_test", "training", "travel", "requirement", "contract_end", "passport", "follow_up", "event", "staff_leave"] as const satisfies readonly CalendarType[];
 export type CalendarFeedType = (typeof CALENDAR_FEED_TYPES)[number];
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -84,6 +86,7 @@ export const CALENDAR_SOURCE_KEYS = [
   "staff_task",
   "cms_event",
   "compliance_item",
+  "staff_leave",
 ] as const;
 
 export type CalendarSourceDef = {
@@ -131,6 +134,8 @@ export const CALENDAR_SOURCES = {
   cms_event: { types: ["event"], permissions: ["content.view"], mode: "all", feature: "content.events", inFeed: true, path: "/admin/content/[collection]/[entryId]" },
   // Open company compliance dates (src/modules/compliance; the page's rule is settings.view).
   compliance_item: { types: ["follow_up"], permissions: ["settings.view"], mode: "all", feature: "ops.compliance_calendar_dates", inFeed: true, path: "/admin/compliance" },
+  // Approved staff leave (src/modules/staff-attendance): name and dates only, open to all staff.
+  staff_leave: { types: ["staff_leave"], permissions: [], mode: "all", feature: "hr.leave_calendar", inFeed: true, path: "/admin/leave" },
 } as const satisfies Record<CalendarSourceKey, CalendarSourceDef>;
 
 /** Booking slot kinds sit with the kind of the same name. */

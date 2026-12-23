@@ -912,6 +912,19 @@ Your billing dispute is now **{{statusLabel}}**.{{#resolution}} Resolution: {{re
   // -------------------------------------------------------------------------
   // Messages & announcements
   // -------------------------------------------------------------------------
+  // Staff leave (src/modules/staff-attendance): managers get the name, dates and days only, never the kind or reason.
+  "leave.requested": {
+    subject: "Leave request from {{name}}: {{dates}}",
+    body: "{{name}} asked for leave.\n\n- Dates: {{dates}}\n- Working days: {{days}}\n\nOpen Leave in the Command Centre to approve or decline it (sign-in required).",
+    cta: "Open leave requests",
+    sample: { name: "Staff member name", dates: "29 to 31 December 2026", days: "3 days" },
+  },
+  "leave.decided": {
+    subject: "Your leave request was {{decision}}: {{dates}}",
+    body: `${HELLO}\n\nYour leave request for {{dates}} ({{days}}) was **{{decision}}**.{{#note}}\n\nNote from the manager: {{note}}{{/note}}\n\nOpen Leave in the Command Centre to see your requests (sign-in required).`,
+    cta: "Open my leave",
+    sample: { recipientName: S.recipientName, decision: "approved", dates: "29 to 31 December 2026", days: "3 days", note: "Sample note entered by the manager." },
+  },
   "message.received": {
     subject: "New message{{#subject}}: {{subject}}{{/subject}}",
     body: "{{#senderName}}{{senderName}}{{/senderName}}{{^senderName}}Someone{{/senderName}} sent a new message{{#subject}} in \"{{subject}}\"{{/subject}}.{{#excerpt}}\n\n{{excerpt}}{{/excerpt}}",

@@ -54,6 +54,8 @@ const PATH_FEATURES: readonly (readonly [prefix: string, key: FeatureKey])[] = [
   ["/drive/", "site.campus_drive_signup"],
   // Wave 14: the employer's private quote link.
   ["/quote/", "commercial.quote_links"],
+  // Wave 15: the free CV maker (before /tools; its PDF and send routes sit under it).
+  ["/tools/cv-maker", "site.cv_maker"],
   ["/tools", "site.worker_tools"],
   ["/resume-service", "services.resume_writing"],
   ["/blog", "content.blog"],

@@ -221,6 +221,11 @@ export const NOTIFICATION_EVENTS = {
   // Online interviews (src/modules/online-interviews). Staff (recruitment.assessments, in-app): an online interview day
   // starts soon; slot code, title and time only.
   "online_interview.starting": e("An online interview day starts soon (staff)", "interviews", ["in_app"]),
+  // Wave 15. Staff leave (src/modules/staff-attendance). Managers (tasks.team): a staff member asked for leave; their name,
+  // the dates and the number of days only, never the kind or the reason. The staff member: their request was approved or
+  // declined, with the manager's note.
+  "leave.requested": e("A staff member asked for leave (managers)", "organization", ["in_app", "email"]),
+  "leave.decided": e("Your leave request was approved or declined (staff)", "organization", ["in_app", "email"]),
 
   // Billing
   "billing.invoice_issued": e("Invoice issued", "billing", ["in_app", "email"], true),

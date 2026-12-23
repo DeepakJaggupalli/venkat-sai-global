@@ -204,6 +204,13 @@
       "when": 1797951016480,
       "tag": "0028_quotes_compliance_welfare",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797989291084,
+      "tag": "0029_cv_maker_tests_hr",
+      "breakpoints": true
     }
   ]
 }

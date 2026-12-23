@@ -67,6 +67,8 @@ export const EVENT_FEATURES: Partial<Record<NotificationEvent, FeatureKey>> = {
   "welfare.insurance_digest": "ops.welfare_reminders",
   "emergency.case_alert": "ops.emergency_alerts",
   "online_interview.starting": "ops.online_interview_reminders",
+  "leave.requested": "hr.leave_alerts",
+  "leave.decided": "hr.leave_alerts",
   "booking.received": "site.bookings",
   "resume.requested": "services.resume_writing",
 };

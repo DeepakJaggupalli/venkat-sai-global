@@ -101,6 +101,8 @@ export function localeDir(locale: PublicLocale): "ltr" | "rtl" {
  * Wave 14: worker-welfare (the People Portal travel page card: insurance, PDOT and official help links) and
  * worker-interview (online interview words on the entry pass and the WhatsApp reminder template, read raw like
  * worker-whatsapp) follow the same rule: server-side, LOCALES only, client labels as props.
+ * Wave 15: worker-cv-maker (/tools/cv-maker and /talent/cv-maker form words and the PDF headings) and worker-test-record
+ * (the test details on the public certificate check) follow the same rule: server-side, LOCALES only, client labels as props.
  */
 export const NAMESPACES = [
   "common",
@@ -148,6 +150,8 @@ export const NAMESPACES = [
   "worker-chat",
   "worker-welfare",
   "worker-interview",
+  "worker-cv-maker",
+  "worker-test-record",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

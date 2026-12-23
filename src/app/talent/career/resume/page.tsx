@@ -16,6 +16,7 @@ import { countryOptions } from "@/modules/taxonomy/queries";
 
 import { getAgeGateForCandidate } from "../../onboarding/_lib/state";
 import { ResumeSheet, type ResumeTemplate } from "./_components/resume-sheet";
+import { CvMakerLink } from "../../cv-maker/_components/cv-maker-link";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT("talent-account");
@@ -80,6 +81,7 @@ export default async function ResumeBuilderPage({ searchParams }: { searchParams
           </Callout>
         ) : null}
       </div>
+      <CvMakerLink />
       <ResumeSheet template={template} detail={detail} t={t} tp={tp} loc={intlLocaleOf(locale)} countries={countries} />
       <p className="text-sm text-muted-foreground print:hidden">
         {t("career.resume.privacy")}{" "}

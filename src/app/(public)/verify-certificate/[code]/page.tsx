@@ -12,6 +12,7 @@ import { verifyCertificateByCode } from "@/modules/training/certificates";
 import { VerifyFootnote, VerifyHeader } from "../verify-chrome";
 import { VerifyCertificateForm } from "../verify-form";
 import { requireFeature } from "@/modules/settings/feature-gate";
+import { TestRecordCheck } from "@/components/public/test-record/test-record-check";
 
 type PageProps = { params: Promise<{ code: string }> };
 
@@ -49,6 +50,7 @@ export default async function VerifyCertificateCodePage({ params }: PageProps) {
             {t("verify.rateLimitedBody")}
           </Callout>
         )}
+        {result?.found ? <TestRecordCheck code={code} locale={locale} /> : null}
         <section aria-labelledby="verify-another" className="space-y-3">
           <h2 id="verify-another" className="font-heading text-base font-semibold text-navy">
             {t("verify.another")}

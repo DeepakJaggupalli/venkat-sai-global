@@ -274,6 +274,17 @@ const OVERRIDES: Partial<Record<SettingKey, Partial<SettingMeta>>> = {
   "accounts.receipt_ledger": { maxLength: 60 },
   "accounts.expense_ledger": { maxLength: 60 },
   "accounts.max_rows": { min: 100, max: 20000 },
+  // Wave 15: CV maker, trade test records, staff attendance and leave, import centre.
+  "cv_maker.pdf_per_hour": { min: 5, max: 200, hint: "Stops automated misuse. Workers making one or two CVs never reach it." },
+  "cv_maker.footer_text": { maxLength: 120, hint: "Plain words, for example the office name and phone. Never a promise of a job or a visa." },
+  "test_records.max_photos": { min: 1, max: 20 },
+  "test_records.page_title": { maxLength: 60, hint: "The page always says it is a Venkat Sai test result and not an outside certification." },
+  "attendance.late_minutes": { min: 0, max: 240, hint: "Uses the opening time of that day on Office hours. With no office hours set, no check in is marked late." },
+  "leave.max_days": { min: 1, max: 90 },
+  "leave.notice_days": { min: 0, max: 30 },
+  "leave.year_allowance": { min: 0, max: 60, hint: "Only a number to compare with. Your own leave rules decide; the system never refuses leave because of it." },
+  "imports.max_rows": { min: 50, max: 10000 },
+  "imports.undo_hours": { min: 1, max: 168 },
 };
 
 function baseKind(value: unknown): SettingInputKind {

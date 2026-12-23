@@ -56,6 +56,7 @@ import {
 } from "./content";
 import { parseInternLines } from "./intern-lines";
 import { renderDocumentPdf, renderIdCardPdf } from "./render-pdf";
+import { testRecordAnnexFor } from "@/modules/skill-test-records/annex";
 import { parseTemplates, type DocumentTemplates } from "./templates";
 
 /**
@@ -707,7 +708,8 @@ export async function documentRenderExtras() {
 export async function renderDocument(row: IssuedDocumentRow, now: Date = new Date(), extras?: Awaited<ReturnType<typeof documentRenderExtras>>): Promise<{ bytes: Uint8Array; filename: string }> {
   const content = parseDocumentContent(row.content, { holderName: row.holderName, kind: row.kind });
   const { signature, address } = extras ?? (await documentRenderExtras());
-  const bytes = await renderDocumentPdf({ letterhead: await loadLetterhead("documents"),
+  const testRecord = row.kind === "trade_test_certificate" && row.skillAssessmentId ? await testRecordAnnexFor(row.skillAssessmentId) : null;
+  const bytes = await renderDocumentPdf({ testRecord, letterhead: await loadLetterhead("documents"),
     kind: row.kind,
     code: row.code,
     content,

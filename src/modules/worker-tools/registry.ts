@@ -6,6 +6,7 @@ import {
   Clock,
   Coins,
   FileSearch,
+  FileText,
   FileUp,
   Languages,
   type LucideIcon,
@@ -35,6 +36,7 @@ export const ENGLISH_FOR_WORK_PATH = "/tools/english-for-work";
 export const SAVINGS_PLANNER_PATH = "/tools/savings-planner";
 export const PHOTO_CHECKER_PATH = "/tools/photo-checker";
 export const COMPARE_OFFERS_PATH = "/tools/compare-offers";
+export const CV_MAKER_PATH = "/tools/cv-maker";
 export const APP_PAGE_PATH = "/app";
 
 export const WORKER_TOOL_GROUPS = ["check", "prepare", "apply"] as const;
@@ -67,6 +69,7 @@ export const WORKER_TOOLS = [
   { id: "savings", href: SAVINGS_PLANNER_PATH, icon: PiggyBank, group: "prepare", lang: true },
   { id: "stories", href: "/stories", icon: MessageSquareQuote, group: "prepare", lang: true },
   { id: "send_cv", href: "/send-cv", icon: FileUp, group: "apply", lang: false },
+  { id: "cv_maker", href: CV_MAKER_PATH, icon: FileText, group: "apply", lang: true },
   { id: "book", href: "/book", icon: CalendarCheck, group: "apply", lang: false },
   { id: "call_back", href: "/call-back", icon: PhoneCall, group: "apply", lang: false },
   { id: "refer", href: "/refer", icon: UserPlus, group: "apply", lang: false },

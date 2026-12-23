@@ -1016,6 +1016,63 @@ real papers. The system never states a legal rule, due date, tax rate or guarant
 - **Words:** the Hindi and Telugu of the worker insurance card and the online interview notes were written by
   developers and need a native speaker's review.
 
+## 3zd. CV maker for workers, trade test records, attendance and leave, and the import centre
+
+Each part has its own switch in Modules; switched off, the page, card, button or link is exactly as before and
+nothing saved is deleted.
+
+- **Free CV maker** (`/tools/cv-maker`, Worker tools card "Apply"; switch `site.cv_maker`): a short form in English,
+  Hindi or Telugu (post applied for, personal details, experience abroad and in India) makes a PDF CV in the office
+  layout, always in English. Free; nothing is stored while the worker only downloads. With `site.cv_maker_send` (also
+  needs `site.quick_apply`) the worker can tick consent and send it: it arrives in Applicants and CVs as a new CV in
+  "Received" with the PDF attached, like the Send your CV form (`cv.received` alert). Sending is never a fee or a
+  condition. Optional passport-size photo (`cv_maker.photo`). People Portal (`/talent/cv-maker`, menu "Skills &
+  growth", `talent.cv_maker`): filled from the worker's profile (never the passport number), with a link on the
+  resume page; **Use as my profile CV** (`talent.cv_maker_profile_save`) replaces the uploaded CV after the worker
+  confirms (employers' access to the old file ends). The paid resume service is separate and unchanged. Settings,
+  group "CV maker": `cv_maker.pdf_per_hour` (20, 5 to 200), `cv_maker.footer_text` (≤ 120 characters; never a
+  promise of a job or visa). The form words are editable in Website text (scope "Free CV maker").
+- **Trade test records** (assessment page `/admin/assessments/<id>`, card above the result form; edit with
+  `recruitment.assessments`, view also with `recruitment.view`; switch `assessments.test_records`): record the test
+  piece (coupon number, base material, thickness, pipe diameter or empty for a plate, filler, inspector and date),
+  up to 12 checks (visual, bend, radiography, ultrasonic, macro etch, fracture, other) each with its result
+  (accepted, rejected, not done), report number and remarks, private photos and staff-only notes. Process, position,
+  procedure reference, result and score stay on the assessment. With `assessments.test_record_print` (also needs
+  trade test certificates) a record marked to print becomes page 2 of the trade test certificate, always saying it
+  is a Venkat Sai test result and not an outside certification; `assessments.test_record_photo_print` adds the one
+  photo you chose. `site.test_record_check` shows process, position, material, coupon number and each check's result
+  on the public certificate check; never photos, notes, scores or inspector names. Type only what is on the real
+  test papers. Settings, group "Trade test records": `test_records.max_photos` (6, 1 to 20),
+  `test_records.page_title` ("Test record").
+- **Attendance** (`/admin/attendance`, first menu group after Office calendar; every staff member; switch
+  `hr.attendance`): one **Check in** and one **Check out** per office day (office time zone), an optional note, and
+  your own days by month. Only the button time is kept (no location, photo or device). A check in is marked late
+  `attendance.late_minutes` after the opening time on Office hours (15, 0 to 240; no office hours or 0 = never
+  late). Staff with `tasks.team` see who is in today, correct a day with a reason (never their own) and download the
+  month sheet as Excel (`hr.attendance_sheet`). Check in card on the Command Centre home
+  (`hr.attendance_home_card`).
+- **Leave** (`/admin/leave`, same menu group; every staff member; switch `hr.leave`): ask for a day, half a day or a
+  date range with a kind and reason; working days are counted from Office hours and closed days. Staff with
+  `tasks.team` approve or decline with a note (never their own request). Leave is never approved automatically and
+  never refused because of the allowance number. Cancel while pending, or approved and not started. Approved leave
+  shows on the office calendar as "On leave" with the name only (`hr.leave_calendar`; calendar links say "Staff leave"
+  only). Notices (`hr.leave_alerts`): managers get new requests (`leave.requested`), the staff member gets the decision
+  (`leave.decided`), in-app and email. Settings, group "Staff attendance and leave": `leave.max_days` (30, 1 to 90),
+  `leave.notice_days` (0, 0 to 30; sick leave is never held to it), `leave.year_allowance` (0 = not shown; only a
+  number to compare with). Kinds and reasons are seen only by the person and managers.
+- **Import centre** (`/admin/imports`, first menu group after Export centre; switch `admin.import_centre`): import
+  Excel files of employers and contacts (`imports.leads`, needs `leads.manage`; each row becomes a lead with source
+  Import) or requirements (`imports.requirements`, needs `requirements.manage`; each row becomes a requirement with
+  source Import and status Submitted for staff review, never approved or published, no notifications). Steps:
+  download the template, fill it, **Check** (Ready, Possible duplicates by phone, email or company and contact, and
+  Problems by Excel row, nothing written), tick the duplicates to add anyway, **Import**, download the rows to fix.
+  Salary amounts keep the currency typed next to them (no currency = a problem row; never converted or added).
+  Imported contacts are not marked as consenting to contact. The file is never stored. History shows each import;
+  **Undo** (`imports.undo`) within `imports.undo_hours` (24, 1 to 168) removes only records nobody has changed since.
+  Setting `imports.max_rows` (2000, 50 to 10,000; files up to 4 MB). The CV import stays on Applicants and CVs.
+- **Words:** the Hindi and Telugu of the CV maker and of the test record check were written by developers and need
+  a native speaker's review.
+
 ## 4. Approval centre (`/admin/approvals`)
 
 One inbox for everything that needs a second person: employer, partner and institution **verifications**,

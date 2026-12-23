@@ -72,3 +72,6 @@ export * from "./employer-quotes"; // 66 (quotations and service agreements for 
 export * from "./compliance"; // 67 (compliance tracker: eMigrate permissions per requirement and company compliance dates)
 export * from "./worker-welfare"; // 68 (worker insurance and PDOT per CV or mobilisation, emergency cases and their timeline)
 export * from "./online-interviews"; // 69 (online interviews with employers: meeting link per interview day and a time per person)
+export * from "./skill-test-records"; // 70 (welding and trade test records: coupon, material, inspections and photos per skill assessment)
+export * from "./staff-attendance"; // 71 (staff attendance and leave: check in and out per office day, leave requests and decisions)
+export * from "./data-imports"; // 72 (import centre: Excel imports of employers and contacts (to Leads) and requirements, with undo)

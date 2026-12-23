@@ -392,6 +392,21 @@ export const SETTINGS = {
   "accounts.receipt_ledger": { default: "", label: "Accounts export: Tally ledger name for money received (blank = left blank in the file)", group: "Accounts export" },
   "accounts.expense_ledger": { default: "", label: "Accounts export: Tally ledger name for expenses (blank = left blank in the file)", group: "Accounts export" },
   "accounts.max_rows": { default: 5000, label: "Accounts export: rows per sheet (at most)", group: "Accounts export" },
+  // Wave 15: CV maker, trade test records, staff attendance and leave, import centre (settings home).
+  // CV maker (t1).
+  "cv_maker.pdf_per_hour": { default: 20, label: "CV maker: PDFs one network may make in an hour", group: "CV maker" },
+  "cv_maker.footer_text": { default: "", label: "CV maker: small line printed at the foot of each CV (blank = none)", group: "CV maker" },
+  // Trade test records (t2).
+  "test_records.max_photos": { default: 6, label: "Trade test records: photos per test record (at most)", group: "Trade test records" },
+  "test_records.page_title": { default: "Test record", label: "Trade test records: heading of the test record page printed with the certificate", group: "Trade test records" },
+  // Staff attendance and leave (t4).
+  "attendance.late_minutes": { default: 15, label: "Staff attendance: mark a check in as late this many minutes after the office opens (office hours; 0 = never mark late)", group: "Staff attendance and leave" },
+  "leave.max_days": { default: 30, label: "Staff leave: longest leave one request may ask for (working days)", group: "Staff attendance and leave" },
+  "leave.notice_days": { default: 0, label: "Staff leave: ask at least this many days before the leave starts (0 = any time; sick leave is never held to it)", group: "Staff attendance and leave" },
+  "leave.year_allowance": { default: 0, label: "Staff leave: leave days each person has in a calendar year, shown next to the days taken (0 = do not show)", group: "Staff attendance and leave" },
+  // Import centre (t5).
+  "imports.max_rows": { default: 2000, label: "Import centre: rows one Excel file may hold", group: "Import centre" },
+  "imports.undo_hours": { default: 24, label: "Import centre: an import can be undone for this many hours", group: "Import centre" },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

@@ -147,6 +147,13 @@ const WAVE_14 = {
   accounts: "/admin/settings#group-accounts-export",
 } as const;
 
+const WAVE_15 = {
+  cvMaker: "/admin/settings#group-cv-maker",
+  testRecords: "/admin/settings#group-trade-test-records",
+  attendance: "/admin/settings#group-staff-attendance-and-leave",
+  imports: "/admin/settings#group-import-centre",
+} as const;
+
 const TALENT = ["portal.talent"] as const;
 const EMPLOYER = ["portal.employer"] as const;
 const PARTNER = ["portal.recruiter"] as const;
@@ -563,6 +570,26 @@ export const FEATURE_META: Record<FeatureKey, FeatureMeta> = {
   "accounts.payments": { area: "commercial", description: "Payments received in the month: invoice payments and confirmed UPI payments. Off: left out of the file.", parents: ["commercial.accounts_export"] },
   "accounts.expenses": { area: "commercial", description: "Expenses paid in the month: the office expense book and the costs recorded on requirements, each only while its own switch is on. Off: left out of the file.", parents: ["commercial.accounts_export"] },
   "accounts.tally_csv": { area: "commercial", description: "A CSV with one voucher row per entry (date, voucher type, number, party, ledger, amount, currency, narration) using the ledger names set in Settings, for import into Tally. Off: Excel only.", parents: ["commercial.accounts_export"], settingsHref: WAVE_14.accounts },
+  // Wave 15
+  "site.cv_maker": { area: "website", description: "Workers fill a short form (post applied for, personal details, experience abroad and in India) in English, Hindi or Telugu and download a printable PDF CV in the office layout. Free; nothing is stored unless they send it. The paid resume service stays as it is. Off: the page, its tools card and its sitemap entry are hidden.", settingsHref: WAVE_15.cvMaker, controls: ["CV maker card on Worker tools"] },
+  "site.cv_maker_send": { area: "website", description: "After making the CV the worker can tick consent and send it to the office: it arrives in Applicants and CVs with the PDF attached, like the Send your CV form. Off: download only.", parents: ["site.cv_maker", "site.quick_apply"], controls: ["Send to the office button on the CV maker"] },
+  "talent.cv_maker": { area: "talent", description: "In the People Portal the CV maker starts filled in from the worker's profile; they can change anything before downloading. Off: the page and its menu link are hidden.", parents: TALENT, settingsHref: WAVE_15.cvMaker },
+  "talent.cv_maker_profile_save": { area: "talent", description: "The worker can make the new PDF their profile CV, replacing the uploaded one after they confirm (employers' access to the old file ends). Off: download only.", parents: ["talent.cv_maker"], controls: ["Use as my profile CV button"] },
+  "cv_maker.photo": { area: "website", description: "An optional passport-size photo on the CV, used only to make the PDF (kept only when the CV is sent or saved to the profile). Off: no photo box and no photo on the CV.", controls: ["Photo box on the CV maker"] },
+  "assessments.test_records": { area: "training", description: "On each assessment staff record the test piece: coupon number, base material, thickness, pipe diameter, filler, inspector and date, each check (visual, bend, radiography and others) with its result and report number, and photos. Staff only. Off: the card is hidden; records are kept.", settingsHref: WAVE_15.testRecords, controls: ["Test record card on assessment pages"] },
+  "assessments.test_record_print": { area: "training", description: "The trade test certificate gets a second page with the test record, saying it is a Venkat Sai test result and not an outside certification. Off: the certificate is printed as before.", parents: ["assessments.test_records", "documents.trade_test_certificates"], settingsHref: WAVE_15.testRecords },
+  "assessments.test_record_photo_print": { area: "training", description: "The one coupon photo staff chose is printed on the test record page. Off: no photo is printed.", parents: ["assessments.test_record_print"] },
+  "site.test_record_check": { area: "website", description: "The public certificate check shows the test details of a trade test certificate: process, position, material, coupon number and the result of each check. Never photos, notes or scores. Off: the check page is as before.", parents: ["assessments.test_records", "site.certificate_check"] },
+  "hr.attendance": { area: "command_centre", description: "Every staff member checks in and out once a day with one button (no location or photo is taken) and sees their own days; managers with the team view see who is in today and correct a day with a reason. Off: the page, its menu link and the home card are hidden; days are kept.", settingsHref: WAVE_15.attendance },
+  "hr.attendance_home_card": { area: "command_centre", description: "A Check in / Check out card at the top of the Command Centre home. Off: staff use the attendance page.", parents: ["hr.attendance"], controls: ["Check in card on the Command Centre home"] },
+  "hr.attendance_sheet": { area: "command_centre", description: "Managers download one month of attendance and leave for every staff member as Excel. Off: no download.", parents: ["hr.attendance"] },
+  "hr.leave": { area: "command_centre", description: "Staff ask for leave (a day, half a day or a date range, with a kind and reason); managers with the team view approve or decline with a note; each person sees their totals for the year. Off: the leave tab is hidden; requests are kept.", settingsHref: WAVE_15.attendance },
+  "hr.leave_calendar": { area: "command_centre", description: "Approved leave shows on the office calendar as On leave with the person's name, never the kind or reason (calendar links say Staff leave only). Off: left out of the calendar.", parents: ["hr.leave", "ops.office_calendar"] },
+  "hr.leave_alerts": { area: "notifications", description: "Managers with the team view get an in-app and email notice of a new leave request; the staff member gets the decision. Off: no notices; requests still show on the page.", parents: ["hr.leave"] },
+  "admin.import_centre": { area: "command_centre", description: "Import Excel files of employers and contacts, or requirements: download the template, check a preview with every problem listed by row and possible duplicates marked, then import the rows you keep. The CV import stays on Applicants and CVs. Off: the page and its menu link are hidden; imported records stay.", settingsHref: WAVE_15.imports },
+  "imports.leads": { area: "command_centre", description: "Each row (company, contact person, phone, email, country) becomes a lead in Leads and enquiries with source Import, checked against existing leads and employers by phone, email and company name. Off: this kind of import is hidden.", parents: ["admin.import_centre"] },
+  "imports.requirements": { area: "command_centre", description: "Each row becomes a requirement with source Import and status Submitted for staff to review, checked against open requirements of the same company and title. Off: this kind of import is hidden.", parents: ["admin.import_centre"] },
+  "imports.undo": { area: "command_centre", description: "An import can be undone within the hours set in Settings; records changed since the import are kept. Off: no Undo button.", parents: ["admin.import_centre"], settingsHref: WAVE_15.imports, controls: ["Undo button on import history"] },
 };
 
 /** Pages that never sit behind a switch (core, legal and identity). */

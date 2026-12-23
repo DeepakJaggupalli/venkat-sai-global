@@ -1109,3 +1109,38 @@ CHECK constraints. No column added to or changed on an existing table; nothing d
   `online_interviews.reminders`; office calendar source `compliance_item`; i18n namespaces `worker-welfare` and
   `worker-interview`; the public path `/quote/`; settings groups Quotes, Compliance, Worker welfare, Online interviews
   and Accounts export. The accounts export stores nothing.
+
+## 23. CV maker, trade test records, staff attendance and leave, import centre (migration `0029_cv_maker_tests_hr`)
+
+Generated with `drizzle-kit generate`; not applied yet (the owner applies it with the release, OPERATIONS §3.2).
+Additive only: 6 new tables, 15 foreign keys (all on the new tables), 16 indexes, 4 unique indexes (two partial) and
+24 CHECK constraints. No column added to or changed on an existing table; nothing dropped.
+
+| Layer | File | Tables | Switch |
+|---|---|---|---|
+| 70 | skill-test-records.ts | skill_test_records, skill_test_inspections | `assessments.test_records` (`assessments.test_record_print`, `_photo_print`, `site.test_record_check`) |
+| 71 | staff-attendance.ts | staff_attendance, staff_leave_requests | `hr.attendance` (`hr.attendance_home_card`, `hr.attendance_sheet`), `hr.leave` (`hr.leave_calendar`, `hr.leave_alerts`) |
+| 72 | data-imports.ts | data_import_batches, data_import_rows | `admin.import_centre` (`imports.leads`, `imports.requirements`, `imports.undo`) |
+
+- **skill_test_records:** unique `skill_test_records_assessment_uq` (one record per assessment, cascade with it);
+  partial index on coupon_number; `_thickness_chk` (0–500 mm), `_diameter_chk` (0–5000 mm), `_text_chk` (≤ 120 each),
+  `_notes_chk` (≤ 1000), `_photos_chk` (≤ 20 ids; `photo_file_ids` is a uuid[] with no FK, like other file id arrays).
+- **skill_test_inspections:** record_id cascade; index (record_id, position); `_other_chk` (method other needs a
+  name), `_text_chk`, `_position_chk`. Text enums `SKILL_TEST_METHODS`, `SKILL_TEST_RESULTS` (TS only).
+- **staff_attendance:** unique `staff_attendance_user_day_uq` (one row per person per office day; a second check in
+  on the same day is refused); user_id cascade (a staff user's days go with the account); `_times_chk` (check
+  out needs a check in and is not earlier), `_note_chk`, `_correction_chk` (a correction needs a reason),
+  `_correction_len_chk`. Text enum `STAFF_ATTENDANCE_SOURCES` (TS only).
+- **staff_leave_requests:** user_id cascade; partial index on (from_date, to_date) for approved leave (calendar and
+  month sheet); `_dates_chk`, `_part_chk` (a half day is one day), `_days_chk` (0–366), `_reason_chk`, `_note_chk`,
+  `_decided_chk`, `_cancelled_chk`. Text enums `STAFF_LEAVE_KINDS`, `STAFF_LEAVE_PARTS`, `STAFF_LEAVE_STATUSES` (TS only).
+- **data_import_batches:** `_counts_chk`, `_file_name_chk` (1–255), `_undone_chk` (undone_at and undone_count together).
+  Text enum `DATA_IMPORT_KINDS` (TS only).
+- **data_import_rows:** batch_id cascade; lead_id and requirement_id cascade (a record deleted elsewhere drops its
+  row); partial unique `data_import_rows_lead_uq` and `data_import_rows_requirement_uq`; `_target_chk` (exactly one),
+  `_row_chk` (≥ 2).
+- **TypeScript only (no SQL):** notification events `leave.requested` and `leave.decided`; office calendar kind and
+  source `staff_leave`; i18n namespaces `worker-cv-maker` (also an editable Website text scope) and
+  `worker-test-record`; the public path `/tools/cv-maker`; settings groups CV maker, Trade test records, Staff
+  attendance and leave, and Import centre. Imports use the existing sources `import` on leads and requirements. The
+  CV maker stores nothing of its own.

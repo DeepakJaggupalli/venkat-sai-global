@@ -49,6 +49,8 @@ export const STAFF_ROLE_EVENTS = [
   "help.requested",
   "interview.response_received",
   "interview_scores.submitted",
+  "leave.decided",
+  "leave.requested",
   "live_chat.started",
   "message.received",
   "mobilisation.document_submitted",

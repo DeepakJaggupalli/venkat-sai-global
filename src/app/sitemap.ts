@@ -68,6 +68,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/tools/savings-planner", priority: 0.5, changeFrequency: "monthly" },
   { path: "/tools/photo-checker", priority: 0.5, changeFrequency: "monthly" },
   { path: "/tools/compare-offers", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/tools/cv-maker", priority: 0.5, changeFrequency: "monthly" },
   { path: "/app", priority: 0.4, changeFrequency: "monthly" },
   { path: "/grievance", priority: 0.3, changeFrequency: "yearly" },
 ];

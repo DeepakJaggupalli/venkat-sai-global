@@ -64,6 +64,7 @@ import {
 } from "@/components/dashboard";
 import { ChartCard } from "@/components/dashboard/chart-card";
 import { HelpRequestsAlert } from "@/components/help-requests/help-requests-alert";
+import { AttendanceHomeCard } from "@/components/admin/staff-attendance/attendance-home-card";
 import { Callout } from "@/components/shared/callout";
 import type { FeatureKey } from "@/config/features";
 import { DEFAULT_ROLES } from "@/config/permissions";
@@ -233,6 +234,7 @@ export default async function CommandCentreHomePage() {
         </span>
       </DashboardHeader>
       <HelpRequestsAlert staff={staff} />
+      <AttendanceHomeCard staff={staff} />
 
       {s.partial ? (
         <Callout tone="warning" title="Some figures did not load">

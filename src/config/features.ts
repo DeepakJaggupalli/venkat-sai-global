@@ -432,6 +432,30 @@ export const FEATURES = {
   "accounts.payments": { default: true, name: "Accounts export: payments received (invoice payments and confirmed UPI payments)", category: "Commercial" },
   "accounts.expenses": { default: true, name: "Accounts export: expenses (office expense book and requirement costs, each while its own switch is on)", category: "Commercial" },
   "accounts.tally_csv": { default: true, name: "Accounts export: Tally-friendly CSV (one voucher row per entry with the ledger names set in Settings)", category: "Commercial" },
+  // Wave 15: free CV maker, trade test records, staff attendance and leave, import centre.
+  // t1 Free CV maker for workers (src/modules/cv-maker; reuses the resume layout of the paid resume service, which stays separate).
+  "site.cv_maker": { default: true, name: "Free CV maker for workers (/tools/cv-maker: a short form in English, Hindi or Telugu that makes a printable PDF CV; nothing is stored unless the worker sends it)", category: "Website" },
+  "site.cv_maker_send": { default: true, name: "Free CV maker: send the CV to the office (with the worker's consent it arrives in Applicants and CVs like the Send your CV form)", category: "Website" },
+  "talent.cv_maker": { default: true, name: "People Portal: free CV maker filled from the worker's profile (/talent/cv-maker: edit and download the PDF)", category: "People Portal" },
+  "talent.cv_maker_profile_save": { default: true, name: "People Portal CV maker: use the made CV as the profile CV (replaces the uploaded CV after the worker confirms)", category: "People Portal" },
+  "cv_maker.photo": { default: true, name: "Free CV maker: optional passport-size photo on the CV", category: "Website" },
+  // t2 Welding and trade test records (src/modules/skill-test-records; extends skill assessments and the trade test certificate).
+  "assessments.test_records": { default: true, name: "Trade test records (coupon number, material, thickness, filler, inspector, visual, bend and radiography results and photos on each assessment)", category: "Certificates and training" },
+  "assessments.test_record_print": { default: true, name: "Trade test records: print the test record as a second page of the trade test certificate (Venkat Sai test, never an outside certification)", category: "Certificates and training" },
+  "assessments.test_record_photo_print": { default: true, name: "Trade test records: print the one coupon photo chosen by staff on the test record page", category: "Certificates and training" },
+  "site.test_record_check": { default: true, name: "Trade test records: the public certificate check shows the test details (process, position, material, coupon and results; never photos or notes)", category: "Website" },
+  // t4 Staff attendance and leave (src/modules/staff-attendance; extends the office calendar and the Command Centre home).
+  "hr.attendance": { default: true, name: "Staff attendance (/admin/attendance: check in and check out each office day, my days and, for managers, the team's day)", category: "Command Centre" },
+  "hr.attendance_home_card": { default: true, name: "Staff attendance: Check in / Check out card on the Command Centre home", category: "Command Centre" },
+  "hr.attendance_sheet": { default: true, name: "Staff attendance: monthly attendance and leave sheet as Excel for managers", category: "Reports" },
+  "hr.leave": { default: true, name: "Staff leave (ask for leave, managers approve or decline, year totals per kind)", category: "Command Centre" },
+  "hr.leave_calendar": { default: true, name: "Staff leave: show approved leave on the office calendar (name only, never the kind or reason)", category: "Command Centre" },
+  "hr.leave_alerts": { default: true, name: "Staff leave: tell managers about new leave requests and the staff member about the decision (in-app and email)", category: "Notifications" },
+  // t5 Import centre (src/modules/imports; the CV import stays on Applicants and CVs).
+  "admin.import_centre": { default: true, name: "Import centre (/admin/imports: employers and contacts, and requirements from Excel with a preview, duplicate check and list of problems)", category: "Command Centre" },
+  "imports.leads": { default: true, name: "Import centre: employers and contacts (each row becomes a lead in Leads and enquiries)", category: "Command Centre" },
+  "imports.requirements": { default: true, name: "Import centre: requirements (each row becomes a requirement with source Import, for staff to review)", category: "Command Centre" },
+  "imports.undo": { default: true, name: "Import centre: undo an import within the hours set in Settings (removes only the records nobody has changed since)", category: "Command Centre" },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

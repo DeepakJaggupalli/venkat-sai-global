@@ -14,6 +14,7 @@ import { drawLetterhead, drawLetterheadFooter, letterheadFooterHeight, type Lett
 
 import { isCertificateKind, printDate, type DocumentContent, type IssuedDocumentKind } from "./content";
 import { ATTENDANCE_DISCLAIMER } from "./templates";
+import { drawTestRecordAnnex, type TestRecordAnnex } from "@/modules/skill-test-records/annex";
 
 const INK = rgb(0.04, 0.04, 0.045);
 const ACCENT = rgb(0.012, 0.412, 0.631); // #0369a1
@@ -35,6 +36,8 @@ export type RenderDocumentInput = {
   address?: string;
   /** The one letterhead (brand.letterhead_documents); null or absent = the previous header. */
   letterhead?: LetterheadInput | null;
+  /** Trade test record printed as page 2 (assessments.test_record_print); null or absent = the certificate only. */
+  testRecord?: TestRecordAnnex | null;
 };
 
 type Fonts = { regular: PDFFont; bold: PDFFont; italic: PDFFont; boldItalic: PDFFont; sans: PDFFont; sansBold: PDFFont };
@@ -319,6 +322,7 @@ export async function renderDocumentPdf(input: RenderDocumentInput): Promise<Uin
   };
   if (isCertificateKind(input.kind)) await renderCertificate(doc, fonts, input);
   else await renderLetter(doc, fonts, input);
+  if (input.testRecord && input.kind === "trade_test_certificate") await drawTestRecordAnnex(doc, input.testRecord, { code: input.code, verifyUrl: input.verifyUrl, verificationCodeDisplay: input.verificationCodeDisplay, draft: input.draft });
   return doc.save();
 }
 

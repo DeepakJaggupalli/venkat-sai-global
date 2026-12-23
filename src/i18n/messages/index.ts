@@ -46,6 +46,8 @@ import en_campus_drive from "./en/campus-drive.json";
 import en_worker_chat from "./en/worker-chat.json";
 import en_worker_welfare from "./en/worker-welfare.json";
 import en_worker_interview from "./en/worker-interview.json";
+import en_worker_cv_maker from "./en/worker-cv-maker.json";
+import en_worker_test_record from "./en/worker-test-record.json";
 import hi_common from "./hi/common.json";
 import hi_auth from "./hi/auth.json";
 import hi_talent_dashboard from "./hi/talent-dashboard.json";
@@ -91,6 +93,8 @@ import hi_campus_drive from "./hi/campus-drive.json";
 import hi_worker_chat from "./hi/worker-chat.json";
 import hi_worker_welfare from "./hi/worker-welfare.json";
 import hi_worker_interview from "./hi/worker-interview.json";
+import hi_worker_cv_maker from "./hi/worker-cv-maker.json";
+import hi_worker_test_record from "./hi/worker-test-record.json";
 import te_common from "./te/common.json";
 import te_auth from "./te/auth.json";
 import te_talent_dashboard from "./te/talent-dashboard.json";
@@ -136,6 +140,8 @@ import te_campus_drive from "./te/campus-drive.json";
 import te_worker_chat from "./te/worker-chat.json";
 import te_worker_welfare from "./te/worker-welfare.json";
 import te_worker_interview from "./te/worker-interview.json";
+import te_worker_cv_maker from "./te/worker-cv-maker.json";
+import te_worker_test_record from "./te/worker-test-record.json";
 import or_public_safety from "./or/public-safety.json";
 import or_public_marketing from "./or/public-marketing.json";
 import ar_public_safety from "./ar/public-safety.json";
@@ -188,6 +194,8 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-chat": en_worker_chat as Messages,
     "worker-welfare": en_worker_welfare as Messages,
     "worker-interview": en_worker_interview as Messages,
+    "worker-cv-maker": en_worker_cv_maker as Messages,
+    "worker-test-record": en_worker_test_record as Messages,
   },
   hi: {
     "common": hi_common as Messages,
@@ -235,6 +243,8 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-chat": hi_worker_chat as Messages,
     "worker-welfare": hi_worker_welfare as Messages,
     "worker-interview": hi_worker_interview as Messages,
+    "worker-cv-maker": hi_worker_cv_maker as Messages,
+    "worker-test-record": hi_worker_test_record as Messages,
   },
   te: {
     "common": te_common as Messages,
@@ -282,6 +292,8 @@ export const MESSAGES: Record<Locale, Record<Namespace, Messages>> = {
     "worker-chat": te_worker_chat as Messages,
     "worker-welfare": te_worker_welfare as Messages,
     "worker-interview": te_worker_interview as Messages,
+    "worker-cv-maker": te_worker_cv_maker as Messages,
+    "worker-test-record": te_worker_test_record as Messages,
   },
 };
 
